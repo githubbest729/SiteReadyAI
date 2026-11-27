@@ -1540,11 +1540,20 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
       max-width: calc(100vw - 32px);
+      border-left: 3px solid #4ade80;
     }
 
     .toast.show {
       opacity: 1;
       transform: translateY(0);
+    }
+
+    .toast--error {
+      border-left-color: #f87171;
+    }
+
+    .toast--info {
+      border-left-color: #fbbf24;
     }
 
     .toast-dot {
@@ -1555,11 +1564,310 @@
       flex-shrink: 0;
     }
 
+    .toast--error .toast-dot {
+      background-color: #f87171;
+    }
+
+    .toast--info .toast-dot {
+      background-color: #fbbf24;
+    }
+
+    /* =========================================================================
+       8B. DEMO MODE BAR, USER GUIDANCE, OVERDUE CUES & CSV EXPORT
+       ========================================================================= */
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+
+    .demo-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .demo-data-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--amber-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .demo-data-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--amber-dot);
+    }
+
+    .demo-banner-note {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .demo-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-demo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--text-navy);
+      background-color: var(--text-navy);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-demo:hover {
+      background-color: #1e3a5f;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-subtle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-outline-subtle:hover {
+      background-color: var(--bg-hover);
+      border-color: #94a3b8;
+    }
+
+    .btn-outline-subtle.active-toggle {
+      background-color: var(--accent-green-soft);
+      border-color: var(--accent-green-border);
+      color: var(--accent-green);
+    }
+
+    /* Compact Live Next-Step Guidance Bar */
+    .next-step-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 15px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      background-color: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+      color: var(--text-navy);
+      font-size: 13px;
+    }
+
+    .next-step-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .step-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .modal-next-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background-color: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+      color: var(--text-navy);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    /* Collapsible "How to use SiteReady AI" Guide Card */
+    .guide-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .guide-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .guide-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-navy);
+    }
+
+    .guide-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .guide-step {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .guide-step-num {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-green);
+    }
+
+    .guide-step-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-navy);
+    }
+
+    .guide-step-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .guide-safety-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Demo Record Pill & Overdue Visual Indicators */
+    .demo-record-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background-color: var(--amber-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .hazard-table tbody tr.row-overdue {
+      background-color: #fff8f8;
+    }
+
+    .hazard-table tbody tr.row-overdue:hover {
+      background-color: #fef2f2;
+    }
+
+    .hazard-table tbody tr.row-overdue td:first-child {
+      box-shadow: inset 3px 0 0 var(--red-dot);
+    }
+
+    .inline-date--overdue {
+      border-color: #fca5a5;
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      font-weight: 600;
+    }
+
+    .overdue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--red-bg);
+      border: 1px solid #fecaca;
+      color: var(--red-text);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .empty-state-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
     /* =========================================================================
        9. RESPONSIVE BREAKPOINTS (Tablet & Mobile)
        ========================================================================= */
     @media (max-width: 1080px) {
       .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .guide-steps-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
@@ -1591,7 +1899,8 @@
     }
 
     @media (max-width: 560px) {
-      .summary-grid {
+      .summary-grid,
+      .guide-steps-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1602,6 +1911,14 @@
 
       .btn-primary {
         width: 100%;
+      }
+
+      .demo-banner-actions {
+        width: 100%;
+      }
+
+      .demo-banner-actions button {
+        flex: 1 1 auto;
       }
 
       .table-card-header {
@@ -1619,6 +1936,10 @@
 
       .btn-analyze,
       .btn-create-action {
+        width: 100%;
+      }
+
+      .actions-controls {
         width: 100%;
       }
 
@@ -1782,10 +2103,107 @@
           </button>
         </div>
 
+        <!-- Demo Mode & Prototype Labeling Bar -->
+        <section class="demo-banner" aria-label="Demo controls and data notice">
+          <div class="demo-banner-left">
+            <span class="demo-data-pill">
+              <span class="demo-data-pill-dot" aria-hidden="true"></span>
+              Demo Data — Not Live Site Data
+            </span>
+            <span class="demo-banner-note">
+              Dashboard figures and sample records are simulated for prototype demonstration.
+            </span>
+          </div>
+          <div class="demo-banner-actions">
+            <button type="button" id="loadDemoBtn" class="btn-demo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
+              </svg>
+              Load Demo Scenario
+            </button>
+            <button type="button" id="resetDemoBtn" class="btn-outline-subtle">
+              Reset Demo
+            </button>
+            <button
+              type="button"
+              id="toggleGuideBtn"
+              class="btn-outline-subtle"
+              aria-expanded="false"
+              aria-controls="howToUseCard"
+            >
+              How to Use
+            </button>
+          </div>
+        </section>
+
+        <!-- Compact Live Next Recommended Step Guidance Bar -->
+        <div id="nextStepBar" class="next-step-bar" aria-live="polite">
+          <div class="next-step-bar-left">
+            <span id="nextStepChip" class="step-chip">Step 1 of 6</span>
+            <span id="nextStepText">
+              <strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.
+            </span>
+          </div>
+        </div>
+
+        <!-- Collapsible "How to use SiteReady AI" Guide (compact & unobtrusive) -->
+        <section id="howToUseCard" class="guide-card hidden" aria-label="How to use SiteReady AI">
+          <div class="guide-card-header">
+            <h2 class="guide-card-title">How to use SiteReady AI</h2>
+            <button
+              type="button"
+              id="closeGuideBtn"
+              class="modal-close-btn"
+              aria-label="Hide guide"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="guide-steps-grid">
+            <div class="guide-step">
+              <span class="guide-step-num">Step 1 — Report</span>
+              <span class="guide-step-title">Log a Site Hazard</span>
+              <span class="guide-step-desc">Click <strong>Load Demo Scenario</strong> or <strong>+ Report Hazard</strong> and enter a description.</span>
+            </div>
+            <div class="guide-step">
+              <span class="guide-step-num">Step 2 — Analyze</span>
+              <span class="guide-step-title">Run AI Hazard Assistant</span>
+              <span class="guide-step-desc">Click <strong>Analyze Hazard</strong> to generate a simulated category, priority, and action.</span>
+            </div>
+            <div class="guide-step">
+              <span class="guide-step-num">Step 3 — HSE Approve</span>
+              <span class="guide-step-title">Human Review Gate</span>
+              <span class="guide-step-desc"><strong>Approve</strong>, <strong>Edit Action</strong>, or <strong>Reject</strong> the AI suggestion (simulated HSE review).</span>
+            </div>
+            <div class="guide-step">
+              <span class="guide-step-num">Step 4 — Create</span>
+              <span class="guide-step-title">Create Corrective Action</span>
+              <span class="guide-step-desc">Only after approval, click <strong>Create Corrective Action</strong> to add it as Open.</span>
+            </div>
+            <div class="guide-step">
+              <span class="guide-step-num">Step 5 — Track</span>
+              <span class="guide-step-title">Assign &amp; Monitor Progress</span>
+              <span class="guide-step-desc">Update responsible role, due date, and status; watch for red overdue flags.</span>
+            </div>
+            <div class="guide-step">
+              <span class="guide-step-num">Step 6 — Verify</span>
+              <span class="guide-step-title">Manual HSE Closure</span>
+              <span class="guide-step-desc">Select <strong>Verified Closed</strong> and complete the manual HSE officer verification prompt.</span>
+            </div>
+          </div>
+
+          <p class="guide-safety-note">
+            <strong>Safety reminder:</strong> This prototype uses simulated AI and Demo Data — Not Live Site Data. Real hazards always require qualified on-site HSE officer verification.
+          </p>
+        </section>
+
         <!-- ===================================================================
-             SUMMARY METRIC CARDS (Sample Data)
+             SUMMARY METRIC CARDS (Demo Data — Not Live Site Data)
              =================================================================== -->
-        <section class="summary-grid" aria-label="Safety summary metrics">
+        <section class="summary-grid" aria-label="Safety summary metrics (Demo Data)">
           <!-- Open Hazards -->
           <article class="stat-card">
             <div class="stat-card-top">
@@ -1801,7 +2219,7 @@
               </span>
             </div>
             <div id="openHazardsCount" class="stat-value">12</div>
-            <div class="stat-meta">Awaiting corrective action</div>
+            <div class="stat-meta">Demo figure &bull; Awaiting corrective action</div>
           </article>
 
           <!-- In Progress -->
@@ -1816,7 +2234,7 @@
               </span>
             </div>
             <div class="stat-value">5</div>
-            <div class="stat-meta">Assigned to field supervisors</div>
+            <div class="stat-meta">Demo figure &bull; Assigned to field teams</div>
           </article>
 
           <!-- Overdue Actions -->
@@ -1831,7 +2249,7 @@
               </span>
             </div>
             <div class="stat-value">3</div>
-            <div class="stat-meta stat-meta--alert">Requires immediate follow-up</div>
+            <div class="stat-meta stat-meta--alert">Demo figure &bull; Requires follow-up</div>
           </article>
 
           <!-- Resolved This Week -->
@@ -1846,7 +2264,7 @@
               </span>
             </div>
             <div class="stat-value">18</div>
-            <div class="stat-meta stat-meta--positive">Verified &amp; closed by HSE</div>
+            <div class="stat-meta stat-meta--positive">Demo figure &bull; Sample closed count</div>
           </article>
         </section>
 
@@ -1858,10 +2276,11 @@
             <div>
               <h2 class="table-card-title">Recent Hazard Reports</h2>
               <p class="table-card-subtitle">
-                Latest reported site hazards and assigned corrective action owners
+                Sample site hazards and assigned owners (Demo Data — Not Live Site Data)
               </p>
             </div>
             <div class="table-meta-group">
+              <span class="demo-record-tag">Demo Data</span>
               <span id="reportCountBadge" class="count-pill">6 reports</span>
             </div>
           </div>
@@ -1895,7 +2314,7 @@
             <div>
               <h2 class="table-card-title">Corrective Actions</h2>
               <p class="table-card-subtitle">
-                Track corrective actions, edit responsible roles and due dates, and verify closure with HSE review
+                Track corrective actions, spot overdue dates, and require manual HSE closure verification
               </p>
             </div>
             <div class="actions-controls">
@@ -1905,6 +2324,14 @@
                 <button type="button" class="filter-btn" data-filter="In Progress">In Progress</button>
                 <button type="button" class="filter-btn" data-filter="Closed">Closed</button>
               </div>
+              <button type="button" id="exportCsvBtn" class="btn-outline-subtle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" />
+                  <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
+                  <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" />
+                </svg>
+                Export Corrective Actions CSV
+              </button>
               <span id="actionCountBadge" class="count-pill">3 actions</span>
             </div>
           </div>
@@ -1980,6 +2407,14 @@
       </div>
 
       <form id="hazardForm" class="modal-form">
+        <!-- Live Next-Step Guidance inside the Report Hazard Modal -->
+        <div id="modalNextStep" class="modal-next-step" aria-live="polite">
+          <span id="modalStepChip" class="step-chip">Step 1 of 6</span>
+          <span id="modalStepText">
+            Enter a hazard description, then click <strong>Analyze Hazard</strong>.
+          </span>
+        </div>
+
         <div class="form-group">
           <label for="hazardDescription" class="form-label">Hazard description</label>
           <input
@@ -2218,6 +2653,53 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       RESET DEMO CONFIRMATION MODAL
+       ========================================================================= -->
+  <div
+    id="resetDemoModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="resetDemoModalTitle"
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="resetDemoModalTitle" class="modal-title">Reset Demo Scenario?</h2>
+          <p class="modal-subtitle">
+            Restore only the sample demo scenario while keeping your own custom actions.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="closeResetDemoBtn"
+          class="modal-close-btn"
+          aria-label="Close reset demo dialog"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="verify-modal-body">
+        <div class="verify-summary-box">
+          <span class="verify-summary-label">What will change</span>
+          <span id="resetDemoSummaryText" class="verify-summary-text"></span>
+          <span id="resetDemoPreserveText" class="verify-summary-meta"></span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelResetDemoBtn" class="btn-secondary">Cancel</button>
+          <button type="button" id="confirmResetDemoBtn" class="btn-demo">
+            Confirm Reset Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast feedback banner -->
   <div id="toast" class="toast" role="status" aria-live="polite">
     <span class="toast-dot"></span>
@@ -2228,14 +2710,15 @@
        VANILLA JAVASCRIPT (Simple & Beginner-Friendly)
        ========================================================================= -->
   <script>
-    // 1. Sample prototype data for the Recent Hazard Reports table
-    const hazards = [
+    // 1. Sample prototype data for the Recent Hazard Reports table (Demo Data)
+    const defaultHazards = [
       {
         hazard: "Exposed electrical cable",
         location: "Tower B — Level 4 Substation",
         priority: "High",
         assignedTo: "Khalid Al-Harbi",
         status: "Open",
+        isDemo: true,
       },
       {
         hazard: "Blocked emergency exit",
@@ -2243,6 +2726,7 @@
         priority: "High",
         assignedTo: "Rami Haddad",
         status: "Overdue",
+        isDemo: true,
       },
       {
         hazard: "Missing safety barrier",
@@ -2250,6 +2734,7 @@
         priority: "High",
         assignedTo: "Deepak Nair",
         status: "In Progress",
+        isDemo: true,
       },
       {
         hazard: "PPE compliance issue",
@@ -2257,6 +2742,7 @@
         priority: "Medium",
         assignedTo: "Omar Al-Suwaidi",
         status: "Open",
+        isDemo: true,
       },
       {
         hazard: "Unsecured scaffolding plank",
@@ -2264,6 +2750,7 @@
         priority: "Medium",
         assignedTo: "Mateo Santos",
         status: "In Progress",
+        isDemo: true,
       },
       {
         hazard: "Improper chemical storage",
@@ -2271,16 +2758,30 @@
         priority: "Low",
         assignedTo: "Farah Al-Mazrouei",
         status: "Resolved",
+        isDemo: true,
       },
     ];
 
-    // Starting fictional count shown on the "Open Hazards" summary card
+    let hazards = defaultHazards.map((item) => ({ ...item }));
+
+    // Starting demo figure shown on the "Open Hazards" summary card
     let openHazardsCount = 12;
 
     // 2. Grab references to the HTML elements we need to control
     const tableBody = document.getElementById("hazardTableBody");
     const reportCountBadge = document.getElementById("reportCountBadge");
     const openHazardsDisplay = document.getElementById("openHazardsCount");
+
+    // Demo Mode, Guide & Next-Step Guidance elements
+    const loadDemoBtn = document.getElementById("loadDemoBtn");
+    const resetDemoBtn = document.getElementById("resetDemoBtn");
+    const toggleGuideBtn = document.getElementById("toggleGuideBtn");
+    const closeGuideBtn = document.getElementById("closeGuideBtn");
+    const howToUseCard = document.getElementById("howToUseCard");
+    const nextStepChip = document.getElementById("nextStepChip");
+    const nextStepText = document.getElementById("nextStepText");
+    const modalStepChip = document.getElementById("modalStepChip");
+    const modalStepText = document.getElementById("modalStepText");
 
     const modal = document.getElementById("hazardModal");
     const openModalBtn = document.getElementById("openModalBtn");
@@ -2316,6 +2817,7 @@
     const correctiveActionsBody = document.getElementById("correctiveActionsBody");
     const actionCountBadge = document.getElementById("actionCountBadge");
     const actionFilterButtons = document.querySelectorAll(".filter-btn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
 
     // HSE Closure Verification modal elements
     const hseVerifyModal = document.getElementById("hseVerifyModal");
@@ -2325,6 +2827,14 @@
     const verifyActionText = document.getElementById("verifyActionText");
     const verifyActionMeta = document.getElementById("verifyActionMeta");
     const verifyConfirmCheckbox = document.getElementById("verifyConfirmCheckbox");
+
+    // Reset Demo confirmation modal elements
+    const resetDemoModal = document.getElementById("resetDemoModal");
+    const closeResetDemoBtn = document.getElementById("closeResetDemoBtn");
+    const cancelResetDemoBtn = document.getElementById("cancelResetDemoBtn");
+    const confirmResetDemoBtn = document.getElementById("confirmResetDemoBtn");
+    const resetDemoSummaryText = document.getElementById("resetDemoSummaryText");
+    const resetDemoPreserveText = document.getElementById("resetDemoPreserveText");
 
     const sidebar = document.getElementById("sidebar");
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
@@ -2340,6 +2850,7 @@
     let lastAiAnalysis = null;
     let aiApprovalState = "pending"; // "pending" | "approved" | "rejected"
     let approvedActionText = "";
+    let isDemoScenarioActive = false;
 
     // Corrective Actions state (persisted in localStorage)
     const ACTIONS_STORAGE_KEY = "siteready_corrective_actions_v1";
@@ -2362,44 +2873,49 @@
       return `${year}-${month}-${day}`;
     }
 
-    const defaultCorrectiveActions = [
-      {
-        id: "ca-sample-1",
-        hazardDescription: "Exposed electrical cable",
-        category: "Electrical Hazard",
-        priority: "High",
-        suggestedAction: "Restrict access and request inspection by a qualified electrician.",
-        responsibleRole: "Site Supervisor",
-        siteLocation: "Tower B — Level 4 Substation",
-        status: "Open",
-        dueDate: getDefaultDueDate(1),
-        verifiedByHse: false,
-      },
-      {
-        id: "ca-sample-2",
-        hazardDescription: "Missing safety barrier",
-        category: "Working at Height / Fall Hazard",
-        priority: "Critical",
-        suggestedAction: "Install temporary edge protection and inspect with a competent scaffolder.",
-        responsibleRole: "Site Supervisor",
-        siteLocation: "Podium Deck — North Edge",
-        status: "In Progress",
-        dueDate: getDefaultDueDate(1),
-        verifiedByHse: false,
-      },
-      {
-        id: "ca-sample-3",
-        hazardDescription: "PPE compliance issue",
-        category: "PPE Compliance Issue",
-        priority: "Medium",
-        suggestedAction: "Issue compliant PPE to crew and conduct a short toolbox safety briefing.",
-        responsibleRole: "HSE Officer",
-        siteLocation: "Excavation Zone C — Gate 2",
-        status: "Awaiting HSE Review",
-        dueDate: getDefaultDueDate(2),
-        verifiedByHse: false,
-      },
-    ];
+    function createDefaultCorrectiveActions() {
+      return [
+        {
+          id: "ca-sample-1",
+          hazardDescription: "Exposed electrical cable",
+          category: "Electrical Hazard",
+          priority: "High",
+          suggestedAction: "Restrict access and request inspection by a qualified electrician.",
+          responsibleRole: "Site Supervisor",
+          siteLocation: "Tower B — Level 4 Substation",
+          status: "Open",
+          dueDate: getDefaultDueDate(-1), // Sample overdue action for visual clarity
+          verifiedByHse: false,
+          isDemo: true,
+        },
+        {
+          id: "ca-sample-2",
+          hazardDescription: "Missing safety barrier",
+          category: "Working at Height / Fall Hazard",
+          priority: "Critical",
+          suggestedAction: "Install temporary edge protection and inspect with a competent scaffolder.",
+          responsibleRole: "Site Supervisor",
+          siteLocation: "Podium Deck — North Edge",
+          status: "In Progress",
+          dueDate: getDefaultDueDate(1),
+          verifiedByHse: false,
+          isDemo: true,
+        },
+        {
+          id: "ca-sample-3",
+          hazardDescription: "PPE compliance issue",
+          category: "PPE Compliance Issue",
+          priority: "Medium",
+          suggestedAction: "Issue compliant PPE to crew and conduct a short toolbox safety briefing.",
+          responsibleRole: "HSE Officer",
+          siteLocation: "Excavation Zone C — Gate 2",
+          status: "Awaiting HSE Review",
+          dueDate: getDefaultDueDate(2),
+          verifiedByHse: false,
+          isDemo: true,
+        },
+      ];
+    }
 
     function loadCorrectiveActions() {
       try {
@@ -2407,13 +2923,19 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) {
-            return parsed;
+            return parsed.map((item) => ({
+              ...item,
+              isDemo:
+                typeof item.isDemo === "boolean"
+                  ? item.isDemo
+                  : typeof item.id === "string" && item.id.startsWith("ca-sample-"),
+            }));
           }
         }
       } catch (error) {
         // Fallback cleanly to in-memory sample actions if storage is unavailable
       }
-      return defaultCorrectiveActions.map((item) => ({ ...item }));
+      return createDefaultCorrectiveActions();
     }
 
     function saveCorrectiveActions() {
@@ -2463,13 +2985,135 @@
       return "status-select--open";
     }
 
-    function showToast(message) {
+    function isActionOverdue(action) {
+      if (!action.dueDate || action.status === "Verified Closed") {
+        return false;
+      }
+      const today = getDefaultDueDate(0);
+      return action.dueDate < today;
+    }
+
+    function showToast(message, type = "success") {
       toastMessage.textContent = message;
+      toast.classList.remove("toast--error", "toast--info");
+      if (type === "error") {
+        toast.classList.add("toast--error");
+      } else if (type === "info") {
+        toast.classList.add("toast--info");
+      }
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove("show");
-      }, 3200);
+      }, 3400);
+    }
+
+    // Compact stage-by-stage guidance for presenters and first-time users
+    function updateWorkflowGuidance(stage) {
+      const stages = {
+        report: {
+          chip: "Step 1 of 6",
+          dashboardHtml:
+            "<strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.",
+          modalHtml:
+            "Enter a hazard description and location, then click <strong>Analyze Hazard</strong>.",
+        },
+        analyze: {
+          chip: "Step 2 of 6",
+          dashboardHtml:
+            "<strong>Next step:</strong> Click <em>Analyze Hazard</em> to run the simulated AI Hazard Assistant.",
+          modalHtml:
+            "Click <strong>Analyze Hazard</strong> to generate a simulated category, priority, and action.",
+        },
+        approve: {
+          chip: "Step 3 of 6",
+          dashboardHtml:
+            "<strong>Next step:</strong> Review the AI suggestion and click <em>Approve</em> (or <em>Edit Action</em> / <em>Reject</em>) in the simulated HSE review step.",
+          modalHtml:
+            "Review the AI output, optionally click <strong>Edit Action</strong>, then click <strong>Approve</strong> (or <strong>Reject</strong>).",
+        },
+        rejected: {
+          chip: "Step 3 of 6",
+          dashboardHtml:
+            "<strong>Suggestion rejected:</strong> No action was created. Re-analyze a revised hazard or close the form.",
+          modalHtml:
+            "Suggestion rejected — no corrective action created. Revise the description and click <strong>Re-analyze Hazard</strong>, or close.",
+        },
+        create: {
+          chip: "Step 4 of 6",
+          dashboardHtml:
+            "<strong>Next step:</strong> Click <em>Create Corrective Action</em> to log and assign the approved action.",
+          modalHtml:
+            "Approved! Click <strong>Create Corrective Action</strong> below to add it to the tracker.",
+        },
+        track: {
+          chip: "Step 5 of 6",
+          dashboardHtml:
+            "<strong>Next step:</strong> In <em>Corrective Actions</em>, update Responsible Role, Due Date, or Status (e.g., <em>In Progress</em> &rarr; <em>Awaiting HSE Review</em>).",
+          modalHtml:
+            "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
+        },
+        verify: {
+          chip: "Step 6 of 6",
+          dashboardHtml:
+            "<strong>Next step:</strong> Select <em>Verified Closed</em> on an action to demonstrate manual HSE officer closure verification.",
+          modalHtml:
+            "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
+        },
+        complete: {
+          chip: "Workflow Complete",
+          dashboardHtml:
+            "<strong>Demo complete:</strong> Full workflow demonstrated (Report &rarr; Analyze &rarr; HSE Approve &rarr; Create &rarr; Track &rarr; Verify Closure). Try <em>Export Corrective Actions CSV</em> or <em>Reset Demo</em>.",
+          modalHtml:
+            "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
+        },
+      };
+
+      const current = stages[stage] || stages.report;
+      nextStepChip.textContent = current.chip;
+      nextStepText.innerHTML = current.dashboardHtml;
+      modalStepChip.textContent = current.chip;
+      modalStepText.innerHTML = current.modalHtml;
+    }
+
+    // Safe CSV formatting (RFC 4180 quoting + formula neutralization, no sensitive fields)
+    function escapeCsvValue(value) {
+      let str = String(value == null ? "" : value);
+      if (/^[=+\-@]/.test(str)) {
+        str = "'" + str;
+      }
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function buildCorrectiveActionsCsv(actions) {
+      const headers = [
+        "Action Description",
+        "Site Location",
+        "Priority",
+        "Responsible Role",
+        "Due Date",
+        "Status",
+        "HSE Verification Status",
+      ];
+
+      const rows = actions.map((item) => [
+        item.suggestedAction || "",
+        item.siteLocation || "",
+        item.priority || "",
+        item.responsibleRole || "",
+        item.dueDate || "Not set",
+        item.status || "Open",
+        item.status === "Verified Closed" && item.verifiedByHse
+          ? "Manually Verified (Simulated HSE Demo)"
+          : "Pending HSE Verification",
+      ]);
+
+      return [headers, ...rows]
+        .map((cols) => cols.map(escapeCsvValue).join(","))
+        .join("\r\n");
     }
 
     // 4. Simulated AI Hazard Assistant (local rule-based prototype, no API)
@@ -2639,8 +3283,12 @@
         analyzeHazardBtn.classList.remove("hidden");
         aiBarHint.innerHTML =
           "<strong>AI Hazard Assistant:</strong> Ready to suggest category, priority, and action.";
+        if (!lastAiAnalysis) {
+          updateWorkflowGuidance("analyze");
+        }
       } else {
         resetAiAssistant();
+        updateWorkflowGuidance("report");
       }
     });
 
@@ -2649,6 +3297,7 @@
       const description = descriptionInput.value.trim();
       if (!description) {
         descriptionInput.focus();
+        showToast("Please enter a hazard description before analyzing.", "error");
         return;
       }
 
@@ -2685,6 +3334,8 @@
         aiResultCard.classList.remove("hidden");
         analyzeHazardBtn.disabled = false;
         analyzeBtnLabel.textContent = "Re-analyze Hazard";
+        updateWorkflowGuidance("approve");
+        showToast("Simulated AI analysis ready. HSE review required before creating action.", "info");
       }, 320);
     });
 
@@ -2698,6 +3349,7 @@
       hseEditTextarea.focus();
       if (aiApprovalState !== "pending") {
         setHseApprovalState("pending");
+        updateWorkflowGuidance("approve");
       }
     });
 
@@ -2707,6 +3359,7 @@
       aiAction.textContent = editedText || "(Empty — enter a corrective action before approving)";
       if (aiApprovalState !== "pending") {
         setHseApprovalState("pending");
+        updateWorkflowGuidance("approve");
       }
     });
 
@@ -2722,7 +3375,7 @@
       if (!candidateText) {
         hseEditBox.classList.remove("hidden");
         hseEditTextarea.focus();
-        showToast("Please enter a corrective action before approving.");
+        showToast("Please enter a corrective action before approving.", "error");
         return;
       }
 
@@ -2730,7 +3383,8 @@
       aiAction.textContent = candidateText;
       hseEditBox.classList.add("hidden");
       setHseApprovalState("approved");
-      showToast("AI suggestion approved (Simulated HSE Review). Ready to create action.");
+      updateWorkflowGuidance("create");
+      showToast("AI suggestion approved (Simulated HSE Review). Ready to create action.", "success");
     });
 
     rejectSuggestionBtn.addEventListener("click", () => {
@@ -2740,24 +3394,27 @@
 
       hseEditBox.classList.add("hidden");
       setHseApprovalState("rejected");
-      showToast("AI suggestion rejected. No corrective action was created.");
+      updateWorkflowGuidance("rejected");
+      showToast("AI suggestion rejected. No corrective action was created.", "error");
     });
 
     // 5. Create Corrective Action (only allowed after simulated HSE approval)
     createActionBtn.addEventListener("click", () => {
       if (!lastAiAnalysis || aiApprovalState !== "approved") {
-        showToast("HSE approval is required before creating a corrective action.");
+        showToast("HSE approval is required before creating a corrective action.", "error");
         return;
       }
 
       const description = descriptionInput.value.trim();
       if (!description) {
         descriptionInput.focus();
+        showToast("Please enter a hazard description.", "error");
         return;
       }
 
       const finalActionText = (approvedActionText || lastAiAnalysis.action).trim();
       if (!finalActionText) {
+        showToast("Corrective action text cannot be empty.", "error");
         return;
       }
 
@@ -2768,6 +3425,8 @@
           : selectedPriority === "Medium"
             ? 3
             : 7;
+
+      const createdFromDemo = isDemoScenarioActive;
 
       const newAction = {
         id: "ca-" + Date.now(),
@@ -2780,6 +3439,7 @@
         status: "Open",
         dueDate: getDefaultDueDate(defaultDays),
         verifiedByHse: false,
+        isDemo: createdFromDemo,
       };
 
       correctiveActions.unshift(newAction);
@@ -2789,11 +3449,12 @@
       setActiveActionFilter("All");
       renderCorrectiveActions(true);
       closeModal();
+      updateWorkflowGuidance("track");
       correctiveActionsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast("Approved corrective action created (Status: Open — requires HSE follow-up).");
+      showToast("Approved corrective action created (Status: Open — requires HSE follow-up).", "success");
     });
 
-    // 6. Corrective Actions rendering, filtering, and inline editing
+    // 6. Corrective Actions rendering, filtering, overdue indicators, and inline editing
     function matchesActionFilter(action, filter) {
       if (filter === "Open") return action.status === "Open";
       if (filter === "In Progress") {
@@ -2816,24 +3477,49 @@
       );
 
       if (visibleActions.length === 0) {
+        const isFiltered = activeActionFilter !== "All";
+        const emptyTitle = isFiltered
+          ? `No ${escapeHtml(activeActionFilter)} corrective actions right now.`
+          : "No corrective actions tracked yet.";
+        const emptyButtons = isFiltered
+          ? `<button type="button" class="btn-outline-subtle js-empty-show-all">Show All Actions</button>`
+          : `<button type="button" class="btn-demo js-empty-load-demo">Load Demo Scenario</button>
+             <button type="button" class="btn-outline-subtle js-empty-report">Report Hazard</button>`;
+
         correctiveActionsBody.innerHTML = `
           <tr>
             <td colspan="5" class="empty-state-cell">
-              No ${activeActionFilter === "All" ? "" : escapeHtml(activeActionFilter) + " "}corrective actions to display.
+              <div class="empty-state-wrap">
+                <span>${emptyTitle}</span>
+                <div class="empty-state-actions">${emptyButtons}</div>
+              </div>
             </td>
           </tr>
         `;
       } else {
         correctiveActionsBody.innerHTML = visibleActions
           .map((item, index) => {
-            const rowClass = highlightFirstRow && index === 0 ? "row-new" : "";
+            const overdue = isActionOverdue(item);
+            const rowClasses = [];
+            if (highlightFirstRow && index === 0) rowClasses.push("row-new");
+            if (overdue) rowClasses.push("row-overdue");
+
             const priorityClass = getPriorityBadgeClass(item.priority);
             const statusSelectClass = getActionStatusSelectClass(item.status);
+            const dateInputClass = overdue ? "inline-date inline-date--overdue js-due-date-input" : "inline-date js-due-date-input";
 
             const statusOptions = ACTION_STATUSES.map((statusOption) => {
               const selected = item.status === statusOption ? "selected" : "";
               return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(statusOption)}</option>`;
             }).join("");
+
+            const demoTag = item.isDemo
+              ? `<span class="demo-record-tag">Demo Data</span>`
+              : "";
+
+            const overdueTag = overdue
+              ? `<div class="overdue-pill">Overdue</div>`
+              : "";
 
             const verifiedBadge =
               item.status === "Verified Closed" && item.verifiedByHse
@@ -2841,10 +3527,11 @@
                 : "";
 
             return `
-              <tr class="${rowClass}" data-action-id="${escapeHtml(item.id)}">
+              <tr class="${rowClasses.join(" ")}" data-action-id="${escapeHtml(item.id)}">
                 <td class="action-cell">
                   <div class="action-primary-text">${escapeHtml(item.suggestedAction)}</div>
                   <div class="action-meta">
+                    ${demoTag}
                     <span class="action-category-pill">${escapeHtml(item.category)}</span>
                     <span>${escapeHtml(item.hazardDescription)}</span>
                     <span>&bull;</span>
@@ -2869,10 +3556,11 @@
                 <td>
                   <input
                     type="date"
-                    class="inline-date js-due-date-input"
+                    class="${dateInputClass}"
                     value="${escapeHtml(item.dueDate || "")}"
                     aria-label="Due date"
                   />
+                  ${overdueTag}
                 </td>
                 <td>
                   <select
@@ -2902,6 +3590,18 @@
       });
     });
 
+    // Empty-state quick action buttons inside the table
+    correctiveActionsBody.addEventListener("click", (event) => {
+      if (event.target.closest(".js-empty-show-all")) {
+        setActiveActionFilter("All");
+        renderCorrectiveActions();
+      } else if (event.target.closest(".js-empty-load-demo")) {
+        loadDemoScenario();
+      } else if (event.target.closest(".js-empty-report")) {
+        openModal();
+      }
+    });
+
     // Inline edits inside the Corrective Actions table
     correctiveActionsBody.addEventListener("change", (event) => {
       const target = event.target;
@@ -2918,15 +3618,19 @@
         action.responsibleRole = updatedRole;
         target.value = updatedRole;
         saveCorrectiveActions();
-        showToast(`Responsible role updated to "${updatedRole}".`);
+        showToast(`Responsible role updated to "${updatedRole}".`, "success");
         return;
       }
 
-      // 2) Due Date edited
+      // 2) Due Date edited (re-render to update overdue styling immediately)
       if (target.classList.contains("js-due-date-input")) {
         action.dueDate = target.value;
         saveCorrectiveActions();
-        showToast("Corrective action due date updated.");
+        renderCorrectiveActions();
+        const overdueNote = isActionOverdue(action)
+          ? "Due date updated (flagged as Overdue)."
+          : "Corrective action due date updated.";
+        showToast(overdueNote, isActionOverdue(action) ? "info" : "success");
         return;
       }
 
@@ -2945,7 +3649,8 @@
         action.verifiedByHse = false;
         saveCorrectiveActions();
         renderCorrectiveActions();
-        showToast(`Action status updated to "${nextStatus}".`);
+        updateWorkflowGuidance("verify");
+        showToast(`Action status updated to "${nextStatus}".`, "success");
       }
     });
 
@@ -2981,7 +3686,8 @@
         action.verifiedByHse = true;
         saveCorrectiveActions();
         renderCorrectiveActions();
-        showToast("Action marked Verified Closed after manual HSE confirmation.");
+        updateWorkflowGuidance("complete");
+        showToast("Action marked Verified Closed after manual HSE confirmation.", "success");
       }
 
       closeHseVerifyModal();
@@ -2994,6 +3700,114 @@
       if (event.target === hseVerifyModal) {
         closeHseVerifyModal();
       }
+    });
+
+    // 7B. Demo Mode, Reset Demo (preserving user actions), How to Use Guide, and CSV Export
+    function loadDemoScenario() {
+      openModal();
+      isDemoScenarioActive = true;
+      descriptionInput.value =
+        "Exposed 415V electrical cable near main diesel generator at Tower B.";
+      locationInput.value = "Tower B — Level 4 Generator Compound";
+      analyzeHazardBtn.classList.remove("hidden");
+      aiBarHint.innerHTML =
+        "<strong>AI Hazard Assistant:</strong> Demo electrical hazard loaded — click Analyze Hazard.";
+      updateWorkflowGuidance("analyze");
+      showToast("Demo electrical hazard loaded. Click Analyze Hazard to continue.", "info");
+    }
+
+    loadDemoBtn.addEventListener("click", loadDemoScenario);
+
+    function openResetDemoModal() {
+      const demoCount = correctiveActions.filter((item) => item.isDemo === true).length;
+      const userCount = correctiveActions.filter((item) => item.isDemo !== true).length;
+
+      resetDemoSummaryText.textContent = `Demo corrective actions to reset: ${demoCount} (restores 3 default sample demo items).`;
+      resetDemoPreserveText.textContent =
+        userCount === 0
+          ? "No separate user-created actions will be affected."
+          : `Your ${userCount} manually created corrective ${userCount === 1 ? "action" : "actions"} will be preserved untouched.`;
+
+      resetDemoModal.classList.add("open");
+    }
+
+    function closeResetDemoModal() {
+      resetDemoModal.classList.remove("open");
+    }
+
+    resetDemoBtn.addEventListener("click", openResetDemoModal);
+    closeResetDemoBtn.addEventListener("click", closeResetDemoModal);
+    cancelResetDemoBtn.addEventListener("click", closeResetDemoModal);
+
+    resetDemoModal.addEventListener("click", (event) => {
+      if (event.target === resetDemoModal) {
+        closeResetDemoModal();
+      }
+    });
+
+    confirmResetDemoBtn.addEventListener("click", () => {
+      // Preserve all non-demo (user-created) corrective actions
+      const preservedUserActions = correctiveActions.filter((item) => item.isDemo !== true);
+      const freshDemoActions = createDefaultCorrectiveActions();
+      correctiveActions = [...preservedUserActions, ...freshDemoActions];
+      saveCorrectiveActions();
+
+      // Preserve user-reported hazards while restoring default demo hazards
+      const preservedUserHazards = hazards.filter((item) => item.isDemo !== true);
+      hazards = [...preservedUserHazards, ...defaultHazards.map((item) => ({ ...item }))];
+      openHazardsCount = 12 + preservedUserHazards.length;
+      openHazardsDisplay.textContent = openHazardsCount;
+
+      isDemoScenarioActive = false;
+      setActiveActionFilter("All");
+      renderTable();
+      renderCorrectiveActions();
+      updateWorkflowGuidance("report");
+      closeResetDemoModal();
+
+      const msg =
+        preservedUserActions.length > 0
+          ? `Demo scenario reset. ${preservedUserActions.length} user-created ${preservedUserActions.length === 1 ? "action" : "actions"} preserved.`
+          : "Demo scenario reset to default sample data.";
+      showToast(msg, "success");
+    });
+
+    // Toggle "How to use SiteReady AI" guide
+    function setGuideVisibility(show) {
+      howToUseCard.classList.toggle("hidden", !show);
+      toggleGuideBtn.classList.toggle("active-toggle", show);
+      toggleGuideBtn.setAttribute("aria-expanded", String(show));
+    }
+
+    toggleGuideBtn.addEventListener("click", () => {
+      const isCurrentlyHidden = howToUseCard.classList.contains("hidden");
+      setGuideVisibility(isCurrentlyHidden);
+    });
+
+    closeGuideBtn.addEventListener("click", () => setGuideVisibility(false));
+
+    // Export Corrective Actions CSV
+    exportCsvBtn.addEventListener("click", () => {
+      if (correctiveActions.length === 0) {
+        showToast("No corrective actions available to export.", "error");
+        return;
+      }
+
+      const csvContent = buildCorrectiveActionsCsv(correctiveActions);
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "siteready-corrective-actions.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(
+        `Exported ${correctiveActions.length} corrective ${correctiveActions.length === 1 ? "action" : "actions"} to CSV.`,
+        "success"
+      );
     });
 
     // 8. Render all hazards into the Recent Hazard Reports table
@@ -3037,13 +3851,16 @@
 
     // 9. Open and close the "Report Hazard" modal
     function openModal() {
+      isDemoScenarioActive = false;
       modal.classList.add("open");
+      updateWorkflowGuidance("report");
       descriptionInput.focus();
     }
 
     function closeModal() {
       modal.classList.remove("open");
       hazardForm.reset();
+      isDemoScenarioActive = false;
       resetAiAssistant();
     }
 
@@ -3061,7 +3878,9 @@
     // Close active modal when pressing the Escape key
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        if (hseVerifyModal.classList.contains("open")) {
+        if (resetDemoModal.classList.contains("open")) {
+          closeResetDemoModal();
+        } else if (hseVerifyModal.classList.contains("open")) {
           closeHseVerifyModal();
         } else if (modal.classList.contains("open")) {
           closeModal();
@@ -3078,6 +3897,7 @@
       const priority = prioritySelect.value;
 
       if (!description || !location) {
+        showToast("Please enter both a hazard description and site location.", "error");
         return;
       }
 
@@ -3088,6 +3908,7 @@
         priority: priority,
         assignedTo: "Tariq Al-Mansoori",
         status: "Open",
+        isDemo: isDemoScenarioActive,
       });
 
       // Increment the Open Hazards counter on the summary card
@@ -3097,7 +3918,7 @@
       // Re-render table and highlight the new row
       renderTable(true);
       closeModal();
-      showToast("New hazard report added to Site Safety Overview.");
+      showToast("New hazard report added to Site Safety Overview.", "success");
     });
 
     // 11. Mobile sidebar menu toggle
@@ -3129,7 +3950,7 @@
           button.classList.add("active");
           correctiveActionsSection.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
-          showToast(`${sectionName} view will be built after you review this prototype.`);
+          showToast(`${sectionName} view will be built after you review this prototype.`, "info");
         }
       });
     });
@@ -3137,6 +3958,7 @@
     // Initial render when the page loads
     renderTable();
     renderCorrectiveActions();
+    updateWorkflowGuidance("report");
   </script>
 </body>
 </html>
