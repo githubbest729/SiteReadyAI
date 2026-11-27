@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteReady AI — Site Safety Overview</title>
+  <meta
+    name="description"
+    content="SiteReady AI construction safety dashboard prototype for organizing reported hazards and tracking corrective actions in the UAE."
+  />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS (Colors, Typography, Shadows, Spacing)
+       Edit these variables to quickly customize the theme.
+       ========================================================================= */
+    :root {
+      /* Backgrounds */
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+
+      /* Text (Dark Navy Hierarchy) */
+      --text-navy: #0f1e36;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* Subtle Green Safety Accents */
+      --accent-green: #15803d;
+      --accent-green-hover: #166534;
+      --accent-green-soft: #ecfdf5;
+      --accent-green-border: #bbf7d0;
+      --accent-green-dot: #16a34a;
+
+      /* Borders & Shadows */
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-card: 0 1px 2px rgba(15, 30, 54, 0.04), 0 4px 12px rgba(15, 30, 54, 0.03);
+      --shadow-modal: 0 20px 50px rgba(15, 30, 54, 0.18), 0 4px 16px rgba(15, 30, 54, 0.08);
+      --shadow-button: 0 1px 2px rgba(21, 128, 61, 0.2), 0 2px 6px rgba(21, 128, 61, 0.15);
+
+      /* Semantic Status & Priority Colors */
+      --red-bg: #fef2f2;
+      --red-text: #b91c1c;
+      --red-dot: #dc2626;
+
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --amber-dot: #d97706;
+
+      --blue-bg: #eff6ff;
+      --blue-text: #1d4ed8;
+      --blue-dot: #2563eb;
+
+      --green-bg: #ecfdf5;
+      --green-text: #15803d;
+      --green-dot: #16a34a;
+
+      --slate-bg: #f1f5f9;
+      --slate-text: #334155;
+
+      /* Layout Sizing */
+      --sidebar-width: 260px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    /* =========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-navy);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* =========================================================================
+       3. APP SHELL & SIDEBAR NAVIGATION
+       ========================================================================= */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    /* Brand Logo Header */
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--text-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 30, 54, 0.16);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-navy);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-name span {
+      color: var(--accent-green);
+    }
+
+    .brand-tagline {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    /* Active Construction Site Pill */
+    .site-badge {
+      margin: 16px 16px 8px;
+      padding: 10px 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+
+    .site-badge-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-green-dot);
+      display: inline-block;
+    }
+
+    .site-badge-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-navy);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Navigation Menu */
+    .sidebar-nav {
+      padding: 12px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 8px 12px 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke-width: 1.9;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-navy);
+    }
+
+    .nav-link.active {
+      background-color: var(--accent-green-soft);
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      color: var(--accent-green);
+    }
+
+    /* Sidebar Footer (Safety Officer Profile) */
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .officer-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--text-navy);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .officer-info {
+      min-width: 0;
+    }
+
+    .officer-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .officer-role {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Sidebar Backdrop */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 30, 54, 0.42);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* =========================================================================
+       4. MAIN CONTENT AREA & HEADER
+       ========================================================================= */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Mobile Top Bar (hidden on desktop) */
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+      cursor: pointer;
+    }
+
+    .mobile-brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-navy);
+      letter-spacing: -0.02em;
+    }
+
+    .mobile-brand-title span {
+      color: var(--accent-green);
+    }
+
+    .main-content {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 32px 48px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-navy);
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* Prominent "+ Report Hazard" Button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-button);
+      transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-green-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.24);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+    }
+
+    /* =========================================================================
+       5. SUMMARY METRIC CARDS
+       ========================================================================= */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(15, 30, 54, 0.06);
+    }
+
+    .stat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .stat-icon--amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .stat-icon--blue {
+      background-color: var(--blue-bg);
+      color: var(--blue-text);
+    }
+
+    .stat-icon--red {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .stat-icon--green {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-navy);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .stat-meta--positive {
+      color: var(--accent-green);
+      font-weight: 500;
+    }
+
+    .stat-meta--alert {
+      color: var(--red-text);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       6. RECENT HAZARD REPORTS TABLE CARD
+       ========================================================================= */
+    .table-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .table-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .table-card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-navy);
+      letter-spacing: -0.015em;
+    }
+
+    .table-card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .table-meta-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .hazard-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 720px;
+    }
+
+    .hazard-table thead th {
+      padding: 13px 24px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .hazard-table tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.14s ease;
+    }
+
+    .hazard-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .hazard-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .hazard-table tbody td {
+      padding: 16px 24px;
+      font-size: 14px;
+      color: var(--text-navy);
+      vertical-align: middle;
+    }
+
+    .hazard-title-cell {
+      font-weight: 600;
+      color: var(--text-navy);
+    }
+
+    .location-cell {
+      color: var(--text-secondary);
+    }
+
+    /* Assignee with Small Initials Badge */
+    .assignee-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .assignee-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--slate-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-navy);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Badges for Priority & Status */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .badge--high {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .badge--high .badge-dot {
+      background-color: var(--red-dot);
+    }
+
+    .badge--medium {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .badge--medium .badge-dot {
+      background-color: var(--amber-dot);
+    }
+
+    .badge--low {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .badge--low .badge-dot {
+      background-color: var(--green-dot);
+    }
+
+    .badge--open {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .badge--in-progress {
+      background-color: var(--blue-bg);
+      color: var(--blue-text);
+    }
+
+    .badge--overdue {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .badge--resolved {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    /* Subtle highlight animation for newly added table rows */
+    @keyframes rowHighlight {
+      0% {
+        background-color: var(--accent-green-soft);
+      }
+      100% {
+        background-color: transparent;
+      }
+    }
+
+    .row-new {
+      animation: rowHighlight 1.8s ease-out;
+    }
+
+    /* =========================================================================
+       7. REPORT HAZARD MODAL DIALOG
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 30, 54, 0.48);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-navy);
+      letter-spacing: -0.015em;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .modal-close-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-navy);
+    }
+
+    .modal-form {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-navy);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* =========================================================================
+       8. TOAST NOTIFICATION (Feedback on Submit / Navigation Click)
+       ========================================================================= */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background-color: var(--text-navy);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 30, 54, 0.22);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #4ade80;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       9. RESPONSIVE BREAKPOINTS (Tablet & Mobile)
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-wrapper {
+        margin-left: 0;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .main-content {
+        padding: 24px 18px 40px;
+      }
+
+      .page-title {
+        font-size: 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+
+      .table-card-header {
+        padding: 18px 18px;
+      }
+
+      .hazard-table thead th,
+      .hazard-table tbody td {
+        padding: 13px 16px;
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Mobile backdrop behind slide-over sidebar -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- =======================================================================
+         SIDEBAR NAVIGATION
+         ======================================================================= -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Simple Shield + Check Safety Emblem -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 3L4.5 6.2V11.8C4.5 16.6 7.7 20.9 12 22C16.3 20.9 19.5 16.6 19.5 11.8V6.2L12 3Z"
+              stroke="#4ade80"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M8.8 12.3L11 14.5L15.4 9.8"
+              stroke="#ffffff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">SiteReady <span>AI</span></div>
+          <div class="brand-tagline">UAE Safety Management</div>
+        </div>
+      </div>
+
+      <!-- Current Site Context -->
+      <div class="site-badge">
+        <div class="site-badge-label">
+          <span class="status-dot-live"></span>
+          Active Site
+        </div>
+        <div class="site-badge-name">Al Maryah Tower — Abu Dhabi</div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+
+        <button type="button" class="nav-link active" data-section="Overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          Overview
+        </button>
+
+        <button type="button" class="nav-link" data-section="Hazard Reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 9v4m0 4h.01" stroke-linecap="round" />
+            <path
+              d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Hazard Reports
+        </button>
+
+        <button type="button" class="nav-link" data-section="Corrective Actions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
+            <path
+              d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Corrective Actions
+        </button>
+
+        <button type="button" class="nav-link" data-section="Safety Analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" />
+          </svg>
+          Safety Analytics
+        </button>
+
+        <button type="button" class="nav-link" data-section="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Settings
+        </button>
+      </nav>
+
+      <!-- Safety Officer Profile -->
+      <div class="sidebar-footer">
+        <div class="officer-avatar">TM</div>
+        <div class="officer-info">
+          <div class="officer-name">Tariq Al-Mansoori</div>
+          <div class="officer-role">Lead HSE Officer</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         MAIN DASHBOARD AREA
+         ======================================================================= -->
+    <div class="main-wrapper">
+      <!-- Mobile Header Bar -->
+      <header class="mobile-topbar">
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="mobile-menu-btn"
+          aria-label="Open navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="mobile-brand-title">SiteReady <span>AI</span></div>
+        <div style="width: 38px;"></div>
+      </header>
+
+      <main class="main-content">
+        <!-- Dashboard Header + Report Hazard Button -->
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Site Safety Overview</h1>
+            <p class="page-subtitle">
+              Monitor hazards and corrective actions across your construction site.
+            </p>
+          </div>
+
+          <button type="button" id="openModalBtn" class="btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+            Report Hazard
+          </button>
+        </div>
+
+        <!-- ===================================================================
+             SUMMARY METRIC CARDS (Sample Data)
+             =================================================================== -->
+        <section class="summary-grid" aria-label="Safety summary metrics">
+          <!-- Open Hazards -->
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Open Hazards</span>
+              <span class="stat-icon stat-icon--amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 9v4m0 4h.01" stroke-linecap="round" />
+                  <path
+                    d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+            <div id="openHazardsCount" class="stat-value">12</div>
+            <div class="stat-meta">Awaiting corrective action</div>
+          </article>
+
+          <!-- In Progress -->
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">In Progress</span>
+              <span class="stat-icon stat-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <div class="stat-value">5</div>
+            <div class="stat-meta">Assigned to field supervisors</div>
+          </article>
+
+          <!-- Overdue Actions -->
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Overdue Actions</span>
+              <span class="stat-icon stat-icon--red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v5m0 3.5h.01" stroke-linecap="round" />
+                </svg>
+              </span>
+            </div>
+            <div class="stat-value">3</div>
+            <div class="stat-meta stat-meta--alert">Requires immediate follow-up</div>
+          </article>
+
+          <!-- Resolved This Week -->
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Resolved This Week</span>
+              <span class="stat-icon stat-icon--green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <div class="stat-value">18</div>
+            <div class="stat-meta stat-meta--positive">Verified &amp; closed by HSE</div>
+          </article>
+        </section>
+
+        <!-- ===================================================================
+             RECENT HAZARD REPORTS TABLE
+             =================================================================== -->
+        <section class="table-card" aria-label="Recent hazard reports">
+          <div class="table-card-header">
+            <div>
+              <h2 class="table-card-title">Recent Hazard Reports</h2>
+              <p class="table-card-subtitle">
+                Latest reported site hazards and assigned corrective action owners
+              </p>
+            </div>
+            <div class="table-meta-group">
+              <span id="reportCountBadge" class="count-pill">6 reports</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="hazard-table">
+              <thead>
+                <tr>
+                  <th>Hazard</th>
+                  <th>Site Location</th>
+                  <th>Priority</th>
+                  <th>Assigned To</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <!-- Table rows are rendered by JavaScript below -->
+              <tbody id="hazardTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       REPORT HAZARD MODAL FORM
+       ========================================================================= -->
+  <div
+    id="hazardModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" class="modal-title">Report New Hazard</h2>
+          <p class="modal-subtitle">
+            Log a construction site hazard to track its corrective action.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="closeModalBtn"
+          class="modal-close-btn"
+          aria-label="Close modal"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="hazardForm" class="modal-form">
+        <div class="form-group">
+          <label for="hazardDescription" class="form-label">Hazard description</label>
+          <input
+            type="text"
+            id="hazardDescription"
+            class="form-input"
+            placeholder="e.g., Exposed electrical cable near generator"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="siteLocation" class="form-label">Site location</label>
+          <input
+            type="text"
+            id="siteLocation"
+            class="form-input"
+            placeholder="e.g., Tower B — Level 4 Substation"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="hazardPriority" class="form-label">Priority</label>
+          <select id="hazardPriority" class="form-select" required>
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast feedback banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- =========================================================================
+       VANILLA JAVASCRIPT (Simple & Beginner-Friendly)
+       ========================================================================= -->
+  <script>
+    // 1. Sample prototype data for the Recent Hazard Reports table
+    const hazards = [
+      {
+        hazard: "Exposed electrical cable",
+        location: "Tower B — Level 4 Substation",
+        priority: "High",
+        assignedTo: "Khalid Al-Harbi",
+        status: "Open",
+      },
+      {
+        hazard: "Blocked emergency exit",
+        location: "East Wing — Ground Corridor",
+        priority: "High",
+        assignedTo: "Rami Haddad",
+        status: "Overdue",
+      },
+      {
+        hazard: "Missing safety barrier",
+        location: "Podium Deck — North Edge",
+        priority: "High",
+        assignedTo: "Deepak Nair",
+        status: "In Progress",
+      },
+      {
+        hazard: "PPE compliance issue",
+        location: "Excavation Zone C — Gate 2",
+        priority: "Medium",
+        assignedTo: "Omar Al-Suwaidi",
+        status: "Open",
+      },
+      {
+        hazard: "Unsecured scaffolding plank",
+        location: "Tower A — Level 11 Facade",
+        priority: "Medium",
+        assignedTo: "Mateo Santos",
+        status: "In Progress",
+      },
+      {
+        hazard: "Improper chemical storage",
+        location: "Basement 1 — MEP Store",
+        priority: "Low",
+        assignedTo: "Farah Al-Mazrouei",
+        status: "Resolved",
+      },
+    ];
+
+    // Starting fictional count shown on the "Open Hazards" summary card
+    let openHazardsCount = 12;
+
+    // 2. Grab references to the HTML elements we need to control
+    const tableBody = document.getElementById("hazardTableBody");
+    const reportCountBadge = document.getElementById("reportCountBadge");
+    const openHazardsDisplay = document.getElementById("openHazardsCount");
+
+    const modal = document.getElementById("hazardModal");
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const hazardForm = document.getElementById("hazardForm");
+    const descriptionInput = document.getElementById("hazardDescription");
+    const locationInput = document.getElementById("siteLocation");
+    const prioritySelect = document.getElementById("hazardPriority");
+
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    const toast = document.getElementById("toast");
+    const toastMessage = document.getElementById("toastMessage");
+    let toastTimer = null;
+
+    // 3. Helper functions
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function getInitials(name) {
+      return name
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+    }
+
+    function getPriorityBadgeClass(priority) {
+      if (priority === "High") return "badge--high";
+      if (priority === "Medium") return "badge--medium";
+      return "badge--low";
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "Overdue") return "badge--overdue";
+      if (status === "In Progress") return "badge--in-progress";
+      if (status === "Resolved") return "badge--resolved";
+      return "badge--open";
+    }
+
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    // 4. Render all hazards into the HTML table
+    function renderTable(highlightFirstRow = false) {
+      tableBody.innerHTML = hazards
+        .map((item, index) => {
+          const rowClass = highlightFirstRow && index === 0 ? "row-new" : "";
+          const priorityClass = getPriorityBadgeClass(item.priority);
+          const statusClass = getStatusBadgeClass(item.status);
+          const initials = getInitials(item.assignedTo);
+
+          return `
+            <tr class="${rowClass}">
+              <td class="hazard-title-cell">${escapeHtml(item.hazard)}</td>
+              <td class="location-cell">${escapeHtml(item.location)}</td>
+              <td>
+                <span class="badge ${priorityClass}">
+                  <span class="badge-dot"></span>
+                  ${escapeHtml(item.priority)}
+                </span>
+              </td>
+              <td>
+                <span class="assignee-cell">
+                  <span class="assignee-avatar">${escapeHtml(initials)}</span>
+                  ${escapeHtml(item.assignedTo)}
+                </span>
+              </td>
+              <td>
+                <span class="badge ${statusClass}">
+                  ${escapeHtml(item.status)}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      reportCountBadge.textContent =
+        hazards.length === 1 ? "1 report" : `${hazards.length} reports`;
+    }
+
+    // 5. Open and close the "Report Hazard" modal
+    function openModal() {
+      modal.classList.add("open");
+      descriptionInput.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      hazardForm.reset();
+    }
+
+    openModalBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelModalBtn.addEventListener("click", closeModal);
+
+    // Close modal if user clicks outside the dialog box
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Close modal when pressing the Escape key
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    // 6. Handle form submission: add the new hazard to the top of the table
+    hazardForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const description = descriptionInput.value.trim();
+      const location = locationInput.value.trim();
+      const priority = prioritySelect.value;
+
+      if (!description || !location) {
+        return;
+      }
+
+      // Add the new report to the beginning of the hazards array
+      hazards.unshift({
+        hazard: description,
+        location: location,
+        priority: priority,
+        assignedTo: "Tariq Al-Mansoori",
+        status: "Open",
+      });
+
+      // Increment the Open Hazards counter on the summary card
+      openHazardsCount += 1;
+      openHazardsDisplay.textContent = openHazardsCount;
+
+      // Re-render table and highlight the new row
+      renderTable(true);
+      closeModal();
+      showToast("New hazard report added to Site Safety Overview.");
+    });
+
+    // 7. Mobile sidebar menu toggle
+    function toggleMobileSidebar(forceClose = false) {
+      if (forceClose) {
+        sidebar.classList.remove("open");
+        sidebarBackdrop.classList.remove("open");
+      } else {
+        sidebar.classList.toggle("open");
+        sidebarBackdrop.classList.toggle("open");
+      }
+    }
+
+    mobileMenuBtn.addEventListener("click", () => toggleMobileSidebar());
+    sidebarBackdrop.addEventListener("click", () => toggleMobileSidebar(true));
+
+    // 8. Sidebar navigation button feedback (Prototype placeholder)
+    navLinks.forEach((button) => {
+      button.addEventListener("click", () => {
+        const sectionName = button.getAttribute("data-section");
+        toggleMobileSidebar(true);
+
+        if (sectionName === "Overview") {
+          navLinks.forEach((link) => link.classList.remove("active"));
+          button.classList.add("active");
+        } else {
+          showToast(`${sectionName} view will be built after you review this prototype.`);
+        }
+      });
+    });
+
+    // Initial render when the page loads
+    renderTable();
+  </script>
+</body>
+</html>
