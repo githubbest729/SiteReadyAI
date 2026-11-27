@@ -1059,6 +1059,38 @@
       margin-top: 1px;
     }
 
+    .ai-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+
+    .btn-create-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      background-color: var(--text-navy);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-create-action:hover {
+      background-color: #1e3a5f;
+      transform: translateY(-1px);
+    }
+
+    .btn-create-action:active {
+      transform: translateY(0);
+    }
+
     .modal-actions {
       display: flex;
       align-items: center;
@@ -1067,6 +1099,248 @@
       margin-top: 4px;
       padding-top: 16px;
       border-top: 1px solid var(--border-color);
+    }
+
+    /* =========================================================================
+       7B. CORRECTIVE ACTIONS SECTION & INLINE TRACKING CONTROLS
+       ========================================================================= */
+    .actions-section {
+      margin-top: 24px;
+    }
+
+    .actions-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-navy);
+    }
+
+    .filter-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--accent-green);
+      box-shadow: 0 1px 2px rgba(15, 30, 54, 0.08);
+    }
+
+    .actions-table {
+      min-width: 840px;
+    }
+
+    .action-cell {
+      max-width: 340px;
+    }
+
+    .action-primary-text {
+      font-weight: 600;
+      color: var(--text-navy);
+      line-height: 1.4;
+    }
+
+    .action-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .action-category-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background-color: var(--slate-bg);
+      color: var(--slate-text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .inline-input,
+    .inline-date,
+    .inline-status-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+      font-size: 13px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .inline-input {
+      width: 155px;
+    }
+
+    .inline-date {
+      width: 142px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-status-select {
+      min-width: 168px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inline-input:hover,
+    .inline-date:hover,
+    .inline-status-select:hover {
+      border-color: var(--border-strong);
+    }
+
+    .inline-input:focus,
+    .inline-date:focus,
+    .inline-status-select:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+
+    .status-select--open {
+      background-color: var(--amber-bg);
+      border-color: #fde68a;
+      color: var(--amber-text);
+    }
+
+    .status-select--in-progress {
+      background-color: var(--blue-bg);
+      border-color: #bfdbfe;
+      color: var(--blue-text);
+    }
+
+    .status-select--awaiting {
+      background-color: var(--slate-bg);
+      border-color: var(--border-strong);
+      color: var(--text-navy);
+    }
+
+    .status-select--closed {
+      background-color: var(--green-bg);
+      border-color: var(--accent-green-border);
+      color: var(--green-text);
+    }
+
+    .verified-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--accent-green);
+    }
+
+    .empty-state-cell {
+      text-align: center;
+      padding: 32px 24px !important;
+      color: var(--text-muted) !important;
+      font-size: 13.5px;
+    }
+
+    .table-card-footer {
+      padding: 12px 24px;
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* HSE Closure Verification Confirmation Modal */
+    .verify-modal-body {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .verify-summary-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .verify-summary-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .verify-summary-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-navy);
+    }
+
+    .verify-summary-meta {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .verify-checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-navy);
+      line-height: 1.4;
+    }
+
+    .verify-checkbox-row input {
+      margin-top: 3px;
+      accent-color: var(--accent-green);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
     }
 
     /* =========================================================================
@@ -1169,8 +1443,14 @@
         grid-template-columns: 1fr;
       }
 
-      .btn-analyze {
+      .btn-analyze,
+      .btn-create-action {
         width: 100%;
+      }
+
+      .filter-group {
+        width: 100%;
+        overflow-x: auto;
       }
 
       .toast {
@@ -1428,6 +1708,69 @@
             </table>
           </div>
         </section>
+
+        <!-- ===================================================================
+             CORRECTIVE ACTIONS TRACKING SECTION
+             =================================================================== -->
+        <section
+          id="correctiveActionsSection"
+          class="table-card actions-section"
+          aria-label="Corrective actions"
+        >
+          <div class="table-card-header">
+            <div>
+              <h2 class="table-card-title">Corrective Actions</h2>
+              <p class="table-card-subtitle">
+                Track corrective actions, edit responsible roles and due dates, and verify closure with HSE review
+              </p>
+            </div>
+            <div class="actions-controls">
+              <div class="filter-group" role="group" aria-label="Filter corrective actions">
+                <button type="button" class="filter-btn active" data-filter="All">All</button>
+                <button type="button" class="filter-btn" data-filter="Open">Open</button>
+                <button type="button" class="filter-btn" data-filter="In Progress">In Progress</button>
+                <button type="button" class="filter-btn" data-filter="Closed">Closed</button>
+              </div>
+              <span id="actionCountBadge" class="count-pill">3 actions</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="hazard-table actions-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Priority</th>
+                  <th>Responsible Role</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <!-- Corrective action rows are rendered by JavaScript below -->
+              <tbody id="correctiveActionsBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Role autocomplete suggestions for inline role editing -->
+          <datalist id="roleSuggestions">
+            <option value="Site Supervisor"></option>
+            <option value="HSE Officer"></option>
+            <option value="Electrical Engineer"></option>
+            <option value="Scaffolding Inspector"></option>
+            <option value="Site Engineer"></option>
+            <option value="MEP Foreman"></option>
+          </datalist>
+
+          <div class="table-card-footer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
+            </svg>
+            <span>
+              Prototype tracking data saved in your browser. Actions are never automatically marked safe — a qualified HSE officer must manually verify closure.
+            </span>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -1546,6 +1889,16 @@
               safe or that any corrective action has been completed.
             </span>
           </div>
+
+          <div class="ai-card-footer">
+            <button type="button" id="createActionBtn" class="btn-create-action">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Create Corrective Action
+            </button>
+          </div>
         </div>
 
         <div class="form-group">
@@ -1574,6 +1927,73 @@
           <button type="submit" class="btn-primary">Submit Report</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       HSE CLOSURE VERIFICATION CONFIRMATION MODAL
+       ========================================================================= -->
+  <div
+    id="hseVerifyModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="verifyModalTitle"
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="verifyModalTitle" class="modal-title">HSE Officer Verification Required</h2>
+          <p class="modal-subtitle">
+            Confirm manual HSE inspection before marking this action as Verified Closed.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="closeVerifyModalBtn"
+          class="modal-close-btn"
+          aria-label="Close verification dialog"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="verify-modal-body">
+        <div class="ai-disclaimer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
+          </svg>
+          <span>
+            <strong>Manual HSE sign-off required:</strong> Closure must be verified on-site by a
+            qualified HSE officer. Selecting <em>Verified Closed</em> records manual verification
+            in this prototype and does not automatically confirm a real site hazard is safe.
+          </span>
+        </div>
+
+        <div class="verify-summary-box">
+          <span class="verify-summary-label">Corrective Action</span>
+          <span id="verifyActionText" class="verify-summary-text"></span>
+          <span id="verifyActionMeta" class="verify-summary-meta"></span>
+        </div>
+
+        <label class="verify-checkbox-row">
+          <input type="checkbox" id="verifyConfirmCheckbox" />
+          <span>
+            I confirm that a qualified HSE officer has manually reviewed and verified this
+            corrective action for closure.
+          </span>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelVerifyBtn" class="btn-secondary">Cancel</button>
+          <button type="button" id="confirmVerifyBtn" class="btn-primary" disabled>
+            Confirm Verified Closed
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1660,6 +2080,22 @@
     const aiRisk = document.getElementById("aiRisk");
     const aiAction = document.getElementById("aiAction");
     const aiRole = document.getElementById("aiRole");
+    const createActionBtn = document.getElementById("createActionBtn");
+
+    // Corrective Actions section elements
+    const correctiveActionsSection = document.getElementById("correctiveActionsSection");
+    const correctiveActionsBody = document.getElementById("correctiveActionsBody");
+    const actionCountBadge = document.getElementById("actionCountBadge");
+    const actionFilterButtons = document.querySelectorAll(".filter-btn");
+
+    // HSE Closure Verification modal elements
+    const hseVerifyModal = document.getElementById("hseVerifyModal");
+    const closeVerifyModalBtn = document.getElementById("closeVerifyModalBtn");
+    const cancelVerifyBtn = document.getElementById("cancelVerifyBtn");
+    const confirmVerifyBtn = document.getElementById("confirmVerifyBtn");
+    const verifyActionText = document.getElementById("verifyActionText");
+    const verifyActionMeta = document.getElementById("verifyActionMeta");
+    const verifyConfirmCheckbox = document.getElementById("verifyConfirmCheckbox");
 
     const sidebar = document.getElementById("sidebar");
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
@@ -1670,6 +2106,94 @@
     const toastMessage = document.getElementById("toastMessage");
     let toastTimer = null;
     let analyzeTimer = null;
+
+    // Stores the most recent simulated AI output while the modal is open
+    let lastAiAnalysis = null;
+
+    // Corrective Actions state (persisted in localStorage)
+    const ACTIONS_STORAGE_KEY = "siteready_corrective_actions_v1";
+    const ACTION_STATUSES = [
+      "Open",
+      "In Progress",
+      "Awaiting HSE Review",
+      "Verified Closed",
+    ];
+
+    let activeActionFilter = "All";
+    let pendingVerifyActionId = null;
+
+    function getDefaultDueDate(daysAhead) {
+      const date = new Date();
+      date.setDate(date.getDate() + daysAhead);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    const defaultCorrectiveActions = [
+      {
+        id: "ca-sample-1",
+        hazardDescription: "Exposed electrical cable",
+        category: "Electrical Hazard",
+        priority: "High",
+        suggestedAction: "Restrict access and request inspection by a qualified electrician.",
+        responsibleRole: "Site Supervisor",
+        siteLocation: "Tower B — Level 4 Substation",
+        status: "Open",
+        dueDate: getDefaultDueDate(1),
+        verifiedByHse: false,
+      },
+      {
+        id: "ca-sample-2",
+        hazardDescription: "Missing safety barrier",
+        category: "Working at Height / Fall Hazard",
+        priority: "Critical",
+        suggestedAction: "Install temporary edge protection and inspect with a competent scaffolder.",
+        responsibleRole: "Site Supervisor",
+        siteLocation: "Podium Deck — North Edge",
+        status: "In Progress",
+        dueDate: getDefaultDueDate(1),
+        verifiedByHse: false,
+      },
+      {
+        id: "ca-sample-3",
+        hazardDescription: "PPE compliance issue",
+        category: "PPE Compliance Issue",
+        priority: "Medium",
+        suggestedAction: "Issue compliant PPE to crew and conduct a short toolbox safety briefing.",
+        responsibleRole: "HSE Officer",
+        siteLocation: "Excavation Zone C — Gate 2",
+        status: "Awaiting HSE Review",
+        dueDate: getDefaultDueDate(2),
+        verifiedByHse: false,
+      },
+    ];
+
+    function loadCorrectiveActions() {
+      try {
+        const saved = localStorage.getItem(ACTIONS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        }
+      } catch (error) {
+        // Fallback cleanly to in-memory sample actions if storage is unavailable
+      }
+      return defaultCorrectiveActions.map((item) => ({ ...item }));
+    }
+
+    function saveCorrectiveActions() {
+      try {
+        localStorage.setItem(ACTIONS_STORAGE_KEY, JSON.stringify(correctiveActions));
+      } catch (error) {
+        // Ignore storage errors in restricted browser environments
+      }
+    }
+
+    let correctiveActions = loadCorrectiveActions();
 
     // 3. Helper functions
     function escapeHtml(text) {
@@ -1701,13 +2225,20 @@
       return "badge--open";
     }
 
+    function getActionStatusSelectClass(status) {
+      if (status === "In Progress") return "status-select--in-progress";
+      if (status === "Awaiting HSE Review") return "status-select--awaiting";
+      if (status === "Verified Closed") return "status-select--closed";
+      return "status-select--open";
+    }
+
     function showToast(message) {
       toastMessage.textContent = message;
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove("show");
-      }, 3000);
+      }, 3200);
     }
 
     // 4. Simulated AI Hazard Assistant (local rule-based prototype, no API)
@@ -1818,6 +2349,7 @@
 
     function resetAiAssistant() {
       clearTimeout(analyzeTimer);
+      lastAiAnalysis = null;
       analyzeHazardBtn.disabled = false;
       analyzeBtnLabel.textContent = "Analyze Hazard";
       analyzeHazardBtn.classList.add("hidden");
@@ -1853,6 +2385,7 @@
       // Short simulated delay to mimic an AI assistant response
       analyzeTimer = setTimeout(() => {
         const result = analyzeHazardDescription(description);
+        lastAiAnalysis = result;
         const priorityClass = getPriorityBadgeClass(result.priority);
 
         aiCategory.textContent = result.category;
@@ -1875,7 +2408,254 @@
       }, 320);
     });
 
-    // 5. Render all hazards into the HTML table
+    // 5. Create Corrective Action directly from the AI Hazard Assistant result
+    createActionBtn.addEventListener("click", () => {
+      if (!lastAiAnalysis) {
+        return;
+      }
+
+      const description = descriptionInput.value.trim();
+      if (!description) {
+        descriptionInput.focus();
+        return;
+      }
+
+      const selectedPriority = prioritySelect.value || lastAiAnalysis.priority;
+      const defaultDays =
+        selectedPriority === "Critical" || selectedPriority === "High"
+          ? 1
+          : selectedPriority === "Medium"
+            ? 3
+            : 7;
+
+      const newAction = {
+        id: "ca-" + Date.now(),
+        hazardDescription: description,
+        category: lastAiAnalysis.category,
+        priority: selectedPriority,
+        suggestedAction: lastAiAnalysis.action,
+        responsibleRole: lastAiAnalysis.role,
+        siteLocation: locationInput.value.trim() || "Location pending HSE entry",
+        status: "Open",
+        dueDate: getDefaultDueDate(defaultDays),
+        verifiedByHse: false,
+      };
+
+      correctiveActions.unshift(newAction);
+      saveCorrectiveActions();
+
+      // Switch filter to "All" so the newly created action is immediately visible
+      setActiveActionFilter("All");
+      renderCorrectiveActions(true);
+      closeModal();
+      correctiveActionsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("Corrective action created (Status: Open — requires HSE follow-up).");
+    });
+
+    // 6. Corrective Actions rendering, filtering, and inline editing
+    function matchesActionFilter(action, filter) {
+      if (filter === "Open") return action.status === "Open";
+      if (filter === "In Progress") {
+        return action.status === "In Progress" || action.status === "Awaiting HSE Review";
+      }
+      if (filter === "Closed") return action.status === "Verified Closed";
+      return true;
+    }
+
+    function setActiveActionFilter(filter) {
+      activeActionFilter = filter;
+      actionFilterButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
+      });
+    }
+
+    function renderCorrectiveActions(highlightFirstRow = false) {
+      const visibleActions = correctiveActions.filter((item) =>
+        matchesActionFilter(item, activeActionFilter)
+      );
+
+      if (visibleActions.length === 0) {
+        correctiveActionsBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state-cell">
+              No ${activeActionFilter === "All" ? "" : escapeHtml(activeActionFilter) + " "}corrective actions to display.
+            </td>
+          </tr>
+        `;
+      } else {
+        correctiveActionsBody.innerHTML = visibleActions
+          .map((item, index) => {
+            const rowClass = highlightFirstRow && index === 0 ? "row-new" : "";
+            const priorityClass = getPriorityBadgeClass(item.priority);
+            const statusSelectClass = getActionStatusSelectClass(item.status);
+
+            const statusOptions = ACTION_STATUSES.map((statusOption) => {
+              const selected = item.status === statusOption ? "selected" : "";
+              return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(statusOption)}</option>`;
+            }).join("");
+
+            const verifiedBadge =
+              item.status === "Verified Closed" && item.verifiedByHse
+                ? `<div class="verified-note">Manually confirmed for HSE closure</div>`
+                : "";
+
+            return `
+              <tr class="${rowClass}" data-action-id="${escapeHtml(item.id)}">
+                <td class="action-cell">
+                  <div class="action-primary-text">${escapeHtml(item.suggestedAction)}</div>
+                  <div class="action-meta">
+                    <span class="action-category-pill">${escapeHtml(item.category)}</span>
+                    <span>${escapeHtml(item.hazardDescription)}</span>
+                    <span>&bull;</span>
+                    <span>${escapeHtml(item.siteLocation)}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge ${priorityClass}">
+                    <span class="badge-dot"></span>
+                    ${escapeHtml(item.priority)}
+                  </span>
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    class="inline-input js-role-input"
+                    list="roleSuggestions"
+                    value="${escapeHtml(item.responsibleRole)}"
+                    aria-label="Responsible role"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="date"
+                    class="inline-date js-due-date-input"
+                    value="${escapeHtml(item.dueDate || "")}"
+                    aria-label="Due date"
+                  />
+                </td>
+                <td>
+                  <select
+                    class="inline-status-select ${statusSelectClass} js-status-select"
+                    aria-label="Corrective action status"
+                  >
+                    ${statusOptions}
+                  </select>
+                  ${verifiedBadge}
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      const countText =
+        visibleActions.length === 1 ? "1 action" : `${visibleActions.length} actions`;
+      actionCountBadge.textContent = countText;
+    }
+
+    // Filter button clicks
+    actionFilterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setActiveActionFilter(button.getAttribute("data-filter"));
+        renderCorrectiveActions();
+      });
+    });
+
+    // Inline edits inside the Corrective Actions table
+    correctiveActionsBody.addEventListener("change", (event) => {
+      const target = event.target;
+      const row = target.closest("tr[data-action-id]");
+      if (!row) return;
+
+      const actionId = row.getAttribute("data-action-id");
+      const action = correctiveActions.find((item) => item.id === actionId);
+      if (!action) return;
+
+      // 1) Responsible Role edited
+      if (target.classList.contains("js-role-input")) {
+        const updatedRole = target.value.trim() || "HSE Officer";
+        action.responsibleRole = updatedRole;
+        target.value = updatedRole;
+        saveCorrectiveActions();
+        showToast(`Responsible role updated to "${updatedRole}".`);
+        return;
+      }
+
+      // 2) Due Date edited
+      if (target.classList.contains("js-due-date-input")) {
+        action.dueDate = target.value;
+        saveCorrectiveActions();
+        showToast("Corrective action due date updated.");
+        return;
+      }
+
+      // 3) Status changed
+      if (target.classList.contains("js-status-select")) {
+        const nextStatus = target.value;
+
+        if (nextStatus === "Verified Closed") {
+          // Keep current status until manual HSE verification is explicitly confirmed
+          target.value = action.status;
+          openHseVerifyModal(action);
+          return;
+        }
+
+        action.status = nextStatus;
+        action.verifiedByHse = false;
+        saveCorrectiveActions();
+        renderCorrectiveActions();
+        showToast(`Action status updated to "${nextStatus}".`);
+      }
+    });
+
+    // 7. Manual HSE Closure Verification Modal handlers
+    function openHseVerifyModal(action) {
+      pendingVerifyActionId = action.id;
+      verifyActionText.textContent = action.suggestedAction;
+      verifyActionMeta.textContent = `${action.hazardDescription} — ${action.siteLocation}`;
+      verifyConfirmCheckbox.checked = false;
+      confirmVerifyBtn.disabled = true;
+      hseVerifyModal.classList.add("open");
+    }
+
+    function closeHseVerifyModal() {
+      pendingVerifyActionId = null;
+      verifyConfirmCheckbox.checked = false;
+      confirmVerifyBtn.disabled = true;
+      hseVerifyModal.classList.remove("open");
+    }
+
+    verifyConfirmCheckbox.addEventListener("change", () => {
+      confirmVerifyBtn.disabled = !verifyConfirmCheckbox.checked;
+    });
+
+    confirmVerifyBtn.addEventListener("click", () => {
+      if (!pendingVerifyActionId || !verifyConfirmCheckbox.checked) {
+        return;
+      }
+
+      const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
+      if (action) {
+        action.status = "Verified Closed";
+        action.verifiedByHse = true;
+        saveCorrectiveActions();
+        renderCorrectiveActions();
+        showToast("Action marked Verified Closed after manual HSE confirmation.");
+      }
+
+      closeHseVerifyModal();
+    });
+
+    closeVerifyModalBtn.addEventListener("click", closeHseVerifyModal);
+    cancelVerifyBtn.addEventListener("click", closeHseVerifyModal);
+
+    hseVerifyModal.addEventListener("click", (event) => {
+      if (event.target === hseVerifyModal) {
+        closeHseVerifyModal();
+      }
+    });
+
+    // 8. Render all hazards into the Recent Hazard Reports table
     function renderTable(highlightFirstRow = false) {
       tableBody.innerHTML = hazards
         .map((item, index) => {
@@ -1914,7 +2694,7 @@
         hazards.length === 1 ? "1 report" : `${hazards.length} reports`;
     }
 
-    // 6. Open and close the "Report Hazard" modal
+    // 9. Open and close the "Report Hazard" modal
     function openModal() {
       modal.classList.add("open");
       descriptionInput.focus();
@@ -1937,14 +2717,18 @@
       }
     });
 
-    // Close modal when pressing the Escape key
+    // Close active modal when pressing the Escape key
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && modal.classList.contains("open")) {
-        closeModal();
+      if (event.key === "Escape") {
+        if (hseVerifyModal.classList.contains("open")) {
+          closeHseVerifyModal();
+        } else if (modal.classList.contains("open")) {
+          closeModal();
+        }
       }
     });
 
-    // 7. Handle form submission: add the new hazard to the top of the table
+    // 10. Handle form submission: add the new hazard to the top of the table
     hazardForm.addEventListener("submit", (event) => {
       event.preventDefault();
 
@@ -1975,7 +2759,7 @@
       showToast("New hazard report added to Site Safety Overview.");
     });
 
-    // 8. Mobile sidebar menu toggle
+    // 11. Mobile sidebar menu toggle
     function toggleMobileSidebar(forceClose = false) {
       if (forceClose) {
         sidebar.classList.remove("open");
@@ -1989,7 +2773,7 @@
     mobileMenuBtn.addEventListener("click", () => toggleMobileSidebar());
     sidebarBackdrop.addEventListener("click", () => toggleMobileSidebar(true));
 
-    // 8. Sidebar navigation button feedback (Prototype placeholder)
+    // 12. Sidebar navigation links
     navLinks.forEach((button) => {
       button.addEventListener("click", () => {
         const sectionName = button.getAttribute("data-section");
@@ -1998,6 +2782,11 @@
         if (sectionName === "Overview") {
           navLinks.forEach((link) => link.classList.remove("active"));
           button.classList.add("active");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (sectionName === "Corrective Actions") {
+          navLinks.forEach((link) => link.classList.remove("active"));
+          button.classList.add("active");
+          correctiveActionsSection.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
           showToast(`${sectionName} view will be built after you review this prototype.`);
         }
@@ -2006,6 +2795,7 @@
 
     // Initial render when the page loads
     renderTable();
+    renderCorrectiveActions();
   </script>
 </body>
 </html>
