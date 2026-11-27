@@ -1059,11 +1059,179 @@
       margin-top: 1px;
     }
 
+    /* HSE Review Required Approval Step (Simulated Demo) */
+    .hse-approval-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hse-approval-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hse-approval-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-navy);
+    }
+
+    .hse-approval-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .approval-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .approval-pill--pending {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid #fde68a;
+    }
+
+    .approval-pill--approved {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--accent-green-border);
+    }
+
+    .approval-pill--rejected {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid #fecaca;
+    }
+
+    .hse-edit-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hse-edit-textarea {
+      width: 100%;
+      min-height: 64px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .hse-edit-textarea:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .hse-approval-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hse-approve,
+    .btn-hse-edit,
+    .btn-hse-reject {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-hse-approve {
+      border: 1px solid var(--accent-green);
+      background-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .btn-hse-approve:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    .btn-hse-edit {
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+    }
+
+    .btn-hse-edit:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-hse-reject {
+      border: 1px solid #fecaca;
+      background-color: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .btn-hse-reject:hover {
+      background-color: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .hse-approval-status-msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .hse-approval-status-msg--approved {
+      background-color: var(--green-bg);
+      border-color: var(--accent-green-border);
+      color: var(--green-text);
+    }
+
+    .hse-approval-status-msg--rejected {
+      background-color: var(--red-bg);
+      border-color: #fecaca;
+      color: var(--red-text);
+    }
+
     .ai-card-footer {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
       padding-top: 4px;
+    }
+
+    .create-action-hint {
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     .btn-create-action {
@@ -1082,13 +1250,19 @@
       transition: background-color 0.15s ease, transform 0.12s ease;
     }
 
-    .btn-create-action:hover {
+    .btn-create-action:hover:not(:disabled) {
       background-color: #1e3a5f;
       transform: translateY(-1px);
     }
 
-    .btn-create-action:active {
+    .btn-create-action:active:not(:disabled) {
       transform: translateY(0);
+    }
+
+    .btn-create-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .modal-actions {
@@ -1890,8 +2064,55 @@
             </span>
           </div>
 
+          <!-- Simulated HSE Officer Approval Step (Required Before Creating Action) -->
+          <div id="hseApprovalBox" class="hse-approval-box" aria-live="polite">
+            <div class="hse-approval-header">
+              <span class="hse-approval-title">HSE Review Required</span>
+              <span id="hseApprovalBadge" class="approval-pill approval-pill--pending">
+                Pending HSE Approval
+              </span>
+            </div>
+
+            <p class="hse-approval-sub">
+              <strong>Simulated HSE Review (Demo):</strong> An HSE officer must approve, edit, or
+              reject the AI-suggested corrective action before it can be created and assigned.
+            </p>
+
+            <!-- Optional inline edit box revealed when "Edit Action" is clicked -->
+            <div id="hseEditBox" class="hse-edit-box hidden">
+              <label for="hseEditTextarea" class="ai-field-label">
+                Edit Suggested Corrective Action Before Approval
+              </label>
+              <textarea
+                id="hseEditTextarea"
+                class="hse-edit-textarea"
+                rows="2"
+                placeholder="Refine the corrective action wording..."
+              ></textarea>
+            </div>
+
+            <div class="hse-approval-buttons">
+              <button type="button" id="approveSuggestionBtn" class="btn-hse-approve">
+                Approve
+              </button>
+              <button type="button" id="editSuggestionBtn" class="btn-hse-edit">
+                Edit Action
+              </button>
+              <button type="button" id="rejectSuggestionBtn" class="btn-hse-reject">
+                Reject
+              </button>
+            </div>
+
+            <div id="hseApprovalStatusMsg" class="hse-approval-status-msg">
+              Awaiting simulated HSE officer review. Approve the suggestion to unlock creating a corrective action.
+            </div>
+          </div>
+
           <div class="ai-card-footer">
-            <button type="button" id="createActionBtn" class="btn-create-action">
+            <span id="createActionHint" class="create-action-hint">
+              Approval required before creating action
+            </span>
+            <button type="button" id="createActionBtn" class="btn-create-action" disabled>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" />
@@ -2080,6 +2301,14 @@
     const aiRisk = document.getElementById("aiRisk");
     const aiAction = document.getElementById("aiAction");
     const aiRole = document.getElementById("aiRole");
+    const hseApprovalBadge = document.getElementById("hseApprovalBadge");
+    const hseEditBox = document.getElementById("hseEditBox");
+    const hseEditTextarea = document.getElementById("hseEditTextarea");
+    const approveSuggestionBtn = document.getElementById("approveSuggestionBtn");
+    const editSuggestionBtn = document.getElementById("editSuggestionBtn");
+    const rejectSuggestionBtn = document.getElementById("rejectSuggestionBtn");
+    const hseApprovalStatusMsg = document.getElementById("hseApprovalStatusMsg");
+    const createActionHint = document.getElementById("createActionHint");
     const createActionBtn = document.getElementById("createActionBtn");
 
     // Corrective Actions section elements
@@ -2107,8 +2336,10 @@
     let toastTimer = null;
     let analyzeTimer = null;
 
-    // Stores the most recent simulated AI output while the modal is open
+    // Stores the most recent simulated AI output and its HSE review state while modal is open
     let lastAiAnalysis = null;
+    let aiApprovalState = "pending"; // "pending" | "approved" | "rejected"
+    let approvedActionText = "";
 
     // Corrective Actions state (persisted in localStorage)
     const ACTIONS_STORAGE_KEY = "siteready_corrective_actions_v1";
@@ -2347,9 +2578,52 @@
       };
     }
 
+    function setHseApprovalState(state) {
+      aiApprovalState = state;
+
+      hseApprovalBadge.classList.remove(
+        "approval-pill--pending",
+        "approval-pill--approved",
+        "approval-pill--rejected"
+      );
+      hseApprovalStatusMsg.classList.remove(
+        "hse-approval-status-msg--approved",
+        "hse-approval-status-msg--rejected"
+      );
+
+      if (state === "approved") {
+        hseApprovalBadge.classList.add("approval-pill--approved");
+        hseApprovalBadge.textContent = "Approved (Simulated HSE Review)";
+        hseApprovalStatusMsg.classList.add("hse-approval-status-msg--approved");
+        hseApprovalStatusMsg.textContent =
+          "Approved in simulated HSE review. You can now create and assign the corrective action below.";
+        createActionBtn.disabled = false;
+        createActionHint.textContent = "Approved — ready to create corrective action";
+      } else if (state === "rejected") {
+        hseApprovalBadge.classList.add("approval-pill--rejected");
+        hseApprovalBadge.textContent = "Rejected — Not Created";
+        hseApprovalStatusMsg.classList.add("hse-approval-status-msg--rejected");
+        hseApprovalStatusMsg.textContent =
+          "AI suggestion rejected (Simulated HSE Review). No corrective action was created. Edit the hazard description and re-analyze, or close this dialog.";
+        createActionBtn.disabled = true;
+        createActionHint.textContent = "Rejected — corrective action cannot be created";
+      } else {
+        hseApprovalBadge.classList.add("approval-pill--pending");
+        hseApprovalBadge.textContent = "Pending HSE Approval";
+        hseApprovalStatusMsg.textContent =
+          "Awaiting simulated HSE officer review. Approve the suggestion to unlock creating a corrective action.";
+        createActionBtn.disabled = true;
+        createActionHint.textContent = "Approval required before creating action";
+      }
+    }
+
     function resetAiAssistant() {
       clearTimeout(analyzeTimer);
       lastAiAnalysis = null;
+      approvedActionText = "";
+      hseEditTextarea.value = "";
+      hseEditBox.classList.add("hidden");
+      setHseApprovalState("pending");
       analyzeHazardBtn.disabled = false;
       analyzeBtnLabel.textContent = "Analyze Hazard";
       analyzeHazardBtn.classList.add("hidden");
@@ -2386,6 +2660,7 @@
       analyzeTimer = setTimeout(() => {
         const result = analyzeHazardDescription(description);
         lastAiAnalysis = result;
+        approvedActionText = result.action;
         const priorityClass = getPriorityBadgeClass(result.priority);
 
         aiCategory.textContent = result.category;
@@ -2399,6 +2674,11 @@
         aiAction.textContent = result.action;
         aiRole.textContent = result.role;
 
+        // Reset HSE approval step to pending for every new AI analysis
+        hseEditTextarea.value = result.action;
+        hseEditBox.classList.add("hidden");
+        setHseApprovalState("pending");
+
         // Pre-select the suggested priority in the form (still editable by the officer)
         prioritySelect.value = result.priority;
 
@@ -2408,15 +2688,76 @@
       }, 320);
     });
 
-    // 5. Create Corrective Action directly from the AI Hazard Assistant result
-    createActionBtn.addEventListener("click", () => {
+    // Simulated HSE officer actions: Edit, Approve, or Reject AI suggestion
+    editSuggestionBtn.addEventListener("click", () => {
       if (!lastAiAnalysis) {
+        return;
+      }
+      hseEditTextarea.value = approvedActionText || lastAiAnalysis.action;
+      hseEditBox.classList.remove("hidden");
+      hseEditTextarea.focus();
+      if (aiApprovalState !== "pending") {
+        setHseApprovalState("pending");
+      }
+    });
+
+    hseEditTextarea.addEventListener("input", () => {
+      const editedText = hseEditTextarea.value.trim();
+      approvedActionText = editedText;
+      aiAction.textContent = editedText || "(Empty — enter a corrective action before approving)";
+      if (aiApprovalState !== "pending") {
+        setHseApprovalState("pending");
+      }
+    });
+
+    approveSuggestionBtn.addEventListener("click", () => {
+      if (!lastAiAnalysis) {
+        return;
+      }
+
+      const candidateText = !hseEditBox.classList.contains("hidden")
+        ? hseEditTextarea.value.trim()
+        : (approvedActionText || lastAiAnalysis.action).trim();
+
+      if (!candidateText) {
+        hseEditBox.classList.remove("hidden");
+        hseEditTextarea.focus();
+        showToast("Please enter a corrective action before approving.");
+        return;
+      }
+
+      approvedActionText = candidateText;
+      aiAction.textContent = candidateText;
+      hseEditBox.classList.add("hidden");
+      setHseApprovalState("approved");
+      showToast("AI suggestion approved (Simulated HSE Review). Ready to create action.");
+    });
+
+    rejectSuggestionBtn.addEventListener("click", () => {
+      if (!lastAiAnalysis) {
+        return;
+      }
+
+      hseEditBox.classList.add("hidden");
+      setHseApprovalState("rejected");
+      showToast("AI suggestion rejected. No corrective action was created.");
+    });
+
+    // 5. Create Corrective Action (only allowed after simulated HSE approval)
+    createActionBtn.addEventListener("click", () => {
+      if (!lastAiAnalysis || aiApprovalState !== "approved") {
+        showToast("HSE approval is required before creating a corrective action.");
         return;
       }
 
       const description = descriptionInput.value.trim();
       if (!description) {
         descriptionInput.focus();
+        return;
+      }
+
+      const finalActionText = (approvedActionText || lastAiAnalysis.action).trim();
+      if (!finalActionText) {
         return;
       }
 
@@ -2433,7 +2774,7 @@
         hazardDescription: description,
         category: lastAiAnalysis.category,
         priority: selectedPriority,
-        suggestedAction: lastAiAnalysis.action,
+        suggestedAction: finalActionText,
         responsibleRole: lastAiAnalysis.role,
         siteLocation: locationInput.value.trim() || "Location pending HSE entry",
         status: "Open",
@@ -2449,7 +2790,7 @@
       renderCorrectiveActions(true);
       closeModal();
       correctiveActionsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast("Corrective action created (Status: Open — requires HSE follow-up).");
+      showToast("Approved corrective action created (Status: Open — requires HSE follow-up).");
     });
 
     // 6. Corrective Actions rendering, filtering, and inline editing
