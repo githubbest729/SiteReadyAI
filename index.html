@@ -688,6 +688,16 @@
       flex-shrink: 0;
     }
 
+    .badge--critical {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .badge--critical .badge-dot {
+      background-color: #b91c1c;
+    }
+
     .badge--high {
       background-color: var(--red-bg);
       color: var(--red-text);
@@ -750,7 +760,7 @@
     }
 
     /* =========================================================================
-       7. REPORT HAZARD MODAL DIALOG
+       7. REPORT HAZARD MODAL DIALOG & AI HAZARD ASSISTANT
        ========================================================================= */
     .modal-overlay {
       position: fixed;
@@ -774,7 +784,10 @@
 
     .modal-dialog {
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
+      max-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
       background-color: var(--bg-surface);
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-color);
@@ -795,6 +808,7 @@
       gap: 16px;
       padding: 22px 24px 16px;
       border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
     }
 
     .modal-title {
@@ -833,7 +847,8 @@
       padding: 20px 24px 24px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
+      overflow-y: auto;
     }
 
     .form-group {
@@ -871,12 +886,185 @@
       box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
     }
 
+    /* AI Hazard Assistant Trigger Bar & Output Card */
+    .ai-assistant-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .ai-assistant-bar-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .ai-icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+      color: var(--accent-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-analyze {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-green);
+      background-color: var(--accent-green-soft);
+      color: var(--accent-green);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-analyze:hover:not(:disabled) {
+      background-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .btn-analyze:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .ai-result-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--accent-green-border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ai-result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .ai-result-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-result-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-navy);
+    }
+
+    .ai-demo-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+      color: var(--accent-green);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .ai-result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .ai-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ai-field--full {
+      grid-column: 1 / -1;
+    }
+
+    .ai-field-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .ai-field-value {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-navy);
+      line-height: 1.45;
+    }
+
+    .ai-disclaimer {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background-color: var(--amber-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .ai-disclaimer svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
     .modal-actions {
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: 10px;
-      margin-top: 6px;
+      margin-top: 4px;
       padding-top: 16px;
       border-top: 1px solid var(--border-color);
     }
@@ -975,6 +1163,14 @@
       .hazard-table thead th,
       .hazard-table tbody td {
         padding: 13px 16px;
+      }
+
+      .ai-result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-analyze {
+        width: 100%;
       }
 
       .toast {
@@ -1273,9 +1469,83 @@
             type="text"
             id="hazardDescription"
             class="form-input"
-            placeholder="e.g., Exposed electrical cable near generator"
+            placeholder="e.g., An electrical cable is exposed near the generator."
             required
           />
+        </div>
+
+        <!-- AI Hazard Assistant Trigger Bar -->
+        <div class="ai-assistant-bar" aria-live="polite">
+          <div class="ai-assistant-bar-info">
+            <span class="ai-icon-badge" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span id="aiBarHint">
+              <strong>AI Hazard Assistant:</strong> Enter a hazard description to analyze it.
+            </span>
+          </div>
+          <button type="button" id="analyzeHazardBtn" class="btn-analyze hidden">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" />
+            </svg>
+            <span id="analyzeBtnLabel">Analyze Hazard</span>
+          </button>
+        </div>
+
+        <!-- AI Hazard Assistant Simulated Output Card (hidden until Analyze Hazard is clicked) -->
+        <div id="aiResultCard" class="ai-result-card hidden" aria-live="polite">
+          <div class="ai-result-header">
+            <div class="ai-result-title-group">
+              <span class="ai-icon-badge" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="ai-result-title">AI Hazard Assistant</span>
+            </div>
+            <span class="ai-demo-tag">AI-Generated Suggestion (Demo)</span>
+          </div>
+
+          <div class="ai-result-grid">
+            <div class="ai-field">
+              <span class="ai-field-label">Category</span>
+              <span id="aiCategory" class="ai-field-value"></span>
+            </div>
+
+            <div class="ai-field">
+              <span class="ai-field-label">Suggested Priority</span>
+              <span id="aiPriority"></span>
+            </div>
+
+            <div class="ai-field ai-field--full">
+              <span class="ai-field-label">Risk</span>
+              <span id="aiRisk" class="ai-field-value"></span>
+            </div>
+
+            <div class="ai-field ai-field--full">
+              <span class="ai-field-label">Suggested Action</span>
+              <span id="aiAction" class="ai-field-value"></span>
+            </div>
+
+            <div class="ai-field ai-field--full">
+              <span class="ai-field-label">Responsible Role</span>
+              <span id="aiRole" class="ai-field-value"></span>
+            </div>
+          </div>
+
+          <div class="ai-disclaimer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
+            </svg>
+            <span>
+              <strong>Requires HSE officer review:</strong> This is a simulated AI-generated
+              suggestion for demonstration purposes only. It does not confirm that the area is
+              safe or that any corrective action has been completed.
+            </span>
+          </div>
         </div>
 
         <div class="form-group">
@@ -1292,6 +1562,7 @@
         <div class="form-group">
           <label for="hazardPriority" class="form-label">Priority</label>
           <select id="hazardPriority" class="form-select" required>
+            <option value="Critical">Critical</option>
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
@@ -1379,6 +1650,17 @@
     const locationInput = document.getElementById("siteLocation");
     const prioritySelect = document.getElementById("hazardPriority");
 
+    // AI Hazard Assistant elements
+    const aiBarHint = document.getElementById("aiBarHint");
+    const analyzeHazardBtn = document.getElementById("analyzeHazardBtn");
+    const analyzeBtnLabel = document.getElementById("analyzeBtnLabel");
+    const aiResultCard = document.getElementById("aiResultCard");
+    const aiCategory = document.getElementById("aiCategory");
+    const aiPriority = document.getElementById("aiPriority");
+    const aiRisk = document.getElementById("aiRisk");
+    const aiAction = document.getElementById("aiAction");
+    const aiRole = document.getElementById("aiRole");
+
     const sidebar = document.getElementById("sidebar");
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
     const mobileMenuBtn = document.getElementById("mobileMenuBtn");
@@ -1387,6 +1669,7 @@
     const toast = document.getElementById("toast");
     const toastMessage = document.getElementById("toastMessage");
     let toastTimer = null;
+    let analyzeTimer = null;
 
     // 3. Helper functions
     function escapeHtml(text) {
@@ -1405,6 +1688,7 @@
     }
 
     function getPriorityBadgeClass(priority) {
+      if (priority === "Critical") return "badge--critical";
       if (priority === "High") return "badge--high";
       if (priority === "Medium") return "badge--medium";
       return "badge--low";
@@ -1426,7 +1710,172 @@
       }, 3000);
     }
 
-    // 4. Render all hazards into the HTML table
+    // 4. Simulated AI Hazard Assistant (local rule-based prototype, no API)
+    function analyzeHazardDescription(description) {
+      const text = description.toLowerCase();
+
+      // Electrical hazards
+      if (/\b(electric\w*|cable\w*|wire\w*|wiring|generator\w*|voltage|substation|panel\w*|shock|power|socket\w*)\b/.test(text)) {
+        const isCritical = /\b(live|spark\w*|arc|wet|water|smoke|burn\w*|electrocut\w*)\b/.test(text);
+        return {
+          category: "Electrical Hazard",
+          priority: isCritical ? "Critical" : "High",
+          risk: isCritical
+            ? "Immediate risk of severe electric shock, arc flash, or electrical fire."
+            : "Possible electric shock or injury.",
+          action: "Restrict access and request inspection by a qualified electrician.",
+          role: "Site Supervisor",
+        };
+      }
+
+      // Fire & emergency access hazards
+      if (/\b(fire|exit\w*|emergency|evacuat\w*|extinguisher\w*|smoke|flammable|gas leak|hydrant\w*|blocked corridor)\b/.test(text)) {
+        const isCritical = /\b(fire|smoke|gas leak|flame\w*|explosion)\b/.test(text);
+        return {
+          category: "Fire & Emergency Access Hazard",
+          priority: isCritical ? "Critical" : "High",
+          risk: "Delayed evacuation or elevated fire spread risk during an emergency.",
+          action: "Clear the obstruction immediately, verify access signage, and alert the site fire warden.",
+          role: "HSE Officer",
+        };
+      }
+
+      // Working at height & fall protection hazards
+      if (/\b(scaffold\w*|ladder\w*|barrier\w*|guardrail\w*|edge\w*|harness\w*|fall\w*|height\w*|roof\w*|plank\w*|opening\w*|balcon\w*)\b/.test(text)) {
+        const isCritical = /\b(collapse|no harness|unprotected edge|missing safety barrier|missing barrier|floor opening)\b/.test(text);
+        return {
+          category: "Working at Height / Fall Hazard",
+          priority: isCritical ? "Critical" : "High",
+          risk: "Serious fall injury risk due to missing edge protection or an unstable work platform.",
+          action: "Pause work in the exposed zone, install temporary barriers, and inspect with a competent scaffolder.",
+          role: "Site Supervisor",
+        };
+      }
+
+      // Heavy equipment, lifting & excavation hazards
+      if (/\b(crane\w*|excavation\w*|trench\w*|forklift\w*|hoist\w*|rigging|suspended load|machinery|heavy|vehicle\w*|reversing)\b/.test(text)) {
+        const isCritical = /\b(collapse|trench\w*|crane\w*|suspended load|overhead)\b/.test(text);
+        return {
+          category: "Heavy Equipment & Excavation Hazard",
+          priority: isCritical ? "Critical" : "High",
+          risk: "Struck-by, crushing, or ground instability hazard for nearby personnel.",
+          action: "Establish an exclusion zone, assign a banksman/spotter, and review the lift or excavation permit.",
+          role: "Site Supervisor",
+        };
+      }
+
+      // PPE compliance issues
+      if (/\b(ppe|helmet\w*|hard hat\w*|hardhat\w*|vest\w*|glove\w*|goggle\w*|boot\w*|mask\w*|respirator\w*|earplug\w*|earmuff\w*|ear protection|protective)\b/.test(text)) {
+        return {
+          category: "PPE Compliance Issue",
+          priority: "Medium",
+          risk: "Increased worker exposure to impact, dust, or injury without required protective gear.",
+          action: "Pause the affected activity, issue compliant PPE, and deliver a brief toolbox reminder.",
+          role: "HSE Officer",
+        };
+      }
+
+      // Chemical, spill & UAE heat/environmental hazards
+      if (/\b(chemical\w*|spill\w*|diesel|fuel|oil|fumes|solvent\w*|paint|heat|dehydration|sunstroke|storage)\b/.test(text)) {
+        const isHeat = /\b(heat|dehydration|sunstroke)\b/.test(text);
+        const isHigh = /\b(spill\w*|fumes|toxic|acid|heat|dehydration|sunstroke)\b/.test(text);
+        return {
+          category: isHeat
+            ? "Heat Stress & Welfare Hazard"
+            : "Hazardous Materials & Storage Hazard",
+          priority: isHigh ? "High" : "Low",
+          risk: isHeat
+            ? "Risk of heat exhaustion or heat stroke for outdoor workers."
+            : "Potential exposure to hazardous substances, slip risk, or environmental contamination.",
+          action: isHeat
+            ? "Verify shaded rest areas, cool drinking water, and UAE midday work-break compliance."
+            : "Contain the area with a spill kit, check the SDS label, and relocate materials to approved storage.",
+          role: "HSE Officer",
+        };
+      }
+
+      // Housekeeping, slip, trip & lighting hazards
+      if (/\b(debris|slip\w*|trip\w*|clutter\w*|waste|trash|dark|lighting|wet floor|mud|rebar|nail\w*|walkway\w*)\b/.test(text)) {
+        const isMedium = /\b(rebar|nail\w*|dark|lighting|wet floor)\b/.test(text);
+        return {
+          category: "Housekeeping & Access Hazard",
+          priority: isMedium ? "Medium" : "Low",
+          risk: "Potential slips, trips, puncture injuries, or obstructed pedestrian walkways.",
+          action: "Clear loose materials from walkways, cap exposed rebar if present, and restore safe access.",
+          role: "Site Supervisor",
+        };
+      }
+
+      // General fallback suggestion
+      return {
+        category: "General Site Safety Hazard",
+        priority: "Medium",
+        risk: "Potential safety exposure to workers or visitors in the reported area.",
+        action: "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.",
+        role: "HSE Officer",
+      };
+    }
+
+    function resetAiAssistant() {
+      clearTimeout(analyzeTimer);
+      analyzeHazardBtn.disabled = false;
+      analyzeBtnLabel.textContent = "Analyze Hazard";
+      analyzeHazardBtn.classList.add("hidden");
+      aiResultCard.classList.add("hidden");
+      aiBarHint.innerHTML =
+        "<strong>AI Hazard Assistant:</strong> Enter a hazard description to analyze it.";
+    }
+
+    // Show the "Analyze Hazard" button once the user enters a hazard description
+    descriptionInput.addEventListener("input", () => {
+      const hasText = descriptionInput.value.trim().length > 0;
+      if (hasText) {
+        analyzeHazardBtn.classList.remove("hidden");
+        aiBarHint.innerHTML =
+          "<strong>AI Hazard Assistant:</strong> Ready to suggest category, priority, and action.";
+      } else {
+        resetAiAssistant();
+      }
+    });
+
+    // Run simulated AI analysis when "Analyze Hazard" is clicked
+    analyzeHazardBtn.addEventListener("click", () => {
+      const description = descriptionInput.value.trim();
+      if (!description) {
+        descriptionInput.focus();
+        return;
+      }
+
+      clearTimeout(analyzeTimer);
+      analyzeHazardBtn.disabled = true;
+      analyzeBtnLabel.textContent = "Analyzing...";
+
+      // Short simulated delay to mimic an AI assistant response
+      analyzeTimer = setTimeout(() => {
+        const result = analyzeHazardDescription(description);
+        const priorityClass = getPriorityBadgeClass(result.priority);
+
+        aiCategory.textContent = result.category;
+        aiPriority.innerHTML = `
+          <span class="badge ${priorityClass}">
+            <span class="badge-dot"></span>
+            ${escapeHtml(result.priority)}
+          </span>
+        `;
+        aiRisk.textContent = result.risk;
+        aiAction.textContent = result.action;
+        aiRole.textContent = result.role;
+
+        // Pre-select the suggested priority in the form (still editable by the officer)
+        prioritySelect.value = result.priority;
+
+        aiResultCard.classList.remove("hidden");
+        analyzeHazardBtn.disabled = false;
+        analyzeBtnLabel.textContent = "Re-analyze Hazard";
+      }, 320);
+    });
+
+    // 5. Render all hazards into the HTML table
     function renderTable(highlightFirstRow = false) {
       tableBody.innerHTML = hazards
         .map((item, index) => {
@@ -1465,7 +1914,7 @@
         hazards.length === 1 ? "1 report" : `${hazards.length} reports`;
     }
 
-    // 5. Open and close the "Report Hazard" modal
+    // 6. Open and close the "Report Hazard" modal
     function openModal() {
       modal.classList.add("open");
       descriptionInput.focus();
@@ -1474,6 +1923,7 @@
     function closeModal() {
       modal.classList.remove("open");
       hazardForm.reset();
+      resetAiAssistant();
     }
 
     openModalBtn.addEventListener("click", openModal);
@@ -1494,7 +1944,7 @@
       }
     });
 
-    // 6. Handle form submission: add the new hazard to the top of the table
+    // 7. Handle form submission: add the new hazard to the top of the table
     hazardForm.addEventListener("submit", (event) => {
       event.preventDefault();
 
@@ -1525,7 +1975,7 @@
       showToast("New hazard report added to Site Safety Overview.");
     });
 
-    // 7. Mobile sidebar menu toggle
+    // 8. Mobile sidebar menu toggle
     function toggleMobileSidebar(forceClose = false) {
       if (forceClose) {
         sidebar.classList.remove("open");
