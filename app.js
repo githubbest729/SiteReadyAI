@@ -1239,7 +1239,7 @@
         lastAiAnalysis = aiResult;
         analyzeModeForRecord = "fallback";
         recordAuditEvent("analyze");
-        showToast("AI analysis unavailable — rule-based fallback used.", "info");
+        showToast("AI safety check unavailable — Backup Rules Active.", "info");
       }
 
       // ── Normalize LIVE AI + rule-engine fallback into one schema ──

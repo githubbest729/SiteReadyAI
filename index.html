@@ -221,8 +221,8 @@
         </div>
 
         <div id="aiStatusBar" class="ai-status-bar">
-          <span id="aiModeBadge" class="ai-mode-badge">Fallback: Rule Engine</span>
-          <span id="aiStatusHint" style="font-size:12px;color:#166534;">Operational data stays in-browser; hazard text is the only data sent to the AI analysis endpoint.</span>
+          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules Active (Offline/Fallback)</span>
+          <span id="aiStatusHint" style="font-size:12px;color:#166534;">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
 
         <div id="executionLogDrawer" class="execution-log-drawer hidden">
@@ -1035,7 +1035,7 @@
           <strong>In-browser only:</strong> SiteReady AI runs entirely in your browser.
           Operational data is stored locally in your browser (localStorage) and is never
           sent to any server. Only the hazard text you submit is transmitted, and it is
-          sent only to the secure analysis endpoint declared below. No API keys or
+          sent only to the secure AI safety check declared below. No API keys or
           credentials leave your device.
         </p>
         <div class="settings-actions" style="margin-top:12px;">
