@@ -1,22 +1,28 @@
 /**
  * Netlify Function: /netlify/functions/analyze.mjs
- *
  * Endpoint: POST /.netlify/functions/analyze
- *
- * Accepts: { reportText, location, reporter }
- * Calls   : claude-haiku-4-5-20251001 (Anthropic) with a strict JSON response schema.
- * Returns : { ok, analysis, latency_ms, tokenUsage, estimated_cost_usd, model } OR
- *           { ok: false, error, message, latency_ms } on failure.
- *
- * Configuration (environment variables, set in Netlify UI / Edge):
- *   ANTHROPIC_API_KEY      - required; the Anthropic API key.
- *   ANTHROPIC_BASE_URL     - default https://api.mwapi.dev (override for staging/proxy).
- *
- * This function is intentionally zero-dependency (uses global fetch) so it deploys
- * without an `npm install` step.
  */
 
+const CORS_HEADERS = {
+  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function jsonResponse(statusCode, bodyObj) {
+  return {
+    statusCode,
+    headers: CORS_HEADERS,
+    body: JSON.stringify(bodyObj),
+  };
+}
+
 export async function handler(event, context) {
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers: CORS_HEADERS, body: "" };
+  }
+
   const startTime = Date.now();
 
   // ---- 1. Parse & validate the inbound payload -----------------------------
@@ -25,7 +31,7 @@ export async function handler(event, context) {
     const rawBody = event.body || "";
     payload = JSON.parse(typeof rawBody === "string" ? rawBody : JSON.stringify(rawBody));
   } catch (err) {
-    return cleanError("invalid_payload", "Request body must be valid JSON.", startTime);
+    return cleanError("invalid_payload", "Request body must be valid JSON.", startTime, undefined, 400);
   }
 
   const { reportText, location, reporter } = payload || {};
@@ -33,7 +39,9 @@ export async function handler(event, context) {
     return cleanError(
       "invalid_payload",
       "reportText (min 3 chars) is required.",
-      startTime
+      startTime,
+      undefined,
+      400
     );
   }
 
@@ -47,15 +55,16 @@ export async function handler(event, context) {
     return cleanError(
       "missing_api_key",
       "ANTHROPIC_API_KEY is not configured on this function.",
-      startTime
+      startTime,
+      undefined,
+      500
     );
   }
 
   const baseUrl = (process.env.ANTHROPIC_BASE_URL || "https://api.mwapi.dev").replace(/\/+$/, "");
   const model = "claude-haiku-4-5-20251001";
-  const timeoutMs = 20000; // fail fast rather than hanging the task
 
-  // ---- 3. Anthropic messages call with a strict JSON response schema --------
+  // ---- 3. Anthropic messages call with a strict JSON response schema -------
   const systemPrompt =
     "You are a construction-safety HSE assistant. Classify hazards and recommend corrective actions.";
 
@@ -75,9 +84,7 @@ export async function handler(event, context) {
     model,
     max_tokens: 1024,
     system: systemPrompt,
-    messages: [
-      { role: "user", content: userPrompt },
-    ],
+    messages: [{ role: "user", content: userPrompt }],
     response_format: {
       type: "json_schema",
       json_schema: {
@@ -136,36 +143,41 @@ export async function handler(event, context) {
         "api_error",
         `Anthropic API responded HTTP ${res.status}`,
         startTime,
-        errBody
+        errBody,
+        502
       );
     }
 
-    const data = await res.json();
-    apiResponse = data;
+    apiResponse = await res.json();
   } catch (err) {
     if (err.name === "AbortError" || (err.message && err.message.includes("timeout"))) {
-      return cleanError("timeout", "AI analysis request timed out.", startTime);
+      return cleanError("timeout", "AI analysis request timed out.", startTime, undefined, 504);
     }
-    return cleanError("api_error", "AI analysis request failed.", startTime, err);
+    return cleanError("api_error", "AI analysis request failed.", startTime, err?.message, 502);
   }
 
-  // ---- 4. Parse + validate the AI's JSON response ---------------------------
-  if (!apiResponse || typeof apiResponse.content !== "object") {
-    return cleanError("invalid_response", "Anthropic response missing content.", startTime, apiResponse);
+  // ---- 4. Parse + validate the AI's JSON response --------------------------
+  if (!apiResponse || !Array.isArray(apiResponse.content)) {
+    return cleanError("invalid_response", "Anthropic response missing content.", startTime, apiResponse, 502);
   }
 
   let analysis = null;
   for (const block of apiResponse.content) {
     if (block.type === "text" && block.text) {
       try {
-        const parsed = JSON.parse(block.text);
+        const cleaned = block.text
+          .trim()
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/i, "");
+        const parsed = JSON.parse(cleaned);
         analysis = normalizeAnalysis(parsed);
       } catch (err) {
         return cleanError(
           "invalid_response",
           "AI response was not valid JSON.",
           startTime,
-          { raw: block.text }
+          { raw: block.text },
+          502
         );
       }
       break;
@@ -173,15 +185,11 @@ export async function handler(event, context) {
   }
 
   if (!analysis || !analysis.hazardCategory) {
-    return cleanError("invalid_response", "AI response missing hazardCategory.", startTime, apiResponse);
+    return cleanError("invalid_response", "AI response missing hazardCategory.", startTime, apiResponse, 502);
   }
 
-  // ---- 5. Build the result payload -------------------------------------------
+  // ---- 5. Build the result payload -----------------------------------------
   const latencyMs = Date.now() - startTime;
-
-  // Anthropic published rate card (USD per million tokens), sampled for this model:
-  //   input  0.10 / 1M tokens  (haiku class)
-  //   output 0.40 / 1M tokens  (haiku class)
   const INPUT_COST_PER_MTUSD = 0.10;
   const OUTPUT_COST_PER_MTUSD = 0.40;
 
@@ -193,7 +201,7 @@ export async function handler(event, context) {
     (inputTokens / 1_000_000) * INPUT_COST_PER_MTUSD +
     (outputTokens / 1_000_000) * OUTPUT_COST_PER_MTUSD;
 
-  return {
+  return jsonResponse(200, {
     ok: true,
     analysis,
     latency_ms: latencyMs,
@@ -205,20 +213,20 @@ export async function handler(event, context) {
     estimated_cost_usd: estimatedCostUsd,
     model,
     endpoint: baseUrl,
-  };
+  });
 }
 
-// ---- Helpers ------------------------------------------------------------------
+// ---- Helpers ---------------------------------------------------------------
 
-function cleanError(code, message, startTime, detail) {
+function cleanError(code, message, startTime, detail, statusCode = 500) {
   const latencyMs = Date.now() - startTime;
-  return {
+  return jsonResponse(statusCode, {
     ok: false,
     error: code,
     message,
     latency_ms: latencyMs,
     ...(detail !== undefined && { detail }),
-  };
+  });
 }
 
 function normalizeAnalysis(raw) {
