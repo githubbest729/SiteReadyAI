@@ -1,6 +1,5 @@
-[functions]
+﻿[functions]
   directory = "netlify/functions"
-  scope = "project"
 
 [build]
   command = ""
