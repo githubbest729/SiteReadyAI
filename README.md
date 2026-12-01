@@ -1,6 +1,10 @@
 # SiteReady AI — Dubai Chamber Create AI Agents Championship Entry
 
-**Live Judge Demo:** https://sitereadyai.netlify.app/  *(canonical deploy URL when live)*
+**Live Judge Demo:** https://githubbest729.github.io/SiteReadyAI/  *(GitHub Pages holds the latest build)*
+
+> **Note:** sitereadyai.netlify.app is paused on operational credits. The
+> static GitHub Pages build is the canonical demo URL; the Netlify function
+> (AI analysis endpoint) remains live for judges to test live AI responses.
 
 **Architecture v2 — Live AI + Automatic Fallback**: A single agent that runs a real AI loop (`Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`) using a Netlify serverless function that calls **Claude Haiku 4.5**, with an automatic rule-engine fallback so the demo is always live and never a static simulation.
 
@@ -21,7 +25,11 @@
 
 ## 2. Live Judge Demo + 3-Step Test
 
-**Demo link:** https://sitereadyai.netlify.app/
+**Demo link:** https://githubbest729.github.io/SiteReadyAI/
+
+> **Note:** sitereadyai.netlify.app is paused on operational credits. The
+> static GitHub Pages build is the canonical demo URL; the Netlify function
+> (AI analysis endpoint) remains live for judges to test live AI responses.
 
 **3-step end-to-end test for judges (one real task):**
 
@@ -107,7 +115,16 @@
 - **Operational data stays in-browser**: hazards, actions, settings, and the audit trail are persisted in `localStorage` on the user's device. Nothing is uploaded or stored on any server by default.
 - **Reduced data hop**: only the free-text hazard report and location are sent to the AI analysis endpoint; no names, locations (beyond the report text), or personal data leak to the AI model.
 - **Data & Privacy Notice** (modal + footer): clearly states in-browser-only operation, the one-way AI hop, and one-click **Export** / **Wipe** controls.
-- **One-click controls**: Export workflow-log.json, Wipe audit log, Export all data (JSON), Wipe all data — all in the UI.
+- **One-click controls:** Export workflow-log.json, Wipe audit log, Export all data (JSON), Wipe all data — all in the UI.
+
+---
+
+## Screenshots
+
+| Screen | File |
+|---|---|
+| **Overview — hazard table & action cards** | `docs/screenshots/overview.png` |
+| **Analytics — safety metrics & latency charts** | `docs/screenshots/analytics.png` |
 
 ---
 
@@ -165,7 +182,7 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 
 | Resource | URL |
 |---|---|
-| **Live Judge Demo** | https://sitereadyai.netlify.app/ |
+|| **Live Judge Demo** | https://githubbest729.github.io/SiteReadyAI/  *(GitHub Pages holds latest build; see note below)* |
 | **React app (GitHub)** | https://github.com/githubbest729/SiteReadyAI |
 | **Netlify function source** | `netlify/functions/analyze.mjs` (in repo) |
 | **Evaluation harness** | `scripts/run-evaluation.mjs` |

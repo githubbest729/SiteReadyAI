@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#f0fdf4" fill-opacity="0.5"/>
+  <g filter="url(#soft)">
+    <!-- Shield outline -->
+    <path d="M32 4 L58 16 V32 C58 45.5 45.5 58 32 58 C18.5 58 4.5 45.5 4.5 32 V16 Z"
+          fill="none" stroke="url(#shieldGrad)" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Shield fill -->
+    <path d="M32 4 L58 16 V32 C58 45.5 45.5 58 32 58 C18.5 58 4.5 45.5 4.5 32 V16 Z"
+          fill="url(#shieldGrad)" fill-opacity="0.18"/>
+    <!-- Checkmark / safety indicator -->
+    <path d="M18 30 L26 38 L46 18"
+          fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Dot -->
+    <circle cx="52" cy="20" r="3.5" fill="#ffffff" opacity="0.9"/>
+  </g>
+</svg>
