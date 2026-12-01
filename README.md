@@ -121,16 +121,16 @@
 
 ## Screenshots
 
-| Screen | File |
+| Screen | Status |
 |---|---|
-| **Overview — hazard table & action cards** | `docs/screenshots/overview.png` | ⏳ Pending capture |
-| **Analytics — safety metrics & latency charts** | `docs/screenshots/analytics.png` | ⏳ Pending capture |
+| **Overview — hazard table & action cards** | Not yet captured — no screenshot file exists in repo |
+| **Analytics — safety metrics & latency charts** | Not yet captured — no screenshot file exists in repo |
 
 ---
 
 ## Agentic Design & Scope
 
-**Classification:** A single agent — not a mult-agent system. It runs one HSE
+**Classification:** A single agent — not a multi-agent system. It runs one HSE
 hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 **Rule Engine fallback** (deterministic rules when AI is unavailable).
 
