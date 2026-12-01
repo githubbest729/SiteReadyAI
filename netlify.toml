@@ -1,0 +1,13 @@
+[functions]
+  directory = "netlify/functions"
+  scope = "project"
+
+[build]
+  command = ""
+  publish = "."
+
+# Ensure the functions directory is preserved on deploy.
+[[redirects]]
+  from = "/.netlify/functions/*"
+  to = "/.netlify/functions/:splat"
+  status = 200

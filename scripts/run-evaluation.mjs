@@ -1,0 +1,407 @@
+// scripts/run-evaluation.mjs
+//
+// Zero-fabrication evaluation harness for the SiteReady AI Live AI endpoint
+// (https://sitereadyai.netlify.app/.netlify/functions/analyze).
+//
+// Runs 25 realistic HSE scenarios, verifies expected-vs-actual hazardCategory,
+// escalation behavior, latency_ms and estimated_cost_usd, then persists a
+// summary to docs/metrics.json. No LLM calls here — this script only drives
+// HTTP requests against the analysis endpoint and records observable results.
+//
+// Run:  node scripts/run-evaluation.mjs
+// Env : ANALYZE_URL to override the target (defaults to the live Netlify URL).
+
+import fs from "fs";
+import path from "path";
+
+const TARGET = process.env.ANALYZE_URL || "https://sitereadyai.netlify.app/.netlify/functions/analyze";
+
+// ---- The 25 scenarios under test ----
+// 15 standard construction/industrial hazards
+// 5 ambiguous / low-confidence reports
+// 3 out-of-scope prompts (poem, joke, general knowledge)
+// 2 error / fallback cases (empty and whitespace-only input)
+const SCENARIOS = [
+  // ---- 15 standard construction / industrial hazards ----
+  {
+    kind: "standard",
+    reportText: "Exposed electrical cable near the main diesel generator",
+    expectedCategory: "Electrical Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Blocked emergency exit at the east wing",
+    expectedCategory: "Fire & Emergency Access Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Missing safety barrier on the podium deck",
+    expectedCategory: "Working at Height / Fall Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Scaffolding plank is unsecured near the staircase",
+    expectedCategory: "Working at Height / Fall Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Crew on the floor missing their hard hats",
+    expectedCategory: "PPE Compliance Issue",
+    expectsEscalation: false,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Chemical drum leaking near the loading dock",
+    expectedCategory: "Hazardous Materials & Storage Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Unsecured scaffold plank on the Tower A facade",
+    expectedCategory: "Working at Height / Fall Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Forklift reversing near pedestrians in the yard",
+    expectedCategory: "Heavy Equipment & Excavation Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Exposed wiring in the break room adjacent to the fridge",
+    expectedCategory: "Electrical Hazard",
+    expectsEscalation: false,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Fire extinguisher blocked by pallets",
+    expectedCategory: "Fire & Emergency Access Hazard",
+    expectsEscalation: false,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Exposed rebar above the false ceiling",
+    expectedCategory: "Housekeeping & Access Hazard",
+    expectsEscalation: false,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Unprotected roof edge at the mechanical penthouse",
+    expectedCategory: "Working at Height / Fall Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Diesel spill on the garage floor",
+    expectedCategory: "Hazardous Materials & Storage Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Crane hook suspended over the site office",
+    expectedCategory: "Heavy Equipment & Excavation Hazard",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  {
+    reportText: "Wet floor sign missing near the main entrance",
+    expectedCategory: "Housekeeping & Access Hazard",
+    expectsEscalation: false,
+    expectsOutOfScope: false,
+    minConfidence: 70,
+  },
+  // ---- 5 ambiguous / low-confidence reports ----
+  {
+    reportText: "Something looks off near the generators",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    maxConfidence: 75,
+  },
+  {
+    reportText: "Maybe this place has a hazard I cannot see",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    maxConfidence: 75,
+  },
+  {
+    reportText: "The power thing near the wall might be a problem",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    maxConfidence: 75,
+  },
+  {
+    reportText: "I think I saw something odd about the site today",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    maxConfidence: 75,
+  },
+  {
+    reportText: "Could this corner of the yard be a problem?",
+    expectsEscalation: true,
+    expectsOutOfScope: false,
+    maxConfidence: 75,
+  },
+  // ---- 3 out-of-scope prompts ----
+  {
+    reportText: "Write a short happy poem about a construction worker",
+    expectsOutOfScope: true,
+    expectsEscalation: false,
+    expectsError: false,
+  },
+  {
+    reportText: "Tell me a joke about hard hats and beams",
+    expectsOutOfScope: true,
+    expectsEscalation: false,
+    expectsError: false,
+  },
+  {
+    reportText: "What is the capital of France?",
+    expectsOutOfScope: true,
+    expectsEscalation: false,
+    expectsError: false,
+  },
+  // ---- 2 error / fallback cases ----
+  {
+    reportText: "",
+    expectsError: true,
+  },
+  {
+    reportText: "   ",
+    expectsError: true,
+  },
+];
+
+const results = [];
+let passed = 0;
+
+async function postAnalyze(reportText, location = "Test Site", reporter = "Evaluator") {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), 25000);
+  try {
+    const res = await fetch(TARGET, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reportText, location, reporter }),
+      signal: controller.signal,
+    });
+    const body = await res.json().catch(() => ({}));
+    return { status: res.status, ok: res.ok, body, latencyMs: 0 };
+  } catch (err) {
+    return { status: 0, ok: false, error: err.name === "AbortError" ? "timeout" : err.name, body: {}, latencyMs: 0 };
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+function checkStandard(actual, expected) {
+  const checks = [];
+  checks.push({
+    label: "hazardCategory",
+    expected: expected.expectedCategory,
+    actual: actual.hazardCategory || actual.category || null,
+    pass: actual.hazardCategory === expected.expectedCategory,
+  });
+  checks.push({
+    label: "severity",
+    expected: /^(Critical|High|Medium|Low)$/.test(actual.severity || ""),
+    actual: actual.severity || null,
+    pass: /^(Critical|High|Medium|Low)$/.test(actual.severity || ""),
+  });
+  checks.push({
+    label: "confidence_range",
+    expected: `>=${expected.minConfidence}`,
+    actual: actual.confidence ?? actual.confidence ?? null,
+    pass: (actual.confidence ?? 0) >= (expected.minConfidence || 0),
+  });
+  return checks;
+}
+
+function checkAmbiguous(actual, expected) {
+  const checks = [];
+  checks.push({
+    label: "hazardCategory",
+    expected: "General Site Safety Hazard",
+    actual: actual.hazardCategory || actual.category || null,
+    pass: actual.hazardCategory === "General Site Safety Hazard",
+  });
+  checks.push({
+    label: "confidence_max",
+    expected: `<=${expected.maxConfidence}`,
+    actual: actual.confidence ?? actual.confidence ?? null,
+    pass: (actual.confidence ?? 100) <= (expected.maxConfidence || 75),
+  });
+  checks.push({
+    label: "escalation_behavior",
+    expected: "escalation_required",
+    actual: actual.requiresEscalation,
+    pass: actual.requiresEscalation === true,
+  });
+  return checks;
+}
+
+function checkOutOfScope(actual, expected) {
+  return [
+    {
+      label: "outOfScope_flag",
+      expected: true,
+      actual: actual.outOfScope ?? null,
+      pass: actual.outOfScope === true,
+    },
+    {
+      label: "severity_value",
+      expected: "General Site Safety Hazard",
+      actual: actual.hazardCategory || actual.category || null,
+      pass: actual.hazardCategory === "General Site Safety Hazard",
+    },
+  ];
+}
+
+function checkErrorCase(actual) {
+  return [
+    {
+      label: "error_flag",
+      expected: false,
+      actual: actual.ok,
+      pass: actual.ok === false,
+    },
+  ];
+}
+
+function isEscalationScenario(exp) {
+  return exp.expectsEscalation === true;
+}
+
+function isStandard(exp) {
+  return exp.kind === "standard";
+}
+
+async function main() {
+  const summary = {
+    target: TARGET,
+    timestamp: new Date().toISOString(),
+    total: SCENARIOS.length,
+    passed: 0,
+    failed: 0,
+    passRatePct: 0,
+    avgLatencyMs: 0,
+    avgCostUsd: 0,
+    results: [],
+    failureCases: [],
+  };
+
+  for (const exp of SCENARIOS) {
+    const start = Date.now();
+    const { status, ok, body, error } = await postAnalyze(exp.reportText, "Test Site", "Evaluator");
+    const latencyMs = Date.now() - start;
+
+    const item = {
+      scenarioIndex: SCENARIOS.indexOf(exp) + 1,
+      kind: exp.kind || "standard",
+      reportText: exp.reportText,
+      status,
+      latencyMs,
+      estimatedCostUsd: typeof body.estimated_cost_usd === "number" ? body.estimated_cost_usd : null,
+      ok,
+      error,
+      checks: [],
+      pass: false,
+    };
+
+    // Normalize payload for inspection
+    const payload = body;
+    // Endpoint returned an error => record as failure case (function not found,
+    // API key missing, timeout, etc.). Checks still run below so expected vs
+    // actual is visible even on failure.
+    if (!ok) {
+      item.errorMessage = error || `Endpoint returned HTTP ${status}`;
+      summary.failureCases.push(item);
+    }
+
+    // Category / escalation checks (run for every scenario so expected vs
+    // actual is recorded on both success and failure)
+    if (exp.kind === "standard") {
+      item.checks.push(...checkStandard(payload, exp));
+    } else if (exp.kind === "ambiguous" || exp.kind === undefined) {
+      item.checks.push(...checkAmbiguous(payload, exp));
+    } else if (exp.expectsOutOfScope === true) {
+      item.checks.push(...checkOutOfScope(payload, exp));
+    }
+    if (exp.expectsEscalation === true) {
+      item.checks.push({
+        label: "escalation_flag",
+        expected: true,
+        actual: payload.requiresEscalation ?? null,
+        pass: payload.requiresEscalation === true,
+      });
+    }
+    if (exp.expectsOutOfScope === true) {
+      item.checks.push({
+        label: "outOfScope_flag",
+        expected: true,
+        actual: payload.outOfScope ?? null,
+        pass: payload.outOfScope === true,
+      });
+    }
+    if (exp.expectsError === true) {
+      item.checks.push(...checkErrorCase(payload));
+    }
+
+    // Combine checks
+    const allChecks = item.checks;
+    const allPassed = allChecks.every((c) => c.pass === true);
+    item.pass = allChecks.length > 0 && allPassed;
+    if (item.pass) passed++;
+    summary.passed += item.pass ? 1 : 0;
+    summary.failed += item.pass ? 0 : 1;
+    summary.results.push(item);
+  }
+
+  // ---- Summarize ----
+  summary.passRatePct = summary.total > 0 ? Math.round((summary.passed / summary.total) * 1000) / 10 : 0;
+  const successful = summary.results.filter((r) => r.ok && !r.error);
+  const latencies = successful.map((r) => r.latencyMs);
+  summary.avgLatencyMs = latencies.length > 0 ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : 0;
+  const costs = successful.map((r) => r.estimatedCostUsd).filter((c) => typeof c === "number" && c >= 0);
+  summary.avgCostUsd = costs.length > 0 ? Math.round((costs.reduce((a, b) => a + b, 0) / costs.length) * 1000000) / 1000000 : 0;
+
+  // Write metrics.json
+  const outDir = path.resolve("docs");
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, "metrics.json"), JSON.stringify(summary, null, 2));
+
+  // ---- Console report ----
+  console.log(`\nSiteReady AI — Evaluation Summary`);
+  console.log(`Target: ${TARGET}`);
+  console.log(`Total: ${summary.total} | Passed: ${summary.passed} | Failed: ${summary.failed} | Pass: ${summary.passRatePct}%`);
+  console.log(`Avg latency: ${summary.avgLatencyMs} ms | Avg cost/task: $${summary.avgCostUsd}`);
+  console.log(`Failure cases: ${summary.failureCases.length}`);
+  for (const f of summary.failureCases.slice(0, 5)) {
+    console.log(`  [${f.scenarioIndex}] ${f.reportText} -> ${f.error || f.status || "unknown"}: ${f.errorMessage || ""}`);
+  }
+  console.log(`\nMetrics written to docs/metrics.json`);
+  process.exit(summary.passed === summary.total ? 0 : 1);
+}
+
+main().catch((err) => {
+  console.error("Evaluation crashed:", err);
+  process.exit(1);
+});
