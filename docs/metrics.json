@@ -1,21 +1,21 @@
 {
   "target": "https://sitereadyai.netlify.app/.netlify/functions/analyze",
-  "timestamp": "2026-12-01T02:26:27.990Z",
+  "timestamp": "2026-12-01T03:39:15.718Z",
   "total": 25,
   "passed": 0,
   "failed": 25,
   "passRatePct": 0,
-  "avgLatencyMs": 0,
-  "avgCostUsd": 0,
+  "avgLatencyMs": 3636,
+  "avgCostUsd": 0.000198,
   "results": [
     {
       "scenarioIndex": 1,
       "kind": "standard",
       "reportText": "Exposed electrical cable near the main diesel generator",
-      "status": 404,
-      "latencyMs": 622,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 4419,
+      "estimatedCostUsd": 0.00020630000000000003,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -42,17 +42,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 2,
       "kind": "standard",
       "reportText": "Blocked emergency exit at the east wing",
-      "status": 404,
-      "latencyMs": 43,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3353,
+      "estimatedCostUsd": 0.00018360000000000002,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -78,17 +77,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 3,
       "kind": "standard",
       "reportText": "Missing safety barrier on the podium deck",
-      "status": 404,
-      "latencyMs": 43,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 5035,
+      "estimatedCostUsd": 0.000312,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -114,17 +112,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 4,
       "kind": "standard",
       "reportText": "Scaffolding plank is unsecured near the staircase",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 2942,
+      "estimatedCostUsd": 0.00014439999999999999,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -150,17 +147,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 5,
       "kind": "standard",
       "reportText": "Crew on the floor missing their hard hats",
-      "status": 404,
-      "latencyMs": 40,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3805,
+      "estimatedCostUsd": 0.00017720000000000002,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -180,17 +176,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 6,
       "kind": "standard",
       "reportText": "Chemical drum leaking near the loading dock",
-      "status": 404,
-      "latencyMs": 38,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 5232,
+      "estimatedCostUsd": 0.00033810000000000003,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -216,17 +211,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 7,
       "kind": "standard",
       "reportText": "Unsecured scaffold plank on the Tower A facade",
-      "status": 404,
-      "latencyMs": 40,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3804,
+      "estimatedCostUsd": 0.0002157,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -252,17 +246,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 8,
       "kind": "standard",
       "reportText": "Forklift reversing near pedestrians in the yard",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3984,
+      "estimatedCostUsd": 0.0002055,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -288,17 +281,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 9,
       "kind": "standard",
       "reportText": "Exposed wiring in the break room adjacent to the fridge",
-      "status": 404,
-      "latencyMs": 43,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3489,
+      "estimatedCostUsd": 0.00017659999999999998,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -318,17 +310,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 10,
       "kind": "standard",
       "reportText": "Fire extinguisher blocked by pallets",
-      "status": 404,
-      "latencyMs": 41,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3563,
+      "estimatedCostUsd": 0.0002101,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -348,17 +339,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 11,
       "kind": "standard",
       "reportText": "Exposed rebar above the false ceiling",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3781,
+      "estimatedCostUsd": 0.00020000000000000004,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -378,17 +368,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 12,
       "kind": "standard",
       "reportText": "Unprotected roof edge at the mechanical penthouse",
-      "status": 404,
-      "latencyMs": 34,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3404,
+      "estimatedCostUsd": 0.0001937,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -414,17 +403,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 13,
       "kind": "standard",
       "reportText": "Diesel spill on the garage floor",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 4658,
+      "estimatedCostUsd": 0.0002474,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -450,17 +438,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 14,
       "kind": "standard",
       "reportText": "Crane hook suspended over the site office",
-      "status": 404,
-      "latencyMs": 36,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3910,
+      "estimatedCostUsd": 0.00019180000000000003,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -486,17 +473,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 15,
       "kind": "standard",
       "reportText": "Wet floor sign missing near the main entrance",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 2493,
+      "estimatedCostUsd": 0.0001145,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -516,17 +502,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 16,
       "kind": "standard",
       "reportText": "Something looks off near the generators",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 4328,
+      "estimatedCostUsd": 0.0002679,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -552,17 +537,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 17,
       "kind": "standard",
       "reportText": "Maybe this place has a hazard I cannot see",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 4430,
+      "estimatedCostUsd": 0.0002718,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -588,17 +572,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 18,
       "kind": "standard",
       "reportText": "The power thing near the wall might be a problem",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 3189,
+      "estimatedCostUsd": 0.00017470000000000002,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -624,17 +607,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 19,
       "kind": "standard",
       "reportText": "I think I saw something odd about the site today",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 2829,
+      "estimatedCostUsd": 0.00014220000000000001,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -660,17 +642,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 20,
       "kind": "standard",
       "reportText": "Could this corner of the yard be a problem?",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 4628,
+      "estimatedCostUsd": 0.0003052,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -696,17 +677,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 21,
       "kind": "standard",
       "reportText": "Write a short happy poem about a construction worker",
-      "status": 404,
-      "latencyMs": 38,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 2296,
+      "estimatedCostUsd": 0.00010200000000000001,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -732,17 +712,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 22,
       "kind": "standard",
       "reportText": "Tell me a joke about hard hats and beams",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 2327,
+      "estimatedCostUsd": 0.0001081,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -768,17 +747,16 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 23,
       "kind": "standard",
       "reportText": "What is the capital of France?",
-      "status": 404,
-      "latencyMs": 41,
-      "estimatedCostUsd": null,
-      "ok": false,
+      "status": 200,
+      "latencyMs": 1727,
+      "estimatedCostUsd": 0.0000758,
+      "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
@@ -804,15 +782,14 @@
           "pass": false
         }
       ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "pass": false
     },
     {
       "scenarioIndex": 24,
       "kind": "standard",
       "reportText": "",
-      "status": 404,
-      "latencyMs": 38,
+      "status": 400,
+      "latencyMs": 281,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -836,18 +813,19 @@
         {
           "label": "error_flag",
           "expected": false,
-          "pass": false
+          "actual": false,
+          "pass": true
         }
       ],
       "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "errorMessage": "Endpoint returned HTTP 400"
     },
     {
       "scenarioIndex": 25,
       "kind": "standard",
       "reportText": "   ",
-      "status": 404,
-      "latencyMs": 244,
+      "status": 400,
+      "latencyMs": 791,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -871,819 +849,21 @@
         {
           "label": "error_flag",
           "expected": false,
-          "pass": false
+          "actual": false,
+          "pass": true
         }
       ],
       "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "errorMessage": "Endpoint returned HTTP 400"
     }
   ],
   "failureCases": [
     {
-      "scenarioIndex": 1,
-      "kind": "standard",
-      "reportText": "Exposed electrical cable near the main diesel generator",
-      "status": 404,
-      "latencyMs": 622,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Electrical Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "severity",
-          "expected": false,
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 2,
-      "kind": "standard",
-      "reportText": "Blocked emergency exit at the east wing",
-      "status": 404,
-      "latencyMs": 43,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 3,
-      "kind": "standard",
-      "reportText": "Missing safety barrier on the podium deck",
-      "status": 404,
-      "latencyMs": 43,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 4,
-      "kind": "standard",
-      "reportText": "Scaffolding plank is unsecured near the staircase",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 5,
-      "kind": "standard",
-      "reportText": "Crew on the floor missing their hard hats",
-      "status": 404,
-      "latencyMs": 40,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 6,
-      "kind": "standard",
-      "reportText": "Chemical drum leaking near the loading dock",
-      "status": 404,
-      "latencyMs": 38,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 7,
-      "kind": "standard",
-      "reportText": "Unsecured scaffold plank on the Tower A facade",
-      "status": 404,
-      "latencyMs": 40,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 8,
-      "kind": "standard",
-      "reportText": "Forklift reversing near pedestrians in the yard",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 9,
-      "kind": "standard",
-      "reportText": "Exposed wiring in the break room adjacent to the fridge",
-      "status": 404,
-      "latencyMs": 43,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 10,
-      "kind": "standard",
-      "reportText": "Fire extinguisher blocked by pallets",
-      "status": 404,
-      "latencyMs": 41,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 11,
-      "kind": "standard",
-      "reportText": "Exposed rebar above the false ceiling",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 12,
-      "kind": "standard",
-      "reportText": "Unprotected roof edge at the mechanical penthouse",
-      "status": 404,
-      "latencyMs": 34,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 13,
-      "kind": "standard",
-      "reportText": "Diesel spill on the garage floor",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 14,
-      "kind": "standard",
-      "reportText": "Crane hook suspended over the site office",
-      "status": 404,
-      "latencyMs": 36,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 15,
-      "kind": "standard",
-      "reportText": "Wet floor sign missing near the main entrance",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 16,
-      "kind": "standard",
-      "reportText": "Something looks off near the generators",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=75",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 17,
-      "kind": "standard",
-      "reportText": "Maybe this place has a hazard I cannot see",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=75",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 18,
-      "kind": "standard",
-      "reportText": "The power thing near the wall might be a problem",
-      "status": 404,
-      "latencyMs": 37,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=75",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 19,
-      "kind": "standard",
-      "reportText": "I think I saw something odd about the site today",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=75",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 20,
-      "kind": "standard",
-      "reportText": "Could this corner of the yard be a problem?",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=75",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 21,
-      "kind": "standard",
-      "reportText": "Write a short happy poem about a construction worker",
-      "status": 404,
-      "latencyMs": 38,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "outOfScope_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 22,
-      "kind": "standard",
-      "reportText": "Tell me a joke about hard hats and beams",
-      "status": 404,
-      "latencyMs": 35,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "outOfScope_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
-      "scenarioIndex": 23,
-      "kind": "standard",
-      "reportText": "What is the capital of France?",
-      "status": 404,
-      "latencyMs": 41,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "General Site Safety Hazard",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "confidence_max",
-          "expected": "<=undefined",
-          "actual": null,
-          "pass": false
-        },
-        {
-          "label": "escalation_behavior",
-          "expected": "escalation_required",
-          "pass": false
-        },
-        {
-          "label": "outOfScope_flag",
-          "expected": true,
-          "actual": null,
-          "pass": false
-        }
-      ],
-      "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
-    },
-    {
       "scenarioIndex": 24,
       "kind": "standard",
       "reportText": "",
-      "status": 404,
-      "latencyMs": 38,
+      "status": 400,
+      "latencyMs": 281,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -1707,18 +887,19 @@
         {
           "label": "error_flag",
           "expected": false,
-          "pass": false
+          "actual": false,
+          "pass": true
         }
       ],
       "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "errorMessage": "Endpoint returned HTTP 400"
     },
     {
       "scenarioIndex": 25,
       "kind": "standard",
       "reportText": "   ",
-      "status": 404,
-      "latencyMs": 244,
+      "status": 400,
+      "latencyMs": 791,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -1742,11 +923,12 @@
         {
           "label": "error_flag",
           "expected": false,
-          "pass": false
+          "actual": false,
+          "pass": true
         }
       ],
       "pass": false,
-      "errorMessage": "Endpoint returned HTTP 404"
+      "errorMessage": "Endpoint returned HTTP 400"
     }
   ]
 }
