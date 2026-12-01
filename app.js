@@ -1293,7 +1293,8 @@
 
   editSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
-    hseEditTextarea.value = approvedActionText || (lastAiAnalysis.recommendedActions ? lastAiAnalysis.recommendedActions.join(" ") : "") || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
+    const analysisActions = (lastAiAnalysis.recommendedActions || lastAiAnalysis.action) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
+    hseEditTextarea.value = approvedActionText || (Array.isArray(analysisActions) ? analysisActions.join(" ") : analysisActions) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     hseEditBox.classList.remove("hidden");
     hseEditTextarea.focus();
     if (aiApprovalState !== "pending") {
@@ -1315,9 +1316,10 @@
   approveSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
 
+    const actionPayload = (lastAiAnalysis.recommendedActions || lastAiAnalysis.action) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     const candidateText = !hseEditBox.classList.contains("hidden")
       ? hseEditTextarea.value.trim()
-      : ((approvedActionText || (lastAiAnalysis.recommendedActions ? lastAiAnalysis.recommendedActions.join(" ") : "")).trim());
+      : ((approvedActionText || (Array.isArray(actionPayload) ? actionPayload.join(" ") : actionPayload)).trim());
 
     if (!candidateText) {
       hseEditBox.classList.remove("hidden");
