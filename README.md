@@ -1,6 +1,8 @@
 # SiteReady AI — Dubai Chamber Create AI Agents Championship Entry
 
-**Live Judge Demo:** https://githubbest729.github.io/SiteReadyAI/  *(GitHub Pages holds the latest build)*
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg)](README.md#agent-identity)
+[![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-059669.svg)](https://githubbest729.github.io/SiteReadyAI/)
 
 > **Note:** sitereadyai.netlify.app is paused on operational credits. The
 > static GitHub Pages build is the canonical demo URL; the Netlify function
@@ -119,12 +121,12 @@
 
 ---
 
-## Screenshots
+## 10. Screenshots
 
-| Screen | Status |
+| Screen | Image |
 |---|---|
-| **Overview — hazard table & action cards** | Not yet captured — no screenshot file exists in repo |
-| **Analytics — safety metrics & latency charts** | Not yet captured — no screenshot file exists in repo |
+| **Overview — hazard table & action cards** | ![SiteReady AI Overview](docs/overview.png) |
+| **Analytics — safety metrics & latency charts** | ![SiteReady AI Safety Analytics](docs/analytics.png) |
 
 ---
 
@@ -219,4 +221,19 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 | **Netlify function source** | `netlify/functions/analyze.mjs` (in repo) |
 | **Evaluation harness** | `scripts/run-evaluation.mjs` |
 | **Metrics / results** | `docs/metrics.json` |
-| **Dubai Chamber Create AI Agents** | https://www.dubaichamberdigital.com/en/create-ai-agents |
+|| **Dubai Chamber Create AI Agents** | https://www.dubaichamberdigital.com/en/create-ai-agents |
+
+---
+
+## 14. Documentation Index
+
+| Document | Description |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Technical architecture spec for judges (diagram, JSON schema, fallback rules, privacy, failure modes) |
+| [docs/business-strategy.md](docs/business-strategy.md) | GTM plan for UAE SME construction contractors (pricing, buyer/payer, pilot) |
+| [docs/demo-playbook.md](docs/demo-playbook.md) | Live demo walkthrough + judge Q&A cheat sheet |
+| [docs/pitch-deck-script.md](docs/pitch-deck-script.md) | 5-minute competition presentation and live demo script |
+| [docs/pilot-tracker.md](docs/pilot-tracker.md) | Founding customer pilot tracker with interview notes and conversion checklist |
+| [docs/outreach-playbooks.md](docs/outreach-playbooks.md) | Lead-list cleaning rules and tailored outreach scripts |
+
+---
