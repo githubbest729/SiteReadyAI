@@ -967,17 +967,45 @@ textarea {
 .table-responsive {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive .hazard-table,
+.table-responsive .actions-table {
+  min-width: 0;
+}
+
+.hazard-table tbody td {
+  padding: 16px 24px;
+  font-size: 14px;
+  color: var(--text-navy);
+  vertical-align: middle;
+}
+
+/* Responsive table cell padding on narrow screens */
+@media (max-width: 768px) {
+  .table-responsive .hazard-table thead th,
+  .table-responsive .actions-table thead th {
+    padding: 10px 14px;
+    font-size: 11px;
+  }
+
+  .table-responsive .hazard-table tbody td,
+  .table-responsive .actions-table tbody td {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
 }
 
 .hazard-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  min-width: 740px;
+  min-width: 0;
 }
 
 .actions-table {
-  min-width: 860px;
+  min-width: 0;
 }
 
 .hazard-table thead th {
@@ -989,7 +1017,9 @@ textarea {
   color: var(--text-muted);
   background-color: var(--bg-subtle);
   border-bottom: 1px solid var(--border-color);
-  white-space: nowrap;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .hazard-table tbody tr {
