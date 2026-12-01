@@ -123,12 +123,44 @@
 
 | Screen | File |
 |---|---|
-| **Overview — hazard table & action cards** | `docs/screenshots/overview.png` |
-| **Analytics — safety metrics & latency charts** | `docs/screenshots/analytics.png` |
+| **Overview — hazard table & action cards** | `docs/screenshots/overview.png` | ⏳ Pending capture |
+| **Analytics — safety metrics & latency charts** | `docs/screenshots/analytics.png` | ⏳ Pending capture |
 
 ---
 
-## 10. Cost per Task
+## Agentic Design & Scope
+
+**Classification:** A single agent — not a mult-agent system. It runs one HSE
+hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
+**Rule Engine fallback** (deterministic rules when AI is unavailable).
+
+**Fixed workflow (always the same order):**
+
+1. **Trigger** — worker submits a free-text hazard report + optional location.
+2. **Decision** — AI classifies hazard, estimates severity + confidence.
+3. **Tool/Data** — hazard text + location are sent to the analysis endpoint;
+   if the endpoint is unreachable, the fallback rule engine classifies instead.
+4. **Human Approval** — if confidence < 75% or outOfScope, an escalation gate
+   requires an HSE officer to acknowledge before any action is created.
+5. **Observable Result** — an audit entry is written to `localStorage` for every
+   transition (Report, Analyze, HSE Approve/Reject, Create, Track, Verify Closure).
+
+**Harness-enforced limits:**
+- **25 scenarios** in `scripts/run-evaluation.mjs` (15 standard hazards, 5
+  ambiguous/low-confidence, 3 out-of-scope, 2 error/fallback).
+- **No silent simulation** — every state transition is labeled Live/Fallback
+  so judges can never mistake a simulated result for a live AI result.
+- **Human approval gate** blocks action creation until the officer acknowledges.
+
+**"Done when" check:**
+- A live AI response is returned and parsed into `hazardCategory`, `severity`,
+  `confidence`, `recommendedActions` (schema strict).
+- An action record is created with a due date.
+- A human HSE officer verifies and closes the action (closure noted).
+- The audit trail shows the complete chain: analyze → approve → [escalate] →
+  create → close.
+
+---
 
 **Estimated (label clearly as estimates, not measured):**
 - Per-analysis estimated cost is driven by Claude Haiku's input/output token pricing. Typical HSE report (~200–400 tokens input, ~80–150 tokens output) lands well under $0.01 per analysis.
