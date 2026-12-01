@@ -1210,6 +1210,7 @@
   });
 
   analyzeHazardBtn.addEventListener("click", async () => {
+    escalationAcknowledged = false;
     const description = descriptionInput.value.trim();
     if (!description) {
       descriptionInput.focus();
@@ -1221,53 +1222,73 @@
     analyzeHazardBtn.disabled = true;
     analyzeBtnLabel.textContent = "Analyzing...";
 
-    const apiData = await callAiAnalyze(description, locationInput.value, appSettings.officerName);
+    try {
+      const apiData = await callAiAnalyze(description, locationInput.value, appSettings.officerName);
 
-    if (apiData && apiData.ok) {
-      aiMode = "live";
-      aiResult = apiData.analysis;
-      aiLatencyMs = apiData.latency_ms;
-      lastAiAnalysis = aiResult;
-      analyzeModeForRecord = "live";
-      recordAuditEvent("analyze");
-      showToast("Live AI analysis ready. HSE review required before creating action.", "success");
-    } else {
-      aiMode = "fallback";
-      aiResult = analyzeHazardDescription(description);
-      lastAiAnalysis = aiResult;
-      analyzeModeForRecord = "fallback";
-      recordAuditEvent("analyze");
-      showToast("AI analysis unavailable \u2014 rule-based fallback used.", "info");
+      if (apiData && apiData.ok) {
+        aiMode = "live";
+        aiResult = apiData.analysis;
+        aiLatencyMs = apiData.latency_ms;
+        lastAiAnalysis = aiResult;
+        analyzeModeForRecord = "live";
+        recordAuditEvent("analyze");
+        showToast("Live AI analysis ready. HSE review required before creating action.", "success");
+      } else {
+        aiMode = "fallback";
+        aiResult = analyzeHazardDescription(description);
+        lastAiAnalysis = aiResult;
+        analyzeModeForRecord = "fallback";
+        recordAuditEvent("analyze");
+        showToast("AI analysis unavailable — rule-based fallback used.", "info");
+      }
+
+      // ── Normalize LIVE AI + rule-engine fallback into one schema ──
+      const isLive = apiData && apiData.ok;
+      const fallbackAction = !Array.isArray(aiResult.action)
+        ? (aiResult.action || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.")
+        : aiResult.action;
+      const recommendedActions = isLive
+        ? (Array.isArray(aiResult.recommendedActions)
+            ? aiResult.recommendedActions
+            : [aiResult.recommendedActions || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner."])
+        : [fallbackAction];
+      const normalized = {
+        category: isLive ? aiResult.hazardCategory : (aiResult.category || "Uncategorised"),
+        severity: isLive ? aiResult.severity : (aiResult.priority || "High"),
+        confidence: isLive ? aiResult.confidence : 100,
+        actions: recommendedActions,
+        role: isLive ? (aiResult.role || "HSE Officer") : (aiResult.role || "HSE Officer"),
+      };
+
+      renderAiModeBadge();
+      renderExecutionLog();
+      renderEscalationWarning();
+
+      const priorityClass = getPriorityBadgeClass(normalized.severity);
+
+      aiCategory.textContent = normalized.category;
+      aiPriority.innerHTML = `
+        <span class="badge ${priorityClass}">
+          <span class="badge-dot"></span>
+          ${escapeHtml(normalized.severity)}
+        </span>
+      `;
+      aiRisk.textContent = "confidence " + normalized.confidence + "%";
+      aiAction.textContent = normalized.actions.join(" ");
+      aiRole.textContent = normalized.role;
+
+      hseEditTextarea.value = normalized.actions.join(" ");
+      hseEditBox.classList.add("hidden");
+      setHseApprovalState("pending");
+
+      prioritySelect.value = normalized.severity;
+
+      aiResultCard.classList.remove("hidden");
+    } finally {
+      analyzeHazardBtn.disabled = false;
+      analyzeBtnLabel.textContent = "Re-analyze Hazard";
+      updateWorkflowGuidance("approve");
     }
-
-    renderAiModeBadge();
-    renderExecutionLog();
-    renderEscalationWarning();
-
-    const priorityClass = getPriorityBadgeClass(aiResult.severity);
-
-    aiCategory.textContent = aiResult.hazardCategory;
-    aiPriority.innerHTML = `
-      <span class="badge ${priorityClass}">
-        <span class="badge-dot"></span>
-        ${escapeHtml(aiResult.severity)}
-      </span>
-    `;
-    aiRisk.textContent = "confidence " + aiResult.confidence + "%";
-    aiAction.textContent = aiResult.recommendedActions.join(" ");
-    aiRole.textContent = "HSE Officer";
-
-    hseEditTextarea.value = aiResult.recommendedActions.join(" ");
-    hseEditBox.classList.add("hidden");
-    setHseApprovalState("pending");
-
-    prioritySelect.value = aiResult.severity;
-
-    aiResultCard.classList.remove("hidden");
-    analyzeHazardBtn.disabled = false;
-    analyzeBtnLabel.textContent = "Re-analyze Hazard";
-    updateWorkflowGuidance("approve");
-    showToast("AI suggestion ready. HSE review required before creating action.", "info");
   });
 
   editSuggestionBtn.addEventListener("click", () => {
@@ -1340,7 +1361,8 @@
       return;
     }
 
-    const finalActionText = (approvedActionText || lastAiAnalysis.action).trim();
+    const actionSource = lastAiAnalysis && (lastAiAnalysis.action || lastAiAnalysis.recommendedActions);
+    const finalActionText = (approvedActionText || (Array.isArray(actionSource) ? actionSource.join(" ") : actionSource) || "").trim();
     if (!finalActionText) {
       showToast("Corrective action text cannot be empty.", "error");
       return;
@@ -1357,7 +1379,7 @@
     const newAction = {
       id: "ca-" + Date.now(),
       hazardDescription: description,
-      category: lastAiAnalysis.hazardCategory,
+      category: lastAiAnalysis.hazardCategory || lastAiAnalysis.category,
       priority: selectedPriority,
       suggestedAction: finalActionText,
       responsibleRole: lastAiAnalysis.role || "HSE Officer",
