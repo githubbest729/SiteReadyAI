@@ -1796,7 +1796,7 @@
   function renderAiModeBadge() {
     const el = document.getElementById("aiModeBadge");
     if (!el) return;
-    el.textContent = aiMode === "live" ? "Live AI: Claude Haiku" : "Fallback: Rule Engine";
+    el.textContent = aiMode === "live" ? "Live AI: Claude Haiku" : "Backup Rules On (Offline Mode)";
     el.className = aiMode === "live" ? "ai-mode-badge badge--resolved" : "ai-mode-badge badge--critical";
   }
 

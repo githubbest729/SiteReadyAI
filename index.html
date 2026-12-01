@@ -221,7 +221,7 @@
         </div>
 
         <div id="aiStatusBar" class="ai-status-bar">
-          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules Active (Offline/Fallback)</span>
+          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules On (Offline Mode)</span>
           <span id="aiStatusHint" style="font-size:12px;color:#166534;">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
 
@@ -265,7 +265,7 @@
             </div>
             <div class="guide-step">
               <span class="guide-step-num">Step 4 — Create</span>
-              <span class="guide-step-title">Create Corrective Action</span>
+              <div class="guide-step-title">Create Fix-up Task</div>
               <span class="guide-step-desc">Only after approval, click <strong>Create Corrective Action</strong> to add it as Open.</span>
             </div>
             <div class="guide-step">
@@ -420,7 +420,7 @@
         >
           <div class="table-card-header">
             <div>
-              <h2 class="table-card-title">Corrective Actions</h2>
+              <div class="table-card-title">Fix-up tasks to make the site safe</div>
               <p class="table-card-subtitle">
                 Track corrective actions, spot overdue dates, and require manual HSE closure verification
               </p>
@@ -438,7 +438,7 @@
                   <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
                   <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" />
                 </svg>
-                Export Corrective Actions CSV
+                Export Fix-up tasks to make the site safe CSV
               </button>
               <span id="actionCountBadge" class="count-pill">3 actions</span>
             </div>
@@ -615,7 +615,7 @@
                 </div>
 
                 <div class="form-group">
-                  <span class="form-label">Default Due-Date SLA Targets (Days)</span>
+                  <div class="form-label">How many days to fix each problem?</div>
                   <div class="sla-grid">
                     <div class="form-group">
                       <label for="slaHighDays" class="ai-field-label">Critical / High</label>
@@ -660,8 +660,8 @@
 
                 <div class="policy-row">
                   <div>
-                    <div class="policy-title">HSE Approval Gate</div>
-                    <div class="policy-desc">Corrective actions cannot be created until approved in HSE review.</div>
+                    <div class="policy-title">A safety officer must approve before fix-up work starts</div>
+                    <div class="policy-desc">Fix-up work cannot be created until a safety officer approves.</div>
                   </div>
                   <span class="badge badge--resolved">Enforced</span>
                 </div>
@@ -677,7 +677,7 @@
 
               <div class="settings-actions">
                 <button type="button" id="settingsExportCsvBtn" class="btn-outline-subtle">
-                  Export Corrective Actions CSV
+                  Export Fix-up tasks to make the site safe CSV
                 </button>
                 <button type="button" id="settingsResetDemoBtn" class="btn-outline-subtle">
                   Reset Demo Scenario
