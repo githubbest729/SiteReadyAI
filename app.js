@@ -279,6 +279,14 @@
   let hazardStatusFilterVal = "All";
 
   let lastAiAnalysis = null;
+  let aiMode = "fallback"; // "live" | "fallback"
+  let aiResult = null;
+  let aiLatencyMs = 0;
+  let auditEvents = [];
+  const AUDIT_STORAGE_KEY = "siteready_audit_v1";
+  let escalationAcknowledged = false;
+  let analyzeModeForRecord = "live"; // "live" | "fallback"
+
   let aiApprovalState = "pending"; // "pending" | "approved" | "rejected"
   let approvedActionText = "";
   let isDemoScenarioActive = false;
@@ -1201,7 +1209,7 @@
     }
   });
 
-  analyzeHazardBtn.addEventListener("click", () => {
+  analyzeHazardBtn.addEventListener("click", async () => {
     const description = descriptionInput.value.trim();
     if (!description) {
       descriptionInput.focus();
@@ -1213,40 +1221,58 @@
     analyzeHazardBtn.disabled = true;
     analyzeBtnLabel.textContent = "Analyzing...";
 
-    analyzeTimer = setTimeout(() => {
-      const result = analyzeHazardDescription(description);
-      lastAiAnalysis = result;
-      approvedActionText = result.action;
-      const priorityClass = getPriorityBadgeClass(result.priority);
+    const apiData = await callAiAnalyze(description, locationInput.value, appSettings.officerName);
 
-      aiCategory.textContent = result.category;
-      aiPriority.innerHTML = `
-        <span class="badge ${priorityClass}">
-          <span class="badge-dot"></span>
-          ${escapeHtml(result.priority)}
-        </span>
-      `;
-      aiRisk.textContent = result.risk;
-      aiAction.textContent = result.action;
-      aiRole.textContent = result.role;
+    if (apiData && apiData.ok) {
+      aiMode = "live";
+      aiResult = apiData.analysis;
+      aiLatencyMs = apiData.latency_ms;
+      lastAiAnalysis = aiResult;
+      analyzeModeForRecord = "live";
+      recordAuditEvent("analyze");
+      showToast("Live AI analysis ready. HSE review required before creating action.", "success");
+    } else {
+      aiMode = "fallback";
+      aiResult = analyzeHazardDescription(description);
+      lastAiAnalysis = aiResult;
+      analyzeModeForRecord = "fallback";
+      recordAuditEvent("analyze");
+      showToast("AI analysis unavailable \u2014 rule-based fallback used.", "info");
+    }
 
-      hseEditTextarea.value = result.action;
-      hseEditBox.classList.add("hidden");
-      setHseApprovalState("pending");
+    renderAiModeBadge();
+    renderExecutionLog();
+    renderEscalationWarning();
 
-      prioritySelect.value = result.priority;
+    const priorityClass = getPriorityBadgeClass(aiResult.severity);
 
-      aiResultCard.classList.remove("hidden");
-      analyzeHazardBtn.disabled = false;
-      analyzeBtnLabel.textContent = "Re-analyze Hazard";
-      updateWorkflowGuidance("approve");
-      showToast("Simulated AI analysis ready. HSE review required before creating action.", "info");
-    }, 320);
+    aiCategory.textContent = aiResult.hazardCategory;
+    aiPriority.innerHTML = `
+      <span class="badge ${priorityClass}">
+        <span class="badge-dot"></span>
+        ${escapeHtml(aiResult.severity)}
+      </span>
+    `;
+    aiRisk.textContent = "confidence " + aiResult.confidence + "%";
+    aiAction.textContent = aiResult.recommendedActions.join(" ");
+    aiRole.textContent = "HSE Officer";
+
+    hseEditTextarea.value = aiResult.recommendedActions.join(" ");
+    hseEditBox.classList.add("hidden");
+    setHseApprovalState("pending");
+
+    prioritySelect.value = aiResult.severity;
+
+    aiResultCard.classList.remove("hidden");
+    analyzeHazardBtn.disabled = false;
+    analyzeBtnLabel.textContent = "Re-analyze Hazard";
+    updateWorkflowGuidance("approve");
+    showToast("AI suggestion ready. HSE review required before creating action.", "info");
   });
 
   editSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
-    hseEditTextarea.value = approvedActionText || lastAiAnalysis.action;
+    hseEditTextarea.value = approvedActionText || (lastAiAnalysis.recommendedActions ? lastAiAnalysis.recommendedActions.join(" ") : "") || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     hseEditBox.classList.remove("hidden");
     hseEditTextarea.focus();
     if (aiApprovalState !== "pending") {
@@ -1270,7 +1296,7 @@
 
     const candidateText = !hseEditBox.classList.contains("hidden")
       ? hseEditTextarea.value.trim()
-      : (approvedActionText || lastAiAnalysis.action).trim();
+      : ((approvedActionText || (lastAiAnalysis.recommendedActions ? lastAiAnalysis.recommendedActions.join(" ") : "")).trim());
 
     if (!candidateText) {
       hseEditBox.classList.remove("hidden");
@@ -1283,6 +1309,7 @@
     aiAction.textContent = candidateText;
     hseEditBox.classList.add("hidden");
     setHseApprovalState("approved");
+    recordAuditEvent("hse_approve");
     updateWorkflowGuidance("create");
     showToast("AI suggestion approved (Simulated HSE Review). Ready to create action.", "success");
   });
@@ -1291,6 +1318,7 @@
     if (!lastAiAnalysis) return;
     hseEditBox.classList.add("hidden");
     setHseApprovalState("rejected");
+    recordAuditEvent("hse_reject");
     updateWorkflowGuidance("rejected");
     showToast("AI suggestion rejected. No corrective action was created.", "error");
   });
@@ -1298,6 +1326,10 @@
   createActionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis || aiApprovalState !== "approved") {
       showToast("HSE approval is required before creating a corrective action.", "error");
+      return;
+    }
+    if (!escalationAcknowledged && (aiResult && aiMode === "live" && (aiResult.confidence < 75 || aiResult.outOfScope))) {
+      showToast("Escalation active \u2014 HSE officer must acknowledge before creating.", "error");
       return;
     }
 
@@ -1314,7 +1346,7 @@
       return;
     }
 
-    const selectedPriority = prioritySelect.value || lastAiAnalysis.priority;
+    const selectedPriority = prioritySelect.value || lastAiAnalysis.severity;
     const defaultDays =
       selectedPriority === "Critical" || selectedPriority === "High"
         ? appSettings.slaHighDays
@@ -1325,10 +1357,10 @@
     const newAction = {
       id: "ca-" + Date.now(),
       hazardDescription: description,
-      category: lastAiAnalysis.category,
+      category: lastAiAnalysis.hazardCategory,
       priority: selectedPriority,
       suggestedAction: finalActionText,
-      responsibleRole: lastAiAnalysis.role,
+      responsibleRole: lastAiAnalysis.role || "HSE Officer",
       siteLocation: locationInput.value.trim() || "Location pending HSE entry",
       status: "Open",
       dueDate: getDefaultDueDate(defaultDays),
@@ -1336,6 +1368,7 @@
       isDemo: isDemoScenarioActive,
     };
 
+    recordAuditEvent("create");
     correctiveActions.unshift(newAction);
     saveCorrectiveActions();
 
@@ -1373,6 +1406,7 @@
       isDemo: isDemoScenarioActive,
     });
 
+    recordAuditEvent("report");
     saveHazards();
     renderHazardsTable(true);
     closeModal();
@@ -1490,6 +1524,7 @@
       }
 
       action.status = nextStatus;
+      recordAuditEvent("track");
       action.verifiedByHse = false;
       saveCorrectiveActions();
       renderCorrectiveActions();
@@ -1523,6 +1558,7 @@
 
     const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
     if (action) {
+      recordAuditEvent("verify");
       action.status = "Verified Closed";
       action.verifiedByHse = true;
       saveCorrectiveActions();
@@ -1689,12 +1725,197 @@
   });
 
   /* --------------------------------------------------------------------------
-     16. INITIAL RENDER
+     16-A. AI ENDPOINT + AUDIT TRAIL + EXECUTION LOG (Live Claude Haiku, rule fallback)
      -------------------------------------------------------------------------- */
+  const AI_ENDPOINT = "/.netlify/functions/analyze";
+
+  async function callAiAnalyze(reportText, location, reporter) {
+    const payload = { reportText, location: location || "\u2014", reporter: reporter || "HSE Officer" };
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch(AI_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      clearTimeout(id);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) return data;
+      return null;
+    } catch (err) {
+      clearTimeout(id);
+      return null;
+    }
+  }
+
+  function recordAuditEvent(event) {
+    const officer = appSettings && appSettings.officerName ? appSettings.officerName : "HSE Officer";
+    const entry = { event, officer, timestamp: new Date().toISOString() };
+    if (event === "report" && descriptionInput && descriptionInput.value) {
+      entry.payload = { description: descriptionInput.value.trim(), location: locationInput.value.trim() };
+    }
+    if (event === "analyze" && lastAiAnalysis) {
+      entry.payload = { category: lastAiAnalysis.hazardCategory, severity: lastAiAnalysis.severity, confidence: lastAiAnalysis.confidence, outOfScope: lastAiAnalysis.outOfScope };
+    }
+    if (event === "hse_approve" || event === "hse_reject") {
+      entry.payload = hseEditTextarea ? { editText: hseEditTextarea.value.trim() } : {};
+    }
+    if (event === "create") entry.payload = { actionId: lastAiAnalysis ? lastAiAnalysis.hazardCategory : "\u2014" };
+    if (event === "verify") entry.payload = pendingVerifyActionId ? { actionId: pendingVerifyActionId } : {};
+    auditEvents.unshift(entry);
+    if (auditEvents.length > 500) auditEvents.length = 500;
+    try { localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditEvents)); } catch (e) {}
+  }
+
+  function renderAiModeBadge() {
+    const el = document.getElementById("aiModeBadge");
+    if (!el) return;
+    el.textContent = aiMode === "live" ? "Live AI: Claude Haiku" : "Fallback: Rule Engine";
+    el.className = aiMode === "live" ? "ai-mode-badge badge--resolved" : "ai-mode-badge badge--critical";
+  }
+
+  function renderEscalationWarning() {
+    const container = document.getElementById("escalationWarningBox");
+    if (!container) return;
+    const live = aiResult && aiMode === "live";
+    if (live && (aiResult.confidence < 75 || aiResult.outOfScope)) {
+      container.classList.remove("hidden");
+      container.innerHTML =
+        "<strong>ESCALATION \u2014 HSE Officer Review Required</strong>" +
+        "<p>Confidence " + aiResult.confidence + "% (" + (aiResult.outOfScope ? "outside AI scope" : "below 75%") + "). Approve or edit the action in the HSE review step before creating it.</p>" +
+        "<button type=\"button\" id=\"acknowledgeEscalationBtn\" class=\"btn-primary\">Acknowledge &amp; Continue</button>";
+      const btn = document.getElementById("acknowledgeEscalationBtn");
+      if (btn) btn.addEventListener("click", () => {
+        escalationAcknowledged = true;
+        renderEscalationWarning();
+        showToast("Escalation acknowledged \u2014 action can now be created.", "success");
+      });
+    } else {
+      container.classList.add("hidden");
+    }
+  }
+
+  function showDataPrivacyNotice() {
+    const m = document.getElementById("dataPrivacyModal");
+    if (m) m.classList.add("open");
+  }
+
+  function closeDataPrivacyNotice() {
+    const m = document.getElementById("dataPrivacyModal");
+    if (m) m.classList.remove("open");
+  }
+
+  function renderExecutionLog() {
+    const container = document.getElementById("executionLogContainer");
+    if (!container) return;
+    const log = auditEvents.length ? auditEvents : [{ event: "none", officer: "\u2014", timestamp: "\u2014" }];
+    container.innerHTML = log.map(e =>
+      "<div class=\"log-row\"><span class=\"log-event\">" + escapeHtml(e.event) +
+      "</span><span class=\"log-officer\">" + escapeHtml(e.officer) +
+      "</span><span class=\"log-ts\">" + escapeHtml(e.timestamp) + "</span></div>"
+    ).join("");
+    document.getElementById("logCount").textContent = auditEvents.length;
+  }
+
+  function exportWorkflowLog() {
+    const blob = new Blob([JSON.stringify(auditEvents, null, 2)], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = "workflow-log.json";
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Exported workflow-log.json.", "success");
+  }
+
+  function wipeAuditStorage() {
+    try { localStorage.removeItem(AUDIT_STORAGE_KEY); auditEvents = []; renderExecutionLog(); showToast("Execution log wiped.", "info"); } catch (e) {}
+  }
+
+  function exportAppData() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      hazards: hazards,
+      correctiveActions: correctiveActions,
+      appSettings: appSettings,
+      auditEvents: auditEvents,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "siteready-data.json";
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Exported app data (JSON).", "success");
+  }
+
+  function wipeAppData() {
+    try {
+      localStorage.removeItem(HAZARDS_STORAGE_KEY);
+      localStorage.removeItem(ACTIONS_STORAGE_KEY);
+      localStorage.removeItem(SETTINGS_STORAGE_KEY);
+      localStorage.removeItem(AUDIT_STORAGE_KEY);
+      auditEvents = [];
+      hazards = createDefaultHazards();
+      correctiveActions = createDefaultCorrectiveActions();
+      appSettings = createDefaultSettings();
+      saveHazards();
+      saveCorrectiveActions();
+      saveSettings();
+      renderHazardsTable();
+      renderCorrectiveActions();
+      renderAnalytics();
+      renderExecutionLog();
+      showToast("All application data wiped.", "info");
+    } catch (e) {
+      showToast("Could not wipe data.", "error");
+    }
+  }
+
   applySettingsToUi();
   populateSettingsForm();
   renderHazardsTable();
   renderCorrectiveActions();
   renderAnalytics();
   updateWorkflowGuidance("report");
+
+  // ---- Wire new UI controls (live AI badge, execution log, privacy notice) ----
+  const openPrivacyBtn = document.getElementById("openPrivacyBtn");
+  const closePrivacyModalBtn = document.getElementById("closePrivacyModalBtn");
+  const dataPrivacyModal = document.getElementById("dataPrivacyModal");
+  const exportDataBtn = document.getElementById("exportDataBtn");
+  const wipeDataBtn = document.getElementById("wipeDataBtn");
+  const openLogBtn = document.getElementById("openLogBtn");
+  const exportWorkflowLogBtn = document.getElementById("exportWorkflowLogBtn");
+  const wipeLogBtn = document.getElementById("wipeLogBtn");
+  const executionLogDrawer = document.getElementById("executionLogDrawer");
+
+  if (openPrivacyBtn) openPrivacyBtn.addEventListener("click", showDataPrivacyNotice);
+  if (closePrivacyModalBtn) closePrivacyModalBtn.addEventListener("click", closeDataPrivacyNotice);
+  if (dataPrivacyModal) {
+    dataPrivacyModal.addEventListener("click", (event) => { if (event.target === dataPrivacyModal) closeDataPrivacyNotice(); });
+  }
+  if (exportDataBtn) exportDataBtn.addEventListener("click", exportAppData);
+  if (wipeDataBtn) wipeDataBtn.addEventListener("click", wipeAppData);
+  if (openLogBtn) openLogBtn.addEventListener("click", () => {
+    const isOpen = !executionLogDrawer.classList.contains("hidden");
+    executionLogDrawer.classList.toggle("hidden", !isOpen);
+    openLogBtn.classList.toggle("active-toggle", !isOpen);
+    openLogBtn.setAttribute("aria-expanded", String(!isOpen));
+    renderExecutionLog();
+  });
+  if (exportWorkflowLogBtn) exportWorkflowLogBtn.addEventListener("click", exportWorkflowLog);
+  if (wipeLogBtn) wipeLogBtn.addEventListener("click", wipeAuditStorage);
+
+  // Restore execution log from localStorage and wire the security notice
+  try {
+    const saved = localStorage.getItem(AUDIT_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) auditEvents = parsed;
+    }
+  } catch (e) {}
+  renderExecutionLog();
 })();
