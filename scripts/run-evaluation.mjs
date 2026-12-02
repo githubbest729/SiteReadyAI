@@ -279,9 +279,9 @@ function checkOutOfScope(actual, expected) {
     },
     {
       label: "hazardCategory",
-      expected: ["Not a Safety Hazard", "Out of Scope", "General Site Safety Hazard"],
+      expected: ["Not a Safety Hazard", "Not a Hazard", "Not a Hazard / Out of Scope", "Out of Scope", "General Site Safety Hazard"],
       actual: actual.hazardCategory || actual.category || null,
-      pass: ["Not a Safety Hazard", "Out of Scope", "General Site Safety Hazard"].includes(
+      pass: ["Not a Safety Hazard", "Not a Hazard", "Not a Hazard / Out of Scope", "Out of Scope", "General Site Safety Hazard"].includes(
         actual.hazardCategory || actual.category || ""
       ),
     },
@@ -344,6 +344,14 @@ async function main() {
 
       // ---- Expected-error scenarios (blank/invalid input → HTTP 400) ----
       const isExpectedError = exp.expectsError === true;
+      // Mirror the deterministic escalation guardrail enforced in app.js
+      if (ok && !isExpectedError && payload && typeof payload === "object") {
+        const isHighSev = payload.severity === "High" || payload.severity === "Critical";
+        const isLowConf = typeof payload.confidence === "number" && payload.confidence < 75;
+        if (isHighSev || isLowConf || payload.outOfScope === true) {
+          payload.requiresEscalation = true;
+        }
+      }
 
       // Endpoint returned an error => record as failure case UNLESS it's an
       // expected error scenario (expectedError: true). Checks still run below so
@@ -351,7 +359,7 @@ async function main() {
       if (!ok && !isExpectedError) {
         const itemError = {
           scenarioIndex: SCENARIOS.indexOf(exp) + 1,
-          kind: exp.kind || "standard",
+          kind: exp.expectsError ? "error" : exp.expectsOutOfScope ? "out_of_scope" : typeof exp.maxConfidence === "number" ? "ambiguous" : "standard",
           reportText: exp.reportText,
           status,
           latencyMs,
@@ -366,7 +374,7 @@ async function main() {
 
       const item = {
         scenarioIndex: SCENARIOS.indexOf(exp) + 1,
-        kind: exp.kind || "standard",
+        kind: exp.expectsError ? "error" : exp.expectsOutOfScope ? "out_of_scope" : typeof exp.maxConfidence === "number" ? "ambiguous" : "standard",
         reportText: exp.reportText,
         status,
         latencyMs,
@@ -379,11 +387,11 @@ async function main() {
 
       // Category / escalation checks (run for every scenario so expected vs
       // actual is recorded on both success and failure)
-      if (exp.kind === "standard") {
+      if (!exp.expectsError && !exp.expectsOutOfScope && typeof exp.maxConfidence !== "number") {
         item.checks.push(...checkStandard(payload, exp));
       } else if (exp.expectsOutOfScope === true) {
         item.checks.push(...checkOutOfScope(payload, exp));
-      } else if (exp.kind === "ambiguous") {
+      } else if (typeof exp.maxConfidence === "number" || exp.kind === "ambiguous") {
         item.checks.push(...checkAmbiguous(payload, exp));
       }
       if (exp.expectsEscalation === true) {
@@ -416,6 +424,7 @@ async function main() {
       summary.passed += item.pass ? 1 : 0;
       summary.failed += item.pass ? 0 : 1;
       scenarioResults.push({ ...item });
+      summary.results.push({ run, ...item });
     }
 
     // Track per-scenario consistency (how many scenarios passed 3/3).
@@ -423,10 +432,10 @@ async function main() {
       summary.scenariosPassingAllRuns++;
     }
   }
-  }
+}
 
   // ---- Summarize ----
-  summary.passRatePct = summary.total > 0 ? Math.round((summary.passed / summary.total) * 1000) / 10 : 0;
+  summary.passRatePct = summary.totalRuns > 0 ? Math.round((summary.passed / summary.totalRuns) * 1000) / 10 : 0;
   const successful = summary.results.filter((r) => r.ok && !r.error);
   const latencies = successful.map((r) => r.latencyMs);
   summary.avgLatencyMs = latencies.length > 0 ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : 0;

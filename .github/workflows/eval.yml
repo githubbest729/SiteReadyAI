@@ -1,0 +1,47 @@
+name: SiteReady AI Evaluation (25x3)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Runs per scenario (default 3 = 75 total runs)"
+        required: false
+        default: "3"
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check app and evaluator
+        run: |
+          node --check app.js
+          node --check scripts/run-evaluation.mjs
+
+      - name: Run live evaluation suite
+        continue-on-error: true
+        env:
+          EVAL_RUNS: ${{ inputs.runs || '3' }}
+        run: node scripts/run-evaluation.mjs | tee eval-output.txt
+
+      - name: Publish summary to Actions page
+        if: always()
+        run: |
+          echo "### SiteReady AI — Live Evaluation Summary" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 12 eval-output.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload docs/metrics.json artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: siteready-eval-metrics
+          path: docs/metrics.json

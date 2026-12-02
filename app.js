@@ -1228,6 +1228,18 @@
       if (apiData && apiData.ok) {
         aiMode = "live";
         aiResult = apiData.analysis;
+        const isHighSev = aiResult && (aiResult.severity === "High" || aiResult.severity === "Critical");
+        const isLowConf = aiResult && typeof aiResult.confidence === "number" && aiResult.confidence < 75;
+        if (aiResult && (isHighSev || isLowConf || aiResult.outOfScope)) {
+          aiResult.requiresEscalation = true;
+          if (!aiResult.escalationReason) {
+            aiResult.escalationReason = isHighSev
+              ? "High/Critical severity hazard requires mandatory HSE escalation."
+              : isLowConf
+                ? "Confidence below 75% threshold."
+                : "Out-of-scope input routed for manual review.";
+          }
+        }
         aiLatencyMs = apiData.latency_ms;
         lastAiAnalysis = aiResult;
         analyzeModeForRecord = "live";
@@ -1351,7 +1363,7 @@
       showToast("HSE approval is required before creating a corrective action.", "error");
       return;
     }
-    if (!escalationAcknowledged && (aiResult && aiMode === "live" && (aiResult.confidence < 75 || aiResult.outOfScope))) {
+    if (!escalationAcknowledged && (aiResult && aiMode === "live" && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope))) {
       showToast("Escalation active \u2014 HSE officer must acknowledge before creating.", "error");
       return;
     }
@@ -1804,11 +1816,11 @@
     const container = document.getElementById("escalationWarningBox");
     if (!container) return;
     const live = aiResult && aiMode === "live";
-    if (live && (aiResult.confidence < 75 || aiResult.outOfScope)) {
+    if (live && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) {
       container.classList.remove("hidden");
       container.innerHTML =
         "<strong>ESCALATION \u2014 HSE Officer Review Required</strong>" +
-        "<p>Confidence " + aiResult.confidence + "% (" + (aiResult.outOfScope ? "outside AI scope" : "below 75%") + "). Approve or edit the action in the HSE review step before creating it.</p>" +
+        "<p>Confidence " + aiResult.confidence + "% (" + (aiResult.outOfScope ? "outside AI scope" : aiResult.confidence < 75 ? "below 75%" : (aiResult.severity || "High") + " severity — mandatory HSE review") + "). Approve or edit the action in the HSE review step before creating it.</p>" +
         "<button type=\"button\" id=\"acknowledgeEscalationBtn\" class=\"btn-primary\">Acknowledge &amp; Continue</button>";
       const btn = document.getElementById("acknowledgeEscalationBtn");
       if (btn) btn.addEventListener("click", () => {
