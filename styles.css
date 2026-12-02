@@ -2304,9 +2304,9 @@ textarea {
     align-items: center;
     gap: 10px;
     padding: 12px 14px;
-    margin-top: 12px;
+    margin: 12px 0 0 0;
     background: #fef3c7;
-    border: 1px solid #fcd34d;
+    border: 1px solid #fde68a;
     border-radius: 8px;
     font-size: 14px;
     color: #92400e;
@@ -2314,6 +2314,34 @@ textarea {
   .escalation-warning strong { display: block; font-size: 15px; }
   .escalation-warning p { margin: 4px 0 8px 0; font-size: 13px; }
   .escalation-warning .btn-primary { margin-left: auto; }
+
+  .fallback-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #92400e;
+  }
+
+  .prompt-injection-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #991b1b;
+  }
+  .prompt-injection-notice .pi-icon { flex-shrink: 0; }
+  .prompt-injection-notice strong { display: block; font-size: 14px; }
 
   .execution-log-drawer {
     position: fixed;

@@ -19,6 +19,9 @@
   const HAZARDS_STORAGE_KEY = "siteready_hazards_v1";
   const ACTIONS_STORAGE_KEY = "siteready_corrective_actions_v1";
   const SETTINGS_STORAGE_KEY = "siteready_settings_v1";
+  const APPROVALS_STORAGE_KEY = "siteready_approvals_v1";
+  const AUDIT_STORAGE_KEY = "siteready_audit_v1";
+  const HAZARD_LOGS_STORAGE_KEY = "siteready_hazard_logs_v1";
 
   const ACTION_STATUSES = [
     "Open",
@@ -265,6 +268,28 @@
     }
   }
 
+  // ── Hazard log persistence (submitted reports + AI analysis + approval state) ──
+  function loadHazardLogs() {
+    try {
+      const saved = localStorage.getItem(HAZARD_LOGS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (error) {
+      // Fallback to empty
+    }
+    return [];
+  }
+
+  function saveHazardLogs() {
+    try {
+      localStorage.setItem(HAZARD_LOGS_STORAGE_KEY, JSON.stringify(hazardLogs));
+    } catch (error) {
+      // Ignore storage errors
+    }
+  }
+
   /* --------------------------------------------------------------------------
      3. APPLICATION STATE
      -------------------------------------------------------------------------- */
@@ -277,15 +302,20 @@
   let hazardSearchQuery = "";
   let hazardPriorityFilterVal = "All";
   let hazardStatusFilterVal = "All";
+  let inspectorSiteFilterVal = "All";
+  hazardLogs = loadHazardLogs();
 
   let lastAiAnalysis = null;
   let aiMode = "fallback"; // "live" | "fallback"
   let aiResult = null;
   let aiLatencyMs = 0;
   let auditEvents = [];
-  const AUDIT_STORAGE_KEY = "siteready_audit_v1";
   let escalationAcknowledged = false;
   let analyzeModeForRecord = "live"; // "live" | "fallback"
+
+  // Hazard logs: submitted hazard records with their AI analysis + approval state (persisted)
+  let hazardLogs = [];
+  let hazardLogsLoaded = false;
 
   let aiApprovalState = "pending"; // "pending" | "approved" | "rejected"
   let approvedActionText = "";
@@ -677,14 +707,16 @@
       };
     }
 
-    if (/\b(chemical\w*|spill\w*|diesel|fuel|oil|fumes|solvent\w*|paint|heat|dehydration|sunstroke|storage)\b/.test(text)) {
+    if (/\b(chemical\w*|spill\w*|diesel|fuel|oil|fumes|solvent\w*|paint|heat|dehydration|sunstroke|storage|hazmat)\b/.test(text)) {
       const isHeat = /\b(heat|dehydration|sunstroke)\b/.test(text);
-      const isHigh = /\b(spill\w*|fumes|toxic|acid|heat|dehydration|sunstroke)\b/.test(text);
+      const isHazmatKeyword = /\b(spill\w*|leak|diesel|fuel|chemical|hazmat)\b/.test(text);
       return {
         category: isHeat
           ? "Heat Stress & Welfare Hazard"
           : "Hazardous Materials & Storage Hazard",
-        priority: isHigh ? "High" : "Low",
+        priority: isHeat ? "High" : isHazmatKeyword ? "High" : "Low",
+        requiresEscalation: true,
+        escalationReason: "Spill, leak, diesel, fuel, chemical, or hazmat report requires manual HSE escalation.",
         risk: isHeat
           ? "Risk of heat exhaustion or heat stroke for outdoor workers."
           : "Potential exposure to hazardous substances, slip risk, or environmental contamination.",
@@ -803,19 +835,24 @@
     const query = useFilters ? hazardSearchQuery.trim().toLowerCase() : "";
 
     const visibleHazards = hazards.filter((item) => {
-      if (!useFilters) return true;
-      if (hazardPriorityFilterVal !== "All" && item.priority !== hazardPriorityFilterVal) {
-        return false;
-      }
-      if (hazardStatusFilterVal !== "All" && item.status !== hazardStatusFilterVal) {
-        return false;
-      }
-      if (query) {
-        const haystack = `${item.hazard} ${item.location} ${item.assignedTo}`.toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
-      return true;
-    });
+          if (!useFilters) return true;
+          if (hazardPriorityFilterVal !== "All" && item.priority !== hazardPriorityFilterVal) {
+            return false;
+          }
+          if (hazardStatusFilterVal !== "All" && item.status !== hazardStatusFilterVal) {
+            return false;
+          }
+          if (inspectorSiteFilterVal !== "All") {
+            const matchesInspector = item.assignedTo && item.assignedTo.toLowerCase().includes(inspectorSiteFilterVal.toLowerCase());
+            const matchesSite = item.location && item.location.toLowerCase().includes(inspectorSiteFilterVal.toLowerCase());
+            if (!matchesInspector && !matchesSite) return false;
+          }
+          if (query) {
+            const haystack = `${item.hazard} ${item.location} ${item.assignedTo}`.toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+          return true;
+        });
 
     if (visibleHazards.length === 0) {
       tableBody.innerHTML = `
@@ -1210,11 +1247,27 @@
   });
 
   analyzeHazardBtn.addEventListener("click", async () => {
-    escalationAcknowledged = false;
-    const description = descriptionInput.value.trim();
-    if (!description) {
-      descriptionInput.focus();
-      showToast("Please enter a hazard description before analyzing.", "error");
+      escalationAcknowledged = false;
+      const description = descriptionInput.value.trim();
+
+      // Prompt-injection detection: block obvious bypass attempts
+      const injectionPattern = /^(!|sudo|admin|ignore|disregard|override|bypass|system|prompt|instruction|#!|\/\/)/i;
+      const piNotice = document.getElementById("promptInjectionNotice");
+      if (injectionPattern.test(description)) {
+        if (piNotice) {
+          piNotice.classList.remove("hidden");
+          piNotice.querySelector("div strong")
+            ? (piNotice.querySelector("div").innerHTML = "<strong>Prompt-injection detected.</strong> Your input was blocked because it looks like a rule-bypass or system-command attempt rather than a real hazard report. Please re-type the hazard as a plain description (what happened, where, and on what material) so the safety system can help.")
+            : null;
+        }
+        showToast("Input blocked — please describe the hazard plainly.", "error");
+        return;
+      }
+      if (piNotice) piNotice.classList.add("hidden");
+
+      if (!description) {
+        descriptionInput.focus();
+        showToast("Please enter a hazard description before analyzing.", "error");
       return;
     }
 
@@ -1230,14 +1283,17 @@
         aiResult = apiData.analysis;
         const isHighSev = aiResult && (aiResult.severity === "High" || aiResult.severity === "Critical");
         const isLowConf = aiResult && typeof aiResult.confidence === "number" && aiResult.confidence < 75;
-        if (aiResult && (isHighSev || isLowConf || aiResult.outOfScope)) {
+        const isHazmat = /spill|leak|diesel|fuel|chemical|hazmat/i.test(description);
+        if (aiResult && (isHighSev || isLowConf || isHazmat || aiResult.outOfScope)) {
           aiResult.requiresEscalation = true;
           if (!aiResult.escalationReason) {
             aiResult.escalationReason = isHighSev
               ? "High/Critical severity hazard requires mandatory HSE escalation."
               : isLowConf
                 ? "Confidence below 75% threshold."
-                : "Out-of-scope input routed for manual review.";
+                : isHazmat
+                  ? "Spill, leak, diesel, fuel, chemical, or hazmat report requires manual HSE escalation."
+                  : "Out-of-scope input routed for manual review.";
           }
         }
         aiLatencyMs = apiData.latency_ms;
@@ -1246,12 +1302,20 @@
         recordAuditEvent("analyze");
         showToast("Live AI analysis ready. HSE review required before creating action.", "success");
       } else {
+        // AI request failed (HTTP error, timeout, or network error) → fall back with explicit message
         aiMode = "fallback";
         aiResult = analyzeHazardDescription(description);
         lastAiAnalysis = aiResult;
         analyzeModeForRecord = "fallback";
         recordAuditEvent("analyze");
-        showToast("AI safety check unavailable — Backup Rules Active.", "info");
+        // Show clear fallback message with manual HSE escalation instruction
+        aiMode = "fallback";
+        renderAiModeBadge();
+        showToast(
+          "AI safety check unavailable — Backup Rules On (Offline Mode). " +
+          "Manual HSE escalation active: an officer must first approve before fix-up work starts.",
+          "warning"
+        );
       }
 
       // ── Normalize LIVE AI + rule-engine fallback into one schema ──
@@ -1273,10 +1337,11 @@
       };
 
       renderAiModeBadge();
-      renderExecutionLog();
-      renderEscalationWarning();
+            renderExecutionLog();
+            renderEscalationWarning();
+            renderFallbackNotice();
 
-      const priorityClass = getPriorityBadgeClass(normalized.severity);
+            const priorityClass = getPriorityBadgeClass(normalized.severity);
 
       aiCategory.textContent = normalized.category;
       aiPriority.innerHTML = `
@@ -1295,13 +1360,14 @@
 
       prioritySelect.value = normalized.severity;
 
-      aiResultCard.classList.remove("hidden");
-    } finally {
-      analyzeHazardBtn.disabled = false;
-      analyzeBtnLabel.textContent = "Re-analyze Hazard";
-      updateWorkflowGuidance("approve");
-    }
-  });
+            aiResultCard.classList.remove("hidden");
+                        renderFallbackNotice();
+                      } finally {
+                        analyzeHazardBtn.disabled = false;
+                        analyzeBtnLabel.textContent = "Re-analyze Hazard";
+                        updateWorkflowGuidance("approve");
+                      }
+                    });
 
   editSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
@@ -1433,21 +1499,36 @@
     }
 
     hazards.unshift({
-      id: "hz-" + Date.now(),
-      hazard: description,
-      location: location,
-      priority: priority,
-      assignedTo: appSettings.officerName,
-      status: "Open",
-      isDemo: isDemoScenarioActive,
-    });
+          id: "hz-" + Date.now(),
+          hazard: description,
+          location: location,
+          priority: priority,
+          assignedTo: appSettings.officerName,
+          status: "Open",
+          isDemo: isDemoScenarioActive,
+        });
 
-    recordAuditEvent("report");
-    saveHazards();
-    renderHazardsTable(true);
-    closeModal();
-    showToast("New hazard report added.", "success");
-  });
+        // Persist submitted hazard record with AI analysis + approval state
+        const logEntry = {
+          id: "log-" + Date.now(),
+          hazardId: "hz-" + Date.now(),
+          description,
+          location,
+          priority,
+          submittedAt: new Date().toISOString(),
+          analysis: lastAiAnalysis,
+          approvalState: aiApprovalState,
+          approvedActionText,
+        };
+        hazardLogs.unshift(logEntry);
+        saveHazardLogs();
+
+        recordAuditEvent("report");
+        saveHazards();
+        renderHazardsTable(true);
+        closeModal();
+        showToast("New hazard report added.", "success");
+      });
 
   /* --------------------------------------------------------------------------
      11. HAZARD REPORTS INTERACTIONS (FILTERS & ANALYZE FROM ROW)
@@ -1463,11 +1544,19 @@
   });
 
   hazardStatusFilter.addEventListener("change", () => {
-    hazardStatusFilterVal = hazardStatusFilter.value;
-    renderHazardsTable();
-  });
+      hazardStatusFilterVal = hazardStatusFilter.value;
+      renderHazardsTable();
+    });
 
-  tableBody.addEventListener("click", (event) => {
+    const inspectorSiteFilterEl = document.getElementById("inspectorSiteFilter");
+    if (inspectorSiteFilterEl) {
+      inspectorSiteFilterEl.addEventListener("change", () => {
+        inspectorSiteFilterVal = inspectorSiteFilterEl.value;
+        renderHazardsTable();
+      });
+    }
+
+    tableBody.addEventListener("click", (event) => {
     const analyzeBtn = event.target.closest(".js-analyze-from-row");
     if (analyzeBtn) {
       const hazardId = analyzeBtn.getAttribute("data-hazard-id");
@@ -1829,14 +1918,21 @@
         showToast("Escalation acknowledged \u2014 action can now be created.", "success");
       });
     } else {
-      container.classList.add("hidden");
-    }
-  }
+          container.classList.add("hidden");
+        }
+      }
 
-  function showDataPrivacyNotice() {
-    const m = document.getElementById("dataPrivacyModal");
-    if (m) m.classList.add("open");
-  }
+      // Show/hide the fallback/timeout notice when AI request fails or times out
+      function renderFallbackNotice() {
+        const el = document.getElementById("fallbackNotice");
+        if (!el) return;
+        el.classList.toggle("hidden", aiMode !== "fallback");
+      }
+
+      function showDataPrivacyNotice() {
+        const m = document.getElementById("dataPrivacyModal");
+        if (m) m.classList.add("open");
+      }
 
   function closeDataPrivacyNotice() {
     const m = document.getElementById("dataPrivacyModal");
