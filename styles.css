@@ -2413,3 +2413,15 @@ textarea {
   .log-event { font-weight: 700; color: #fde68a; min-width: 110px; flex-shrink: 0; }
   .log-officer { color: #d1d5db; }
   .log-ts { color: #9ca3af; font-size: 12px; }
+
+/* Today's facts (live feed) — LIVE vs DEMO clearly separated */
+.live-facts-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 12.5px; }
+.live-facts-item { color: #0c4a6e; }
+.live-facts-live { font-weight: 600; color: #166534; }
+.live-facts-demo { color: #92400e; font-style: italic; }
+/* Fallback reason shown under the Backup Rules notice */
+.fallback-reason { display: block; margin-top: 4px; font-weight: 600; }
+/* Multi-user profile switcher (sidebar footer) */
+.profile-switcher { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-bottom: 8px; }
+.profile-badge { font-size: 11px; color: #1e3a8a; background: #dbeafe; border-radius: 6px; padding: 3px 6px; }
+.profile-select { font-size: 12px; padding: 4px; }

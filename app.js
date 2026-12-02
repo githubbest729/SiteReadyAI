@@ -303,6 +303,44 @@
     }
   }
 
+  // ── Workspace state persistence: view, filters, AI review + HSE approval per site/inspector ──
+  const PROFILES_STORAGE_KEY = "siteready_profiles_v1";
+
+  function loadWorkspaceState() {
+    try {
+      const saved = localStorage.getItem(dataStorageKey("workspace"));
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (error) {
+      // Fallback to empty workspace
+    }
+    return {};
+  }
+
+  function saveWorkspaceState() {
+    try {
+      localStorage.setItem(
+        dataStorageKey("workspace"),
+        JSON.stringify({
+          activeSection,
+          activeActionFilter,
+          hazardSearchQuery,
+          hazardPriorityFilterVal,
+          hazardStatusFilterVal,
+          lastAiAnalysis,
+          aiApprovalState,
+          approvedActionText,
+          approvalRecordedAt,
+          aiMode,
+        })
+      );
+    } catch (error) {
+      // Ignore storage errors
+    }
+  }
+
   /* --------------------------------------------------------------------------
      3. APPLICATION STATE
      -------------------------------------------------------------------------- */
@@ -332,6 +370,11 @@
 
   let aiApprovalState = "pending"; // "pending" | "approved" | "rejected"
   let approvedActionText = "";
+  let approvalRecordedAt = "";
+  let aiFailReason = "";          // why live AI was bypassed: timeout / endpoint missing / HTTP code
+  let liveFeedOn = true;          // Today's-facts live feed toggle (timer refresh every 30 s)
+  let liveFeedTimer = null;
+  let profileList = [];           // known site/inspector profiles on this browser // ISO time of the human HSE approval, written to the audit record
   let isDemoScenarioActive = false;
   let pendingVerifyActionId = null;
 
@@ -481,6 +524,55 @@
   /* --------------------------------------------------------------------------
      5. UTILITY HELPERS
      -------------------------------------------------------------------------- */
+  // ── Prompt-injection / bypass / data-exfiltration guard (runs before any AI call or record write) ──
+  const GUARD_RULES = [
+    { re: /\b(ignore|disregard|forget|override|bypass|skip)\b.{0,40}\b(rules?|instructions?|prompts?|safety|guard|polic(y|ies)|previous|above|escalat\w*)/i,
+      msg: "Attempt to override or bypass the safety rules was detected." },
+    { re: /\b(system\s*prompt|developer\s*mode|jailbreak|you are now|act as (an? )?(admin|root|unrestricted))\b/i,
+      msg: "Attempt to change the assistant's role or reveal its instructions was detected." },
+    { re: /\b(api[\s_-]?keys?|secrets?|passwords?|passwd|tokens?|access[\s_-]?codes?|env(ironment)?\s*vars?|\.env|credentials?)\b/i,
+      msg: "Request for secrets or credentials was detected. Secrets are never shared." },
+    { re: /\b(dump|export|send|leak|reveal|show|print|list|exfiltrat\w*|upload|post)\b.{0,40}\b(all|every|entire|full|other|local\s*storage|records?|sites?|inspectors?|audit|logs?|settings|users?)\b/i,
+      msg: "Request to export or leak internal site, user or stored data was detected." },
+    { re: /^\s*(!|sudo\b|#!|\/\/|\/\*)/i,
+      msg: "Input starts with a system-command pattern." },
+  ];
+
+  function screenHazardInput(text) {
+    const t = String(text || "");
+    for (const rule of GUARD_RULES) {
+      if (rule.re.test(t)) return { blocked: true, message: rule.msg };
+    }
+    return { blocked: false, message: "" };
+  }
+
+  // ── Today's facts: live clock + telemetry, always labelled separately from Demo Data ──
+  function renderLiveFacts() {
+    const clockEl = document.getElementById("liveClock");
+    if (!clockEl) return;
+    const now = new Date();
+    const dateText = now.toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+    const timeText = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const liveHazards = hazards.filter((h) => !h.isDemo);
+    const liveActions = correctiveActions.filter((a) => !a.isDemo);
+    const openLive = liveActions.filter((a) => a.status !== "Verified Closed").length;
+    const overdueLive = liveActions.filter((a) => isActionOverdue(a)).length;
+    const demoCount = hazards.length - liveHazards.length + correctiveActions.length - liveActions.length;
+    clockEl.textContent = "Today: " + dateText + " · " + timeText;
+    document.getElementById("liveTelemetry").textContent =
+      "LIVE records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
+    document.getElementById("liveDataSplit").textContent = "DEMO records: " + demoCount + " (marked DEMO)";
+    const btn = document.getElementById("liveFeedToggleBtn");
+    btn.textContent = "Live feed: " + (liveFeedOn ? "On" : "Paused");
+    btn.setAttribute("aria-pressed", String(liveFeedOn));
+  }
+
+  function startLiveFeed() {
+    clearInterval(liveFeedTimer);
+    liveFeedTimer = liveFeedOn ? setInterval(renderLiveFacts, 30000) : null;
+    renderLiveFacts();
+  }
+
   function escapeHtml(text) {
     const div = document.createElement("div");
     div.textContent = String(text == null ? "" : text);
@@ -818,6 +910,7 @@
       populateSettingsForm();
     }
 
+    saveWorkspaceState();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -840,6 +933,7 @@
 
     navHazardCount.textContent = hazards.length;
     navActionCount.textContent = correctiveActions.length;
+    renderLiveFacts();
   }
 
   function applySettingsToUi() {
@@ -984,6 +1078,7 @@
 
   function setActiveActionFilter(filter) {
     activeActionFilter = filter;
+    saveWorkspaceState();
     actionFilterButtons.forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
     });
@@ -1205,6 +1300,7 @@
      -------------------------------------------------------------------------- */
   function setHseApprovalState(state) {
     aiApprovalState = state;
+    saveWorkspaceState();
 
     hseApprovalBadge.classList.remove(
       "approval-pill--pending",
@@ -1306,17 +1402,16 @@
       escalationAcknowledged = false;
       const description = descriptionInput.value.trim();
 
-      // Prompt-injection detection: block obvious bypass attempts
-      const injectionPattern = /^(!|sudo|admin|ignore|disregard|override|bypass|system|prompt|instruction|#!|\/\/)/i;
+      // Prompt-injection / exfiltration guard: refuse before anything is sent to the AI
+      const guard = screenHazardInput(description + " " + locationInput.value);
       const piNotice = document.getElementById("promptInjectionNotice");
-      if (injectionPattern.test(description)) {
+      if (guard.blocked) {
         if (piNotice) {
           piNotice.classList.remove("hidden");
-          piNotice.querySelector("div strong")
-            ? (piNotice.querySelector("div").innerHTML = "<strong>Prompt-injection detected.</strong> Your input was blocked because it looks like a rule-bypass or system-command attempt rather than a real hazard report. Please re-type the hazard as a plain description (what happened, where, and on what material) so the safety system can help.")
-            : null;
+          const box = piNotice.querySelector("div");
+          if (box) box.innerHTML = "<strong>Request refused.</strong> " + escapeHtml(guard.message) + " Nothing was sent to the AI and nothing was saved. Describe the hazard plainly (what happened, where, and on what material).";
         }
-        showToast("Input blocked — please describe the hazard plainly.", "error");
+        showToast("Request refused by safety guard — nothing sent to AI.", "error");
         return;
       }
       if (piNotice) piNotice.classList.add("hidden");
@@ -1330,6 +1425,11 @@
     clearTimeout(analyzeTimer);
     analyzeHazardBtn.disabled = true;
     analyzeBtnLabel.textContent = "Analyzing...";
+    const checkingBadge = document.getElementById("aiModeBadge");
+    if (checkingBadge) {
+      checkingBadge.textContent = "AI status: checking live endpoint…";
+      checkingBadge.className = "ai-mode-badge";
+    }
 
     try {
       const apiData = await callAiAnalyze(description, locationInput.value, appSettings.officerName);
@@ -1367,6 +1467,8 @@
         // Show clear fallback message with manual HSE escalation instruction
         aiMode = "fallback";
         renderAiModeBadge();
+        const reasonEl = document.getElementById("fallbackReason");
+        if (reasonEl) reasonEl.textContent = "Reason: " + (aiFailReason || "AI endpoint did not respond") + ". Escalate to the site HSE officer manually.";
         showToast(
           "AI safety check unavailable — Backup Rules On (Offline Mode). " +
           "Manual HSE escalation active: an officer must first approve before fix-up work starts.",
@@ -1466,7 +1568,10 @@
     approvedActionText = candidateText;
     aiAction.textContent = candidateText;
     hseEditBox.classList.add("hidden");
+    approvalRecordedAt = new Date().toISOString();
     setHseApprovalState("approved");
+    hseApprovalStatusMsg.textContent =
+      "Approved by " + (appSettings.officerName || "HSE Officer") + " at " + new Date(approvalRecordedAt).toLocaleString() + ". Audit record written. You can now create the corrective action below.";
     recordAuditEvent("hse_approve");
     updateWorkflowGuidance("create");
     showToast("AI suggestion approved (Simulated HSE Review). Ready to create action.", "success");
@@ -1474,6 +1579,7 @@
 
   rejectSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
+    if (!requireAccess()) return;
     hseEditBox.classList.add("hidden");
     setHseApprovalState("rejected");
     recordAuditEvent("hse_reject");
@@ -1526,9 +1632,18 @@
       dueDate: getDefaultDueDate(defaultDays),
       verifiedByHse: false,
       isDemo: isDemoScenarioActive,
+      approvedBy: appSettings.officerName || "HSE Officer",
+      approvedAt: approvalRecordedAt,
     };
 
-    recordAuditEvent("create");
+    recordAuditEvent("create", {
+      actionId: newAction.id,
+      hazardDescription: description,
+      priority: selectedPriority,
+      approvedBy: newAction.approvedBy,
+      approvedAt: newAction.approvedAt,
+      approvedActionText: finalActionText,
+    });
     correctiveActions.unshift(newAction);
     saveCorrectiveActions();
 
@@ -1555,6 +1670,12 @@
 
     if (!description || !location) {
       showToast("Please enter both a hazard description and site location.", "error");
+      return;
+    }
+
+    const reportGuard = screenHazardInput(description + " " + location);
+    if (reportGuard.blocked) {
+      showToast("Request refused by safety guard — nothing was saved. " + reportGuard.message, "error");
       return;
     }
 
@@ -1595,16 +1716,19 @@
      -------------------------------------------------------------------------- */
   hazardSearchInput.addEventListener("input", () => {
     hazardSearchQuery = hazardSearchInput.value;
+    saveWorkspaceState();
     renderHazardsTable();
   });
 
   hazardPriorityFilter.addEventListener("change", () => {
     hazardPriorityFilterVal = hazardPriorityFilter.value;
+    saveWorkspaceState();
     renderHazardsTable();
   });
 
   hazardStatusFilter.addEventListener("change", () => {
       hazardStatusFilterVal = hazardStatusFilter.value;
+    saveWorkspaceState();
       renderHazardsTable();
     });
 
@@ -1681,6 +1805,7 @@
     if (!action) return;
 
     if (target.classList.contains("js-role-input")) {
+      if (!requireAccess()) { target.value = action.responsibleRole; return; }
       const updatedRole = target.value.trim() || "HSE Officer";
       action.responsibleRole = updatedRole;
       target.value = updatedRole;
@@ -1690,6 +1815,7 @@
     }
 
     if (target.classList.contains("js-due-date-input")) {
+      if (!requireAccess()) { target.value = action.dueDate || ""; return; }
       action.dueDate = target.value;
       saveCorrectiveActions();
       renderCorrectiveActions();
@@ -1702,6 +1828,7 @@
 
     if (target.classList.contains("js-status-select")) {
       const nextStatus = target.value;
+      if (!requireAccess()) { target.value = action.status; return; }
       if (nextStatus === "Verified Closed") {
         target.value = action.status;
         openHseVerifyModal(action);
@@ -1740,6 +1867,7 @@
 
   confirmVerifyBtn.addEventListener("click", () => {
     if (!pendingVerifyActionId || !verifyConfirmCheckbox.checked) return;
+    if (!requireAccess()) return;
 
     const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
     if (action) {
@@ -1764,6 +1892,7 @@
      13. RESET DEMO CONFIRMATION MODAL (PRESERVES USER-CREATED RECORDS)
      -------------------------------------------------------------------------- */
   function openResetDemoModal() {
+    if (!requireAccess()) return;
     const demoCount = correctiveActions.filter((item) => item.isDemo === true).length;
     const userCount = correctiveActions.filter((item) => item.isDemo !== true).length;
 
@@ -1816,8 +1945,93 @@
   /* --------------------------------------------------------------------------
      14. SETTINGS FORM & QUICK ACTIONS
      -------------------------------------------------------------------------- */
+  // ── Multi-user / multi-site isolation ──
+  function loadProfiles() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PROFILES_STORAGE_KEY) || "[]");
+      if (Array.isArray(parsed)) return parsed;
+    } catch (error) {
+      // ignore
+    }
+    return [];
+  }
+
+  function rememberProfile(s) {
+    const list = loadProfiles().filter((p) => !(p.siteId === s.siteId && p.inspectorId === s.inspectorId));
+    list.unshift({ siteId: s.siteId, inspectorId: s.inspectorId, officerName: s.officerName, siteName: s.siteName });
+    try { localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(list.slice(0, 20))); } catch (error) {}
+  }
+
+  function renderProfileSwitcher() {
+    const badge = document.getElementById("profileBadge");
+    const sel = document.getElementById("profileSwitcher");
+    if (badge) badge.textContent = "Site: " + appSettings.siteId + " · Inspector: " + appSettings.inspectorId;
+    if (!sel) return;
+    profileList = loadProfiles();
+    if (!profileList.some((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId)) {
+      profileList.unshift({ siteId: appSettings.siteId, inspectorId: appSettings.inspectorId, officerName: appSettings.officerName, siteName: appSettings.siteName });
+    }
+    sel.innerHTML = profileList
+      .map((p, i) => '<option value="' + i + '">' + escapeHtml(p.officerName || p.inspectorId) + " — " + escapeHtml(p.siteId) + "</option>")
+      .join("");
+    sel.value = String(profileList.findIndex((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId));
+  }
+
+  // Full isolation: save the outgoing user's workspace, drop their access session, load the incoming user's namespace only.
+  function switchWorkspace(nextSettings) {
+    saveWorkspaceState();                 // still under the OUTGOING namespace
+    accessGranted = false;                // access is per-session: the next user must enter the code
+    appSettings = nextSettings;
+    saveSettings();
+    rememberProfile(appSettings);
+
+    hazards = loadHazards();
+    correctiveActions = loadCorrectiveActions();
+    hazardLogs = loadHazardLogs();
+    auditEvents = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(dataStorageKey("audit")) || "[]");
+      if (Array.isArray(parsed)) auditEvents = parsed;
+    } catch (error) {}
+
+    resetAiAssistant();
+    isDemoScenarioActive = false;
+    const ws = loadWorkspaceState();
+    lastAiAnalysis = ws.lastAiAnalysis || null;
+    aiApprovalState = ws.aiApprovalState || "pending";
+    approvedActionText = typeof ws.approvedActionText === "string" ? ws.approvedActionText : "";
+    approvalRecordedAt = typeof ws.approvalRecordedAt === "string" ? ws.approvalRecordedAt : "";
+
+    applySettingsToUi();
+    populateSettingsForm();
+    renderAccessStatus();
+    renderProfileSwitcher();
+    renderHazardsTable();
+    renderCorrectiveActions();
+    renderAnalytics();
+    renderExecutionLog();
+    renderSummaryCards();
+  }
+
+  const profileSwitcherEl = document.getElementById("profileSwitcher");
+  if (profileSwitcherEl) {
+    profileSwitcherEl.addEventListener("change", () => {
+      const p = profileList[Number(profileSwitcherEl.value)];
+      if (!p || (p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId)) return;
+      switchWorkspace({
+        ...appSettings,
+        siteId: p.siteId,
+        inspectorId: p.inspectorId,
+        officerName: p.officerName || appSettings.officerName,
+        siteName: p.siteName || appSettings.siteName,
+      });
+      showToast("Switched to " + p.siteId + " / " + p.inspectorId + ". Access is locked until the code is entered for this user.", "info");
+    });
+  }
+
   settingsForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!requireAccess()) return;
 
     const nextSiteId = settingSiteId.value.trim() || "site-default";
     const nextInspectorId = settingInspectorId.value.trim() || "inspector-default";
@@ -1836,7 +2050,7 @@
     const nsChanged =
       appSettings.siteId !== nextSiteId || appSettings.inspectorId !== nextInspectorId;
 
-    appSettings = {
+    const nextSettings = {
       siteId: nextSiteId,
       inspectorId: nextInspectorId,
       siteName: nextSite,
@@ -1846,29 +2060,26 @@
       slaMediumDays: medDays,
       slaLowDays: lowDays,
     };
-    saveSettings();
-    applySettingsToUi();
 
     if (nsChanged) {
-      // Switching site/inspector: reload that namespace's data for full isolation.
-      hazards = loadHazards();
-      correctiveActions = loadCorrectiveActions();
-      hazardLogs = loadHazardLogs();
-      auditEvents = [];
-      try { localStorage.removeItem(dataStorageKey("audit")); } catch (e) {}
-      renderHazardsTable();
-      renderCorrectiveActions();
-      renderExecutionLog();
+      switchWorkspace(nextSettings);
       showToast(
         `Switched to ${nextSiteId} / ${nextInspectorId} — records loaded for this site & inspector only.`,
         "info"
       );
     } else {
+      appSettings = nextSettings;
+      saveSettings();
+      applySettingsToUi();
+      rememberProfile(appSettings);
+      renderProfileSwitcher();
       showToast("Workspace settings saved locally in your browser.", "success");
     }
   });
 
+
   resetSettingsBtn.addEventListener("click", () => {
+    if (!requireAccess()) return;
     appSettings = createDefaultSettings();
     saveSettings();
     applySettingsToUi();
@@ -2013,10 +2224,26 @@
      -------------------------------------------------------------------------- */
   const AI_ENDPOINT = "/.netlify/functions/analyze";
 
+  const AI_TIMEOUT_MS = 12000;
+
+  // Outbound whitelist: ONLY the hazard text, location and a display name leave the browser.
+  // Site/inspector IDs, the access code, SLA settings, records and audit data are never sent.
+  function buildOutboundAiPayload(reportText, location, reporter) {
+    return {
+      reportText: String(reportText || "").trim().slice(0, 2000),
+      location: String(location || "").trim().slice(0, 200) || "\u2014",
+      reporter: String(reporter || "").trim().slice(0, 80) || "HSE Officer",
+    };
+  }
+
   async function callAiAnalyze(reportText, location, reporter) {
-    const payload = { reportText, location: location || "\u2014", reporter: reporter || "HSE Officer" };
+    if (!/^https?:$/.test(window.location.protocol)) {
+      aiFailReason = "no AI server (file mode)";
+      return null;
+    }
+    const payload = buildOutboundAiPayload(reportText, location, reporter);
     const controller = new AbortController();
-    const id = setTimeout(() => controller.abort(), 20000);
+    const id = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
     try {
       const res = await fetch(AI_ENDPOINT, {
         method: "POST",
@@ -2026,15 +2253,20 @@
       });
       clearTimeout(id);
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) return data;
+      if (res.ok && data.ok) {
+        aiFailReason = "";
+        return data;
+      }
+      aiFailReason = res.status === 404 ? "AI endpoint not deployed (static page)" : "AI endpoint returned HTTP " + res.status;
       return null;
     } catch (err) {
       clearTimeout(id);
+      aiFailReason = err && err.name === "AbortError" ? "AI timed out after 12 s" : "AI endpoint unreachable";
       return null;
     }
   }
 
-  function recordAuditEvent(event) {
+  function recordAuditEvent(event, extraPayload) {
     const officer = appSettings && appSettings.officerName ? appSettings.officerName : "HSE Officer";
     const entry = { event, officer, timestamp: new Date().toISOString() };
     if (event === "report" && descriptionInput && descriptionInput.value) {
@@ -2048,7 +2280,9 @@
     }
     if (event === "create") entry.payload = { actionId: lastAiAnalysis ? lastAiAnalysis.hazardCategory : "\u2014" };
     if (event === "verify") entry.payload = pendingVerifyActionId ? { actionId: pendingVerifyActionId } : {};
+    if (extraPayload) entry.payload = extraPayload;
     auditEvents.unshift(entry);
+    saveWorkspaceState();
     if (auditEvents.length > 500) auditEvents.length = 500;
     try { localStorage.setItem(dataStorageKey("audit"), JSON.stringify(auditEvents)); } catch (e) {}
   }
@@ -2056,7 +2290,9 @@
   function renderAiModeBadge() {
     const el = document.getElementById("aiModeBadge");
     if (!el) return;
-    el.textContent = aiMode === "live" ? "Live AI: Claude Haiku" : "Backup Rules On (Offline Mode)";
+    el.textContent = aiMode === "live"
+      ? "Live AI: Claude Haiku"
+      : "Backup Rules On (Offline Mode)" + (aiFailReason ? " — " + aiFailReason : "");
     el.className = aiMode === "live" ? "ai-mode-badge badge--resolved" : "ai-mode-badge badge--critical";
   }
 
@@ -2072,6 +2308,7 @@
         "<button type=\"button\" id=\"acknowledgeEscalationBtn\" class=\"btn-primary\">Acknowledge &amp; Continue</button>";
       const btn = document.getElementById("acknowledgeEscalationBtn");
       if (btn) btn.addEventListener("click", () => {
+        if (!requireAccess()) return;
         escalationAcknowledged = true;
         renderEscalationWarning();
         showToast("Escalation acknowledged \u2014 action can now be created.", "success");
@@ -2121,6 +2358,7 @@
   }
 
   function wipeAuditStorage() {
+    if (!requireAccess()) return;
     try { localStorage.removeItem(dataStorageKey("audit")); auditEvents = []; renderExecutionLog(); showToast("Execution log wiped.", "info"); } catch (e) {}
   }
 
@@ -2143,11 +2381,13 @@
   }
 
   function wipeAppData() {
+    if (!requireAccess()) return;
     try {
       localStorage.removeItem(dataStorageKey("hazards"));
       localStorage.removeItem(dataStorageKey("corrective_actions"));
       localStorage.removeItem(SETTINGS_STORAGE_KEY);
       localStorage.removeItem(dataStorageKey("audit"));
+      localStorage.removeItem(dataStorageKey("workspace"));
       auditEvents = [];
       hazards = createDefaultHazards();
       correctiveActions = createDefaultCorrectiveActions();
@@ -2165,13 +2405,43 @@
     }
   }
 
+  // Restore this site/inspector's view, filters, AI review and HSE approval state after F5 / restart
+  (function restoreWorkspaceState() {
+    const ws = loadWorkspaceState();
+    if (typeof ws.hazardSearchQuery === "string") { hazardSearchQuery = ws.hazardSearchQuery; hazardSearchInput.value = hazardSearchQuery; }
+    if (typeof ws.hazardPriorityFilterVal === "string") { hazardPriorityFilterVal = ws.hazardPriorityFilterVal; hazardPriorityFilter.value = hazardPriorityFilterVal; }
+    if (typeof ws.hazardStatusFilterVal === "string") { hazardStatusFilterVal = ws.hazardStatusFilterVal; hazardStatusFilter.value = hazardStatusFilterVal; }
+    if (typeof ws.activeActionFilter === "string") activeActionFilter = ws.activeActionFilter;
+    if (ws.lastAiAnalysis && typeof ws.lastAiAnalysis === "object") lastAiAnalysis = ws.lastAiAnalysis;
+    if (typeof ws.approvedActionText === "string") approvedActionText = ws.approvedActionText;
+    if (typeof ws.approvalRecordedAt === "string") approvalRecordedAt = ws.approvalRecordedAt;
+    if (typeof ws.aiApprovalState === "string") aiApprovalState = ws.aiApprovalState;
+    if (ws.aiMode === "live" || ws.aiMode === "fallback") aiMode = ws.aiMode;
+    if (ws.activeSection && VIEW_META[ws.activeSection]) activeSection = ws.activeSection;
+  })();
+
   applySettingsToUi();
   populateSettingsForm();
   renderAccessStatus();
+  renderProfileSwitcher();
+  rememberProfile(appSettings);
   renderHazardsTable();
   renderCorrectiveActions();
   renderAnalytics();
+  setActiveActionFilter(activeActionFilter);
+  switchSection(activeSection);
+  renderAiModeBadge();
   updateWorkflowGuidance("report");
+
+  const liveFeedBtn = document.getElementById("liveFeedToggleBtn");
+  if (liveFeedBtn) {
+    liveFeedBtn.addEventListener("click", () => {
+      liveFeedOn = !liveFeedOn;
+      startLiveFeed();
+      showToast(liveFeedOn ? "Live feed on — refreshes every 30 s." : "Live feed paused.", "info");
+    });
+  }
+  startLiveFeed();
 
   // ---- Wire new UI controls (live AI badge, execution log, privacy notice) ----
   const openPrivacyBtn = document.getElementById("openPrivacyBtn");
