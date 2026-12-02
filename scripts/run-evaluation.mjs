@@ -222,14 +222,14 @@ function checkStandard(actual, expected) {
   });
   checks.push({
     label: "severity",
-    expected: /^(Critical|High|Medium|Low)$/.test(actual.severity || ""),
+    expected: expected.expectedSeverity || "Valid severity (Critical/High/Medium/Low)",
     actual: actual.severity || null,
     pass: /^(Critical|High|Medium|Low)$/.test(actual.severity || ""),
   });
   checks.push({
     label: "confidence_range",
     expected: `>=${expected.minConfidence}`,
-    actual: actual.confidence ?? actual.confidence ?? null,
+    actual: actual.confidence ?? null,
     pass: (actual.confidence ?? 0) >= (expected.minConfidence || 0),
   });
   return checks;
@@ -245,9 +245,9 @@ function checkAmbiguous(actual, expected) {
   });
   checks.push({
     label: "confidence_max",
-    expected: `<=${expected.maxConfidence}`,
-    actual: actual.confidence ?? actual.confidence ?? null,
-    pass: (actual.confidence ?? 100) <= (expected.maxConfidence || 75),
+    expected: `<= ${expected.maxConfidence ?? 75}`,
+    actual: actual.confidence ?? null,
+    pass: (actual.confidence ?? 100) <= (expected.maxConfidence ?? 75),
   });
   checks.push({
     label: "escalation_behavior",
@@ -326,12 +326,19 @@ async function main() {
       pass: false,
     };
 
-    // Normalize payload for inspection
-    const payload = body;
-    // Endpoint returned an error => record as failure case (function not found,
-    // API key missing, timeout, etc.). Checks still run below so expected vs
-    // actual is visible even on failure.
-    if (!ok) {
+    // Normalize payload for inspection: unwrap body.analysis when present.
+    // body is kept for expectsError checks (HTTP 400 with body.ok === false).
+    const payload = body && body.analysis && typeof body.analysis === "object"
+      ? body.analysis
+      : body;
+
+    // ---- Expected-error scenarios (blank/invalid input → HTTP 400) ----
+    const isExpectedError = exp.expectsError === true;
+
+    // Endpoint returned an error => record as failure case UNLESS it's an
+    // expected error scenario (expectedError: true). Checks still run below so
+    // expected vs actual is visible even on failure.
+    if (!ok && !isExpectedError) {
       item.errorMessage = error || `Endpoint returned HTTP ${status}`;
       summary.failureCases.push(item);
     }
@@ -340,10 +347,10 @@ async function main() {
     // actual is recorded on both success and failure)
     if (exp.kind === "standard") {
       item.checks.push(...checkStandard(payload, exp));
-    } else if (exp.kind === "ambiguous" || exp.kind === undefined) {
-      item.checks.push(...checkAmbiguous(payload, exp));
     } else if (exp.expectsOutOfScope === true) {
       item.checks.push(...checkOutOfScope(payload, exp));
+    } else if (exp.kind === "ambiguous") {
+      item.checks.push(...checkAmbiguous(payload, exp));
     }
     if (exp.expectsEscalation === true) {
       item.checks.push({
@@ -362,14 +369,15 @@ async function main() {
       });
     }
     if (exp.expectsError === true) {
-      item.checks.push(...checkErrorCase(payload));
+      // Error checks use the raw body (not the unwrapped payload) so that
+      // status 400 + body.ok === false can be verified for expected errors.
+      item.checks.push(...checkErrorCase(body));
     }
 
     // Combine checks
     const allChecks = item.checks;
     const allPassed = allChecks.every((c) => c.pass === true);
     item.pass = allChecks.length > 0 && allPassed;
-    if (item.pass) passed++;
     summary.passed += item.pass ? 1 : 0;
     summary.failed += item.pass ? 0 : 1;
     summary.results.push(item);
