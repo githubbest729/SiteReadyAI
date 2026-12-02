@@ -432,7 +432,6 @@ async function main() {
       summary.scenariosPassingAllRuns++;
     }
   }
-}
 
   // ---- Summarize ----
   summary.passRatePct = summary.totalRuns > 0 ? Math.round((summary.passed / summary.totalRuns) * 1000) / 10 : 0;
