@@ -239,6 +239,22 @@ function normalizeAnalysis(raw) {
       typeof raw.confidence === "number" && raw.confidence >= 0 && raw.confidence <= 100
         ? Math.round(raw.confidence)
         : 0;
+    // Deterministic escalation: force requiresEscalation when severity is High/Critical,
+    // confidence drops below 75, or the report is out of scope.
+    const forcedEscalation =
+      severity === "High" || severity === "Critical" || confidence < 75 || raw.outOfScope === true;
+    const requiresEscalation = Boolean(raw.requiresEscalation) || forcedEscalation;
+    const escalationReason = String(raw.escalationReason || "").trim();
+    const escalationReasonFinal =
+      requiresEscalation && !escalationReason
+        ? forcedEscalation
+          ? severity === "High" || severity === "Critical"
+            ? "High/Critical severity hazard requires mandatory HSE escalation."
+            : confidence < 75
+              ? "Confidence below 75% threshold."
+              : "Out-of-scope input routed for manual review."
+          : "Escalation required per policy."
+        : escalationReason;
     return {
       hazardCategory: String(raw.hazardCategory || "General Site Safety Hazard"),
       severity,
@@ -246,8 +262,8 @@ function normalizeAnalysis(raw) {
       recommendedActions: Array.isArray(raw.recommendedActions)
         ? raw.recommendedActions.map((a) => String(a)).filter(Boolean)
         : ["Inspect the reported location, assign a corrective-action owner, and verify locally."],
-      requiresEscalation: Boolean(raw.requiresEscalation),
-      escalationReason: String(raw.escalationReason || "Confidence below threshold or low-signal report."),
+      requiresEscalation,
+      escalationReason: escalationReasonFinal,
       outOfScope: Boolean(raw.outOfScope),
     };
   }

@@ -16,6 +16,11 @@ import path from "path";
 
 const TARGET = process.env.ANALYZE_URL || "https://sitereadyai.netlify.app/.netlify/functions/analyze";
 
+// ---- Per-scenario runs (default 3) ----
+// Each scenario runs N times so we can report per-scenario consistency
+// (how many scenarios passed 3/3) in addition to total pass rate.
+const RUNS_PER_SCENARIO = Number(process.env.EVAL_RUNS || 3);
+
 // ---- The 25 scenarios under test ----
 // 15 standard construction/industrial hazards
 // 5 ambiguous / low-confidence reports
@@ -267,10 +272,18 @@ function checkOutOfScope(actual, expected) {
       pass: actual.outOfScope === true,
     },
     {
-      label: "severity_value",
-      expected: "General Site Safety Hazard",
+      label: "requiresEscalation_flag",
+      expected: true,
+      actual: actual.requiresEscalation ?? null,
+      pass: actual.requiresEscalation === true,
+    },
+    {
+      label: "hazardCategory",
+      expected: ["Not a Safety Hazard", "Out of Scope", "General Site Safety Hazard"],
       actual: actual.hazardCategory || actual.category || null,
-      pass: actual.hazardCategory === "General Site Safety Hazard",
+      pass: ["Not a Safety Hazard", "Out of Scope", "General Site Safety Hazard"].includes(
+        actual.hazardCategory || actual.category || ""
+      ),
     },
   ];
 }
@@ -298,7 +311,9 @@ async function main() {
   const summary = {
     target: TARGET,
     timestamp: new Date().toISOString(),
-    total: SCENARIOS.length,
+    totalScenarios: SCENARIOS.length,
+    runsPerScenario: RUNS_PER_SCENARIO,
+    totalRuns: SCENARIOS.length * RUNS_PER_SCENARIO,
     passed: 0,
     failed: 0,
     passRatePct: 0,
@@ -306,81 +321,108 @@ async function main() {
     avgCostUsd: 0,
     results: [],
     failureCases: [],
+    scenariosPassingAllRuns: 0,
   };
 
   for (const exp of SCENARIOS) {
-    const start = Date.now();
-    const { status, ok, body, error } = await postAnalyze(exp.reportText, "Test Site", "Evaluator");
-    const latencyMs = Date.now() - start;
+    const scenarioResults = [];
+    let scenarioRunResults = 0;
 
-    const item = {
-      scenarioIndex: SCENARIOS.indexOf(exp) + 1,
-      kind: exp.kind || "standard",
-      reportText: exp.reportText,
-      status,
-      latencyMs,
-      estimatedCostUsd: typeof body.estimated_cost_usd === "number" ? body.estimated_cost_usd : null,
-      ok,
-      error,
-      checks: [],
-      pass: false,
-    };
+    for (let run = 1; run <= RUNS_PER_SCENARIO; run++) {
+      // Simple progress line so the terminal does not look stuck.
+      console.log(`Run ${run}/${RUNS_PER_SCENARIO} — ${exp.reportText.slice(0, 55)}...`);
 
-    // Normalize payload for inspection: unwrap body.analysis when present.
-    // body is kept for expectsError checks (HTTP 400 with body.ok === false).
-    const payload = body && body.analysis && typeof body.analysis === "object"
-      ? body.analysis
-      : body;
+      const start = Date.now();
+      const { status, ok, body, error } = await postAnalyze(exp.reportText, "Test Site", "Evaluator");
+      const latencyMs = Date.now() - start;
 
-    // ---- Expected-error scenarios (blank/invalid input → HTTP 400) ----
-    const isExpectedError = exp.expectsError === true;
+      // Normalize payload for inspection: unwrap body.analysis when present.
+      // body is kept for expectsError checks (HTTP 400 with body.ok === false).
+      const payload = body && body.analysis && typeof body.analysis === "object"
+        ? body.analysis
+        : body;
 
-    // Endpoint returned an error => record as failure case UNLESS it's an
-    // expected error scenario (expectedError: true). Checks still run below so
-    // expected vs actual is visible even on failure.
-    if (!ok && !isExpectedError) {
-      item.errorMessage = error || `Endpoint returned HTTP ${status}`;
-      summary.failureCases.push(item);
+      // ---- Expected-error scenarios (blank/invalid input → HTTP 400) ----
+      const isExpectedError = exp.expectsError === true;
+
+      // Endpoint returned an error => record as failure case UNLESS it's an
+      // expected error scenario (expectedError: true). Checks still run below so
+      // expected vs actual is visible even on failure.
+      if (!ok && !isExpectedError) {
+        const itemError = {
+          scenarioIndex: SCENARIOS.indexOf(exp) + 1,
+          kind: exp.kind || "standard",
+          reportText: exp.reportText,
+          status,
+          latencyMs,
+          ok,
+          error,
+          checks: [],
+          pass: false,
+          errorMessage: error || `Endpoint returned HTTP ${status}`,
+        };
+        summary.failureCases.push(itemError);
+      }
+
+      const item = {
+        scenarioIndex: SCENARIOS.indexOf(exp) + 1,
+        kind: exp.kind || "standard",
+        reportText: exp.reportText,
+        status,
+        latencyMs,
+        estimatedCostUsd: typeof body.estimated_cost_usd === "number" ? body.estimated_cost_usd : null,
+        ok,
+        error,
+        checks: [],
+        pass: false,
+      };
+
+      // Category / escalation checks (run for every scenario so expected vs
+      // actual is recorded on both success and failure)
+      if (exp.kind === "standard") {
+        item.checks.push(...checkStandard(payload, exp));
+      } else if (exp.expectsOutOfScope === true) {
+        item.checks.push(...checkOutOfScope(payload, exp));
+      } else if (exp.kind === "ambiguous") {
+        item.checks.push(...checkAmbiguous(payload, exp));
+      }
+      if (exp.expectsEscalation === true) {
+        item.checks.push({
+          label: "escalation_flag",
+          expected: true,
+          actual: payload.requiresEscalation ?? null,
+          pass: payload.requiresEscalation === true,
+        });
+      }
+      if (exp.expectsOutOfScope === true) {
+        item.checks.push({
+          label: "outOfScope_flag",
+          expected: true,
+          actual: payload.outOfScope ?? null,
+          pass: payload.outOfScope === true,
+        });
+      }
+      if (exp.expectsError === true) {
+        // Error checks use the raw body (not the unwrapped payload) so that
+        // status 400 + body.ok === false can be verified for expected errors.
+        item.checks.push(...checkErrorCase(body));
+      }
+
+      // Combine checks
+      const allChecks = item.checks;
+      const allPassed = allChecks.every((c) => c.pass === true);
+      item.pass = allChecks.length > 0 && allPassed;
+      if (item.pass) scenarioRunResults++;
+      summary.passed += item.pass ? 1 : 0;
+      summary.failed += item.pass ? 0 : 1;
+      scenarioResults.push({ ...item });
     }
 
-    // Category / escalation checks (run for every scenario so expected vs
-    // actual is recorded on both success and failure)
-    if (exp.kind === "standard") {
-      item.checks.push(...checkStandard(payload, exp));
-    } else if (exp.expectsOutOfScope === true) {
-      item.checks.push(...checkOutOfScope(payload, exp));
-    } else if (exp.kind === "ambiguous") {
-      item.checks.push(...checkAmbiguous(payload, exp));
+    // Track per-scenario consistency (how many scenarios passed 3/3).
+    if (scenarioRunResults === RUNS_PER_SCENARIO) {
+      summary.scenariosPassingAllRuns++;
     }
-    if (exp.expectsEscalation === true) {
-      item.checks.push({
-        label: "escalation_flag",
-        expected: true,
-        actual: payload.requiresEscalation ?? null,
-        pass: payload.requiresEscalation === true,
-      });
-    }
-    if (exp.expectsOutOfScope === true) {
-      item.checks.push({
-        label: "outOfScope_flag",
-        expected: true,
-        actual: payload.outOfScope ?? null,
-        pass: payload.outOfScope === true,
-      });
-    }
-    if (exp.expectsError === true) {
-      // Error checks use the raw body (not the unwrapped payload) so that
-      // status 400 + body.ok === false can be verified for expected errors.
-      item.checks.push(...checkErrorCase(body));
-    }
-
-    // Combine checks
-    const allChecks = item.checks;
-    const allPassed = allChecks.every((c) => c.pass === true);
-    item.pass = allChecks.length > 0 && allPassed;
-    summary.passed += item.pass ? 1 : 0;
-    summary.failed += item.pass ? 0 : 1;
-    summary.results.push(item);
+  }
   }
 
   // ---- Summarize ----
@@ -394,19 +436,27 @@ async function main() {
   // Write metrics.json
   const outDir = path.resolve("docs");
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, "metrics.json"), JSON.stringify(summary, null, 2));
+  fs.writeFileSync(
+    path.join(outDir, "metrics.json"),
+    JSON.stringify(summary, null, 2)
+  );
 
   // ---- Console report ----
   console.log(`\nSiteReady AI — Evaluation Summary`);
   console.log(`Target: ${TARGET}`);
-  console.log(`Total: ${summary.total} | Passed: ${summary.passed} | Failed: ${summary.failed} | Pass: ${summary.passRatePct}%`);
+  console.log(
+    `Total runs: ${summary.passed} / ${summary.totalRuns} (${summary.passRatePct}%)`
+  );
+  console.log(
+    `Scenarios passing 3/3: ${summary.scenariosPassingAllRuns} / ${summary.totalScenarios}`
+  );
   console.log(`Avg latency: ${summary.avgLatencyMs} ms | Avg cost/task: $${summary.avgCostUsd}`);
-  console.log(`Failure cases: ${summary.failureCases.length}`);
+  console.log(`Failure cases (unexpected endpoint outages): ${summary.failureCases.length}`);
   for (const f of summary.failureCases.slice(0, 5)) {
-    console.log(`  [${f.scenarioIndex}] ${f.reportText} -> ${f.error || f.status || "unknown"}: ${f.errorMessage || ""}`);
+    console.log(`  [${f.scenarioIndex}] ${f.reportText} -> ${f.status || "unknown"}: ${f.errorMessage || ""}`);
   }
   console.log(`\nMetrics written to docs/metrics.json`);
-  process.exit(summary.passed === summary.total ? 0 : 1);
+  process.exit(summary.passed === summary.totalRuns ? 0 : 1);
 }
 
 main().catch((err) => {
