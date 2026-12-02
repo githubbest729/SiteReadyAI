@@ -309,6 +309,7 @@
   let appSettings = loadSettings();
   let hazards = loadHazards();
   let correctiveActions = loadCorrectiveActions();
+  let hazardLogs = loadHazardLogs();
 
   let activeSection = "Overview";
   let activeActionFilter = "All";
@@ -316,7 +317,6 @@
   let hazardPriorityFilterVal = "All";
   let hazardStatusFilterVal = "All";
   let inspectorSiteFilterVal = "All";
-  hazardLogs = loadHazardLogs();
 
   let lastAiAnalysis = null;
   let aiMode = "fallback"; // "live" | "fallback"
@@ -327,8 +327,7 @@
   let accessGranted = false; // Site Supervisor Access Code gate: session-only, never persisted
   let analyzeModeForRecord = "live"; // "live" | "fallback"
 
-  // Hazard logs: submitted hazard records with their AI analysis + approval state (persisted)
-  let hazardLogs = [];
+  // Hazard log loaded flag (hazardLogs itself is declared and loaded above with the other state)
   let hazardLogsLoaded = false;
 
   let aiApprovalState = "pending"; // "pending" | "approved" | "rejected"
