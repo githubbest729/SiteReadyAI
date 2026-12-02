@@ -2299,6 +2299,38 @@ textarea {
   .ai-mode-badge.badge--resolved { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
   .ai-mode-badge.badge--critical { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
+  .access-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+    font-size: 14px;
+  }
+  .access-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .access-status--locked { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .access-status--granted { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .field-help {
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .access-error {
+    margin: 6px 0 0 0;
+    font-size: 13px;
+    color: #dc2626;
+  }
+
   .escalation-warning {
     display: flex;
     align-items: center;

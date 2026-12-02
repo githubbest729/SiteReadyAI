@@ -226,6 +226,12 @@
           <span id="aiStatusHint" style="font-size:12px;color:#166534;">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
 
+        <!-- Site Supervisor Access Code Gate: strangers cannot modify records without the code -->
+        <div id="accessBar" class="access-bar">
+          <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records</span>
+          <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Unlock with Access Code</button>
+        </div>
+
         <!-- Fallback/timeout notice: shown when AI request fails or times out -->
         <div id="fallbackNotice" class="fallback-notice hidden" aria-live="polite">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;width:16px;height:16px;margin-top:2px;">
@@ -633,6 +639,39 @@
                 </div>
 
                 <div class="form-group">
+                  <label for="settingSiteId" class="form-label">Site ID (keep records separate)</label>
+                  <input
+                    type="text"
+                    id="settingSiteId"
+                    class="form-input"
+                    placeholder="e.g., al-maryah-tower"
+                  />
+                  <p class="field-help">Used to keep this site's records separate on this browser.</p>
+                </div>
+
+                <div class="form-group">
+                  <label for="settingInspectorId" class="form-label">Inspector ID (keep users separate)</label>
+                  <input
+                    type="text"
+                    id="settingInspectorId"
+                    class="form-input"
+                    placeholder="e.g., tariq-al-mansoori"
+                  />
+                  <p class="field-help">Each inspector on this browser gets their own fully isolated records.</p>
+                </div>
+
+                <div class="form-group">
+                  <label for="settingAccessCode" class="form-label">Site Supervisor Access Code</label>
+                  <input
+                    type="password"
+                    id="settingAccessCode"
+                    class="form-input"
+                    placeholder="e.g., 1234"
+                  />
+                  <p class="field-help">Required to report hazards or approve actions. Change it here as the Site Supervisor.</p>
+                </div>
+
+                <div class="form-group">
                   <div class="form-label">How many days to fix each problem?</div>
                   <div class="sla-grid">
                     <div class="form-group">
@@ -1037,8 +1076,61 @@
   </div>
 
   <!-- =========================================================================
-       DATA & PRIVACY NOTICE MODAL
-       ========================================================================= -->
+      SITE SUPERVISOR ACCESS CODE MODAL (gates hazard creation & approval)
+      ========================================================================= -->
+  <div
+    id="accessCodeModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="accessModalTitle"
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="accessModalTitle" class="modal-title">Site Supervisor Access Code</h2>
+          <p class="modal-subtitle">
+            A Site Supervisor access code is required to report hazards or approve actions.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="accessCodeCancelBtn"
+          class="modal-close-btn"
+          aria-label="Close access code dialog"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="verify-modal-body">
+        <div class="form-group">
+          <label for="accessCodeInput" class="form-label">Access Code</label>
+          <input
+            type="password"
+            id="accessCodeInput"
+            class="form-input"
+            placeholder="Enter the Site Supervisor access code"
+            autocomplete="off"
+          />
+          <p id="accessCodeError" class="access-error hidden">
+            Incorrect access code. Please try again.
+          </p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="accessCodeCancelBtn2" class="btn-secondary">Cancel</button>
+          <button type="button" id="accessCodeConfirmBtn" class="btn-primary">Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+      DATA & PRIVACY NOTICE MODAL
+      ========================================================================= -->
   <div
     id="dataPrivacyModal"
     class="modal-overlay"

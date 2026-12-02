@@ -16,12 +16,17 @@
   /* --------------------------------------------------------------------------
      1. STORAGE KEYS, CONSTANTS & DEFAULT DEMO DATA
      -------------------------------------------------------------------------- */
-  const HAZARDS_STORAGE_KEY = "siteready_hazards_v1";
-  const ACTIONS_STORAGE_KEY = "siteready_corrective_actions_v1";
+  // Settings is the bootstrap profile (contains siteId + inspectorId). All DATA
+  // keys are namespaced per active site + inspector so different supervisors
+  // on the same browser stay fully isolated.
   const SETTINGS_STORAGE_KEY = "siteready_settings_v1";
-  const APPROVALS_STORAGE_KEY = "siteready_approvals_v1";
-  const AUDIT_STORAGE_KEY = "siteready_audit_v1";
-  const HAZARD_LOGS_STORAGE_KEY = "siteready_hazard_logs_v1";
+
+  // Returns a per-site-and-inspector namespaced storage key.
+  function dataStorageKey(label) {
+    const sid = String((appSettings && appSettings.siteId) || "default");
+    const iid = String((appSettings && appSettings.inspectorId) || "default");
+    return `siteready_${label}_${sid}_${iid}_v1`;
+  }
 
   const ACTION_STATUSES = [
     "Open",
@@ -64,8 +69,11 @@
 
   function createDefaultSettings() {
     return {
+      siteId: "site-default",
+      inspectorId: "inspector-default",
       siteName: "Al Maryah Tower — Abu Dhabi",
       officerName: "Tariq Al-Mansoori",
+      siteAccessCode: "1234",
       slaHighDays: 1,
       slaMediumDays: 3,
       slaLowDays: 7,
@@ -186,9 +194,14 @@
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === "object") {
           return {
+            siteId: String(parsed.siteId || defaults.siteId).trim() || defaults.siteId,
+            inspectorId:
+              String(parsed.inspectorId || defaults.inspectorId).trim() || defaults.inspectorId,
             siteName: String(parsed.siteName || defaults.siteName).trim() || defaults.siteName,
             officerName:
               String(parsed.officerName || defaults.officerName).trim() || defaults.officerName,
+            siteAccessCode:
+              String(parsed.siteAccessCode || defaults.siteAccessCode) || defaults.siteAccessCode,
             slaHighDays: Math.max(1, Number(parsed.slaHighDays) || defaults.slaHighDays),
             slaMediumDays: Math.max(1, Number(parsed.slaMediumDays) || defaults.slaMediumDays),
             slaLowDays: Math.max(1, Number(parsed.slaLowDays) || defaults.slaLowDays),
@@ -211,7 +224,7 @@
 
   function loadHazards() {
     try {
-      const saved = localStorage.getItem(HAZARDS_STORAGE_KEY);
+      const saved = localStorage.getItem(dataStorageKey("hazards"));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
@@ -233,7 +246,7 @@
 
   function saveHazards() {
     try {
-      localStorage.setItem(HAZARDS_STORAGE_KEY, JSON.stringify(hazards));
+      localStorage.setItem(dataStorageKey("hazards"), JSON.stringify(hazards));
     } catch (error) {
       // Ignore storage errors
     }
@@ -241,7 +254,7 @@
 
   function loadCorrectiveActions() {
     try {
-      const saved = localStorage.getItem(ACTIONS_STORAGE_KEY);
+      const saved = localStorage.getItem(dataStorageKey("corrective_actions"));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
@@ -262,7 +275,7 @@
 
   function saveCorrectiveActions() {
     try {
-      localStorage.setItem(ACTIONS_STORAGE_KEY, JSON.stringify(correctiveActions));
+      localStorage.setItem(dataStorageKey("corrective_actions"), JSON.stringify(correctiveActions));
     } catch (error) {
       // Ignore storage errors
     }
@@ -271,7 +284,7 @@
   // ── Hazard log persistence (submitted reports + AI analysis + approval state) ──
   function loadHazardLogs() {
     try {
-      const saved = localStorage.getItem(HAZARD_LOGS_STORAGE_KEY);
+      const saved = localStorage.getItem(dataStorageKey("hazard_logs"));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) return parsed;
@@ -284,7 +297,7 @@
 
   function saveHazardLogs() {
     try {
-      localStorage.setItem(HAZARD_LOGS_STORAGE_KEY, JSON.stringify(hazardLogs));
+      localStorage.setItem(dataStorageKey("hazard_logs"), JSON.stringify(hazardLogs));
     } catch (error) {
       // Ignore storage errors
     }
@@ -311,6 +324,7 @@
   let aiLatencyMs = 0;
   let auditEvents = [];
   let escalationAcknowledged = false;
+  let accessGranted = false; // Site Supervisor Access Code gate: session-only, never persisted
   let analyzeModeForRecord = "live"; // "live" | "fallback"
 
   // Hazard logs: submitted hazard records with their AI analysis + approval state (persisted)
@@ -401,6 +415,19 @@
   const resetSettingsBtn = document.getElementById("resetSettingsBtn");
   const settingsExportCsvBtn = document.getElementById("settingsExportCsvBtn");
   const settingsResetDemoBtn = document.getElementById("settingsResetDemoBtn");
+
+  // Site Supervisor Access Code Gate
+  const accessCodeModal = document.getElementById("accessCodeModal");
+  const accessCodeInput = document.getElementById("accessCodeInput");
+  const accessCodeConfirmBtn = document.getElementById("accessCodeConfirmBtn");
+  const accessCodeCancelBtn = document.getElementById("accessCodeCancelBtn");
+  const accessCodeCancelBtn2 = document.getElementById("accessCodeCancelBtn2");
+  const accessCodeError = document.getElementById("accessCodeError");
+  const accessUnlockBtn = document.getElementById("accessUnlockBtn");
+  const accessStatusBadge = document.getElementById("accessStatusBadge");
+  const settingSiteId = document.getElementById("settingSiteId");
+  const settingInspectorId = document.getElementById("settingInspectorId");
+  const settingAccessCode = document.getElementById("settingAccessCode");
 
   // Report Hazard Modal + AI Assistant + HSE Approval
   const modal = document.getElementById("hazardModal");
@@ -823,11 +850,41 @@
   }
 
   function populateSettingsForm() {
+    settingSiteId.value = appSettings.siteId;
+    settingInspectorId.value = appSettings.inspectorId;
+    settingAccessCode.value = appSettings.siteAccessCode;
     settingSiteName.value = appSettings.siteName;
     settingOfficerName.value = appSettings.officerName;
     slaHighDaysInput.value = appSettings.slaHighDays;
     slaMediumDaysInput.value = appSettings.slaMediumDays;
     slaLowDaysInput.value = appSettings.slaLowDays;
+  }
+
+  function renderAccessStatus() {
+    if (!accessStatusBadge) return;
+    accessStatusBadge.textContent = accessGranted
+      ? "Unlocked (Site Supervisor verified)"
+      : "Locked — enter access code to modify site records";
+    accessStatusBadge.className = accessGranted
+      ? "access-status access-status--granted"
+      : "access-status access-status--locked";
+    if (accessUnlockBtn) {
+      accessUnlockBtn.textContent = accessGranted ? "Lock Access" : "Unlock with Access Code";
+    }
+  }
+
+  // Ask for the Site Supervisor Access Code before any modification is allowed.
+  function requireAccess() {
+    if (accessGranted) return true;
+    if (accessCodeModal) {
+      accessCodeModal.classList.add("open");
+      if (accessCodeInput) {
+        accessCodeInput.value = "";
+        accessCodeInput.focus();
+      }
+      if (accessCodeError) accessCodeError.classList.add("hidden");
+    }
+    return false;
   }
 
   function renderHazardsTable(highlightFirstRow = false) {
@@ -1393,6 +1450,7 @@
 
   approveSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
+    if (!requireAccess()) return;
 
     const actionPayload = (lastAiAnalysis.recommendedActions || lastAiAnalysis.action) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     const candidateText = !hseEditBox.classList.contains("hidden")
@@ -1429,6 +1487,7 @@
       showToast("HSE approval is required before creating a corrective action.", "error");
       return;
     }
+    if (!requireAccess()) return;
     if (!escalationAcknowledged && (aiResult && aiMode === "live" && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope))) {
       showToast("Escalation active \u2014 HSE officer must acknowledge before creating.", "error");
       return;
@@ -1488,6 +1547,8 @@
 
   hazardForm.addEventListener("submit", (event) => {
     event.preventDefault();
+
+    if (!requireAccess()) return;
 
     const description = descriptionInput.value.trim();
     const location = locationInput.value.trim();
@@ -1759,8 +1820,11 @@
   settingsForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
+    const nextSiteId = settingSiteId.value.trim() || "site-default";
+    const nextInspectorId = settingInspectorId.value.trim() || "inspector-default";
     const nextSite = settingSiteName.value.trim();
     const nextOfficer = settingOfficerName.value.trim();
+    const nextAccessCode = settingAccessCode.value.trim() || "1234";
     const highDays = Math.max(1, Number(slaHighDaysInput.value) || 1);
     const medDays = Math.max(1, Number(slaMediumDaysInput.value) || 3);
     const lowDays = Math.max(1, Number(slaLowDaysInput.value) || 7);
@@ -1770,16 +1834,39 @@
       return;
     }
 
+    const nsChanged =
+      appSettings.siteId !== nextSiteId || appSettings.inspectorId !== nextInspectorId;
+
     appSettings = {
+      siteId: nextSiteId,
+      inspectorId: nextInspectorId,
       siteName: nextSite,
       officerName: nextOfficer,
+      siteAccessCode: nextAccessCode,
       slaHighDays: highDays,
       slaMediumDays: medDays,
       slaLowDays: lowDays,
     };
     saveSettings();
     applySettingsToUi();
-    showToast("Workspace settings saved locally in your browser.", "success");
+
+    if (nsChanged) {
+      // Switching site/inspector: reload that namespace's data for full isolation.
+      hazards = loadHazards();
+      correctiveActions = loadCorrectiveActions();
+      hazardLogs = loadHazardLogs();
+      auditEvents = [];
+      try { localStorage.removeItem(dataStorageKey("audit")); } catch (e) {}
+      renderHazardsTable();
+      renderCorrectiveActions();
+      renderExecutionLog();
+      showToast(
+        `Switched to ${nextSiteId} / ${nextInspectorId} — records loaded for this site & inspector only.`,
+        "info"
+      );
+    } else {
+      showToast("Workspace settings saved locally in your browser.", "success");
+    }
   });
 
   resetSettingsBtn.addEventListener("click", () => {
@@ -1787,11 +1874,82 @@
     saveSettings();
     applySettingsToUi();
     populateSettingsForm();
+    // Reload the default site/inspector namespace.
+    hazards = loadHazards();
+    correctiveActions = loadCorrectiveActions();
+    hazardLogs = loadHazardLogs();
+    renderHazardsTable();
+    renderCorrectiveActions();
     showToast("Workspace settings restored to defaults.", "info");
   });
 
   settingsExportCsvBtn.addEventListener("click", exportCorrectiveActionsCsv);
   settingsResetDemoBtn.addEventListener("click", openResetDemoModal);
+
+  // ── Site Supervisor Access Code Gate wiring ──
+  function openAccessCodeModal() {
+    if (accessCodeModal) accessCodeModal.classList.add("open");
+    if (accessCodeInput) {
+      accessCodeInput.value = "";
+      accessCodeInput.focus();
+    }
+    if (accessCodeError) accessCodeError.classList.add("hidden");
+  }
+
+  function closeAccessCodeModal() {
+    if (accessCodeModal) accessCodeModal.classList.remove("open");
+  }
+
+  if (accessUnlockBtn) {
+    accessUnlockBtn.addEventListener("click", () => {
+      if (accessGranted) {
+        accessGranted = false;
+        renderAccessStatus();
+        showToast("Access locked. Enter the access code to modify site records again.", "info");
+      } else {
+        openAccessCodeModal();
+      }
+    });
+  }
+
+  if (accessCodeConfirmBtn) {
+    accessCodeConfirmBtn.addEventListener("click", () => {
+      const entered = accessCodeInput ? accessCodeInput.value.trim() : "";
+      if (entered && entered === String(appSettings.siteAccessCode)) {
+        accessGranted = true;
+        closeAccessCodeModal();
+        renderAccessStatus();
+        showToast("Access unlocked. You can now report hazards and approve actions.", "success");
+      } else {
+        if (accessCodeError) accessCodeError.classList.remove("hidden");
+        showToast("Incorrect access code. Access remains locked.", "error");
+        if (accessCodeInput) accessCodeInput.focus();
+      }
+    });
+  }
+
+  if (accessCodeInput) {
+    accessCodeInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (accessCodeConfirmBtn) accessCodeConfirmBtn.click();
+      }
+    });
+  }
+
+  if (accessCodeCancelBtn) {
+    accessCodeCancelBtn.addEventListener("click", closeAccessCodeModal);
+  }
+
+  if (accessCodeCancelBtn2) {
+    accessCodeCancelBtn2.addEventListener("click", closeAccessCodeModal);
+  }
+
+  if (accessCodeModal) {
+    accessCodeModal.addEventListener("click", (event) => {
+      if (event.target === accessCodeModal) closeAccessCodeModal();
+    });
+  }
 
   /* --------------------------------------------------------------------------
      15. GUIDE, EXPORT, MODALS, SIDEBAR & KEYBOARD SHORTCUTS
@@ -1824,6 +1982,8 @@
         closeHseVerifyModal();
       } else if (modal.classList.contains("open")) {
         closeModal();
+      } else if (accessCodeModal && accessCodeModal.classList.contains("open")) {
+        closeAccessCodeModal();
       }
     }
   });
@@ -1891,7 +2051,7 @@
     if (event === "verify") entry.payload = pendingVerifyActionId ? { actionId: pendingVerifyActionId } : {};
     auditEvents.unshift(entry);
     if (auditEvents.length > 500) auditEvents.length = 500;
-    try { localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditEvents)); } catch (e) {}
+    try { localStorage.setItem(dataStorageKey("audit"), JSON.stringify(auditEvents)); } catch (e) {}
   }
 
   function renderAiModeBadge() {
@@ -1962,7 +2122,7 @@
   }
 
   function wipeAuditStorage() {
-    try { localStorage.removeItem(AUDIT_STORAGE_KEY); auditEvents = []; renderExecutionLog(); showToast("Execution log wiped.", "info"); } catch (e) {}
+    try { localStorage.removeItem(dataStorageKey("audit")); auditEvents = []; renderExecutionLog(); showToast("Execution log wiped.", "info"); } catch (e) {}
   }
 
   function exportAppData() {
@@ -1985,10 +2145,10 @@
 
   function wipeAppData() {
     try {
-      localStorage.removeItem(HAZARDS_STORAGE_KEY);
-      localStorage.removeItem(ACTIONS_STORAGE_KEY);
+      localStorage.removeItem(dataStorageKey("hazards"));
+      localStorage.removeItem(dataStorageKey("corrective_actions"));
       localStorage.removeItem(SETTINGS_STORAGE_KEY);
-      localStorage.removeItem(AUDIT_STORAGE_KEY);
+      localStorage.removeItem(dataStorageKey("audit"));
       auditEvents = [];
       hazards = createDefaultHazards();
       correctiveActions = createDefaultCorrectiveActions();
@@ -2008,6 +2168,7 @@
 
   applySettingsToUi();
   populateSettingsForm();
+  renderAccessStatus();
   renderHazardsTable();
   renderCorrectiveActions();
   renderAnalytics();
@@ -2043,7 +2204,7 @@
 
   // Restore execution log from localStorage and wire the security notice
   try {
-    const saved = localStorage.getItem(AUDIT_STORAGE_KEY);
+    const saved = localStorage.getItem(dataStorageKey("audit"));
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) auditEvents = parsed;
