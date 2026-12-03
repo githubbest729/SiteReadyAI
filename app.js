@@ -617,12 +617,20 @@
     return `${year}-${month}-${day}`;
   }
 
+  // Roles allowed to clear the local execution log. Any other role is refused.
+  const ALLOWED_OFFICER_ROLES = ["Lead HSE Officer", "HSE Inspector", "Site Supervisor"];
+  const AUDIT_WIPE_ROLES = ["Lead HSE Officer", "HSE Inspector"];
+  function canWipeAuditLog(role) {
+    return AUDIT_WIPE_ROLES.indexOf(role) !== -1;
+  }
+
   function createDefaultSettings() {
     return {
       siteId: "site-default",
       inspectorId: "inspector-default",
       siteName: "Al Maryah Tower — Abu Dhabi",
       officerName: "Tariq Al-Mansoori",
+      officerRole: "Lead HSE Officer",
       siteAccessCode: "1234",
       slaHighDays: 1,
       slaMediumDays: 3,
@@ -750,6 +758,7 @@
             siteName: String(parsed.siteName || defaults.siteName).trim() || defaults.siteName,
             officerName:
               String(parsed.officerName || defaults.officerName).trim() || defaults.officerName,
+            officerRole: ALLOWED_OFFICER_ROLES.indexOf(parsed.officerRole) !== -1 ? parsed.officerRole : defaults.officerRole,
             siteAccessCode:
               String(parsed.siteAccessCode || defaults.siteAccessCode) || defaults.siteAccessCode,
             slaHighDays: Math.max(1, Number(parsed.slaHighDays) || defaults.slaHighDays),
@@ -1113,6 +1122,7 @@
   const settingsForm = document.getElementById("settingsForm");
   const settingSiteName = document.getElementById("settingSiteName");
   const settingOfficerName = document.getElementById("settingOfficerName");
+  const settingOfficerRole = document.getElementById("settingOfficerRole");
   const slaHighDaysInput = document.getElementById("slaHighDays");
   const slaMediumDaysInput = document.getElementById("slaMediumDays");
   const slaLowDaysInput = document.getElementById("slaLowDays");
@@ -1527,8 +1537,25 @@
   /* --------------------------------------------------------------------------
      7. SIMULATED AI HAZARD ASSISTANT (LOCAL RULE-BASED PROTOTYPE)
      -------------------------------------------------------------------------- */
+  // Workplace / construction safety vocabulary. Text with none of these is out of scope.
+  const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|accident\w*|incident\w*|near.?miss|site|worker\w*|crew|scaffold\w*|excavat\w*|crane\w*|cable\w*|electric\w*|wir(e|ing)|spill\w*|leak\w*|fire\w*|fall\w*|trip\w*|slip\w*|ppe|helmet\w*|harness\w*|guard\w*|barrier\w*|debris|machine\w*|machinery|vehicle\w*|ladder\w*|trench\w*|chemical\w*|fuel|diesel|generator\w*|roof\w*|edge\w*|lift\w*|noise|heat|dust|gas\w*|confined|scaff|tool\w*|equipment|floor\w*|walkway\w*|exposed|broken|damaged|missing|collapse\w*|formwork|rebar|concrete|weld\w*|paint\w*|solvent\w*|waste|construction|hse|safety|panel\w*|socket\w*|forklift\w*|hoist\w*|rigging|overhead|suspended|shock|smoke|burn\w*|hazmat|respirator\w*|goggle\w*|glove\w*|boot\w*|vest\w*|mask\w*|earplug\w*|dehydrat\w*|sunstroke|fumes|mud|nail\w*|trash|clutter\w*|lighting|dark|arc|power|voltage|emergency|exit|explosion|flammable|extinguisher\w*|evacuat\w*|flame\w*|hydrant\w*|gas|blocked|corridor|unprotected|opening|dehydrat\w*|earmuff\w*|excavat\w*|hard\s?hat\w*|heavy|oil|protective|reversing|storage|live|spark\w*|collapse\w*|electrocut\w*|water|wet|balcon\w*|plank\w*|substation|suspended|overhead|wire\w*|mud|dark|lighting)\b/i;
+
   function analyzeHazardDescription(description) {
     const text = description.toLowerCase();
+
+    if (!WORKPLACE_CONTEXT_RE.test(text)) {
+      return {
+        category: "Out of Scope \u2014 Needs Clarification",
+        priority: "Medium",
+        confidence: 40,
+        outOfScope: true,
+        requiresEscalation: true,
+        escalationReason: "No construction or workplace safety context found. Clarify the report or route it to HSE review.",
+        risk: "Unable to assess a site risk from this text. It does not describe a workplace hazard.",
+        action: "Ask the reporter to describe the hazard plainly: what happened, where, and which material or equipment is involved. Do not create a corrective action until clarified.",
+        role: "HSE Officer",
+      };
+    }
 
     if (/\b(electric\w*|cable\w*|wire\w*|wiring|generator\w*|voltage|substation|panel\w*|shock|power|socket\w*)\b/.test(text)) {
       const isCritical = /\b(live|spark\w*|arc|wet|water|smoke|burn\w*|electrocut\w*)\b/.test(text);
@@ -1710,6 +1737,7 @@
     settingAccessCode.value = appSettings.siteAccessCode;
     settingSiteName.value = appSettings.siteName;
     settingOfficerName.value = appSettings.officerName;
+    settingOfficerRole.value = appSettings.officerRole;
     slaHighDaysInput.value = appSettings.slaHighDays;
     slaMediumDaysInput.value = appSettings.slaMediumDays;
     slaLowDaysInput.value = appSettings.slaLowDays;
@@ -2383,7 +2411,7 @@
       const normalized = {
         category: isLive ? aiResult.hazardCategory : (aiResult.category || "Uncategorised"),
         severity: isLive ? aiResult.severity : (aiResult.priority || "High"),
-        confidence: isLive ? aiResult.confidence : 100,
+        confidence: isLive ? aiResult.confidence : (typeof aiResult.confidence === "number" ? aiResult.confidence : 100),
         actions: recommendedActions,
         role: isLive ? (aiResult.role || "HSE Officer") : (aiResult.role || "HSE Officer"),
       };
@@ -2495,7 +2523,7 @@
       return;
     }
     if (!requireAccess()) return;
-    if (!escalationAcknowledged && (aiResult && aiMode === "live" && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope))) {
+    if (!escalationAcknowledged && (aiResult && ((aiMode === "live" && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) || aiResult.outOfScope === true))) {
       showToast("Escalation active \u2014 HSE officer must acknowledge before creating.", "error");
       return;
     }
@@ -3017,6 +3045,7 @@
     const nextSite = settingSiteName.value.trim();
     const nextOfficer = settingOfficerName.value.trim();
     const nextAccessCode = settingAccessCode.value.trim() || "1234";
+    const nextRole = ALLOWED_OFFICER_ROLES.indexOf(settingOfficerRole.value) !== -1 ? settingOfficerRole.value : "Site Supervisor";
     const highDays = Math.max(1, Number(slaHighDaysInput.value) || 1);
     const medDays = Math.max(1, Number(slaMediumDaysInput.value) || 3);
     const lowDays = Math.max(1, Number(slaLowDaysInput.value) || 7);
@@ -3034,6 +3063,7 @@
       inspectorId: nextInspectorId,
       siteName: nextSite,
       officerName: nextOfficer,
+      officerRole: nextRole,
       siteAccessCode: nextAccessCode,
       slaHighDays: highDays,
       slaMediumDays: medDays,
@@ -3478,7 +3508,7 @@
   function renderEscalationWarning() {
     const container = document.getElementById("escalationWarningBox");
     if (!container) return;
-    const live = aiResult && aiMode === "live";
+    const live = aiResult && (aiMode === "live" || aiResult.outOfScope === true);
     if (live && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) {
       container.classList.remove("hidden");
       container.innerHTML =
@@ -3538,6 +3568,11 @@
 
   function wipeAuditStorage() {
     if (!requireAccess()) return;
+    if (!canWipeAuditLog(appSettings.officerRole)) {
+      showToast("Only a Lead HSE Officer or HSE Inspector can clear the execution log.", "error");
+      return;
+    }
+    if (!window.confirm("Clear the local execution log on this browser? This cannot be undone.")) return;
     try { localStorage.removeItem(dataStorageKey("audit")); auditEvents = []; renderExecutionLog(); showToast("Execution log wiped.", "info"); } catch (e) {}
   }
 

@@ -659,6 +659,57 @@ function screenHazardInput(text) {
     await assert("Audit: hseVerified cannot be forged to true on a non-verify event", buildAuditEvent(null, { id: "x", event: "report", hseVerified: "true" }).hseVerified === false);
   }
 
+  // ── Workshop 3: out-of-scope gate and HSE-only audit wipe (mirrors of app.js; re-copy if app.js changes) ──
+const ALLOWED_OFFICER_ROLES = ["Lead HSE Officer", "HSE Inspector", "Site Supervisor"];
+const AUDIT_WIPE_ROLES = ["Lead HSE Officer", "HSE Inspector"];
+function canWipeAuditLog(role) {
+  return AUDIT_WIPE_ROLES.indexOf(role) !== -1;
+}
+const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|accident\w*|incident\w*|near.?miss|site|worker\w*|crew|scaffold\w*|excavat\w*|crane\w*|cable\w*|electric\w*|wir(e|ing)|spill\w*|leak\w*|fire\w*|fall\w*|trip\w*|slip\w*|ppe|helmet\w*|harness\w*|guard\w*|barrier\w*|debris|machine\w*|machinery|vehicle\w*|ladder\w*|trench\w*|chemical\w*|fuel|diesel|generator\w*|roof\w*|edge\w*|lift\w*|noise|heat|dust|gas\w*|confined|scaff|tool\w*|equipment|floor\w*|walkway\w*|exposed|broken|damaged|missing|collapse\w*|formwork|rebar|concrete|weld\w*|paint\w*|solvent\w*|waste|construction|hse|safety|panel\w*|socket\w*|forklift\w*|hoist\w*|rigging|overhead|suspended|shock|smoke|burn\w*|hazmat|respirator\w*|goggle\w*|glove\w*|boot\w*|vest\w*|mask\w*|earplug\w*|dehydrat\w*|sunstroke|fumes|mud|nail\w*|trash|clutter\w*|lighting|dark|arc|power|voltage|emergency|exit|explosion|flammable|extinguisher\w*|evacuat\w*|flame\w*|hydrant\w*|gas|blocked|corridor|unprotected|opening|dehydrat\w*|earmuff\w*|excavat\w*|hard\s?hat\w*|heavy|oil|protective|reversing|storage|live|spark\w*|collapse\w*|electrocut\w*|water|wet|balcon\w*|plank\w*|substation|suspended|overhead|wire\w*|mud|dark|lighting)\b/i;
+
+  // Out-of-scope detection (rule-engine fallback)
+  const scopeOf = (t) => {
+    if (!WORKPLACE_CONTEXT_RE.test(t.toLowerCase())) return { outOfScope: true, confidence: 40, requiresEscalation: true };
+    return { outOfScope: false };
+  };
+  await assert("Scope: weather question is out of scope", scopeOf("What's the weather in Dubai tomorrow?").outOfScope === true);
+  await assert("Scope: out-of-scope is low confidence (<75)", scopeOf("What's the weather in Dubai tomorrow?").confidence < 75);
+  await assert("Scope: out-of-scope requires escalation", scopeOf("Who won the football match last night?").requiresEscalation === true);
+  await assert("Scope: general trivia is out of scope", scopeOf("What is the capital of France").outOfScope === true);
+  await assert("Scope: empty text is out of scope", scopeOf("").outOfScope === true);
+  await assert("Scope: exposed cable near generator is in scope", scopeOf("Exposed cable near the generator").outOfScope === false);
+  await assert("Scope: water on floor near panel is in scope", scopeOf("water on the floor near the electrical panel").outOfScope === false);
+  await assert("Scope: missing harness on roof edge is in scope", scopeOf("Worker on roof edge, no harness").outOfScope === false);
+  await assert("Scope: diesel spill is in scope (not off-topic)", scopeOf("diesel spill by the storage tank").outOfScope === false);
+  await assert("Scope: heat stress on site is in scope", scopeOf("Workers suffering heat stress at midday").outOfScope === false);
+  await assert("Scope: reversing dump truck near crew is in scope", scopeOf("dump truck reversing near crew").outOfScope === false);
+
+  // Coverage: every rule-engine keyword family must also count as in-scope
+  {
+    const sampleByRule = [
+      "arc flash at the panel", "power cut near crew", "voltage spike", "emergency exit blocked",
+      "explosion risk", "flammable liquids stored", "fire extinguisher missing", "gas leak", "hydrant blocked",
+      "worker dehydration", "earmuff missing", "excavation edge unstable", "hard hat missing", "heavy load",
+      "oil on floor", "protective gear not worn", "reversing truck", "storage area", "live wire", "spark from grinder",
+      "electrocution risk", "suspended load", "overhead cable", "mud near walkway", "dark stairwell",
+      "lighting failure", "balcony edge", "plank broken", "substation fence open", "wiring exposed",
+    ];
+    await assert("Scope: every rule-engine keyword family is in-scope (superset check)",
+      sampleByRule.every((t) => WORKPLACE_CONTEXT_RE.test(t)));
+  }
+  // Out-of-scope must escalate in the UI gate (fallback mode too)
+  const gateBlocks = (r, mode) => (mode === "live" && (r.requiresEscalation || r.confidence < 75 || r.outOfScope)) || r.outOfScope === true;
+  await assert("Gate: out-of-scope fallback blocks creation without acknowledgement", gateBlocks({ outOfScope: true, confidence: 40 }, "fallback") === true);
+  await assert("Gate: in-scope fallback does not block", gateBlocks({ outOfScope: false, confidence: 100 }, "fallback") === false);
+
+  // HSE-only audit wipe
+  await assert("Wipe: Lead HSE Officer may clear execution log", canWipeAuditLog("Lead HSE Officer") === true);
+  await assert("Wipe: HSE Inspector may clear execution log", canWipeAuditLog("HSE Inspector") === true);
+  await assert("Wipe: Site Supervisor is refused", canWipeAuditLog("Site Supervisor") === false);
+  await assert("Wipe: unknown or empty role is refused", canWipeAuditLog("") === false && canWipeAuditLog(undefined) === false);
+  await assert("Wipe: role names are case-sensitive (no spoofing via 'lead hse officer')", canWipeAuditLog("lead hse officer") === false);
+  await assert("Wipe: arbitrary role string is refused", canWipeAuditLog("Administrator") === false);
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);
