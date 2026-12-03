@@ -2564,3 +2564,31 @@ textarea {
 @media (max-width: 520px) {
   .detail-row { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* ===== v7: status strip wrapping, ops summary, due date, detail actions ===== */
+.status-strip { overflow-x: hidden; max-width: 100%; box-sizing: border-box; }
+.status-strip #aiStatusBar { flex-wrap: wrap; white-space: normal; min-width: 0; }
+.status-strip .ai-mode-badge { white-space: normal; max-width: 100%; line-height: 1.35; text-align: left; }
+.status-strip .status-sync-group { flex-wrap: wrap; min-width: 0; }
+.status-strip-sync { white-space: normal; }
+
+.guide-card { transition: opacity 0.15s ease; }
+
+.ops-summary { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; padding: 12px 22px 4px; }
+.ops-tile {
+  display: flex; flex-direction: column; min-width: 150px; flex: 1 1 150px;
+  padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-subtle);
+}
+.ops-tile-value { font-size: 20px; font-weight: 700; color: var(--text-navy); line-height: 1.2; }
+.ops-tile-label { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+.ops-tile--overdue { border-color: #fecaca; background: #fff8f8; }
+.ops-tile--overdue .ops-tile-value { color: #b91c1c; }
+.ops-tile--review { border-color: #fde68a; background: #fffbeb; }
+.ops-tile--review .ops-tile-value { color: #92400e; }
+.ops-note { flex-basis: 100%; margin: 2px 0 0; font-size: 12.5px; color: var(--text-secondary); }
+
+.due-cell { white-space: nowrap; font-size: 13px; color: var(--text-secondary); }
+.due-cell--overdue { color: #b91c1c; font-weight: 600; }
+
+.detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.detail-actions button { flex: 1 1 auto; justify-content: center; }

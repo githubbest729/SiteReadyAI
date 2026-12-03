@@ -1685,6 +1685,10 @@
       '<dl class="detail-list">' +
       rows.map((r) => '<div class="detail-row"><dt>' + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("") +
       "</dl>" +
+      '<div class="detail-actions">' +
+      '<button type="button" class="btn-outline-subtle js-detail-analyze" data-hazard-id="' + escapeHtml(hazard.id) + '">Analyze hazard</button>' +
+      '<button type="button" class="btn-outline-subtle js-detail-actions">View corrective actions</button>' +
+      "</div>" +
       '<p class="detail-note">AI Assist output is a suggestion only. Corrective actions require HSE approval and are not confirmed closed until an HSE officer verifies them.</p>';
     document.getElementById("hazardDetailPanel").classList.add("open");
     document.getElementById("hazardDetailOverlay").classList.remove("hidden");
@@ -1693,6 +1697,33 @@
   function closeHazardDetail() {
     document.getElementById("hazardDetailPanel").classList.remove("open");
     document.getElementById("hazardDetailOverlay").classList.add("hidden");
+  }
+
+  function getHazardDueInfo(hazard) {
+    const linked = correctiveActions.find((a) => a.hazardDescription === hazard.hazard);
+    if (!linked || !linked.dueDate) return { text: "\u2014", overdue: false };
+    return { text: formatDetailDate(linked.dueDate, false), overdue: isActionOverdue(linked) };
+  }
+
+  function renderOpsSummary() {
+    const el = document.getElementById("hazardOpsSummary");
+    if (!el) return;
+    const openCount = hazards.filter((h) => h.status === "Open").length;
+    const inProgressCount = hazards.filter((h) => h.status === "In Progress").length;
+    const awaitingCount = correctiveActions.filter((a) => a.status === "Awaiting HSE Review").length;
+    const overdueCount = correctiveActions.filter((a) => isActionOverdue(a)).length;
+    const tiles = [
+      ["Overdue actions", overdueCount, "ops-tile--overdue"],
+      ["Open hazards", openCount, ""],
+      ["In progress", inProgressCount, ""],
+      ["Awaiting HSE verification", awaitingCount, "ops-tile--review"],
+    ];
+    el.innerHTML =
+      tiles
+        .map((t) => '<div class="ops-tile ' + t[2] + '"><span class="ops-tile-value">' + t[1] +
+          '</span><span class="ops-tile-label">' + t[0] + "</span></div>")
+        .join("") +
+      '<p class="ops-note">Calculated from current records. AI suggestions require HSE approval and are not confirmed closure.</p>';
   }
 
   function renderHazardsTable(highlightFirstRow = false) {
@@ -1722,7 +1753,7 @@
     if (visibleHazards.length === 0) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="6" class="empty-state-cell">
+          <td colspan="7" class="empty-state-cell">
             <div class="empty-state-wrap">
               <span>No hazard reports match your current search or filter.</span>
               <div class="empty-state-actions">
@@ -1740,6 +1771,7 @@
           const isHighPriorityHazard =
             (item.priority === "Critical" || item.priority === "High") && item.status !== "Resolved";
           const aiAssist = getAiAssistState(item);
+          const dueInfo = getHazardDueInfo(item);
           const rowClass = [
             highlightFirstRow && index === 0 ? "row-new" : "",
             isOverdueHazard ? "row-overdue" : "",
@@ -1770,8 +1802,9 @@
                   ${escapeHtml(item.status)}
                 </span>
               </td>
+              <td class="due-cell${dueInfo.overdue ? " due-cell--overdue" : ""}">${escapeHtml(dueInfo.text)}</td>
               <td class="ai-assist-cell">
-                <span class="ai-assist-state ${aiAssist.cls}">${escapeHtml(aiAssist.label)}</span>
+                <span class="ai-assist-state ${aiAssist.cls}" title="AI suggestion only — requires HSE approval">${escapeHtml(aiAssist.label)}</span>
                 <button
                   type="button"
                   class="btn-table-action js-analyze-from-row"
@@ -1786,6 +1819,7 @@
         .join("");
     }
 
+    renderOpsSummary();
     reportCountBadge.textContent =
       visibleHazards.length === 1 ? "1 report" : `${visibleHazards.length} reports`;
     renderSummaryCards();
@@ -3005,6 +3039,11 @@
      -------------------------------------------------------------------------- */
   function setGuideVisibility(show) {
     howToUseCard.classList.toggle("hidden", !show);
+    try {
+      localStorage.setItem("siteready.guideState", show ? "expanded" : "collapsed");
+    } catch (e) {
+      /* storage unavailable: guide still toggles for this session */
+    }
     toggleGuideBtn.classList.toggle("active-toggle", show);
     toggleGuideBtn.setAttribute("aria-expanded", String(show));
   }
@@ -3015,6 +3054,14 @@
     setGuideVisibility(howToUseCard.classList.contains("hidden"));
   });
   closeGuideBtn.addEventListener("click", () => setGuideVisibility(false));
+  // Restore guide state: expanded on first visit (unset), otherwise as last left
+  let storedGuideState = null;
+  try {
+    storedGuideState = localStorage.getItem("siteready.guideState");
+  } catch (e) {
+    storedGuideState = null;
+  }
+  setGuideVisibility(storedGuideState !== "collapsed");
 
   // Demo Mode switch + compact demo-tools popover (UI only; no data changes)
   const demoModeToggleBtn = document.getElementById("demoModeToggleBtn");
@@ -3044,6 +3091,21 @@
   renderDemoMode();
 
   document.getElementById("closeHazardDetailBtn").addEventListener("click", closeHazardDetail);
+  document.getElementById("hazardDetailBody").addEventListener("click", (event) => {
+    const analyzeBtn = event.target.closest(".js-detail-analyze");
+    if (analyzeBtn) {
+      const id = analyzeBtn.getAttribute("data-hazard-id");
+      const rowBtn = tableBody.querySelector(".js-analyze-from-row[data-hazard-id=\"" + id + "\"]");
+      closeHazardDetail();
+      if (rowBtn) rowBtn.click();
+      else showToast("Clear table filters to analyze this hazard.", "info");
+      return;
+    }
+    if (event.target.closest(".js-detail-actions")) {
+      closeHazardDetail();
+      switchSection("Corrective Actions");
+    }
+  });
   document.getElementById("hazardDetailOverlay").addEventListener("click", closeHazardDetail);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeHazardDetail();
