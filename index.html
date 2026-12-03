@@ -9,7 +9,7 @@
     content="SiteReady AI prototype for UAE construction-site safety officers: simulated AI hazard analysis, HSE approval gate, corrective action tracking, analytics, and settings."
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -227,6 +227,7 @@
           </div>
         </div>
 
+        <div class="status-strip" aria-label="Workspace status">
         <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
           <span id="liveClock" class="live-facts-item">Today: —</span>
           <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
@@ -255,6 +256,7 @@
         <div id="accessBar" class="access-bar">
           <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records</span>
           <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Unlock with Access Code</button>
+        </div>
         </div>
 
         <!-- Fallback/timeout notice: shown when AI request fails or times out -->
@@ -1204,6 +1206,6 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>

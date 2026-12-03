@@ -2422,6 +2422,56 @@ textarea {
 .live-facts-demo { color: #92400e; font-style: italic; }
 /* Fallback reason shown under the Backup Rules notice */
 .fallback-reason { display: block; margin-top: 4px; font-weight: 600; }
+
+/* ===== Enterprise workspace polish: single status strip + slim demo toolbar ===== */
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 4px 0 8px;
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.status-strip > * {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  gap: 8px;
+}
+.status-strip .live-facts-bar,
+.status-strip .ai-status-bar,
+.status-strip .access-bar {
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.status-strip .ai-status-bar > span:last-child { display: none; }
+.status-strip .access-bar { margin-left: auto; }
+.status-strip .access-status { font-size: 12px; }
+
+.demo-banner {
+  padding: 4px 10px;
+  margin-bottom: 6px;
+  gap: 10px;
+  background-color: #f8fafc;
+  box-shadow: none;
+}
+.demo-banner .demo-banner-note { display: none; }
+.demo-banner .demo-data-pill { font-size: 10.5px; padding: 2px 8px; }
+.demo-banner .demo-banner-actions { gap: 6px; }
+.demo-banner .demo-banner-actions button {
+  padding: 4px 10px;
+  font-size: 12px;
+  height: 28px;
+  line-height: 1;
+}
 /* Multi-user profile switcher (sidebar footer) */
 .profile-switcher { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-bottom: 8px; }
 .profile-badge { font-size: 11px; color: #1e3a8a; background: #dbeafe; border-radius: 6px; padding: 3px 6px; }
