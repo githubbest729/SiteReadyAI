@@ -9,7 +9,7 @@
     content="SiteReady AI prototype for UAE construction-site safety officers: simulated AI hazard analysis, HSE approval gate, corrective action tracking, analytics, and settings."
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -331,7 +331,7 @@
         <!-- ===================================================================
              1. OVERVIEW SUMMARY METRIC CARDS (Demo Data)
              =================================================================== -->
-        <section id="summaryGrid" class="summary-grid" aria-label="Safety summary metrics (Demo Data)">
+        <section id="summaryGrid" class="summary-grid" aria-label="Safety summary metrics">
           <article class="stat-card">
             <div class="stat-card-top">
               <span class="stat-label">Open Hazards</span>
@@ -379,7 +379,7 @@
 
           <article class="stat-card">
             <div class="stat-card-top">
-              <span class="stat-label">Resolved This Week</span>
+              <span class="stat-label">Verified Closed</span>
               <span class="stat-icon stat-icon--green" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="9" />
@@ -988,6 +988,13 @@
           </select>
         </div>
 
+        <div class="form-group">
+          <label for="hazardEvidence" class="form-label">Photo evidence (optional)</label>
+          <input type="file" id="hazardEvidence" class="form-input" accept="image/png,image/jpeg,image/webp,image/gif" />
+          <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Images only, max 250 KB.</span>
+          <img id="hazardEvidencePreview" class="evidence-preview hidden" alt="Preview of attached hazard photo" />
+        </div>
+
         <div class="modal-actions">
           <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
           <button type="submit" class="btn-primary">Submit Report</button>
@@ -1224,6 +1231,6 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </body>
 </html>

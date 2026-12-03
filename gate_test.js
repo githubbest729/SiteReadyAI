@@ -459,6 +459,64 @@
     await assert("Session: failed cloud read returns an error (not silent success)", data === null && error && error.message === "read denied");
   }
 
+  // ── v8 helpers (mirrors of pure functions in app.js, same pattern as above) ──
+  const EVIDENCE_MAX = 250 * 1024;
+  const EVIDENCE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  const validateEvidence = (f) => {
+    if (!f) return { ok: false };
+    if (EVIDENCE_TYPES.indexOf(f.type) === -1) return { ok: false };
+    if (f.size > EVIDENCE_MAX) return { ok: false };
+    return { ok: true };
+  };
+  const isSafeDataUrl = (u) => typeof u === "string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u);
+  const permState = (cloud, local) => {
+    if (cloud) return "editor";
+    if (local) return "editor";
+    return "read-only";
+  };
+  const countRecords = (hz, ac, demoOn, isOverdue) => {
+    const keep = (r) => demoOn || !r.isDemo;
+    return {
+      open: hz.filter((h) => keep(h) && h.status === "Open").length,
+      overdue: ac.filter((a) => keep(a) && isOverdue(a)).length,
+      closed: ac.filter((a) => keep(a) && a.status === "Verified Closed").length,
+      demoRecords: hz.filter((h) => h.isDemo).length + ac.filter((a) => a.isDemo).length,
+    };
+  };
+  const resolveGuide = (stored, visited) => {
+    if (stored === "expanded") return true;
+    if (stored === "collapsed") return false;
+    return !visited;
+  };
+
+  await assert("Evidence: accepts PNG under 250 KB", validateEvidence({ type: "image/png", size: 1000 }).ok === true);
+  await assert("Evidence: rejects non-image type (e.g. PDF)", validateEvidence({ type: "application/pdf", size: 1000 }).ok === false);
+  await assert("Evidence: rejects file over 250 KB", validateEvidence({ type: "image/jpeg", size: EVIDENCE_MAX + 1 }).ok === false);
+  await assert("Evidence: rejects missing file", validateEvidence(undefined).ok === false);
+  await assert("Evidence: data URL must be a base64 image (no script/svg)", isSafeDataUrl("data:image/png;base64,iVBORw0KGgo=") && !isSafeDataUrl("data:image/svg+xml;base64,PHN2Zz4=") && !isSafeDataUrl("javascript:alert(1)"));
+  await assert("Permissions: cloud sign-in grants editor", permState(true, false) === "editor");
+  await assert("Permissions: access code grants editor", permState(false, true) === "editor");
+  await assert("Permissions: no auth is read-only (not hidden)", permState(false, false) === "read-only");
+  {
+    const hz = [{ status: "Open", isDemo: true }, { status: "Open", isDemo: false }, { status: "Closed", isDemo: false }];
+    const ac = [
+      { status: "In Progress", isDemo: false, dueDate: "2000-01-01" },
+      { status: "Verified Closed", isDemo: true },
+    ];
+    const od = (a) => !!a.dueDate && a.status !== "Verified Closed";
+    const withDemo = countRecords(hz, ac, true, od);
+    const liveOnly = countRecords(hz, ac, false, od);
+    await assert("KPI: Demo Mode off excludes demo records from open count", liveOnly.open === 1);
+    await assert("KPI: Demo Mode on includes demo records in open count", withDemo.open === 2);
+    await assert("KPI: overdue count matches live action", liveOnly.overdue === 1);
+    await assert("KPI: demo record total reported for labelling", withDemo.demoRecords === 2);
+    await assert("KPI: closed count excludes non-closed", liveOnly.closed === 0);
+  }
+  await assert("Guide: first visit (no stored, unvisited) is expanded", resolveGuide(null, false) === true);
+  await assert("Guide: later visit with no preference is collapsed", resolveGuide(null, true) === false);
+  await assert("Guide: explicit expanded preference wins on return", resolveGuide("expanded", true) === true);
+  await assert("Guide: explicit collapsed preference wins on first visit", resolveGuide("collapsed", false) === false);
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

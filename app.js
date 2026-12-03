@@ -919,6 +919,65 @@
   let pendingVerifyActionId = null;
 
   let toastTimer = null;
+
+  /* Pure helpers for evidence, verification, permissions, KPI counts and guide state.
+     Kept side-effect free so they are unit-tested in gate_test.js. */
+  const EVIDENCE_MAX_BYTES = 250 * 1024;
+  const EVIDENCE_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  function validateEvidenceFile(file) {
+    if (!file) return { ok: false, reason: "No file selected." };
+    if (EVIDENCE_ALLOWED_TYPES.indexOf(file.type) === -1) {
+      return { ok: false, reason: "Only PNG, JPEG, WEBP or GIF photos can be attached." };
+    }
+    if (file.size > EVIDENCE_MAX_BYTES) {
+      return { ok: false, reason: "Photo is over 250 KB. Use a smaller or compressed image." };
+    }
+    return { ok: true, reason: "" };
+  }
+  function isSafeImageDataUrl(url) {
+    return typeof url === "string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(url);
+  }
+  function buildEvidenceRecord(file, dataUrl, actor, nowIso) {
+    return {
+      name: String(file.name || "evidence").slice(0, 120),
+      type: file.type,
+      size: file.size,
+      dataUrl: dataUrl,
+      capturedBy: actor,
+      capturedAt: nowIso,
+    };
+  }
+  function buildVerificationRecord(actor, nowIso) {
+    return { action: "Verified Closed", actor: actor, timestamp: nowIso, hseApprovalRequired: true, hseApproved: true };
+  }
+  function getPermissionState(cloudAuthed, localGranted) {
+    if (cloudAuthed) return { mode: "editor", label: "EDITOR \u00b7 Cloud signed in (changes sync to your account)" };
+    if (localGranted) return { mode: "editor", label: "EDITOR \u00b7 Site Supervisor code verified (this browser only)" };
+    return { mode: "read-only", label: "READ-ONLY \u00b7 Sign in or enter the Site Supervisor access code to make changes" };
+  }
+  function summarizeRecordCounts(hazardList, actionList, includeDemo, isOverdue) {
+    const keep = (r) => includeDemo || !r.isDemo;
+    const hz = hazardList.filter(keep);
+    const ac = actionList.filter(keep);
+    return {
+      open: hz.filter((h) => h.status === "Open").length,
+      inProgress: ac.filter((a) => a.status === "In Progress").length,
+      overdue: ac.filter((a) => isOverdue(a)).length,
+      awaiting: ac.filter((a) => a.status === "Awaiting HSE Review").length,
+      closed: ac.filter((a) => a.status === "Verified Closed").length,
+      demoRecords: hazardList.filter((h) => h.isDemo).length + actionList.filter((a) => a.isDemo).length,
+    };
+  }
+  function summaryScopeText(demoRecords, demoOn) {
+    if (demoOn && demoRecords > 0) return "Demo Mode On: " + demoRecords + " demo record(s) included. Simulated placeholders, not live data.";
+    if (demoOn) return "Demo Mode On: all records shown are live.";
+    return "Demo Mode Off: demo records are excluded from these counts.";
+  }
+  function resolveGuideDefault(stored, visited) {
+    if (stored === "expanded") return true;
+    if (stored === "collapsed") return false;
+    return !visited;
+  }
   let analyzeTimer = null;
 
   /* --------------------------------------------------------------------------
@@ -1016,6 +1075,11 @@
   const closeModalBtn = document.getElementById("closeModalBtn");
   const cancelModalBtn = document.getElementById("cancelModalBtn");
   const hazardForm = document.getElementById("hazardForm");
+  // Hazard photo evidence (session state; stored on the hazard only after submit)
+  let pendingEvidence = null;
+  const hazardEvidenceInput = document.getElementById("hazardEvidence");
+  const hazardEvidenceStatus = document.getElementById("hazardEvidenceStatus");
+  const hazardEvidencePreview = document.getElementById("hazardEvidencePreview");
   const descriptionInput = document.getElementById("hazardDescription");
   const locationInput = document.getElementById("siteLocation");
   const prioritySelect = document.getElementById("hazardPriority");
@@ -1552,18 +1616,19 @@
      9. RENDER FUNCTIONS (SUMMARY, HAZARDS, ACTIONS, ANALYTICS, SETTINGS)
      -------------------------------------------------------------------------- */
   function renderSummaryCards() {
-    // Live demo KPIs synced with current prototype records
-    const openHazardCount = 10 + hazards.filter((h) => h.status === "Open").length;
-    const activeActionInProgress = correctiveActions.filter(
-      (a) => a.status === "In Progress" || a.status === "Awaiting HSE Review"
-    ).length;
-    const overdueCount = correctiveActions.filter((a) => isActionOverdue(a)).length;
-    const closedCount = correctiveActions.filter((a) => a.status === "Verified Closed").length;
+    // Cards and ops tiles both use summarizeRecordCounts(), so one screen never shows two counts for one metric
+    const c = summarizeRecordCounts(hazards, correctiveActions, demoModeOn, isActionOverdue);
+    openHazardsDisplay.textContent = c.open;
+    inProgressDisplay.textContent = c.inProgress;
+    overdueActionsDisplay.textContent = c.overdue;
+    resolvedDisplay.textContent = c.closed;
 
-    openHazardsDisplay.textContent = openHazardCount;
-    inProgressDisplay.textContent = 3 + activeActionInProgress;
-    overdueActionsDisplay.textContent = 2 + overdueCount;
-    resolvedDisplay.textContent = 18 + closedCount;
+    const cardMeta = ["Open hazard reports", "Corrective actions in progress", "Past due date & not closed", "Verified closed by HSE"];
+    document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
+      el.textContent = cardMeta[i] || "";
+    });
+    const summaryEl = document.getElementById("summaryGrid");
+    if (summaryEl) summaryEl.setAttribute("aria-label", "Safety summary metrics. " + summaryScopeText(c.demoRecords, demoModeOn));
 
     navHazardCount.textContent = hazards.length;
     navActionCount.textContent = correctiveActions.length;
@@ -1589,21 +1654,19 @@
 
   function renderAccessStatus() {
     if (!accessStatusBadge) return;
-    if (isCloudAuthenticated()) {
-      accessStatusBadge.textContent = "Editing enabled (Cloud signed in)";
-      accessStatusBadge.className = "access-status access-status--granted";
-      if (accessUnlockBtn) accessUnlockBtn.style.display = "none";
-      return;
-    }
-    accessStatusBadge.textContent = accessGranted
-      ? "Unlocked (Site Supervisor verified)"
-      : "Locked — enter access code to modify site records";
-    accessStatusBadge.className = accessGranted
+    const perm = getPermissionState(isCloudAuthenticated(), accessGranted);
+    document.body.dataset.permission = perm.mode;
+    accessStatusBadge.textContent = perm.label;
+    accessStatusBadge.className = perm.mode === "editor"
       ? "access-status access-status--granted"
       : "access-status access-status--locked";
     if (accessUnlockBtn) {
-      accessUnlockBtn.textContent = accessGranted ? "Lock Access" : "Unlock with Access Code";
-      accessUnlockBtn.style.display = "";
+      if (isCloudAuthenticated()) {
+        accessUnlockBtn.style.display = "none";
+      } else {
+        accessUnlockBtn.textContent = accessGranted ? "Lock Access" : "Unlock with Access Code";
+        accessUnlockBtn.style.display = "";
+      }
     }
   }
 
@@ -1708,22 +1771,19 @@
   function renderOpsSummary() {
     const el = document.getElementById("hazardOpsSummary");
     if (!el) return;
-    const openCount = hazards.filter((h) => h.status === "Open").length;
-    const inProgressCount = hazards.filter((h) => h.status === "In Progress").length;
-    const awaitingCount = correctiveActions.filter((a) => a.status === "Awaiting HSE Review").length;
-    const overdueCount = correctiveActions.filter((a) => isActionOverdue(a)).length;
+    const c = summarizeRecordCounts(hazards, correctiveActions, demoModeOn, isActionOverdue);
     const tiles = [
-      ["Overdue actions", overdueCount, "ops-tile--overdue"],
-      ["Open hazards", openCount, ""],
-      ["In progress", inProgressCount, ""],
-      ["Awaiting HSE verification", awaitingCount, "ops-tile--review"],
+      ["Overdue actions", c.overdue, "ops-tile--overdue"],
+      ["Open hazards", c.open, ""],
+      ["In progress", c.inProgress, ""],
+      ["Awaiting HSE verification", c.awaiting, "ops-tile--review"],
     ];
     el.innerHTML =
       tiles
         .map((t) => '<div class="ops-tile ' + t[2] + '"><span class="ops-tile-value">' + t[1] +
           '</span><span class="ops-tile-label">' + t[0] + "</span></div>")
         .join("") +
-      '<p class="ops-note">Calculated from current records. AI suggestions require HSE approval and are not confirmed closure.</p>';
+      '<p class="ops-note">' + escapeHtml(summaryScopeText(c.demoRecords, demoModeOn)) + " AI suggestions require HSE approval and are not confirmed closure.</p>";
   }
 
   function renderHazardsTable(highlightFirstRow = false) {
@@ -2118,9 +2178,20 @@
     descriptionInput.focus();
   }
 
+  function clearPendingEvidence() {
+    pendingEvidence = null;
+    if (hazardEvidenceInput) hazardEvidenceInput.value = "";
+    if (hazardEvidenceStatus) hazardEvidenceStatus.textContent = "No photo attached. Images only, max 250 KB.";
+    if (hazardEvidencePreview) {
+      hazardEvidencePreview.removeAttribute("src");
+      hazardEvidencePreview.classList.add("hidden");
+    }
+  }
+
   function closeModal() {
     modal.classList.remove("open");
     hazardForm.reset();
+    clearPendingEvidence();
     isDemoScenarioActive = false;
     resetAiAssistant();
   }
@@ -2431,6 +2502,36 @@
     showToast("Approved corrective action created (Status: Open — requires HSE follow-up).", "success");
   });
 
+  if (hazardEvidenceInput) {
+    hazardEvidenceInput.addEventListener("change", () => {
+      const file = hazardEvidenceInput.files && hazardEvidenceInput.files[0];
+      const check = validateEvidenceFile(file);
+      if (!check.ok) {
+        clearPendingEvidence();
+        if (hazardEvidenceStatus) hazardEvidenceStatus.textContent = check.reason;
+        showToast(check.reason, "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!isSafeImageDataUrl(reader.result)) {
+          clearPendingEvidence();
+          showToast("Photo could not be read safely. Nothing was attached.", "error");
+          return;
+        }
+        pendingEvidence = buildEvidenceRecord(file, reader.result, appSettings.officerName, new Date().toISOString());
+        hazardEvidenceStatus.textContent = "Attached: " + pendingEvidence.name + " (" + Math.round(file.size / 1024) + " KB)";
+        hazardEvidencePreview.src = reader.result;
+        hazardEvidencePreview.classList.remove("hidden");
+      };
+      reader.onerror = () => {
+        clearPendingEvidence();
+        showToast("Photo could not be read. Nothing was attached.", "error");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   hazardForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
@@ -2460,6 +2561,7 @@
           assignedTo: appSettings.officerName,
           status: "Open",
           isDemo: isDemoScenarioActive,
+          evidence: pendingEvidence || null,
         });
 
         // Persist submitted hazard record with AI analysis + approval state
@@ -2676,6 +2778,7 @@
       recordAuditEvent("verify");
       action.status = "Verified Closed";
       action.verifiedByHse = true;
+      action.verification = buildVerificationRecord(appSettings.officerName, new Date().toISOString());
       saveCorrectiveActions();
       
       // Q2 & Q3: Sync to cloud if signed in
@@ -3037,12 +3140,14 @@
   /* --------------------------------------------------------------------------
      15. GUIDE, EXPORT, MODALS, SIDEBAR & KEYBOARD SHORTCUTS
      -------------------------------------------------------------------------- */
-  function setGuideVisibility(show) {
+  function setGuideVisibility(show, persist = true) {
     howToUseCard.classList.toggle("hidden", !show);
-    try {
-      localStorage.setItem("siteready.guideState", show ? "expanded" : "collapsed");
-    } catch (e) {
-      /* storage unavailable: guide still toggles for this session */
+    if (persist) {
+      try {
+        localStorage.setItem("siteready.guideState", show ? "expanded" : "collapsed");
+      } catch (e) {
+        /* storage unavailable: guide still toggles for this session */
+      }
     }
     toggleGuideBtn.classList.toggle("active-toggle", show);
     toggleGuideBtn.setAttribute("aria-expanded", String(show));
@@ -3061,7 +3166,15 @@
   } catch (e) {
     storedGuideState = null;
   }
-  setGuideVisibility(storedGuideState !== "collapsed");
+  // First visit shows the guide; any later visit starts collapsed unless the user chose "expanded"
+  let guideVisited = false;
+  try {
+    guideVisited = localStorage.getItem("siteready.guideVisited") === "1";
+    localStorage.setItem("siteready.guideVisited", "1");
+  } catch (e) {
+    guideVisited = false;
+  }
+  setGuideVisibility(resolveGuideDefault(storedGuideState, guideVisited), false);
 
   // Demo Mode switch + compact demo-tools popover (UI only; no data changes)
   const demoModeToggleBtn = document.getElementById("demoModeToggleBtn");

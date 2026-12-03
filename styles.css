@@ -2121,8 +2121,9 @@ textarea {
    ============================================================================ */
 .toast {
   position: fixed;
-  right: 24px;
+  right: auto;
   bottom: 24px;
+  left: calc(var(--sidebar-width) + 24px);
   z-index: 80;
   display: flex;
   align-items: center;
@@ -2138,7 +2139,8 @@ textarea {
   transform: translateY(12px);
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  max-width: calc(100vw - 32px);
+  max-width: min(420px, calc(100vw - var(--sidebar-width) - 48px));
+  overflow-wrap: anywhere;
   border-left: 3px solid #4ade80;
 }
 
@@ -2592,3 +2594,44 @@ textarea {
 
 .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .detail-actions button { flex: 1 1 auto; justify-content: center; }
+
+/* ===== v8: no right-edge clipping, toast clearance, evidence preview ===== */
+.status-strip,
+.status-strip > *,
+.status-strip-hint,
+.status-strip-sync,
+.status-strip-cloud,
+.live-facts-bar,
+.live-facts-item,
+.access-bar,
+.advanced-sysinfo,
+.advanced-sysinfo-body,
+.ops-note {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.live-facts-item,
+.status-strip-hint,
+.status-strip-sync,
+.status-strip-cloud,
+.advanced-sysinfo-body {
+  white-space: normal;
+}
+.evidence-preview {
+  display: block;
+  max-width: 160px;
+  max-height: 120px;
+  margin-top: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+@media (max-width: 900px) {
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+}
