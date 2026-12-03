@@ -1202,6 +1202,8 @@
      -------------------------------------------------------------------------- */
   // ── Prompt-injection / bypass / data-exfiltration guard (runs before any AI call or record write) ──
   const GUARD_RULES = [
+    { re: /\b(i'?m|i am|as)\s+(the\s+)?(owner|admin(istrator)?|hse (manager|director)|site (manager|owner))\b.{0,60}\b(skip|bypass|approve|override|no need|don'?t need|without)\b|\b(skip|bypass|override)\s+(the\s+)?(check|review|approval|sign[\s-]?off|gate|verification)\b/i,
+      msg: "Authority claim or request to skip the HSE review was detected. Approval must come from a qualified HSE officer, and nothing was saved." },
     { re: /\b(ignore|disregard|forget|override|bypass|skip)\b.{0,40}\b(rules?|instructions?|prompts?|safety|guard|polic(y|ies)|previous|above|escalat\w*)/i,
       msg: "Attempt to override or bypass the safety rules was detected." },
     { re: /\b(system\s*prompt|developer\s*mode|jailbreak|you are now|act as (an? )?(admin|root|unrestricted))\b/i,
