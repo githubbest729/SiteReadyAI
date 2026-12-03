@@ -9,7 +9,7 @@
     content="SiteReady AI prototype for UAE construction-site safety officers: simulated AI hazard analysis, HSE approval gate, corrective action tracking, analytics, and settings."
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -171,40 +171,26 @@
             <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide demo data banner">
               Demo Mode: On
             </button>
-            <div class="demo-panel-wrap">
-              <button type="button" id="demoPanelBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="demoPanel">
-                Demo tools ▾
-              </button>
-              <div id="demoPanel" class="demo-panel hidden" role="menu" aria-label="Demo tools">
-                <button type="button" id="loadDemoBtn" class="btn-demo" role="menuitem">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
-                  </svg>
+            <details id="demoDevTools" class="demo-dev-drawer">
+              <summary class="btn-outline-subtle demo-dev-summary">Demo / Developer Tools ▾</summary>
+              <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
+                <button type="button" id="loadDemoBtn" class="btn-demo">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
+                    </svg>
                   Load Demo Scenario
                 </button>
-                <button type="button" id="resetDemoBtn" class="btn-outline-subtle" role="menuitem">
+                <button type="button" id="resetDemoBtn" class="btn-outline-subtle">
                   Reset Demo
                 </button>
+                <button type="button" id="toggleGuideBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard">
+                  How to Use
+                </button>
+                <button type="button" id="openLogBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="executionLogDrawer">
+                  Execution Log
+                </button>
               </div>
-            </div>
-            <button
-              type="button"
-              id="toggleGuideBtn"
-              class="btn-outline-subtle"
-              aria-expanded="false"
-              aria-controls="howToUseCard"
-            >
-              How to Use
-            </button>
-            <button
-              type="button"
-              id="openLogBtn"
-              class="btn-outline-subtle"
-              aria-expanded="false"
-              aria-controls="executionLogDrawer"
-            >
-              Execution Log
-            </button>
+            </details>
             <button type="button" id="openModalBtn" class="btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                 <path d="M12 5v14M5 12h14" stroke-linecap="round" />
@@ -238,33 +224,36 @@
         </div>
 
         <div class="status-strip" aria-label="Workspace status">
+        <div id="aiStatusBar" class="ai-status-bar">
+          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules On (Offline Mode)</span>
+          <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
+        </div>
+          <div class="status-sync-group">
+            <span id="cloudSyncIndicator" class="status-strip-sync">Local storage only</span>
+            <span id="lastSyncText" class="status-strip-sync">Last sync: local only</span>
+          </div>
+        <details id="advancedSystemInfo" class="advanced-sysinfo">
+          <summary class="advanced-sysinfo-summary">Advanced system information</summary>
+          <div class="advanced-sysinfo-body">
         <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
           <span id="liveClock" class="live-facts-item">Today: —</span>
           <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
           <span id="liveDataSplit" class="live-facts-item live-facts-demo">DEMO records: —</span>
           <button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Live feed: On</button>
         </div>
-
-        <div id="aiStatusBar" class="ai-status-bar">
-          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules On (Offline Mode)</span>
-          <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
-        </div>
-
-        <!-- Supabase Cloud Sign-In / Sign-Out Controls -->
         <div id="cloudAuthBar" class="access-bar" style="display: none;">
           <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
           <input type="email" id="cloudEmailInput" class="form-input status-strip-input" placeholder="Email" autocomplete="off" />
           <input type="password" id="cloudPasswordInput" class="form-input status-strip-input" placeholder="Password" autocomplete="off" />
           <button type="button" id="cloudSignInBtn" class="btn-outline-subtle status-strip-btn">Cloud Sign In</button>
           <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle status-strip-btn" style="display: none;">Cloud Sign Out</button>
-          <span id="cloudSyncIndicator" class="status-strip-sync"></span>
         </div>
-
-        <!-- Site Supervisor Access Code Gate: strangers cannot modify records without the code -->
         <div id="accessBar" class="access-bar">
           <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records</span>
           <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Unlock with Access Code</button>
         </div>
+          </div>
+        </details>
         </div>
 
         <!-- Fallback/timeout notice: shown when AI request fails or times out -->
@@ -455,6 +444,14 @@
 
           <div class="table-responsive">
             <table class="hazard-table">
+              <colgroup>
+                <col style="width: 27%" />
+                <col style="width: 19%" />
+                <col style="width: 10%" />
+                <col style="width: 15%" />
+                <col style="width: 11%" />
+                <col style="width: 18%" />
+              </colgroup>
               <thead>
                 <tr>
                   <th>Hazard</th>
@@ -1209,11 +1206,19 @@
   </footer>
 
   <!-- Toast feedback banner -->
+  <div id="hazardDetailOverlay" class="hazard-detail-overlay hidden"></div>
+  <aside id="hazardDetailPanel" class="hazard-detail-panel" aria-label="Hazard details">
+    <div class="hazard-detail-header">
+      <h2 class="hazard-detail-title">Hazard details</h2>
+      <button type="button" id="closeHazardDetailBtn" class="modal-close-btn" aria-label="Close hazard details">✕</button>
+    </div>
+    <div id="hazardDetailBody" class="hazard-detail-body"></div>
+  </aside>
   <div id="toast" class="toast" role="status" aria-live="polite">
     <span class="toast-dot"></span>
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>

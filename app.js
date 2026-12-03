@@ -23,6 +23,7 @@
   let currentAuthUser = null;
   let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
   let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
+  let lastCloudSyncAt = null; // Time of last successful cloud sync (display only)
   
   // Initialize Supabase if available (graceful degradation if not loaded or offline)
   if (typeof window.supabase !== "undefined" && window.supabase.createClient) {
@@ -94,7 +95,7 @@
         showToast("Cloud sign-in failed: " + result.error, "error");
       } else {
         currentAuthUser = result.user;
-        cloudSyncStatus = "synced";
+        cloudSyncStatus = markCloudSynced();
         renderCloudAuthStatus();
         if (cloudEmailInput) cloudEmailInput.value = "";
         if (cloudPasswordInput) cloudPasswordInput.value = "";
@@ -153,7 +154,7 @@
         }));
         saveCorrectiveActions();
       }
-      cloudSyncStatus = "synced";
+      cloudSyncStatus = markCloudSynced();
       renderHazardsTable();
       renderCorrectiveActions();
       renderSummaryCards();
@@ -164,6 +165,23 @@
       showToast("Failed to load cloud data: " + (err.message || "Unknown error"), "error");
     }
     renderCloudAuthStatus();
+  }
+
+  function markCloudSynced() {
+    lastCloudSyncAt = new Date();
+    return "synced";
+  }
+
+  function renderLastSyncText() {
+    const el = document.getElementById("lastSyncText");
+    if (!el) return;
+    if (!isCloudAuthenticated()) {
+      el.textContent = "Last sync: local only";
+      return;
+    }
+    el.textContent = lastCloudSyncAt
+      ? "Last sync: " + lastCloudSyncAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "Last sync: pending";
   }
 
   function renderCloudAuthStatus() {
@@ -199,6 +217,7 @@
         cloudSyncIndicator.style.color = "#64748b";
       }
     }
+    renderLastSyncText();
     renderAccessStatus();
     renderDemoMode();
   }
@@ -375,7 +394,7 @@
       });
       if (error) return { error: error.message, user: null };
       currentAuthUser = data.user;
-      cloudSyncStatus = "synced";
+      cloudSyncStatus = markCloudSynced();
       return { error: null, user: data.user };
     } catch (e) {
       return { error: e.message, user: null };
@@ -423,7 +442,7 @@
       console.warn("Supabase " + label + " write failed:", error);
       showToast("Cloud save failed (" + label + "): " + msg + ". Changes are saved on this device.", "error");
     } else {
-      cloudSyncStatus = "synced";
+      cloudSyncStatus = markCloudSynced();
     }
     renderCloudAuthStatus();
     return { synced: !error, error: error || null };
@@ -1604,6 +1623,78 @@
     return false;
   }
 
+  // AI Assist state for a hazard. Suggestions never count as closure:
+  // anything short of HSE verification is framed as requiring HSE approval.
+  function getAiAssistState(hazard) {
+    const linked = correctiveActions.find((a) => a.hazardDescription === hazard.hazard);
+    if (!linked) return { label: "Not started", cls: "ai-assist--none" };
+    if (linked.status === "Verified Closed" && linked.verifiedByHse) {
+      return { label: "Verified by HSE", cls: "ai-assist--verified" };
+    }
+    if (linked.status === "Awaiting HSE Review") {
+      return { label: "Analysis ready \u00b7 HSE review required", cls: "ai-assist--review" };
+    }
+    return { label: "Corrective action recommended \u00b7 HSE approval required", cls: "ai-assist--action" };
+  }
+
+  function formatDetailDate(value, withTime) {
+    if (!value) return "Not recorded";
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return "Not recorded";
+    return withTime
+      ? d.toLocaleString([], { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+      : d.toLocaleDateString([], { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function openHazardDetail(hazardId) {
+    const hazard = hazards.find((h) => h.id === hazardId);
+    if (!hazard) return;
+    const linked = correctiveActions.find((a) => a.hazardDescription === hazard.hazard) || null;
+    const ai = getAiAssistState(hazard);
+    const slaDays =
+      hazard.priority === "Critical" || hazard.priority === "High"
+        ? appSettings.slaHighDays
+        : hazard.priority === "Medium"
+          ? appSettings.slaMediumDays
+          : appSettings.slaLowDays;
+    const overdue = hazard.status === "Overdue" || (linked ? isActionOverdue(linked) : false);
+    const verified = !!(linked && linked.status === "Verified Closed" && linked.verifiedByHse);
+    const verificationText = verified
+      ? "Verified by HSE"
+      : linked
+        ? "Not verified \u2014 HSE approval required"
+        : "No corrective action raised yet";
+    const lastUpdated = linked && linked.approvedAt ? linked.approvedAt : hazard.reportedAt || null;
+    const overdueHtml = overdue
+      ? '<span class="detail-flag detail-flag--overdue">Overdue</span>'
+      : "No";
+    const rows = [
+      ["Reported", escapeHtml(formatDetailDate(hazard.reportedAt, false))],
+      ["Due date", linked ? escapeHtml(formatDetailDate(linked.dueDate, false)) : "Not recorded \u2014 no corrective action yet"],
+      ["Priority", escapeHtml(hazard.priority + " \u00b7 target response within " + slaDays + " day(s)")],
+      ["Overdue", overdueHtml],
+      ["Verification", escapeHtml(verificationText)],
+      ["AI Assist", escapeHtml(ai.label)],
+      ["Last updated", escapeHtml(formatDetailDate(lastUpdated, true))],
+      ["Site location", escapeHtml(hazard.location || "Not recorded")],
+      ["Assigned to", escapeHtml(hazard.assignedTo || "Not recorded")],
+      ["Status", escapeHtml(hazard.status)],
+    ];
+    document.getElementById("hazardDetailBody").innerHTML =
+      '<h3 class="hazard-detail-hazard">' + escapeHtml(hazard.hazard) + "</h3>" +
+      '<dl class="detail-list">' +
+      rows.map((r) => '<div class="detail-row"><dt>' + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("") +
+      "</dl>" +
+      '<p class="detail-note">AI Assist output is a suggestion only. Corrective actions require HSE approval and are not confirmed closed until an HSE officer verifies them.</p>';
+    document.getElementById("hazardDetailPanel").classList.add("open");
+    document.getElementById("hazardDetailOverlay").classList.remove("hidden");
+  }
+
+  function closeHazardDetail() {
+    document.getElementById("hazardDetailPanel").classList.remove("open");
+    document.getElementById("hazardDetailOverlay").classList.add("hidden");
+  }
+
   function renderHazardsTable(highlightFirstRow = false) {
     const useFilters = activeSection === "Hazard Reports";
     const query = useFilters ? hazardSearchQuery.trim().toLowerCase() : "";
@@ -1645,7 +1736,15 @@
     } else {
       tableBody.innerHTML = visibleHazards
         .map((item, index) => {
-          const rowClass = highlightFirstRow && index === 0 ? "row-new" : "";
+          const isOverdueHazard = item.status === "Overdue";
+          const isHighPriorityHazard =
+            (item.priority === "Critical" || item.priority === "High") && item.status !== "Resolved";
+          const aiAssist = getAiAssistState(item);
+          const rowClass = [
+            highlightFirstRow && index === 0 ? "row-new" : "",
+            isOverdueHazard ? "row-overdue" : "",
+            isHighPriorityHazard ? "row-high-priority" : "",
+          ].filter(Boolean).join(" ");
           const priorityClass = getPriorityBadgeClass(item.priority);
           const statusClass = getStatusBadgeClass(item.status);
           const initials = getInitials(item.assignedTo);
@@ -1671,7 +1770,8 @@
                   ${escapeHtml(item.status)}
                 </span>
               </td>
-              <td>
+              <td class="ai-assist-cell">
+                <span class="ai-assist-state ${aiAssist.cls}">${escapeHtml(aiAssist.label)}</span>
                 <button
                   type="button"
                   class="btn-table-action js-analyze-from-row"
@@ -2319,6 +2419,7 @@
 
     hazards.unshift({
           id: "hz-" + Date.now(),
+          reportedAt: new Date().toISOString(),
           hazard: description,
           location: location,
           priority: priority,
@@ -2417,6 +2518,9 @@
     if (event.target.closest(".js-open-report-modal")) {
       openModal();
     }
+
+    const hazardRow = event.target.closest("tr[data-hazard-id]");
+    if (hazardRow) openHazardDetail(hazardRow.getAttribute("data-hazard-id"));
   });
 
   /* --------------------------------------------------------------------------
@@ -2938,6 +3042,12 @@
     });
   }
   renderDemoMode();
+
+  document.getElementById("closeHazardDetailBtn").addEventListener("click", closeHazardDetail);
+  document.getElementById("hazardDetailOverlay").addEventListener("click", closeHazardDetail);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeHazardDetail();
+  });
 
   openModalBtn.addEventListener("click", openModal);
   closeModalBtn.addEventListener("click", closeModal);
