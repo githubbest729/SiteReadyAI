@@ -172,6 +172,8 @@
       cloudAuthStatus.textContent = "Cloud: Signed in (" + (currentAuthUser && currentAuthUser.email ? currentAuthUser.email : "user") + ")";
       if (cloudSignInBtn) cloudSignInBtn.style.display = "none";
       if (cloudSignOutBtn) cloudSignOutBtn.style.display = "inline-block";
+      if (cloudEmailInput) cloudEmailInput.style.display = "none";
+      if (cloudPasswordInput) cloudPasswordInput.style.display = "none";
       if (cloudSyncIndicator) {
         if (cloudSyncStatus === "synced") {
           cloudSyncIndicator.textContent = "☁️ Synced";
@@ -189,11 +191,14 @@
       cloudAuthStatus.textContent = "Cloud: Signed out";
       if (cloudSignInBtn) cloudSignInBtn.style.display = "inline-block";
       if (cloudSignOutBtn) cloudSignOutBtn.style.display = "none";
+      if (cloudEmailInput) cloudEmailInput.style.display = "";
+      if (cloudPasswordInput) cloudPasswordInput.style.display = "";
       if (cloudSyncIndicator) {
         cloudSyncIndicator.textContent = "Local storage only";
         cloudSyncIndicator.style.color = "#64748b";
       }
     }
+    renderAccessStatus();
   }
 
   if (cloudSignInBtn) {
@@ -957,7 +962,6 @@
   const slaLowDaysInput = document.getElementById("slaLowDays");
   const resetSettingsBtn = document.getElementById("resetSettingsBtn");
   const settingsExportCsvBtn = document.getElementById("settingsExportCsvBtn");
-  const settingsResetDemoBtn = document.getElementById("settingsResetDemoBtn");
 
   // Site Supervisor Access Code Gate
   const accessCodeModal = document.getElementById("accessCodeModal");
@@ -1551,6 +1555,12 @@
 
   function renderAccessStatus() {
     if (!accessStatusBadge) return;
+    if (isCloudAuthenticated()) {
+      accessStatusBadge.textContent = "Editing enabled (Cloud signed in)";
+      accessStatusBadge.className = "access-status access-status--granted";
+      if (accessUnlockBtn) accessUnlockBtn.style.display = "none";
+      return;
+    }
     accessStatusBadge.textContent = accessGranted
       ? "Unlocked (Site Supervisor verified)"
       : "Locked — enter access code to modify site records";
@@ -1559,6 +1569,7 @@
       : "access-status access-status--locked";
     if (accessUnlockBtn) {
       accessUnlockBtn.textContent = accessGranted ? "Lock Access" : "Unlock with Access Code";
+      accessUnlockBtn.style.display = "";
     }
   }
 
@@ -2740,7 +2751,6 @@
   });
 
   settingsExportCsvBtn.addEventListener("click", exportCorrectiveActionsCsv);
-  settingsResetDemoBtn.addEventListener("click", openResetDemoModal);
 
   // ── Site Supervisor Access Code Gate wiring ──
   function openAccessCodeModal() {
