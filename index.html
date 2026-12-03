@@ -9,7 +9,7 @@
     content="SiteReady AI prototype for UAE construction-site safety officers: simulated AI hazard analysis, HSE approval gate, corrective action tracking, analytics, and settings."
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -167,35 +167,26 @@
             </p>
           </div>
 
-          <button type="button" id="openModalBtn" class="btn-primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
-            </svg>
-            Report Hazard
-          </button>
-        </div>
-
-        <!-- Demo Mode & Prototype Labeling Bar -->
-        <section class="demo-banner" aria-label="Demo controls and data notice">
-          <div class="demo-banner-left">
-            <span class="demo-data-pill">
-              <span class="demo-data-pill-dot" aria-hidden="true"></span>
-              Demo Data — Not Live Site Data
-            </span>
-            <span class="demo-banner-note">
-              Dashboard figures and sample records are simulated for prototype demonstration.
-            </span>
-          </div>
-          <div class="demo-banner-actions">
-            <button type="button" id="loadDemoBtn" class="btn-demo">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
-              </svg>
-              Load Demo Scenario
+          <div class="page-actions">
+            <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide demo data banner">
+              Demo Mode: On
             </button>
-            <button type="button" id="resetDemoBtn" class="btn-outline-subtle">
-              Reset Demo
-            </button>
+            <div class="demo-panel-wrap">
+              <button type="button" id="demoPanelBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="demoPanel">
+                Demo tools ▾
+              </button>
+              <div id="demoPanel" class="demo-panel hidden" role="menu" aria-label="Demo tools">
+                <button type="button" id="loadDemoBtn" class="btn-demo" role="menuitem">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
+                  </svg>
+                  Load Demo Scenario
+                </button>
+                <button type="button" id="resetDemoBtn" class="btn-outline-subtle" role="menuitem">
+                  Reset Demo
+                </button>
+              </div>
+            </div>
             <button
               type="button"
               id="toggleGuideBtn"
@@ -214,6 +205,25 @@
             >
               Execution Log
             </button>
+            <button type="button" id="openModalBtn" class="btn-primary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              </svg>
+              Report Hazard
+            </button>
+          </div>
+        </div>
+
+        <!-- Demo Mode banner: hidden when Demo Mode is Off or when signed into Supabase Cloud -->
+        <section id="demoBanner" class="demo-banner" aria-label="Demo data notice">
+          <div class="demo-banner-left">
+            <span class="demo-data-pill">
+              <span class="demo-data-pill-dot" aria-hidden="true"></span>
+              Demo Data — Not Live Site Data
+            </span>
+            <span class="demo-banner-note">
+              Dashboard figures and sample records are simulated for prototype demonstration.
+            </span>
           </div>
         </section>
 
@@ -237,19 +247,17 @@
 
         <div id="aiStatusBar" class="ai-status-bar">
           <span id="aiModeBadge" class="ai-mode-badge">Backup Rules On (Offline Mode)</span>
-          <span id="aiStatusHint" style="font-size:12px;color:#166534;">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
+          <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
 
         <!-- Supabase Cloud Sign-In / Sign-Out Controls -->
         <div id="cloudAuthBar" class="access-bar" style="display: none;">
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%;">
-            <span id="cloudAuthStatus" style="font-size: 13px; color: #4b5563;">Cloud: Signed out</span>
-            <input type="email" id="cloudEmailInput" class="form-input" placeholder="Email" style="flex: 0.8; min-width: 120px; padding: 6px 10px; font-size: 12px; height: 32px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off" />
-            <input type="password" id="cloudPasswordInput" class="form-input" placeholder="Password" style="flex: 0.8; min-width: 120px; padding: 6px 10px; font-size: 12px; height: 32px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off" />
-            <button type="button" id="cloudSignInBtn" class="btn-outline-subtle" style="padding: 6px 14px; font-size: 12px; height: 32px;">Cloud Sign In</button>
-            <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle" style="padding: 6px 14px; font-size: 12px; height: 32px; display: none;">Cloud Sign Out</button>
-            <span id="cloudSyncIndicator" style="font-size: 11px; color: #64748b; margin-left: auto;"></span>
-          </div>
+          <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
+          <input type="email" id="cloudEmailInput" class="form-input status-strip-input" placeholder="Email" autocomplete="off" />
+          <input type="password" id="cloudPasswordInput" class="form-input status-strip-input" placeholder="Password" autocomplete="off" />
+          <button type="button" id="cloudSignInBtn" class="btn-outline-subtle status-strip-btn">Cloud Sign In</button>
+          <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle status-strip-btn" style="display: none;">Cloud Sign Out</button>
+          <span id="cloudSyncIndicator" class="status-strip-sync"></span>
         </div>
 
         <!-- Site Supervisor Access Code Gate: strangers cannot modify records without the code -->
@@ -1206,6 +1214,6 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

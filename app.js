@@ -21,6 +21,7 @@
   
   let supabaseClient = null;
   let currentAuthUser = null;
+  let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
   let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
   
   // Initialize Supabase if available (graceful degradation if not loaded or offline)
@@ -199,6 +200,7 @@
       }
     }
     renderAccessStatus();
+    renderDemoMode();
   }
 
   if (cloudSignInBtn) {
@@ -395,6 +397,19 @@
   // Check if currently authenticated with cloud backend
   function isCloudAuthenticated() {
     return currentAuthUser !== null;
+  }
+
+  // Demo banner shows only when Demo Mode is On and no cloud user is signed in
+  function renderDemoMode() {
+    const banner = document.getElementById("demoBanner");
+    const toggle = document.getElementById("demoModeToggleBtn");
+    const showBanner = demoModeOn && !isCloudAuthenticated();
+    if (banner) banner.classList.toggle("hidden", !showBanner);
+    if (toggle) {
+      toggle.textContent = demoModeOn ? "Demo Mode: On" : "Demo Mode: Off";
+      toggle.setAttribute("aria-pressed", String(demoModeOn));
+      toggle.classList.toggle("active-toggle", demoModeOn);
+    }
   }
 
   // Records are keyed by (user_id, id) in Supabase, so two users who share a
@@ -2896,6 +2911,33 @@
     setGuideVisibility(howToUseCard.classList.contains("hidden"));
   });
   closeGuideBtn.addEventListener("click", () => setGuideVisibility(false));
+
+  // Demo Mode switch + compact demo-tools popover (UI only; no data changes)
+  const demoModeToggleBtn = document.getElementById("demoModeToggleBtn");
+  const demoPanelBtn = document.getElementById("demoPanelBtn");
+  const demoPanel = document.getElementById("demoPanel");
+  if (demoModeToggleBtn) {
+    demoModeToggleBtn.addEventListener("click", () => {
+      demoModeOn = !demoModeOn;
+      if (!demoModeOn && demoPanel) demoPanel.classList.add("hidden");
+      renderDemoMode();
+    });
+  }
+  if (demoPanelBtn && demoPanel) {
+    demoPanelBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const open = demoPanel.classList.contains("hidden");
+      demoPanel.classList.toggle("hidden", !open);
+      demoPanelBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (event) => {
+      if (!demoPanel.classList.contains("hidden") && !demoPanel.contains(event.target)) {
+        demoPanel.classList.add("hidden");
+        demoPanelBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+  renderDemoMode();
 
   openModalBtn.addEventListener("click", openModal);
   closeModalBtn.addEventListener("click", closeModal);
