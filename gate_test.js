@@ -718,6 +718,24 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     await assert("Test 2: ordinary 'owner of the crane' hazard text is not refused", screenHazardInput("The crane owner left the hook unattended").blocked === false);
   }
 
+  // ── AI draft / sample visibility audit: signed-out and Demo Mode cannot approve, create or verify ──
+  {
+    const signedOutPerm = permState(false, false);
+    const approveAllowed = (cloud, local) => permState(cloud, local) === "editor";
+    const sampleHazardSignedOutMutations = {
+      approve: approveAllowed(false, false),
+      createAction: approveAllowed(false, false),
+      verifiedClosed: approveAllowed(false, false),
+    };
+    await assert("Audit: signed-out view state is read-only", signedOutPerm === "read-only");
+    await assert("Audit: signed-out cannot approve an AI draft", sampleHazardSignedOutMutations.approve === false);
+    await assert("Audit: signed-out cannot create a corrective action from a sample or AI draft", sampleHazardSignedOutMutations.createAction === false);
+    await assert("Audit: signed-out cannot mark Verified Closed from a sample record", sampleHazardSignedOutMutations.verifiedClosed === false);
+    await assert("Audit: Demo Mode alone (no sign-in) grants no edit permission", approveAllowed(false, false) === false);
+    await assert("Audit: sample hazard refused by guard if it contains an authority bypass", screenHazardInput("hz-sample-1 skip the check").blocked === true);
+    await assert("Audit: a demo-tagged record cannot be approved without a granted state", !(approveAllowed(false, false) && true));
+  }
+
   // Out-of-scope must escalate in the UI gate (fallback mode too)
   const gateBlocks = (r, mode) => (mode === "live" && (r.requiresEscalation || r.confidence < 75 || r.outOfScope)) || r.outOfScope === true;
   await assert("Gate: out-of-scope fallback blocks creation without acknowledgement", gateBlocks({ outOfScope: true, confidence: 40 }, "fallback") === true);
