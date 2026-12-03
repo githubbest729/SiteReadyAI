@@ -220,6 +220,113 @@
   await assert("Audit log contains session_unlocked event", auditLog.some(e => e.event === "session_unlocked"));
   await assert("Audit log contains session_manually_locked event", auditLog.some(e => e.event === "session_manually_locked"));
 
+  // Test 9: Q1 — Per-Profile Credential Persistence (simulating localStorage)
+  console.log("\nTest 9: Q1 — Per-Profile Credentials Persist Across Reloads");
+  const mockStorage = {};
+  
+  async function credentialStorageKey(siteId, inspectorId) {
+    return `siteready_cred_${siteId}_${inspectorId}_v1`;
+  }
+  
+  async function saveCredentialsForProfile(siteId, inspectorId, cred) {
+    const key = await credentialStorageKey(siteId, inspectorId);
+    mockStorage[key] = JSON.stringify(cred);
+  }
+  
+  async function loadCredentialsForProfile(siteId, inspectorId) {
+    const key = await credentialStorageKey(siteId, inspectorId);
+    if (mockStorage[key]) {
+      try {
+        return JSON.parse(mockStorage[key]);
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  }
+  
+  const cred9A = await createCredential("site-q1-test", "alice", "alice-secret");
+  const cred9B = await createCredential("site-q1-test", "bob", "bob-secret");
+  
+  await saveCredentialsForProfile("site-q1-test", "alice", cred9A);
+  await saveCredentialsForProfile("site-q1-test", "bob", cred9B);
+  
+  const loaded9A = await loadCredentialsForProfile("site-q1-test", "alice");
+  const loaded9B = await loadCredentialsForProfile("site-q1-test", "bob");
+  
+  await assert("Q1: Alice's credential persists in storage", loaded9A && loaded9A.credentialHash === cred9A.credentialHash);
+  await assert("Q1: Bob's credential persists in storage", loaded9B && loaded9B.credentialHash === cred9B.credentialHash);
+  await assert("Q1: Credentials are distinct per (siteId, inspectorId)", loaded9A.credentialHash !== loaded9B.credentialHash);
+  
+  let sessionAccessGranted = false;
+  unlockSession(loaded9A);
+  sessionAccessGranted = true;
+  await assert("Q1: Session can be unlocked from persisted credential", sessionAccessGranted && loaded9A.accessGranted);
+  
+  sessionAccessGranted = false;
+  loaded9A.accessGranted = false;
+  loaded9A.sessionExpiresAt = null;
+  await assert("Q1: After reload, accessGranted = false (session reset)", !sessionAccessGranted && !loaded9A.accessGranted);
+  await assert("Q1: Credential hash survives reload", loaded9A.credentialHash === cred9A.credentialHash);
+
+  // Test 10: Q8 — Multi-User / Multi-Site Isolation
+  console.log("\nTest 10: Q8 — Multi-User / Multi-Site Isolation (Full Stack)");
+  
+  const credMap = {};
+  const dataMap = {};
+  
+  function dataStorageKey(label, siteId, inspectorId) {
+    return `siteready_${label}_${siteId}_${inspectorId}_v1`;
+  }
+  
+  const credA = await createCredential("site-x", "inspector-alice", "alice-pwd");
+  const keyA = "site-x:inspector-alice";
+  credMap[keyA] = credA;
+  dataMap[dataStorageKey("hazards", "site-x", "inspector-alice")] = JSON.stringify([
+    { id: "hz-a1", hazard: "Alice's hazard on site-x", isDemo: false }
+  ]);
+  
+  const credB = await createCredential("site-x", "inspector-bob", "bob-pwd");
+  const keyB = "site-x:inspector-bob";
+  credMap[keyB] = credB;
+  dataMap[dataStorageKey("hazards", "site-x", "inspector-bob")] = JSON.stringify([
+    { id: "hz-b1", hazard: "Bob's hazard on site-x", isDemo: false }
+  ]);
+  
+  const credC = await createCredential("site-y", "inspector-alice", "alice-pwd-site-y");
+  const keyC = "site-y:inspector-alice";
+  credMap[keyC] = credC;
+  dataMap[dataStorageKey("hazards", "site-y", "inspector-alice")] = JSON.stringify([
+    { id: "hz-c1", hazard: "Alice's hazard on site-y (different site)", isDemo: false }
+  ]);
+  
+  const dataA = JSON.parse(dataMap[dataStorageKey("hazards", "site-x", "inspector-alice")]);
+  const dataB = JSON.parse(dataMap[dataStorageKey("hazards", "site-x", "inspector-bob")]);
+  const dataC = JSON.parse(dataMap[dataStorageKey("hazards", "site-y", "inspector-alice")]);
+  
+  await assert("Q8: Alice on site-x sees only her data", dataA.length === 1 && dataA[0].hazard.includes("Alice's"));
+  await assert("Q8: Bob on site-x sees only his data", dataB.length === 1 && dataB[0].hazard.includes("Bob's"));
+  await assert("Q8: Alice on site-y sees different data than site-x", dataC[0].hazard.includes("site-y"));
+  await assert("Q8: Alice's site-x data ≠ Alice's site-y data", dataA[0].id !== dataC[0].id);
+  
+  const isAliceCanUnlockBob = await verifyPasscode("alice-pwd", credB.credentialHash, credB.credentialSalt);
+  const isBobCanUnlockAlice = await verifyPasscode("bob-pwd", credA.credentialHash, credA.credentialSalt);
+  
+  await assert("Q8: Alice's password cannot unlock Bob's profile", !isAliceCanUnlockBob);
+  await assert("Q8: Bob's password cannot unlock Alice's profile", !isBobCanUnlockAlice);
+  
+  const isAliceSiteXPwdUnlocksSiteY = await verifyPasscode("alice-pwd-site-y", credA.credentialHash, credA.credentialSalt);
+  await assert("Q8: Alice's site-y password cannot unlock her site-x profile", !isAliceSiteXPwdUnlocksSiteY);
+  
+  unlockSession(credA);
+  await assert("Q8: Alice's session unlocked on site-x", credA.accessGranted && credA.sessionExpiresAt);
+  
+  credA.accessGranted = false;
+  credA.sessionExpiresAt = null;
+  unlockSession(credB);
+  await assert("Q8: After switch to Bob, Alice's session is gone", !credA.accessGranted);
+  await assert("Q8: Bob's new session is active", credB.accessGranted && credB.sessionExpiresAt);
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

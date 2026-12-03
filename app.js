@@ -124,6 +124,36 @@
     return `siteready_${label}_${sid}_${iid}_v1`;
   }
 
+  // ── Q1: Per-Profile Credentials Storage (independent of SETTINGS) ──
+  function credentialStorageKey(siteId, inspectorId) {
+    return `siteready_cred_${siteId}_${inspectorId}_v1`;
+  }
+
+  function loadCredentialsForProfile(siteId, inspectorId) {
+    try {
+      const key = credentialStorageKey(siteId, inspectorId);
+      const saved = localStorage.getItem(key);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+    return null;
+  }
+
+  function saveCredentialsForProfile(siteId, inspectorId, cred) {
+    try {
+      const key = credentialStorageKey(siteId, inspectorId);
+      localStorage.setItem(key, JSON.stringify(cred));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
   const ACTION_STATUSES = [
     "Open",
     "In Progress",
@@ -642,30 +672,111 @@
     return { blocked: false, message: "" };
   }
 
-  // ── Today's facts: live clock + telemetry, always labelled separately from Demo Data ──
+  // ── Q3: Today's facts: live clock + telemetry, with optional live-feed endpoint ──
+  let liveFeeds = {};  // { label: { records: [...], lastUpdated, source } }
+  const LIVE_FEED_CONFIG = {
+    endpoint: null,  // Can be set to a URL or null for simulator mode
+    refreshInterval: 30000,  // 30 seconds
+    simulator: true,  // If true and no endpoint, simulate data
+  };
+
+  async function fetchLiveFeed() {
+    if (!LIVE_FEED_CONFIG.endpoint && !LIVE_FEED_CONFIG.simulator) {
+      return;  // No endpoint and no simulator
+    }
+    
+    if (LIVE_FEED_CONFIG.endpoint) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(LIVE_FEED_CONFIG.endpoint, {
+          signal: controller.signal,
+          headers: { "Accept": "application/json" }
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            liveFeeds = {
+              external: {
+                records: data.records || [],
+                lastUpdated: new Date().toISOString(),
+                source: "EXTERNAL LIVE FEED",
+                status: "online"
+              }
+            };
+            return;
+          }
+        }
+      } catch (err) {
+        // Live feed endpoint failed, fall through to simulator
+      }
+    }
+    
+    // Simulator: generate synthetic live telemetry
+    if (LIVE_FEED_CONFIG.simulator) {
+      const fakeHazards = [
+        { id: "sim-1", hazard: "Simulated: Safety harness check", location: "Tower A Level 3", priority: "High", status: "simulated" },
+        { id: "sim-2", hazard: "Simulated: PPE compliance audit", location: "Site entrance", priority: "Medium", status: "simulated" },
+      ];
+      liveFeeds = {
+        simulator: {
+          records: fakeHazards,
+          lastUpdated: new Date().toISOString(),
+          source: "SIMULATOR (Demo)",
+          status: "online"
+        }
+      };
+    }
+  }
+
   function renderLiveFacts() {
     const clockEl = document.getElementById("liveClock");
     if (!clockEl) return;
     const now = new Date();
     const dateText = now.toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
     const timeText = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    
     const liveHazards = hazards.filter((h) => !h.isDemo);
     const liveActions = correctiveActions.filter((a) => !a.isDemo);
     const openLive = liveActions.filter((a) => a.status !== "Verified Closed").length;
     const overdueLive = liveActions.filter((a) => isActionOverdue(a)).length;
     const demoCount = hazards.length - liveHazards.length + correctiveActions.length - liveActions.length;
+    
     clockEl.textContent = "Today: " + dateText + " · " + timeText;
-    document.getElementById("liveTelemetry").textContent =
-      "LIVE records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
-    document.getElementById("liveDataSplit").textContent = "DEMO records: " + demoCount + " (marked DEMO)";
+    
+    // Q3: Show live telemetry, demo records, and external/simulated feed status
+    let telemetryHtml = "LIVE records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
+    const externalFeed = liveFeeds.external || liveFeeds.simulator;
+    if (externalFeed && externalFeed.records && externalFeed.records.length > 0) {
+      telemetryHtml += " · <strong>" + externalFeed.source + ":</strong> " + externalFeed.records.length + " " + 
+                       (externalFeed.source.includes("SIMULATOR") ? "simulated" : "external") + 
+                       " items (last: " + new Date(externalFeed.lastUpdated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ")";
+    }
+    
+    const telemetryEl = document.getElementById("liveTelemetry");
+    if (telemetryEl) telemetryEl.innerHTML = telemetryHtml;
+    
+    const demoEl = document.getElementById("liveDataSplit");
+    if (demoEl) demoEl.textContent = "DEMO records: " + demoCount + " (marked DEMO)";
+    
     const btn = document.getElementById("liveFeedToggleBtn");
-    btn.textContent = "Live feed: " + (liveFeedOn ? "On" : "Paused");
-    btn.setAttribute("aria-pressed", String(liveFeedOn));
+    if (btn) {
+      btn.textContent = "Live feed: " + (liveFeedOn ? "On" : "Paused");
+      btn.setAttribute("aria-pressed", String(liveFeedOn));
+    }
   }
 
   function startLiveFeed() {
     clearInterval(liveFeedTimer);
-    liveFeedTimer = liveFeedOn ? setInterval(renderLiveFacts, 30000) : null;
+    if (liveFeedOn) {
+      fetchLiveFeed().then(() => renderLiveFacts());
+      liveFeedTimer = setInterval(() => {
+        fetchLiveFeed().then(() => renderLiveFacts());
+      }, LIVE_FEED_CONFIG.refreshInterval);
+    } else {
+      liveFeedTimer = null;
+    }
     renderLiveFacts();
   }
 
@@ -2074,6 +2185,7 @@
   }
 
   // Full isolation: save the outgoing user's workspace, drop their access session, load the incoming user's namespace only.
+  // Q1 & Q8: Credential reset enforced; each profile must unlock independently.
   function switchWorkspace(nextSettings) {
     saveWorkspaceState();                 // still under the OUTGOING namespace
     accessGranted = false;                // access is per-session: the next user must enter the code (NEVER persisted)
@@ -2211,11 +2323,10 @@
       if (accessGranted) {
         // Manual lock button
         accessGranted = false;
-        const credMap = loadCredentials();
-        const key = credentialKey(appSettings.siteId, appSettings.inspectorId);
-        if (credMap[key]) {
-          manualLockSession(credMap[key]);
-          saveCredentials(credMap);
+        const cred = loadCredentialsForProfile(appSettings.siteId, appSettings.inspectorId);
+        if (cred) {
+          manualLockSession(cred);
+          saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
         }
         renderAccessStatus();
         recordAuditEvent("session_manually_locked", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
@@ -2229,9 +2340,7 @@
   if (accessCodeConfirmBtn) {
     accessCodeConfirmBtn.addEventListener("click", async () => {
       const entered = accessCodeInput ? accessCodeInput.value.trim() : "";
-      const credMap = loadCredentials();
-      const key = credentialKey(appSettings.siteId, appSettings.inspectorId);
-      let cred = credMap[key];
+      let cred = loadCredentialsForProfile(appSettings.siteId, appSettings.inspectorId);
       
       // First-time setup: create credential for this profile
       if (!cred) {
@@ -2243,8 +2352,7 @@
           return;
         }
         cred = await createCredentialForProfile(appSettings.siteId, appSettings.inspectorId, entered);
-        credMap[key] = cred;
-        saveCredentials(credMap);
+        saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
         unlockSession(cred);
         recordAuditEvent("credential_created_and_session_unlocked", {
           siteId: appSettings.siteId,
@@ -2273,8 +2381,7 @@
       const isValid = await verifyPasscode(entered, cred.credentialHash, cred.credentialSalt);
       if (isValid) {
         unlockSession(cred);
-        credMap[key] = cred;
-        saveCredentials(credMap);
+        saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
         accessGranted = true;
         closeAccessCodeModal();
         renderAccessStatus();
@@ -2282,8 +2389,7 @@
         showToast("Access unlocked. Session expires after 10 minutes of inactivity or when you click 'Lock Session'.", "success");
       } else {
         const result = recordFailedAttempt(cred);
-        credMap[key] = cred;
-        saveCredentials(credMap);
+        saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
         if (accessCodeError) {
           accessCodeError.classList.remove("hidden");
           if (result.locked) {
