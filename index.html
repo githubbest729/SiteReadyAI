@@ -9,7 +9,7 @@
     content="SiteReady AI prototype for UAE construction-site safety officers: simulated AI hazard analysis, HSE approval gate, corrective action tracking, analytics, and settings."
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -346,7 +346,7 @@
               </span>
             </div>
             <div id="openHazardsCount" class="stat-value">12</div>
-            <div class="stat-meta">Demo figure &bull; Awaiting corrective action</div>
+            <div class="stat-meta"><span class="demo-only">Demo figure &bull; </span>Awaiting corrective action</div>
           </article>
 
           <article class="stat-card">
@@ -360,7 +360,7 @@
               </span>
             </div>
             <div id="inProgressCount" class="stat-value">5</div>
-            <div class="stat-meta">Demo figure &bull; Assigned to field teams</div>
+            <div class="stat-meta"><span class="demo-only">Demo figure &bull; </span>Assigned to field teams</div>
           </article>
 
           <article class="stat-card">
@@ -374,7 +374,7 @@
               </span>
             </div>
             <div id="overdueActionsCount" class="stat-value">3</div>
-            <div class="stat-meta stat-meta--alert">Demo figure &bull; Requires follow-up</div>
+            <div class="stat-meta stat-meta--alert"><span class="demo-only">Demo figure &bull; </span>Requires follow-up</div>
           </article>
 
           <article class="stat-card">
@@ -388,7 +388,7 @@
               </span>
             </div>
             <div id="resolvedCount" class="stat-value">18</div>
-            <div class="stat-meta stat-meta--positive">Demo figure &bull; Manually verified</div>
+            <div class="stat-meta stat-meta--positive"><span class="demo-only">Demo figure &bull; </span>Manually verified</div>
           </article>
         </section>
 
@@ -400,7 +400,7 @@
             <div>
               <h2 id="hazardSectionTitle" class="table-card-title">Recent Hazard Reports</h2>
               <p class="table-card-subtitle">
-                Sample site hazards and assigned owners (Demo Data — Not Live Site Data)
+                Sample site hazards and assigned owners <span class="demo-only">(Demo Data — Not Live Site Data)</span>
               </p>
             </div>
             <div class="table-meta-group">
@@ -557,7 +557,7 @@
                 </span>
               </div>
               <div id="analyticsTotalActions" class="stat-value">0</div>
-              <div class="stat-meta">Demo Data &bull; Total corrective actions</div>
+              <div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Total corrective actions</div>
             </article>
 
             <article class="stat-card">
@@ -738,7 +738,7 @@
 
             <article class="settings-card">
               <div>
-                <h2 class="analytics-card-title">Safety Governance &amp; Demo Data</h2>
+                <h2 class="analytics-card-title">Safety Governance &amp; <span class="demo-only">Demo Data</span></h2>
                 <p class="analytics-card-sub">
                   Human-in-the-loop safety guardrails enforced in this prototype.
                 </p>
@@ -1231,6 +1231,6 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=9" defer></script>
 </body>
 </html>

@@ -135,6 +135,8 @@
           assignedTo: h.assigned_to,
           status: h.status,
           isDemo: h.is_demo,
+          evidencePath: h.evidence_path || null,
+          evidenceName: h.evidence_name || null,
         }));
         saveHazards();
       }
@@ -424,6 +426,7 @@
     const toggle = document.getElementById("demoModeToggleBtn");
     const showBanner = demoModeOn && !isCloudAuthenticated();
     if (banner) banner.classList.toggle("hidden", !showBanner);
+    document.body.classList.toggle("live-enterprise", isLiveEnterpriseMode(isCloudAuthenticated(), demoModeOn));
     if (toggle) {
       toggle.textContent = demoModeOn ? "Demo Mode: On" : "Demo Mode: Off";
       toggle.setAttribute("aria-pressed", String(demoModeOn));
@@ -473,6 +476,8 @@
             assigned_to: h.assignedTo,
             status: h.status,
             is_demo: h.isDemo || false,
+            evidence_path: h.evidencePath || null,
+            evidence_name: h.evidenceName || null,
           })),
           { onConflict: "user_id,id" }
         );
@@ -528,12 +533,17 @@
             site_id: siteId,
             inspector_id: inspectorId,
             event_type: ev.event,
-            record_id: (ev.payload && (ev.payload.actionId || ev.payload.recordId)) || null,
+            record_id: ev.recordId || (ev.payload && (ev.payload.actionId || ev.payload.recordId)) || null,
             details: ev.payload || {},
             officer: ev.officer || null,
+            actor: ev.officer || null,
+            role: ev.role || null,
+            hse_verified: ev.hseVerified === true,
+            prev_hash: ev.prevHash || null,
+            hash: ev.hash || null,
             timestamp: ev.timestamp,
           })),
-          { onConflict: "user_id,id" }
+          { onConflict: "user_id,id", ignoreDuplicates: true }
         );
       return reportCloudWrite("audit log", error);
     } catch (e) {
@@ -949,6 +959,59 @@
   }
   function buildVerificationRecord(actor, nowIso) {
     return { action: "Verified Closed", actor: actor, timestamp: nowIso, hseApprovalRequired: true, hseApproved: true };
+  }
+
+  // v9: cloud evidence path, tamper-evident audit chain, live-mode rule (pure; mirrored in gate_test.js)
+  const EVIDENCE_BUCKET = "hazard-evidence";
+  const EVIDENCE_SIGNED_URL_SECONDS = 300;
+  function buildEvidencePath(userId, hazardId, filename) {
+    if (!userId || !hazardId) return null;
+    const safe = String(filename || "evidence").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 120) || "evidence";
+    return userId + "/" + hazardId + "-" + safe;
+  }
+  function dataUrlToBlob(dataUrl) {
+    const m = /^data:([^;,]+);base64,([A-Za-z0-9+\/=]+)$/.exec(String(dataUrl || ""));
+    if (!m) return null;
+    const bin = atob(m[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: m[1] });
+  }
+  function cyrb53(str, seed) {
+    let h1 = 0xdeadbeef ^ (seed || 0);
+    let h2 = 0x41c6ce57 ^ (seed || 0);
+    for (let i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+    h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+    h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  function auditEntryHash(e) {
+    return cyrb53(JSON.stringify([e.id, e.event, e.officer, e.role, e.timestamp, e.recordId, e.hseVerified, e.payload, e.prevHash]));
+  }
+  // Builds one frozen, hash-chained audit event. Each entry embeds the previous entry's hash.
+  function buildAuditEvent(prevEntry, fields) {
+    const base = {
+      id: fields.id,
+      event: fields.event,
+      officer: fields.officer,
+      role: fields.role,
+      timestamp: fields.timestamp,
+      recordId: fields.recordId || null,
+      hseVerified: fields.hseVerified === true,
+      payload: Object.freeze(Object.assign({}, fields.payload || {})),
+      prevHash: prevEntry && prevEntry.hash ? prevEntry.hash : "GENESIS",
+    };
+    base.hash = auditEntryHash(base);
+    return Object.freeze(base);
+  }
+  function isLiveEnterpriseMode(cloudAuthed, demoOn) {
+    return cloudAuthed === true && demoOn === false;
   }
   function getPermissionState(cloudAuthed, localGranted) {
     if (cloudAuthed) return { mode: "editor", label: "EDITOR \u00b7 Cloud signed in (changes sync to your account)" };
@@ -1748,12 +1811,14 @@
       '<dl class="detail-list">' +
       rows.map((r) => '<div class="detail-row"><dt>' + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("") +
       "</dl>" +
+      (hazard.evidence || hazard.evidencePath ? '<div id="hazardDetailEvidence" class="detail-evidence"></div>' : "") +
       '<div class="detail-actions">' +
       '<button type="button" class="btn-outline-subtle js-detail-analyze" data-hazard-id="' + escapeHtml(hazard.id) + '">Analyze hazard</button>' +
       '<button type="button" class="btn-outline-subtle js-detail-actions">View corrective actions</button>' +
       "</div>" +
       '<p class="detail-note">AI Assist output is a suggestion only. Corrective actions require HSE approval and are not confirmed closed until an HSE officer verifies them.</p>';
     document.getElementById("hazardDetailPanel").classList.add("open");
+    loadDetailEvidence(hazard);
     document.getElementById("hazardDetailOverlay").classList.remove("hidden");
   }
 
@@ -2579,12 +2644,13 @@
         hazardLogs.unshift(logEntry);
         saveHazardLogs();
 
-        recordAuditEvent("report");
+        recordAuditEvent("report", null, hazards[0] && hazards[0].id);
         saveHazards();
         
         // Q2 & Q3: Sync to cloud if signed in
         if (isCloudAuthenticated()) {
           syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
+          if (hazards[0] && hazards[0].evidence) attachCloudEvidence(hazards[0]);
           syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
         }
         
@@ -2775,7 +2841,7 @@
 
     const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
     if (action) {
-      recordAuditEvent("verify");
+      recordAuditEvent("verify", null, action.id);
       action.status = "Verified Closed";
       action.verifiedByHse = true;
       action.verification = buildVerificationRecord(appSettings.officerName, new Date().toISOString());
@@ -3313,21 +3379,87 @@
     }
   }
 
-  function recordAuditEvent(event, extraPayload) {
+  // v9: upload a validated photo to hazard-evidence/<user_id>/<hazard_id>-<filename>.
+  // The local base64 copy stays on the hazard, so offline or failed uploads keep the photo.
+  async function attachCloudEvidence(hazard) {
+    if (!supabaseClient || !currentAuthUser || !hazard || !hazard.evidence) return;
+    const blob = dataUrlToBlob(hazard.evidence.dataUrl);
+    const path = buildEvidencePath(currentAuthUser.id, hazard.id, hazard.evidence.name);
+    if (!blob || !path) return;
+    try {
+      cloudSyncStatus = "syncing";
+      const { error } = await supabaseClient.storage
+        .from(EVIDENCE_BUCKET)
+        .upload(path, blob, { upsert: true, contentType: blob.type });
+      if (error) throw error;
+      hazard.evidencePath = path;
+      hazard.evidenceName = hazard.evidence.name;
+      saveHazards();
+      await syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
+    } catch (e) {
+      cloudSyncStatus = "error";
+      renderCloudAuthStatus();
+      console.warn("Supabase evidence upload failed; local copy kept:", e);
+      showToast("Photo kept on this device only (cloud upload failed).", "error");
+    }
+  }
+
+  // Short-lived signed URL for preview (never stored)
+  async function getEvidencePreviewUrl(path) {
+    if (!supabaseClient || !currentAuthUser || !path) return null;
+    try {
+      const { data, error } = await supabaseClient.storage
+        .from(EVIDENCE_BUCKET)
+        .createSignedUrl(path, EVIDENCE_SIGNED_URL_SECONDS);
+      if (error) throw error;
+      return (data && data.signedUrl) || null;
+    } catch (e) {
+      console.warn("Could not create evidence preview link:", e);
+      return null;
+    }
+  }
+
+  async function loadDetailEvidence(hazard) {
+    const slot = document.getElementById("hazardDetailEvidence");
+    if (!slot || !hazard) return;
+    const localUrl = hazard.evidence && isSafeImageDataUrl(hazard.evidence.dataUrl) ? hazard.evidence.dataUrl : null;
+    const cloudUrl = isCloudAuthenticated() && hazard.evidencePath ? await getEvidencePreviewUrl(hazard.evidencePath) : null;
+    if (document.getElementById("hazardDetailEvidence") !== slot) return; // panel changed while loading
+    const src = cloudUrl || localUrl;
+    if (!src) {
+      slot.innerHTML = '<p class="ops-note">Photo evidence is not available on this device.</p>';
+      return;
+    }
+    slot.innerHTML = '<img class="evidence-preview" alt="Hazard photo evidence" src="' + escapeHtml(src) + '" />';
+  }
+
+  // Audit events are immutable: each entry is frozen and chained to the previous hash.
+  function recordAuditEvent(event, extraPayload, recordId) {
     const officer = appSettings && appSettings.officerName ? appSettings.officerName : "HSE Officer";
-    const entry = { id: "au-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), event, officer, timestamp: new Date().toISOString() };
+    const draft = { payload: {} };
     if (event === "report" && descriptionInput && descriptionInput.value) {
-      entry.payload = { description: descriptionInput.value.trim(), location: locationInput.value.trim() };
+      draft.payload = { description: descriptionInput.value.trim(), location: locationInput.value.trim() };
     }
     if (event === "analyze" && lastAiAnalysis) {
-      entry.payload = { category: lastAiAnalysis.hazardCategory, severity: lastAiAnalysis.severity, confidence: lastAiAnalysis.confidence, outOfScope: lastAiAnalysis.outOfScope };
+      draft.payload = { category: lastAiAnalysis.hazardCategory, severity: lastAiAnalysis.severity, confidence: lastAiAnalysis.confidence, outOfScope: lastAiAnalysis.outOfScope };
     }
     if (event === "hse_approve" || event === "hse_reject") {
-      entry.payload = hseEditTextarea ? { editText: hseEditTextarea.value.trim() } : {};
+      draft.payload = hseEditTextarea ? { editText: hseEditTextarea.value.trim() } : {};
     }
-    if (event === "create") entry.payload = { actionId: lastAiAnalysis ? lastAiAnalysis.hazardCategory : "\u2014" };
-    if (event === "verify") entry.payload = pendingVerifyActionId ? { actionId: pendingVerifyActionId } : {};
-    if (extraPayload) entry.payload = extraPayload;
+    if (event === "create") draft.payload = { actionId: lastAiAnalysis ? lastAiAnalysis.hazardCategory : "\u2014" };
+    if (event === "verify") draft.payload = pendingVerifyActionId ? { actionId: pendingVerifyActionId } : {};
+    if (extraPayload) draft.payload = extraPayload;
+    const hseEvent = event === "hse_approve" || event === "hse_reject" || event === "verify";
+    const entry = buildAuditEvent(auditEvents[0] || null, {
+      id: "au-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+      event: event,
+      officer: officer,
+      role: hseEvent ? "HSE Officer" : "Site Supervisor",
+      timestamp: new Date().toISOString(),
+      recordId: recordId || (draft.payload && (draft.payload.actionId || draft.payload.recordId)) || null,
+      hseVerified: event === "verify",
+      payload: draft.payload,
+    });
     auditEvents.unshift(entry);
     saveWorkspaceState();
     if (auditEvents.length > 500) auditEvents.length = 500;

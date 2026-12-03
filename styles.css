@@ -2635,3 +2635,39 @@ textarea {
     max-width: none;
   }
 }
+
+/* ===== v9: live enterprise mode + field responsiveness (tablet <= 768px, phone <= 480px) ===== */
+body.live-enterprise .demo-record-tag,
+body.live-enterprise .ai-demo-tag,
+body.live-enterprise .demo-data-pill,
+body.live-enterprise .demo-banner,
+body.live-enterprise .live-facts-demo,
+body.live-enterprise .demo-only { display: none !important; }
+
+.detail-evidence { margin: 12px 0 0; }
+.detail-evidence .evidence-preview { max-width: 100%; max-height: 220px; width: auto; }
+
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden; }
+  .main-wrapper, .main-content { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .status-strip-input { width: 100%; max-width: 100%; }
+  .status-strip-btn { flex: 1 1 auto; }
+  .modal-dialog { max-width: calc(100vw - 24px); }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions > button { flex: 1 1 140px; }
+  .hazard-detail-panel { width: 100%; padding: 16px; }
+  .detail-actions button { flex: 1 1 100%; }
+  .ops-tile { flex: 1 1 calc(50% - 10px); min-width: 0; }
+  .form-input, textarea, select { max-width: 100%; box-sizing: border-box; }
+}
+
+@media (max-width: 480px) {
+  .main-content { padding: 16px 12px 32px; }
+  .page-title { font-size: 20px; }
+  .ops-tile { flex: 1 1 100%; }
+  .modal-dialog { max-height: calc(100vh - 16px); }
+  .modal-actions > button { flex: 1 1 100%; width: 100%; }
+  .status-strip-input, .status-strip-btn { width: 100%; }
+  .detail-row { grid-template-columns: 1fr; gap: 2px; }
+  .evidence-preview { max-width: 100%; }
+}

@@ -59,6 +59,15 @@ create table if not exists public.audit_events (
   primary key (user_id, id)
 );
 
+-- Cloud photo evidence + tamper-evident audit columns (added in place, safe to re-run)
+alter table public.hazards add column if not exists evidence_path text;
+alter table public.hazards add column if not exists evidence_name text;
+alter table public.audit_events add column if not exists actor       text;
+alter table public.audit_events add column if not exists role        text;
+alter table public.audit_events add column if not exists hse_verified boolean not null default false;
+alter table public.audit_events add column if not exists prev_hash   text;
+alter table public.audit_events add column if not exists hash        text;
+
 -- Indexes for the per-site / per-inspector loads the app runs on sign-in
 create index if not exists hazards_scope_idx
   on public.hazards (user_id, site_id, inspector_id);
@@ -112,13 +121,56 @@ create policy "audit_events_select_own" on public.audit_events
   for select to authenticated using (user_id = auth.uid());
 create policy "audit_events_insert_own" on public.audit_events
   for insert to authenticated with check (user_id = auth.uid());
--- The app upserts audit rows on re-sync, so UPDATE is needed for the same
--- owner. It is still scoped to the owner's own rows.
-create policy "audit_events_update_own" on public.audit_events
-  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- No update or delete policy: audit rows are append-only (see trigger below).
 
 -- 3. PRIVILEGES ---------------------------------------------------------------
 -- Anonymous (signed-out) clients get no access at all.
 revoke all on public.hazards, public.corrective_actions, public.audit_events from anon;
 grant select, insert, update, delete on public.hazards, public.corrective_actions to authenticated;
-grant select, insert, update on public.audit_events to authenticated;
+revoke update, delete on public.audit_events from authenticated;
+grant select, insert on public.audit_events to authenticated;
+
+-- Tamper evidence: block UPDATE and DELETE on audit rows even for the table owner's
+-- sessions that go through the API. Trusted server-side jobs can still bypass with a
+-- privileged role, so keep that role access restricted.
+create or replace function public.audit_events_block_mutation()
+returns trigger language plpgsql as $$
+begin
+  raise exception 'audit_events is append-only';
+end;
+$$;
+
+drop trigger if exists audit_events_append_only on public.audit_events;
+create trigger audit_events_append_only
+  before update or delete on public.audit_events
+  for each row execute function public.audit_events_block_mutation();
+
+-- 4. STORAGE: hazard evidence photos ------------------------------------------
+-- Object path: <user_id>/<hazard_id>-<filename>. Only the owner's folder is visible.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('hazard-evidence', 'hazard-evidence', false, 262144,
+        array['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+on conflict (id) do update
+  set public = false,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "hazard_evidence_select_own" on storage.objects;
+drop policy if exists "hazard_evidence_insert_own" on storage.objects;
+drop policy if exists "hazard_evidence_update_own" on storage.objects;
+drop policy if exists "hazard_evidence_delete_own" on storage.objects;
+
+create policy "hazard_evidence_select_own" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'hazard-evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "hazard_evidence_insert_own" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'hazard-evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "hazard_evidence_update_own" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'hazard-evidence' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id = 'hazard-evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "hazard_evidence_delete_own" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'hazard-evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+

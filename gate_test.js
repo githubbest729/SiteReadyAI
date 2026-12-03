@@ -517,6 +517,82 @@
   await assert("Guide: explicit expanded preference wins on return", resolveGuide("expanded", true) === true);
   await assert("Guide: explicit collapsed preference wins on first visit", resolveGuide("collapsed", false) === false);
 
+  // ── v9 helpers (verbatim mirrors of app.js; re-copy if app.js changes) ──
+// v9: cloud evidence path, tamper-evident audit chain, live-mode rule (pure; mirrored in gate_test.js)
+const EVIDENCE_BUCKET = "hazard-evidence";
+const EVIDENCE_SIGNED_URL_SECONDS = 300;
+function buildEvidencePath(userId, hazardId, filename) {
+  if (!userId || !hazardId) return null;
+  const safe = String(filename || "evidence").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 120) || "evidence";
+  return userId + "/" + hazardId + "-" + safe;
+}
+function cyrb53(str, seed) {
+  let h1 = 0xdeadbeef ^ (seed || 0);
+  let h2 = 0x41c6ce57 ^ (seed || 0);
+  for (let i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+}
+function auditEntryHash(e) {
+  return cyrb53(JSON.stringify([e.id, e.event, e.officer, e.role, e.timestamp, e.recordId, e.hseVerified, e.payload, e.prevHash]));
+}
+// Builds one frozen, hash-chained audit event. Each entry embeds the previous entry's hash.
+function buildAuditEvent(prevEntry, fields) {
+  const base = {
+    id: fields.id,
+    event: fields.event,
+    officer: fields.officer,
+    role: fields.role,
+    timestamp: fields.timestamp,
+    recordId: fields.recordId || null,
+    hseVerified: fields.hseVerified === true,
+    payload: Object.freeze(Object.assign({}, fields.payload || {})),
+    prevHash: prevEntry && prevEntry.hash ? prevEntry.hash : "GENESIS",
+  };
+  base.hash = auditEntryHash(base);
+  return Object.freeze(base);
+}
+function isLiveEnterpriseMode(cloudAuthed, demoOn) {
+  return cloudAuthed === true && demoOn === false;
+}
+
+  // Cloud evidence path building
+  await assert("Cloud evidence: path is <user_id>/<hazard_id>-<filename>", buildEvidencePath("u-1", "hz-42", "pump leak.png") === "u-1/hz-42-pump_leak.png");
+  await assert("Cloud evidence: path strips traversal and slashes from filename", buildEvidencePath("u-1", "hz-42", "../../etc/passwd") === "u-1/hz-42-etc_passwd");
+  await assert("Cloud evidence: path has no leading underscore after sanitising", buildEvidencePath("u-1", "hz-42", "/x.jpg") === "u-1/hz-42-x.jpg");
+  await assert("Cloud evidence: missing filename falls back to 'evidence'", buildEvidencePath("u-1", "hz-42", "") === "u-1/hz-42-evidence");
+  await assert("Cloud evidence: no user or hazard id yields no path", buildEvidencePath("", "hz-42", "a.png") === null && buildEvidencePath("u-1", "", "a.png") === null);
+  await assert("Cloud evidence: filename capped at 120 chars", buildEvidencePath("u-1", "h", "a".repeat(300)).slice("u-1/h-".length).length === 120);
+
+  // Audit event immutability and payload shape
+  {
+    const first = buildAuditEvent(null, { id: "au-1", event: "report", officer: "Ali", role: "Site Supervisor", timestamp: "2026-12-04T01:00:00.000Z", recordId: "hz-1", hseVerified: false, payload: { description: "Leak" } });
+    const second = buildAuditEvent(first, { id: "au-2", event: "verify", officer: "Siti", role: "HSE Officer", timestamp: "2026-12-04T02:00:00.000Z", recordId: "ca-1", hseVerified: true, payload: { actionId: "ca-1" } });
+    await assert("Audit: entry is frozen (cannot be mutated)", Object.isFrozen(second) && Object.isFrozen(second.payload));
+    try { second.event = "tampered"; } catch (e) { /* strict mode throws; either way value must hold */ }
+    await assert("Audit: assignment to frozen field leaves event unchanged", second.event === "verify");
+    await assert("Audit: payload shape has actor, role, timestamp, action, record_id, hse_verified",
+      ["officer", "role", "timestamp", "event", "recordId", "hseVerified"].every((k) => k in second));
+    await assert("Audit: first entry is GENESIS-chained", first.prevHash === "GENESIS");
+    await assert("Audit: second entry chains to first entry hash", second.prevHash === first.hash);
+    await assert("Audit: hash changes when content changes", buildAuditEvent(first, { id: "au-2", event: "verify", officer: "Siti", role: "HSE Officer", timestamp: "2026-12-04T02:00:00.000Z", recordId: "ca-1", hseVerified: false, payload: { actionId: "ca-1" } }).hash !== second.hash);
+    await assert("Audit: hseVerified is strictly boolean (non-true becomes false)", buildAuditEvent(null, { id: "x", event: "track", hseVerified: "yes" }).hseVerified === false);
+  }
+
+  // Live-vs-demo mode visibility rules
+  await assert("Mode: signed in + Demo Off is live enterprise (badges hidden)", isLiveEnterpriseMode(true, false) === true);
+  await assert("Mode: signed in + Demo On keeps demo badges", isLiveEnterpriseMode(true, true) === false);
+  await assert("Mode: signed out + Demo Off keeps demo badges (offline prototype)", isLiveEnterpriseMode(false, false) === false);
+  await assert("Mode: signed out + Demo On is prototype", isLiveEnterpriseMode(false, true) === false);
+  await assert("Mode: non-boolean demo flag never counts as live", isLiveEnterpriseMode(true, undefined) === false);
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);
