@@ -50,6 +50,150 @@
   }
 
   /* --------------------------------------------------------------------------
+     Q1 & Q2: CLOUD AUTH UI WIRING (Supabase Sign-In/Sign-Out)
+     -------------------------------------------------------------------------- */
+  const cloudAuthBar = document.getElementById("cloudAuthBar");
+  const cloudAuthStatus = document.getElementById("cloudAuthStatus");
+  const cloudEmailInput = document.getElementById("cloudEmailInput");
+  const cloudPasswordInput = document.getElementById("cloudPasswordInput");
+  const cloudSignInBtn = document.getElementById("cloudSignInBtn");
+  const cloudSignOutBtn = document.getElementById("cloudSignOutBtn");
+  const cloudSyncIndicator = document.getElementById("cloudSyncIndicator");
+
+  async function handleCloudSignIn() {
+    const email = (cloudEmailInput && cloudEmailInput.value.trim()) || "";
+    const password = (cloudPasswordInput && cloudPasswordInput.value.trim()) || "";
+    if (!email || !password) {
+      showToast("Please enter both email and password.", "error");
+      return;
+    }
+    cloudSignInBtn.disabled = true;
+    try {
+      const result = await signInWithEmail(email, password);
+      if (result.error) {
+        showToast("Cloud sign-in failed: " + result.error, "error");
+      } else {
+        currentAuthUser = result.user;
+        cloudSyncStatus = "synced";
+        await loadAndSyncCloudData();
+        renderCloudAuthStatus();
+        if (cloudEmailInput) cloudEmailInput.value = "";
+        if (cloudPasswordInput) cloudPasswordInput.value = "";
+        showToast("Signed in to Supabase Cloud. Loading your data...", "success");
+      }
+    } finally {
+      cloudSignInBtn.disabled = false;
+    }
+  }
+
+  async function handleCloudSignOut() {
+    cloudSignOutBtn.disabled = true;
+    try {
+      await signOutFromCloud();
+      currentAuthUser = null;
+      cloudSyncStatus = "offline";
+      renderCloudAuthStatus();
+      showToast("Signed out from Supabase Cloud. Data remains in local browser storage.", "info");
+    } finally {
+      cloudSignOutBtn.disabled = false;
+    }
+  }
+
+  async function loadAndSyncCloudData() {
+    if (!isCloudAuthenticated()) return;
+    try {
+      cloudSyncStatus = "syncing";
+      renderCloudAuthStatus();
+      const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId);
+      const cloudActions = await loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId);
+      if (cloudHazards && cloudHazards.length > 0) {
+        hazards = cloudHazards.map(h => ({
+          id: h.id,
+          hazard: h.hazard,
+          location: h.location,
+          priority: h.priority,
+          assignedTo: h.assigned_to,
+          status: h.status,
+          isDemo: h.is_demo,
+        }));
+        saveHazards();
+      }
+      if (cloudActions && cloudActions.length > 0) {
+        correctiveActions = cloudActions.map(a => ({
+          id: a.id,
+          hazardDescription: a.hazardDescription || "",
+          category: a.category || "",
+          priority: a.priority,
+          suggestedAction: a.suggested_action,
+          responsibleRole: a.responsible_role,
+          siteLocation: a.site_location,
+          status: a.status,
+          dueDate: a.due_date,
+          verifiedByHse: a.verified_by_hse,
+          isDemo: a.is_demo,
+        }));
+        saveCorrectiveActions();
+      }
+      cloudSyncStatus = "synced";
+      renderHazardsTable();
+      renderCorrectiveActions();
+      renderSummaryCards();
+      renderLiveFacts();
+      showToast("Cloud data loaded and merged with local records.", "success");
+    } catch (err) {
+      cloudSyncStatus = "error";
+      showToast("Failed to load cloud data: " + (err.message || "Unknown error"), "error");
+    }
+    renderCloudAuthStatus();
+  }
+
+  function renderCloudAuthStatus() {
+    if (!cloudAuthBar || !cloudAuthStatus) return;
+    if (isCloudAuthenticated()) {
+      cloudAuthBar.style.display = "block";
+      cloudAuthStatus.textContent = "Cloud: Signed in (" + (currentAuthUser && currentAuthUser.email ? currentAuthUser.email : "user") + ")";
+      if (cloudSignInBtn) cloudSignInBtn.style.display = "none";
+      if (cloudSignOutBtn) cloudSignOutBtn.style.display = "inline-block";
+      if (cloudSyncIndicator) {
+        if (cloudSyncStatus === "synced") {
+          cloudSyncIndicator.textContent = "☁️ Synced";
+          cloudSyncIndicator.style.color = "#16a34a";
+        } else if (cloudSyncStatus === "syncing") {
+          cloudSyncIndicator.textContent = "☁️ Syncing...";
+          cloudSyncIndicator.style.color = "#2563eb";
+        } else if (cloudSyncStatus === "error") {
+          cloudSyncIndicator.textContent = "☁️ Sync error";
+          cloudSyncIndicator.style.color = "#dc2626";
+        }
+      }
+    } else {
+      cloudAuthBar.style.display = "block";
+      cloudAuthStatus.textContent = "Cloud: Signed out";
+      if (cloudSignInBtn) cloudSignInBtn.style.display = "inline-block";
+      if (cloudSignOutBtn) cloudSignOutBtn.style.display = "none";
+      if (cloudSyncIndicator) {
+        cloudSyncIndicator.textContent = "Local storage only";
+        cloudSyncIndicator.style.color = "#64748b";
+      }
+    }
+  }
+
+  if (cloudSignInBtn) {
+    cloudSignInBtn.addEventListener("click", handleCloudSignIn);
+  }
+  if (cloudSignOutBtn) {
+    cloudSignOutBtn.addEventListener("click", handleCloudSignOut);
+  }
+  if (cloudPasswordInput) {
+    cloudPasswordInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (cloudSignInBtn) cloudSignInBtn.click();
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
      1. STORAGE KEYS, CONSTANTS & DEFAULT DEMO DATA
      -------------------------------------------------------------------------- */
   // Settings is the bootstrap profile (contains siteId + inspectorId). All DATA
@@ -2070,6 +2214,12 @@
     correctiveActions.unshift(newAction);
     saveCorrectiveActions();
 
+    // Q2 & Q3: Sync to cloud if signed in
+    if (isCloudAuthenticated()) {
+      syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+      syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
+    }
+
     if (activeSection !== "Overview" && activeSection !== "Corrective Actions") {
       switchSection("Corrective Actions");
     }
@@ -2129,6 +2279,13 @@
 
         recordAuditEvent("report");
         saveHazards();
+        
+        // Q2 & Q3: Sync to cloud if signed in
+        if (isCloudAuthenticated()) {
+          syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
+          syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
+        }
+        
         renderHazardsTable(true);
         closeModal();
         showToast("New hazard report added.", "success");
@@ -2233,6 +2390,12 @@
       action.responsibleRole = updatedRole;
       target.value = updatedRole;
       saveCorrectiveActions();
+      
+      // Q2 & Q3: Sync to cloud if signed in
+      if (isCloudAuthenticated()) {
+        syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+      }
+      
       showToast(`Responsible role updated to "${updatedRole}".`, "success");
       return;
     }
@@ -2241,6 +2404,12 @@
       if (!requireAccess()) { target.value = action.dueDate || ""; return; }
       action.dueDate = target.value;
       saveCorrectiveActions();
+      
+      // Q2 & Q3: Sync to cloud if signed in
+      if (isCloudAuthenticated()) {
+        syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+      }
+      
       renderCorrectiveActions();
       const overdueNote = isActionOverdue(action)
         ? "Due date updated (flagged as Overdue)."
@@ -2262,6 +2431,13 @@
       recordAuditEvent("track");
       action.verifiedByHse = false;
       saveCorrectiveActions();
+      
+      // Q2 & Q3: Sync to cloud if signed in
+      if (isCloudAuthenticated()) {
+        syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+        syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
+      }
+      
       renderCorrectiveActions();
       updateWorkflowGuidance("verify");
       showToast(`Action status updated to "${nextStatus}".`, "success");
@@ -2298,6 +2474,13 @@
       action.status = "Verified Closed";
       action.verifiedByHse = true;
       saveCorrectiveActions();
+      
+      // Q2 & Q3: Sync to cloud if signed in
+      if (isCloudAuthenticated()) {
+        syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+        syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
+      }
+      
       renderCorrectiveActions();
       updateWorkflowGuidance("complete");
       showToast("Action marked Verified Closed after manual HSE confirmation.", "success");
@@ -2911,6 +3094,7 @@
   applySettingsToUi();
   populateSettingsForm();
   renderAccessStatus();
+  renderCloudAuthStatus();
   renderProfileSwitcher();
   rememberProfile(appSettings);
   renderHazardsTable();
@@ -2968,4 +3152,7 @@
     }
   } catch (e) {}
   renderExecutionLog();
+  
+  // Initialize cloud auth UI on app load
+  renderCloudAuthStatus();
 })();

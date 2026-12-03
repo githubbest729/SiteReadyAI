@@ -239,6 +239,18 @@
           <span id="aiStatusHint" style="font-size:12px;color:#166534;">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
 
+        <!-- Supabase Cloud Sign-In / Sign-Out Controls -->
+        <div id="cloudAuthBar" class="access-bar" style="display: none;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%;">
+            <span id="cloudAuthStatus" style="font-size: 13px; color: #4b5563;">Cloud: Signed out</span>
+            <input type="email" id="cloudEmailInput" class="form-input" placeholder="Email" style="flex: 0.8; min-width: 120px; padding: 6px 10px; font-size: 12px; height: 32px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off" />
+            <input type="password" id="cloudPasswordInput" class="form-input" placeholder="Password" style="flex: 0.8; min-width: 120px; padding: 6px 10px; font-size: 12px; height: 32px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off" />
+            <button type="button" id="cloudSignInBtn" class="btn-outline-subtle" style="padding: 6px 14px; font-size: 12px; height: 32px;">Cloud Sign In</button>
+            <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle" style="padding: 6px 14px; font-size: 12px; height: 32px; display: none;">Cloud Sign Out</button>
+            <span id="cloudSyncIndicator" style="font-size: 11px; color: #64748b; margin-left: auto;"></span>
+          </div>
+        </div>
+
         <!-- Site Supervisor Access Code Gate: strangers cannot modify records without the code -->
         <div id="accessBar" class="access-bar">
           <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records</span>
