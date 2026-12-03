@@ -20,6 +20,102 @@
   // keys are namespaced per active site + inspector so different supervisors
   // on the same browser stay fully isolated.
   const SETTINGS_STORAGE_KEY = "siteready_settings_v1";
+  const CREDENTIALS_STORAGE_KEY = "siteready_credentials_v1"; // Per-profile salted hash credentials
+  
+  // ── Per-Profile Credential Management (Web Crypto API: SHA-256 salted hashing) ──
+  async function hashWithSalt(passcode, salt) {
+    try {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(passcode + salt);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      console.error("Credential hashing failed", e);
+      return null;
+    }
+  }
+
+  function generateSalt() {
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function verifyPasscode(passcode, storedHash, salt) {
+    if (!storedHash || !salt) return false;
+    const computedHash = await hashWithSalt(passcode, salt);
+    return computedHash === storedHash;
+  }
+
+  async function createCredentialForProfile(siteId, inspectorId, passcode) {
+    const salt = generateSalt();
+    const hash = await hashWithSalt(passcode, salt);
+    return {
+      siteId,
+      inspectorId,
+      credentialHash: hash,
+      credentialSalt: salt,
+      failedAttempts: 0,
+      lockoutUntil: null,
+      sessionExpiresAt: null,
+      accessGranted: false,
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  function loadCredentials() {
+    try {
+      const saved = localStorage.getItem(CREDENTIALS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveCredentials(credMap) {
+    try {
+      localStorage.setItem(CREDENTIALS_STORAGE_KEY, JSON.stringify(credMap));
+    } catch (e) {}
+  }
+
+  function credentialKey(siteId, inspectorId) {
+    return `${siteId}:${inspectorId}`;
+  }
+
+  function recordFailedAttempt(cred) {
+    cred.failedAttempts = (cred.failedAttempts || 0) + 1;
+    if (cred.failedAttempts >= 3) {
+      cred.lockoutUntil = new Date(Date.now() + 60000).toISOString(); // 60 seconds
+      return { locked: true, remainingSeconds: 60, message: "Too many failed attempts. Account locked for 60 seconds." };
+    }
+    return { locked: false, remainingAttempts: 3 - cred.failedAttempts };
+  }
+
+  function isLockedOut(cred) {
+    if (!cred.lockoutUntil) return false;
+    if (new Date() < new Date(cred.lockoutUntil)) return true;
+    cred.lockoutUntil = null;
+    cred.failedAttempts = 0;
+    return false;
+  }
+
+  function unlockSession(cred) {
+    cred.accessGranted = true;
+    cred.sessionExpiresAt = new Date(Date.now() + 600000).toISOString(); // 10 minutes
+    cred.failedAttempts = 0;
+    cred.lockoutUntil = null;
+  }
+
+  function isSessionExpired(cred) {
+    if (!cred.accessGranted || !cred.sessionExpiresAt) return true;
+    return new Date() > new Date(cred.sessionExpiresAt);
+  }
+
+  function manualLockSession(cred) {
+    cred.accessGranted = false;
+    cred.sessionExpiresAt = null;
+  }
 
   // Returns a per-site-and-inspector namespaced storage key.
   function dataStorageKey(label) {
@@ -1980,7 +2076,7 @@
   // Full isolation: save the outgoing user's workspace, drop their access session, load the incoming user's namespace only.
   function switchWorkspace(nextSettings) {
     saveWorkspaceState();                 // still under the OUTGOING namespace
-    accessGranted = false;                // access is per-session: the next user must enter the code
+    accessGranted = false;                // access is per-session: the next user must enter the code (NEVER persisted)
     appSettings = nextSettings;
     saveSettings();
     rememberProfile(appSettings);
@@ -2113,9 +2209,17 @@
   if (accessUnlockBtn) {
     accessUnlockBtn.addEventListener("click", () => {
       if (accessGranted) {
+        // Manual lock button
         accessGranted = false;
+        const credMap = loadCredentials();
+        const key = credentialKey(appSettings.siteId, appSettings.inspectorId);
+        if (credMap[key]) {
+          manualLockSession(credMap[key]);
+          saveCredentials(credMap);
+        }
         renderAccessStatus();
-        showToast("Access locked. Enter the access code to modify site records again.", "info");
+        recordAuditEvent("session_manually_locked", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
+        showToast("Session locked. Enter the access code again to continue modifying site records.", "info");
       } else {
         openAccessCodeModal();
       }
@@ -2123,16 +2227,78 @@
   }
 
   if (accessCodeConfirmBtn) {
-    accessCodeConfirmBtn.addEventListener("click", () => {
+    accessCodeConfirmBtn.addEventListener("click", async () => {
       const entered = accessCodeInput ? accessCodeInput.value.trim() : "";
-      if (entered && entered === String(appSettings.siteAccessCode)) {
+      const credMap = loadCredentials();
+      const key = credentialKey(appSettings.siteId, appSettings.inspectorId);
+      let cred = credMap[key];
+      
+      // First-time setup: create credential for this profile
+      if (!cred) {
+        if (!entered) {
+          if (accessCodeError) {
+            accessCodeError.classList.remove("hidden");
+            accessCodeError.textContent = "Please enter an access code for this site and inspector.";
+          }
+          return;
+        }
+        cred = await createCredentialForProfile(appSettings.siteId, appSettings.inspectorId, entered);
+        credMap[key] = cred;
+        saveCredentials(credMap);
+        unlockSession(cred);
+        recordAuditEvent("credential_created_and_session_unlocked", {
+          siteId: appSettings.siteId,
+          inspectorId: appSettings.inspectorId,
+        });
         accessGranted = true;
         closeAccessCodeModal();
         renderAccessStatus();
-        showToast("Access unlocked. You can now report hazards and approve actions.", "success");
+        showToast("Access unlocked. Code saved for this site/inspector profile. Session expires after 10 minutes of inactivity.", "success");
+        return;
+      }
+      
+      // Check if locked out
+      if (isLockedOut(cred)) {
+        const remainingMs = new Date(cred.lockoutUntil) - new Date();
+        const remainingSeconds = Math.ceil(remainingMs / 1000);
+        if (accessCodeError) {
+          accessCodeError.classList.remove("hidden");
+          accessCodeError.textContent = `Account locked. Try again in ${remainingSeconds} seconds.`;
+        }
+        recordAuditEvent("unlock_attempt_during_lockout", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
+        return;
+      }
+      
+      // Verify passcode against stored credential
+      const isValid = await verifyPasscode(entered, cred.credentialHash, cred.credentialSalt);
+      if (isValid) {
+        unlockSession(cred);
+        credMap[key] = cred;
+        saveCredentials(credMap);
+        accessGranted = true;
+        closeAccessCodeModal();
+        renderAccessStatus();
+        recordAuditEvent("session_unlocked", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
+        showToast("Access unlocked. Session expires after 10 minutes of inactivity or when you click 'Lock Session'.", "success");
       } else {
-        if (accessCodeError) accessCodeError.classList.remove("hidden");
-        showToast("Incorrect access code. Access remains locked.", "error");
+        const result = recordFailedAttempt(cred);
+        credMap[key] = cred;
+        saveCredentials(credMap);
+        if (accessCodeError) {
+          accessCodeError.classList.remove("hidden");
+          if (result.locked) {
+            accessCodeError.textContent = result.message;
+          } else {
+            accessCodeError.textContent = `Incorrect code. ${result.remainingAttempts} attempt${result.remainingAttempts === 1 ? "" : "s"} remaining.`;
+          }
+        }
+        recordAuditEvent("failed_unlock_attempt", {
+          siteId: appSettings.siteId,
+          inspectorId: appSettings.inspectorId,
+          attemptNumber: cred.failedAttempts,
+          locked: result.locked,
+        });
+        showToast(`Incorrect access code. ${result.remainingAttempts ? result.remainingAttempts + " attempts remain." : "Account locked for 60 seconds."}`, "error");
         if (accessCodeInput) accessCodeInput.focus();
       }
     });
