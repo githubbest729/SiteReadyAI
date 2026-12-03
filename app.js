@@ -14,6 +14,42 @@
   "use strict";
 
   /* --------------------------------------------------------------------------
+     0. SUPABASE CLIENT INITIALIZATION (Optional Cloud Backend)
+     -------------------------------------------------------------------------- */
+  const SUPABASE_URL = "https://pgqatkmuhaqjoysgnrvj.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Tu60qmK9I3Wk6H31SH6_1Q_-uieVsaD";
+  
+  let supabaseClient = null;
+  let currentAuthUser = null;
+  let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
+  
+  // Initialize Supabase if available (graceful degradation if not loaded or offline)
+  if (typeof window.supabase !== "undefined" && window.supabase.createClient) {
+    try {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      cloudSyncStatus = "syncing";
+      
+      // Listen for auth state changes
+      if (supabaseClient.auth) {
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          currentAuthUser = session?.user || null;
+          if (currentAuthUser) {
+            console.log("Supabase auth: user signed in", currentAuthUser.id);
+            cloudSyncStatus = "synced";
+          } else {
+            console.log("Supabase auth: user signed out");
+            cloudSyncStatus = "offline";
+          }
+        });
+      }
+    } catch (e) {
+      console.warn("Supabase initialization failed:", e);
+      supabaseClient = null;
+      cloudSyncStatus = "offline";
+    }
+  }
+
+  /* --------------------------------------------------------------------------
      1. STORAGE KEYS, CONSTANTS & DEFAULT DEMO DATA
      -------------------------------------------------------------------------- */
   // Settings is the bootstrap profile (contains siteId + inspectorId). All DATA
@@ -151,6 +187,170 @@
       localStorage.setItem(key, JSON.stringify(cred));
     } catch (e) {
       // ignore storage errors
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     Q1 & Q3: Supabase Auth & Cloud Sync Functions
+     -------------------------------------------------------------------------- */
+  
+  // Sign in with email + password (requires Supabase auth enabled)
+  async function signInWithEmail(email, password) {
+    if (!supabaseClient || !supabaseClient.auth) {
+      return { error: "Cloud backend not available", user: null };
+    }
+    try {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) return { error: error.message, user: null };
+      currentAuthUser = data.user;
+      cloudSyncStatus = "synced";
+      return { error: null, user: data.user };
+    } catch (e) {
+      return { error: e.message, user: null };
+    }
+  }
+
+  // Sign out from Supabase
+  async function signOutFromCloud() {
+    if (!supabaseClient || !supabaseClient.auth) return;
+    try {
+      await supabaseClient.auth.signOut();
+      currentAuthUser = null;
+      cloudSyncStatus = "offline";
+    } catch (e) {
+      console.warn("Sign out error:", e);
+    }
+  }
+
+  // Check if currently authenticated with cloud backend
+  function isCloudAuthenticated() {
+    return currentAuthUser !== null;
+  }
+
+  // Sync hazards to cloud (filtered by auth.uid() / siteId / inspectorId)
+  async function syncHazardsToCloud(hazardsArray, siteId, inspectorId) {
+    if (!supabaseClient || !currentAuthUser) return { synced: false };
+    try {
+      cloudSyncStatus = "syncing";
+      const { error } = await supabaseClient
+        .from("hazards")
+        .upsert(
+          hazardsArray.map(h => ({
+            id: h.id,
+            user_id: currentAuthUser.id,
+            site_id: siteId,
+            inspector_id: inspectorId,
+            hazard: h.hazard,
+            location: h.location,
+            priority: h.priority,
+            assigned_to: h.assignedTo,
+            status: h.status,
+            is_demo: h.isDemo || false,
+            created_at: new Date().toISOString(),
+          }))
+        );
+      cloudSyncStatus = error ? "error" : "synced";
+      return { synced: !error, error };
+    } catch (e) {
+      cloudSyncStatus = "error";
+      return { synced: false, error: e };
+    }
+  }
+
+  // Sync corrective actions to cloud
+  async function syncActionsToCloud(actionsArray, siteId, inspectorId) {
+    if (!supabaseClient || !currentAuthUser) return { synced: false };
+    try {
+      cloudSyncStatus = "syncing";
+      const { error } = await supabaseClient
+        .from("corrective_actions")
+        .upsert(
+          actionsArray.map(a => ({
+            id: a.id,
+            user_id: currentAuthUser.id,
+            site_id: siteId,
+            inspector_id: inspectorId,
+            priority: a.priority,
+            suggested_action: a.suggestedAction,
+            responsible_role: a.responsibleRole,
+            site_location: a.siteLocation,
+            status: a.status,
+            due_date: a.dueDate,
+            verified_by_hse: a.verifiedByHse,
+            is_demo: a.isDemo || false,
+            created_at: new Date().toISOString(),
+          }))
+        );
+      cloudSyncStatus = error ? "error" : "synced";
+      return { synced: !error, error };
+    } catch (e) {
+      cloudSyncStatus = "error";
+      return { synced: false, error: e };
+    }
+  }
+
+  // Sync audit events to cloud
+  async function syncAuditEventsToCloud(eventsArray, siteId, inspectorId) {
+    if (!supabaseClient || !currentAuthUser) return { synced: false };
+    try {
+      cloudSyncStatus = "syncing";
+      const { error } = await supabaseClient
+        .from("audit_events")
+        .upsert(
+          eventsArray.map(ev => ({
+            id: ev.id || `audit-${Date.now()}-${Math.random()}`,
+            user_id: currentAuthUser.id,
+            site_id: siteId,
+            inspector_id: inspectorId,
+            event_type: ev.eventType,
+            record_id: ev.recordId,
+            details: ev.details,
+            timestamp: ev.timestamp,
+            created_at: new Date().toISOString(),
+          }))
+        );
+      cloudSyncStatus = error ? "error" : "synced";
+      return { synced: !error, error };
+    } catch (e) {
+      cloudSyncStatus = "error";
+      return { synced: false, error: e };
+    }
+  }
+
+  // Load hazards from cloud (filtered by current user + siteId + inspectorId)
+  async function loadHazardsFromCloud(siteId, inspectorId) {
+    if (!supabaseClient || !currentAuthUser) return null;
+    try {
+      const { data, error } = await supabaseClient
+        .from("hazards")
+        .select("*")
+        .eq("user_id", currentAuthUser.id)
+        .eq("site_id", siteId)
+        .eq("inspector_id", inspectorId);
+      if (error) return null;
+      return data || [];
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Load corrective actions from cloud
+  async function loadActionsFromCloud(siteId, inspectorId) {
+    if (!supabaseClient || !currentAuthUser) return null;
+    try {
+      const { data, error } = await supabaseClient
+        .from("corrective_actions")
+        .select("*")
+        .eq("user_id", currentAuthUser.id)
+        .eq("site_id", siteId)
+        .eq("inspector_id", inspectorId);
+      if (error) return null;
+      return data || [];
+    } catch (e) {
+      return null;
     }
   }
 
@@ -745,8 +945,22 @@
     
     clockEl.textContent = "Today: " + dateText + " · " + timeText;
     
-    // Q3: Show live telemetry, demo records, and external/simulated feed status
+    // Q3 & Q8: Show live telemetry, demo records, cloud sync status, and external/simulated feed status
     let telemetryHtml = "LIVE records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
+    
+    // Add cloud sync status indicator
+    if (currentAuthUser) {
+      let cloudStatusText = "";
+      if (cloudSyncStatus === "synced") {
+        cloudStatusText = " ☁️ Cloud synced";
+      } else if (cloudSyncStatus === "syncing") {
+        cloudStatusText = " ☁️ Cloud syncing...";
+      } else if (cloudSyncStatus === "error") {
+        cloudStatusText = " ☁️ Cloud error";
+      }
+      telemetryHtml += cloudStatusText;
+    }
+    
     const externalFeed = liveFeeds.external || liveFeeds.simulator;
     if (externalFeed && externalFeed.records && externalFeed.records.length > 0) {
       telemetryHtml += " · <strong>" + externalFeed.source + ":</strong> " + externalFeed.records.length + " " + 
@@ -1175,6 +1389,8 @@
 
   // Ask for the Site Supervisor Access Code before any modification is allowed.
   function requireAccess() {
+    // Q1: Allow access if either cloud authenticated OR local access code granted
+    if (isCloudAuthenticated()) return true;
     if (accessGranted) return true;
     if (accessCodeModal) {
       accessCodeModal.classList.add("open");
