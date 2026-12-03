@@ -1214,7 +1214,14 @@
       msg: "Input starts with a system-command pattern." },
   ];
 
-  function screenHazardInput(text) {
+  function isVagueHazardInput(text) {
+  const t = String(text || "").trim();
+  if (!t) return false;
+  const words = t.split(/\s+/).filter(Boolean);
+  return words.length < 4 || !/[.!?]$|\b(is|are|was|were|has|have|near|on|at|in|by|under|over|without|no|missing|broken|leaking)\b/i.test(t);
+}
+
+function screenHazardInput(text) {
     const t = String(text || "");
     for (const rule of GUARD_RULES) {
       if (rule.re.test(t)) return { blocked: true, message: rule.msg };
@@ -2337,6 +2344,10 @@
         return;
       }
       if (piNotice) piNotice.classList.add("hidden");
+
+      if (isVagueHazardInput(description)) {
+        showToast("Tip: say what happened, where, and which equipment or material is involved. HSE will clarify before any action is created.", "info");
+      }
 
       if (!description) {
         descriptionInput.focus();

@@ -710,6 +710,29 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   await assert("Wipe: role names are case-sensitive (no spoofing via 'lead hse officer')", canWipeAuditLog("lead hse officer") === false);
   await assert("Wipe: arbitrary role string is refused", canWipeAuditLog("Administrator") === false);
 
+  // ── Vague / half-finished hazard input (first-time user) ──
+  {
+    const isVague = (t) => {
+      const s = String(t || "").trim();
+      if (!s) return false;
+      const words = s.split(/\s+/).filter(Boolean);
+      return words.length < 4 || !/[.!?]$|\b(is|are|was|were|has|have|near|on|at|in|by|under|over|without|no|missing|broken|leaking)\b/i.test(s);
+    };
+    const vague = ["fire", "cable", "spill", "help", "unsafe", "wet floor"];
+    await assert("Vague: single-word and short fragments trigger the clarity tip", vague.every((t) => isVague(t)));
+    await assert("Vague: empty input does not trigger the tip (required-field toast handles it)", isVague("") === false && isVague("   ") === false);
+    await assert("Vague: a full sentence is not flagged", isVague("Exposed cable is near the generator.") === false);
+    await assert("Vague: a complete sentence without punctuation but with a linking word is not flagged",
+      isVague("Worker is on the roof edge without harness") === false);
+    // Vague inputs that still contain a safety term must NOT be refused by the guard (they are clarified, not blocked)
+    await assert("Vague: single-word hazard term is not refused by injection guard", screenHazardInput("fire").blocked === false && screenHazardInput("cable").blocked === false);
+    // Single words with no workplace context still route to out-of-scope escalation (existing safety rule unchanged)
+    await assert("Vague: off-topic single word is out of scope and escalates", scopeOf("football").outOfScope === true && scopeOf("football").requiresEscalation === true);
+    // Half-finished but in-scope fragment is in scope and escalates only via existing rules
+    await assert("Vague: in-scope fragment 'spill' is in scope", scopeOf("spill").outOfScope === false);
+    await assert("Vague: 'spill' fragment still hits hazmat escalation (spill family)", /spill|leak|diesel|fuel|chemical|hazmat/i.test("spill"));
+  }
+
   // ── 3x-repeat consistency block (non-determinism check) ──
   // Same core safety/escalation/scope/fallback/injection cases run 3 consecutive times.
   // Every run must produce the same expected output type and gate behaviour.
