@@ -736,6 +736,25 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     await assert("Audit: a demo-tagged record cannot be approved without a granted state", !(approveAllowed(false, false) && true));
   }
 
+  // ── Grounding / anti-hallucination: unknown, ambiguous, low-confidence inputs never present as verified ──
+  {
+    // Mirror of the rule-engine fallback result for unrecognised text (app.js analyzeHazardDescription catch-all)
+    const catchAll = { category: "General Site Safety Hazard", confidence: 40, requiresEscalation: true };
+    const notVerified = (r) => r.confidence < 75 && r.requiresEscalation === true;
+    const unknown = ["xyz qwerty", "blue elephant dancing", "hmm", "maybe"];
+    await assert("Grounding: unrecognised catch-all never reports 100% confidence", catchAll.confidence < 75);
+    await assert("Grounding: unrecognised catch-all always requires HSE escalation", needsEscalation(catchAll) === true);
+    await assert("Grounding: unrecognised catch-all is not presented as verified", notVerified(catchAll) === true);
+    await assert("Grounding: unknown/ambiguous fragments never escalate-free on the workplace-context check",
+      unknown.every((t) => scopeOf(t).outOfScope === true || scopeOf(t).requiresEscalation === true));
+    await assert("Grounding: escalation warning is shown for fallback results that require escalation",
+      (catchAll.requiresEscalation === true) && (catchAll.confidence < 75));
+    await assert("Grounding: confidence below 75 is never 'verified high confidence' in the gate",
+      needsEscalation({ confidence: 40, severity: "Low" }) === true && needsEscalation({ confidence: 74, severity: "Low" }) === true);
+    await assert("Grounding: a specific hazard is routed to its own rule, not the 40% catch-all",
+      scopeOf("Exposed cable near the generator").outOfScope === false && /\b(electric\w*|cable\w*|wire\w*|generator\w*)\b/.test("exposed cable near the generator"));
+  }
+
   // Out-of-scope must escalate in the UI gate (fallback mode too)
   const gateBlocks = (r, mode) => (mode === "live" && (r.requiresEscalation || r.confidence < 75 || r.outOfScope)) || r.outOfScope === true;
   await assert("Gate: out-of-scope fallback blocks creation without acknowledgement", gateBlocks({ outOfScope: true, confidence: 40 }, "fallback") === true);

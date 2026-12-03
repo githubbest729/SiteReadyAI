@@ -1656,6 +1656,9 @@ function screenHazardInput(text) {
     return {
       category: "General Site Safety Hazard",
       priority: "Medium",
+      confidence: 40,
+      requiresEscalation: true,
+      escalationReason: "No specific hazard type recognised. Clarify the report or route it to HSE review before any action.",
       risk: "Potential safety exposure to workers or visitors in the reported area.",
       action: "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.",
       role: "HSE Officer",
@@ -2536,7 +2539,7 @@ function screenHazardInput(text) {
       return;
     }
     if (!requireAccess()) return;
-    if (!escalationAcknowledged && (aiResult && ((aiMode === "live" && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) || aiResult.outOfScope === true))) {
+    if (!escalationAcknowledged && (aiResult && ((aiMode === "live" && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) || aiResult.outOfScope === true || aiResult.requiresEscalation === true))) {
       showToast("Escalation active \u2014 HSE officer must acknowledge before creating.", "error");
       return;
     }
@@ -3521,7 +3524,7 @@ function screenHazardInput(text) {
   function renderEscalationWarning() {
     const container = document.getElementById("escalationWarningBox");
     if (!container) return;
-    const live = aiResult && (aiMode === "live" || aiResult.outOfScope === true);
+    const live = aiResult && (aiMode === "live" || aiResult.outOfScope === true || aiResult.requiresEscalation === true);
     if (live && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) {
       container.classList.remove("hidden");
       container.innerHTML =
