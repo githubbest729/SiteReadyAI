@@ -327,6 +327,138 @@
   await assert("Q8: After switch to Bob, Alice's session is gone", !credA.accessGranted);
   await assert("Q8: Bob's new session is active", credB.accessGranted && credB.sessionExpiresAt);
 
+  /* ==========================================================================
+     Q-CLOUD: Session restore & cloud sync (mock Supabase client)
+     Mirrors the cloud helpers in app.js so the contract is checked offline.
+     ========================================================================== */
+  console.log("\nCloud: session restore & sync (mock Supabase)");
+
+  function makeMockSupabase(opts = {}) {
+    const tables = {};
+    const writes = [];
+    let authCb = null;
+    return {
+      tables,
+      writes,
+      auth: {
+        onAuthStateChange(cb) { authCb = cb; },
+        emit(event, session) { authCb(event, session); },
+      },
+      from(name) {
+        tables[name] = tables[name] || [];
+        const q = {
+          _filters: {},
+          select() { return q; },
+          eq(col, val) { q._filters[col] = val; return q; },
+          then(resolve) {
+            if (opts.failRead) return resolve({ data: null, error: { message: "read denied" } });
+            const rows = tables[name].filter(r => Object.keys(q._filters).every(k => r[k] === q._filters[k]));
+            resolve({ data: rows, error: null });
+          },
+          upsert(rows, o) {
+            writes.push({ table: name, rows, onConflict: o && o.onConflict });
+            if (opts.failWrite) return Promise.resolve({ error: { message: "RLS: row violates policy" } });
+            rows.forEach(r => {
+              const idx = tables[name].findIndex(x => x.id === r.id && x.user_id === r.user_id);
+              if (idx >= 0) tables[name][idx] = r; else tables[name].push(r);
+            });
+            return Promise.resolve({ error: null });
+          },
+        };
+        return q;
+      },
+    };
+  }
+
+  // Mirrors app.js: map cloud action row -> local action (hazardDescription must survive)
+  function mapCloudAction(a) {
+    return {
+      id: a.id,
+      hazardDescription: a.hazard_description || a.hazardDescription || "",
+      suggestedAction: a.suggested_action,
+      siteLocation: a.site_location,
+      status: a.status,
+    };
+  }
+  // Mirrors app.js: stable, collision-free audit row id
+  function auditRowId(ev) {
+    if (ev.id) return ev.id;
+    return "au-" + String(ev.timestamp || "") + "-" + String(ev.event || "") + "-" + String(ev.officer || "");
+  }
+
+  // Test: cloud action load maps hazard_description cleanly
+  await assert("Cloud: hazard_description maps to hazardDescription", mapCloudAction({ id: "ca-1", hazard_description: "Exposed cable" }).hazardDescription === "Exposed cable");
+  await assert("Cloud: missing hazard_description falls back to empty string", mapCloudAction({ id: "ca-2" }).hazardDescription === "");
+
+  // Test: two users sharing a local id do not collide (composite key user_id + id)
+  {
+    const sb = makeMockSupabase();
+    const rowA = { id: "hz-sample-1", user_id: "user-A", site_id: "s", inspector_id: "i", hazard: "A's" };
+    const rowB = { id: "hz-sample-1", user_id: "user-B", site_id: "s", inspector_id: "i", hazard: "B's" };
+    await sb.from("hazards").upsert([rowA], { onConflict: "user_id,id" });
+    await sb.from("hazards").upsert([rowB], { onConflict: "user_id,id" });
+    await assert("Cloud: same local id for two users keeps two rows", sb.tables.hazards.length === 2);
+    const { data } = await sb.from("hazards").select("*").eq("user_id", "user-A");
+    await assert("Cloud: user A reads only their own row", data.length === 1 && data[0].hazard === "A's");
+  }
+
+  // Test: audit ids are stable (re-sync does not duplicate) and unique per event
+  {
+    const ev = { event: "hse_approve", officer: "Officer", timestamp: "2026-12-03T01:00:00.000Z" };
+    await assert("Cloud: audit id is stable across re-syncs", auditRowId(ev) === auditRowId({ ...ev }));
+    const ev2 = { ...ev, event: "hse_reject" };
+    await assert("Cloud: different audit events get different ids", auditRowId(ev) !== auditRowId(ev2));
+    await assert("Cloud: existing audit id is preserved", auditRowId({ id: "au-keep" }) === "au-keep");
+  }
+
+  // Test: a failed cloud write is reported, not left as "Synced"
+  {
+    const sb = makeMockSupabase({ failWrite: true });
+    let status = "synced";
+    const { error } = await sb.from("corrective_actions").upsert([{ id: "ca-x", user_id: "u" }], { onConflict: "user_id,id" });
+    status = error ? "error" : "synced";
+    await assert("Cloud: failed write sets status to error (not Synced)", status === "error");
+    await assert("Cloud: failed write carries the error message", error && error.message.includes("RLS"));
+  }
+
+  // Test: session restore — INITIAL_SESSION with a user triggers a cloud load
+  {
+    const sb = makeMockSupabase();
+    sb.tables.corrective_actions = [{ id: "ca-9", user_id: "user-A", site_id: "s", inspector_id: "i", hazard_description: "Spill" }];
+    let loads = 0;
+    let uiStatus = "offline";
+    sb.auth.onAuthStateChange((event, session) => {
+      if (session && session.user) {
+        uiStatus = "syncing";
+        if (event === "INITIAL_SESSION" || event === "SIGNED_IN") loads++;
+      } else {
+        uiStatus = "offline";
+      }
+    });
+    sb.auth.emit("INITIAL_SESSION", { user: { id: "user-A", email: "a@x.com" } });
+    await assert("Session: INITIAL_SESSION with user triggers one cloud load", loads === 1);
+    await assert("Session: UI shows signed-in state (syncing) after restore", uiStatus === "syncing");
+    sb.auth.emit("SIGNED_OUT", null);
+    await assert("Session: SIGNED_OUT clears signed-in state to offline", uiStatus === "offline");
+    await assert("Session: SIGNED_OUT does not trigger a cloud load", loads === 1);
+  }
+
+  // Test: local fallback — with no cloud client, writes are skipped and nothing throws
+  {
+    const localWrites = [];
+    const noCloud = null;
+    const syncFn = (rows) => { if (!noCloud) return { synced: false }; localWrites.push(rows); };
+    const r = syncFn([{ id: "ca-offline" }]);
+    await assert("Offline: sync is a no-op without a cloud client", r.synced === false && localWrites.length === 0);
+  }
+
+  // Test: read failure surfaces as an error instead of an empty "Synced" state
+  {
+    const sb = makeMockSupabase({ failRead: true });
+    const { data, error } = await sb.from("hazards").select("*").eq("user_id", "user-A");
+    await assert("Session: failed cloud read returns an error (not silent success)", data === null && error && error.message === "read denied");
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

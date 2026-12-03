@@ -33,13 +33,32 @@
       if (supabaseClient.auth) {
         supabaseClient.auth.onAuthStateChange((event, session) => {
           currentAuthUser = session?.user || null;
-          if (currentAuthUser) {
-            console.log("Supabase auth: user signed in", currentAuthUser.id);
-            cloudSyncStatus = "synced";
-          } else {
-            console.log("Supabase auth: user signed out");
-            cloudSyncStatus = "offline";
-          }
+          // Deferred so app state (declared further down this IIFE) is initialised before use
+          setTimeout(() => {
+            if (currentAuthUser) {
+              console.log("Supabase auth:", event, currentAuthUser.id);
+              cloudSyncStatus = "syncing";
+              renderCloudAuthStatus();
+              // Restores cloud records on page reload / reopen, and on a fresh sign-in
+              if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+                loadAndSyncCloudData();
+              }
+            } else {
+              console.log("Supabase auth: user signed out");
+              cloudSyncStatus = "offline";
+              if (event === "SIGNED_OUT") {
+                // Drop cloud-derived view and return to the local browser copy
+                hazards = loadHazards();
+                correctiveActions = loadCorrectiveActions();
+                hazardLogs = loadHazardLogs();
+                renderHazardsTable();
+                renderCorrectiveActions();
+                renderSummaryCards();
+                renderLiveFacts();
+              }
+              renderCloudAuthStatus();
+            }
+          }, 0);
         });
       }
     } catch (e) {
@@ -75,7 +94,6 @@
       } else {
         currentAuthUser = result.user;
         cloudSyncStatus = "synced";
-        await loadAndSyncCloudData();
         renderCloudAuthStatus();
         if (cloudEmailInput) cloudEmailInput.value = "";
         if (cloudPasswordInput) cloudPasswordInput.value = "";
@@ -121,7 +139,7 @@
       if (cloudActions && cloudActions.length > 0) {
         correctiveActions = cloudActions.map(a => ({
           id: a.id,
-          hazardDescription: a.hazardDescription || "",
+          hazardDescription: a.hazard_description || a.hazardDescription || "",
           category: a.category || "",
           priority: a.priority,
           suggestedAction: a.suggested_action,
@@ -374,6 +392,29 @@
     return currentAuthUser !== null;
   }
 
+  // Records are keyed by (user_id, id) in Supabase, so two users who share a
+  // local id (e.g. "hz-sample-1") never overwrite each other's rows.
+  // Surfaces a failed write in the status indicator and a toast, while the
+  // local copy (localStorage) has already been saved, so nothing is lost.
+  function reportCloudWrite(label, error) {
+    if (error) {
+      cloudSyncStatus = "error";
+      const msg = (error && error.message) || "Unknown error";
+      console.warn("Supabase " + label + " write failed:", error);
+      showToast("Cloud save failed (" + label + "): " + msg + ". Changes are saved on this device.", "error");
+    } else {
+      cloudSyncStatus = "synced";
+    }
+    renderCloudAuthStatus();
+    return { synced: !error, error: error || null };
+  }
+
+  // Stable fallback id so re-syncing the same audit event never creates duplicates
+  function auditRowId(ev) {
+    if (ev.id) return ev.id;
+    return "au-" + String(ev.timestamp || "") + "-" + String(ev.event || "") + "-" + String(ev.officer || "");
+  }
+
   // Sync hazards to cloud (filtered by auth.uid() / siteId / inspectorId)
   async function syncHazardsToCloud(hazardsArray, siteId, inspectorId) {
     if (!supabaseClient || !currentAuthUser) return { synced: false };
@@ -393,14 +434,12 @@
             assigned_to: h.assignedTo,
             status: h.status,
             is_demo: h.isDemo || false,
-            created_at: new Date().toISOString(),
-          }))
+          })),
+          { onConflict: "user_id,id" }
         );
-      cloudSyncStatus = error ? "error" : "synced";
-      return { synced: !error, error };
+      return reportCloudWrite("hazards", error);
     } catch (e) {
-      cloudSyncStatus = "error";
-      return { synced: false, error: e };
+      return reportCloudWrite("hazards", e);
     }
   }
 
@@ -417,22 +456,22 @@
             user_id: currentAuthUser.id,
             site_id: siteId,
             inspector_id: inspectorId,
+            hazard_description: a.hazardDescription || "",
+            category: a.category || "",
             priority: a.priority,
             suggested_action: a.suggestedAction,
             responsible_role: a.responsibleRole,
             site_location: a.siteLocation,
             status: a.status,
-            due_date: a.dueDate,
-            verified_by_hse: a.verifiedByHse,
+            due_date: a.dueDate || null,
+            verified_by_hse: a.verifiedByHse || false,
             is_demo: a.isDemo || false,
-            created_at: new Date().toISOString(),
-          }))
+          })),
+          { onConflict: "user_id,id" }
         );
-      cloudSyncStatus = error ? "error" : "synced";
-      return { synced: !error, error };
+      return reportCloudWrite("corrective actions", error);
     } catch (e) {
-      cloudSyncStatus = "error";
-      return { synced: false, error: e };
+      return reportCloudWrite("corrective actions", e);
     }
   }
 
@@ -445,57 +484,49 @@
         .from("audit_events")
         .upsert(
           eventsArray.map(ev => ({
-            id: ev.id || `audit-${Date.now()}-${Math.random()}`,
+            id: auditRowId(ev),
             user_id: currentAuthUser.id,
             site_id: siteId,
             inspector_id: inspectorId,
-            event_type: ev.eventType,
-            record_id: ev.recordId,
-            details: ev.details,
+            event_type: ev.event,
+            record_id: (ev.payload && (ev.payload.actionId || ev.payload.recordId)) || null,
+            details: ev.payload || {},
+            officer: ev.officer || null,
             timestamp: ev.timestamp,
-            created_at: new Date().toISOString(),
-          }))
+          })),
+          { onConflict: "user_id,id" }
         );
-      cloudSyncStatus = error ? "error" : "synced";
-      return { synced: !error, error };
+      return reportCloudWrite("audit log", error);
     } catch (e) {
-      cloudSyncStatus = "error";
-      return { synced: false, error: e };
+      return reportCloudWrite("audit log", e);
     }
   }
 
-  // Load hazards from cloud (filtered by current user + siteId + inspectorId)
+  // Load hazards from cloud (filtered by current user + siteId + inspectorId).
+  // Throws on failure so the caller can show the error instead of "Synced".
   async function loadHazardsFromCloud(siteId, inspectorId) {
-    if (!supabaseClient || !currentAuthUser) return null;
-    try {
-      const { data, error } = await supabaseClient
-        .from("hazards")
-        .select("*")
-        .eq("user_id", currentAuthUser.id)
-        .eq("site_id", siteId)
-        .eq("inspector_id", inspectorId);
-      if (error) return null;
-      return data || [];
-    } catch (e) {
-      return null;
-    }
+    if (!supabaseClient || !currentAuthUser) return [];
+    const { data, error } = await supabaseClient
+      .from("hazards")
+      .select("*")
+      .eq("user_id", currentAuthUser.id)
+      .eq("site_id", siteId)
+      .eq("inspector_id", inspectorId);
+    if (error) throw error;
+    return data || [];
   }
 
-  // Load corrective actions from cloud
+  // Load corrective actions from cloud (throws on failure, see above)
   async function loadActionsFromCloud(siteId, inspectorId) {
-    if (!supabaseClient || !currentAuthUser) return null;
-    try {
-      const { data, error } = await supabaseClient
-        .from("corrective_actions")
-        .select("*")
-        .eq("user_id", currentAuthUser.id)
-        .eq("site_id", siteId)
-        .eq("inspector_id", inspectorId);
-      if (error) return null;
-      return data || [];
-    } catch (e) {
-      return null;
-    }
+    if (!supabaseClient || !currentAuthUser) return [];
+    const { data, error } = await supabaseClient
+      .from("corrective_actions")
+      .select("*")
+      .eq("user_id", currentAuthUser.id)
+      .eq("site_id", siteId)
+      .eq("inspector_id", inspectorId);
+    if (error) throw error;
+    return data || [];
   }
 
   const ACTION_STATUSES = [
@@ -2140,6 +2171,10 @@
     hseApprovalStatusMsg.textContent =
       "Approved by " + (appSettings.officerName || "HSE Officer") + " at " + new Date(approvalRecordedAt).toLocaleString() + ". Audit record written. You can now create the corrective action below.";
     recordAuditEvent("hse_approve");
+    if (isCloudAuthenticated()) {
+      syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+      syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
+    }
     updateWorkflowGuidance("create");
     showToast("AI suggestion approved (Simulated HSE Review). Ready to create action.", "success");
   });
@@ -2150,6 +2185,10 @@
     hseEditBox.classList.add("hidden");
     setHseApprovalState("rejected");
     recordAuditEvent("hse_reject");
+    if (isCloudAuthenticated()) {
+      syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+      syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
+    }
     updateWorkflowGuidance("rejected");
     showToast("AI suggestion rejected. No corrective action was created.", "error");
   });
@@ -2939,7 +2978,7 @@
 
   function recordAuditEvent(event, extraPayload) {
     const officer = appSettings && appSettings.officerName ? appSettings.officerName : "HSE Officer";
-    const entry = { event, officer, timestamp: new Date().toISOString() };
+    const entry = { id: "au-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), event, officer, timestamp: new Date().toISOString() };
     if (event === "report" && descriptionInput && descriptionInput.value) {
       entry.payload = { description: descriptionInput.value.trim(), location: locationInput.value.trim() };
     }
