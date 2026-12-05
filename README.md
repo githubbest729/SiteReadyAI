@@ -4,9 +4,9 @@
 [![Status](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg)](README.md#agent-identity)
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-059669.svg)](https://githubbest729.github.io/SiteReadyAI/)
 
-> **Note:** sitereadyai.netlify.app is paused on operational credits. The
-> static GitHub Pages build is the canonical demo URL; the Netlify function
-> (AI analysis endpoint) remains live for judges to test live AI responses.
+> **Status:** the static GitHub Pages build is the canonical demo URL. The live Netlify
+> analysis endpoint (`https://sitereadyai.netlify.app/.netlify/functions/analyze`) is the default
+> for fresh browsers on GitHub Pages, so judges get live AI without entering a URL.
 
 **Architecture v2 — Live AI + Automatic Fallback**: A single agent that runs a real AI loop (`Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`) using a Netlify serverless function that calls **Claude Haiku 4.5**, with an automatic rule-engine fallback so the demo is always live and never a static simulation.
 
@@ -29,9 +29,9 @@
 
 **Demo link:** https://githubbest729.github.io/SiteReadyAI/
 
-> **Note:** sitereadyai.netlify.app is paused on operational credits. The
-> static GitHub Pages build is the canonical demo URL; the Netlify function
-> (AI analysis endpoint) remains live for judges to test live AI responses.
+> **Status:** the static GitHub Pages build is the canonical demo URL. The live Netlify
+> analysis endpoint (`https://sitereadyai.netlify.app/.netlify/functions/analyze`) is the default
+> for fresh browsers on GitHub Pages, so judges get live AI without entering a URL.
 
 **3-step end-to-end test for judges (one real task):**
 
@@ -94,7 +94,7 @@
 
 | Point | Rule | How it shows |
 |---|---|---|
-| **HSE Escalation** | Live AI returns `confidence < 75` **OR** `outOfScope === true` | `#escalationWarningBox` — visible warning + **Acknowledge & Continue** button required before create |
+| **HSE Escalation** | Live AI returns `confidence < 75`, `outOfScope === true`, High/Critical severity, **or** a Medium-or-higher spill, leak, diesel, fuel or chemical report | `#escalationWarningBox` — visible warning + **Acknowledge & Continue** button required before create |
 | **Create gate** | Escalation not acknowledged | "Create" disabled until the officer acknowledges |
 | **Audit gate** | Every transition | `localStorage` entry written for Report, Analyze, HSE Approve/Reject (with officer + ISO timestamp), Create, Track, Verify Closure |
 
@@ -114,10 +114,11 @@
 
 ## 9. Data Handling & Privacy Protections
 
-- **Operational data stays in-browser**: hazards, actions, settings, and the audit trail are persisted in `localStorage` on the user's device. Nothing is uploaded or stored on any server by default.
-- **Reduced data hop**: only the free-text hazard report and location are sent to the AI analysis endpoint; no names, locations (beyond the report text), or personal data leak to the AI model.
+- **Local by default**: hazards, actions, settings, and the audit trail are persisted in `localStorage` on the user's device. Nothing is uploaded unless a user signs in to the optional Supabase cloud sync, which then stores records and audit events in that user's cloud account (protected by row-level security).
+- **Reduced data hop**: only the free-text hazard report and location are sent to the AI analysis endpoint. Names, access codes, and site/inspector IDs are not sent.
 - **Data & Privacy Notice** (modal + footer): clearly states in-browser-only operation, the one-way AI hop, and one-click **Export** / **Wipe** controls.
 - **One-click controls:** Export workflow-log.json, Wipe audit log, Export all data (JSON), Wipe all data — all in the UI.
+- **Audit trail wording:** the execution log is an exportable, append-only in-app record. Entries are chained by hash so edits are detectable, and wiping is limited to Lead HSE Officer and HSE Inspector roles. It is not hardware- or server-enforced tamper-proof storage. Signed-in cloud sync keeps an additional copy.
 
 ---
 
@@ -169,7 +170,8 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 - Every request records `latency_ms`, `tokenUsage`, and `estimated_cost_usd` from the endpoint so estimated vs. measured cost is always visible.
 
 **Measured (from evaluation run):**
-- Since the Netlify function was not deployed with an `ANTHROPIC_API_KEY` at evaluation time, live analysis could not be exercised: **0/25 scenarios returned an analysis** (all `HTTP 404` from the endpoint). The rule-engine fallback path was fully exercised. Once the function is live, `scripts/run-evaluation.mjs` provides real `latency_ms` and `estimated_cost_usd` for every successful analysis — see `docs/metrics.json`.
+- Evaluation run 2 December 2026 against the live endpoint (`docs/metrics.json`): **72 of 75 runs passed (96%)** across 25 scenarios x 3 runs. **Average latency 3.41 s** (3,410 ms). **Average estimated cost $0.000192 per task** (estimate from token usage, not an invoice).
+- The 3 failed runs were all the diesel-spill escalation check (Medium severity, escalation flag missed). That gap is addressed in this build by a server-side rule that escalates Medium-or-higher spill, fuel, diesel and chemical reports. The fix is covered by gate tests but has not yet been re-measured against the live endpoint.
 
 ---
 
@@ -184,12 +186,12 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 - ✅ Zero hardcoded API keys in public JS
 
 **Known limitations:**
-- ⚠️ **Live AI is not verified end-to-end** — the function is not currently deployed with an `ANTHROPIC_API_KEY`, so judges testing the **Live AI: Claude Haiku** path will see the **Fallback: Rule Engine** badge with an explicit notice. The full AI loop (Trigger → Decision → Tool/Data → Human Approval → Observable Result) is *designed and code-verified* but *not yet exercised with a real API response*.
+- ✅ Live AI is verified against the deployed Netlify function (72/75 runs, 2 Dec 2026). If the endpoint is unreachable, the app falls back to the rule engine with an explicit notice.
 - ⚠️ Prototype sample data (Al Maryah Tower — Abu Dhabi) is demo records, not operator data.
-- ⚠️ The 25-scenario evaluation returned **0% pass** purely because the endpoint was unreachable; the harness itself is complete and will measure pass rate, average latency, and average cost per task the moment the function is live.
+- ⚠️ The 3 diesel-spill escalation misses from the 2 December run are fixed in code but need a fresh live run to confirm.
 
 **Planned:**
-- Deploy the Netlify function with `ANTHROPIC_API_KEY` + `ANTHROPIC_BASE_URL`, then re-run `node scripts/run-evaluation.mjs` to produce measured metrics.
+- Re-run `node scripts/run-evaluation.mjs` against the live endpoint to measure the diesel-spill fix and refresh `docs/metrics.json`.
 - Add a self-heal health check that auto-falls back only after the function returns a malformed/non-ok response (not just a 404/offline state).
 
 ---
@@ -208,7 +210,7 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 - Average `latency_ms`
 - Average `estimated_cost_usd` per task
 
-*(Current evaluation: 0% pass — endpoint unreachable. Run the script after deployment to get measured numbers.)*
+*(Current evaluation, 2 December 2026: 72/75 runs passed (96%), average latency 3.41 s.)*
 
 ---
 

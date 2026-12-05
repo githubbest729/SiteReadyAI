@@ -179,7 +179,7 @@ export async function handler(event, context) {
           .replace(/^```(?:json)?\s*/i, "")
           .replace(/\s*```$/i, "");
         const parsed = JSON.parse(cleaned);
-        analysis = normalizeAnalysis(parsed);
+        analysis = normalizeAnalysis(parsed, hazardText);
       } catch (err) {
         return cleanError(
           "invalid_response",
@@ -408,7 +408,10 @@ function cleanError(code, message, startTime, detail, statusCode = 500) {
   });
 }
 
-function normalizeAnalysis(raw) {
+// Spill, leak, diesel, fuel, chemical and hazmat wording (in the report or the category).
+const HAZMAT_RE = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*)\b/i;
+
+export function normalizeAnalysis(raw, reportText = "") {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     const severity =
       raw.severity && ["Low", "Medium", "High", "Critical"].includes(raw.severity)
@@ -420,8 +423,12 @@ function normalizeAnalysis(raw) {
         : 0;
     // Deterministic escalation: force requiresEscalation when severity is High/Critical,
     // confidence drops below 75, or the report is out of scope.
+    // Environmental/spill hazards at Medium or higher always escalate, even if the model says otherwise.
+    const hazmatEscalation =
+      (HAZMAT_RE.test(String(reportText || "")) || HAZMAT_RE.test(String(raw.hazardCategory || ""))) &&
+      severity !== "Low";
     const forcedEscalation =
-      severity === "High" || severity === "Critical" || confidence < 75 || raw.outOfScope === true;
+      severity === "High" || severity === "Critical" || confidence < 75 || raw.outOfScope === true || hazmatEscalation;
     const requiresEscalation = Boolean(raw.requiresEscalation) || forcedEscalation;
     const escalationReason = String(raw.escalationReason || "").trim();
     const escalationReasonFinal =
@@ -431,7 +438,9 @@ function normalizeAnalysis(raw) {
             ? "High/Critical severity hazard requires mandatory HSE escalation."
             : confidence < 75
               ? "Confidence below 75% threshold."
-              : "Out-of-scope input routed for manual review."
+              : hazmatEscalation
+                ? "Spill, leak, diesel, fuel, chemical, or hazmat report requires manual HSE escalation."
+                : "Out-of-scope input routed for manual review."
           : "Escalation required per policy."
         : escalationReason;
     return {

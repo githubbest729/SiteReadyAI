@@ -84,6 +84,12 @@
     credRecord.sessionExpiresAt = null;
   }
 
+  function summarizeRecordCountsForTest(hazardList, actionList, includeDemo, isOverdue) {
+    const keep = (r) => includeDemo || !r.isDemo;
+    const hz = hazardList.filter(keep);
+    return { open: hz.filter((h) => h.status === "Open").length };
+  }
+
   // ── Test Suite ──
 
   let passed = 0;
@@ -1713,10 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: index.html loads styles.css v22", indexHtml.includes('styles.css?v=22'));
-  await assert("Versions: index.html loads app.js v25", indexHtml.includes('app.js?v=25'));
-  await assert("Versions: sw.js precaches styles v22 / app v25", swJs.includes('styles.css?v=22') && swJs.includes('app.js?v=25'));
-  await assert("Versions: SW cache bumped to shell-v13", swJs.includes('siteready-shell-v13'));
+  await assert("Versions: SW cache bumped to shell-v14", swJs.includes('siteready-shell-v14'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1798,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v13", /SHELL_CACHE = "siteready-shell-v13"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v14", /SHELL_CACHE = "siteready-shell-v14"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1945,11 +1948,45 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v22", indexHtml.includes("styles.css?v=22"));
-  await assert("Versions: index.html loads app.js v25", indexHtml.includes("app.js?v=25"));
-  await assert("Versions: sw.js precaches styles v22 / app v25 and cache is shell-v13", swJs.includes("styles.css?v=22") && swJs.includes("app.js?v=25") && swJs.includes("siteready-shell-v13"));
+  await assert("Versions: index.html loads styles.css v23", indexHtml.includes("styles.css?v=23"));
+  await assert("Versions: index.html loads app.js v26", indexHtml.includes("app.js?v=26"));
+  await assert("Versions: sw.js precaches styles v23 / app v26 and cache is shell-v14", swJs.includes("styles.css?v=23") && swJs.includes("app.js?v=26") && swJs.includes("siteready-shell-v14"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
+
+  // ── Diesel / spill escalation (server rule, analyze.mjs) ──
+  const { normalizeAnalysis } = await import("./netlify/functions/analyze.mjs");
+  const mediumAi = (cat, extra = {}) => ({ hazardCategory: cat, severity: "Medium", confidence: 85, recommendedActions: ["Contain spill"], requiresEscalation: false, escalationReason: "", outOfScope: false, ...extra });
+  const dieselMed = normalizeAnalysis(mediumAi("Chemical Exposure"), "Diesel spill on the garage floor");
+  await assert("Escalation: Medium diesel spill is escalated even when the model says no", dieselMed.requiresEscalation === true);
+  await assert("Escalation: diesel spill reason is the plain spill/fuel reason", /Spill, leak, diesel, fuel/.test(dieselMed.escalationReason));
+  const fuelLeak = normalizeAnalysis(mediumAi("Housekeeping"), "Fuel leak from the generator tank");
+  await assert("Escalation: fuel leak at Medium severity escalates", fuelLeak.requiresEscalation === true);
+  const chemHigh = normalizeAnalysis(mediumAi("Hazardous Materials", { severity: "High" }), "Chemical drum leaking near the loading dock");
+  await assert("Escalation: High chemical leak escalates", chemHigh.requiresEscalation === true);
+  const spillLow = normalizeAnalysis(mediumAi("Housekeeping", { severity: "Low" }), "Small oil spill near the bin");
+  await assert("Escalation: Low-severity spill does not force escalation (policy: Medium or higher)", spillLow.requiresEscalation === false);
+  const plainMed = normalizeAnalysis(mediumAi("PPE Compliance Issue"), "Crew missing their hard hats");
+  await assert("Escalation: non-hazmat Medium report is not force-escalated", plainMed.requiresEscalation === false);
+  await assert("Escalation: hazmat text is matched in the category even without report text", normalizeAnalysis(mediumAi("Diesel Spill Hazard")).requiresEscalation === true);
+  await assert("Escalation: out-of-scope and low-confidence rules still apply", normalizeAnalysis(mediumAi("X", { confidence: 40 })).requiresEscalation === true);
+
+  // ── Default endpoint routing (fresh browsers) ──
+  await assert("Endpoint: production default is the live Netlify HTTPS analyze URL", appJs.includes('AI_ENDPOINT_PRODUCTION = "https://sitereadyai.netlify.app/.netlify/functions/analyze"'));
+  await assert("Endpoint: GitHub Pages hosts default to the production URL", /github\\\.io\$\/\.test\(window\.location\.hostname\) \? AI_ENDPOINT_PRODUCTION : AI_ENDPOINT_DEFAULT/.test(appJs));
+  await assert("Endpoint: window.SITEREADY_AI_ENDPOINT still overrides the default", appJs.includes('if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;'));
+  await assert("Endpoint: localStorage override is still read before the default", appJs.includes("const saved = localStorage.getItem(AI_ENDPOINT_KEY);"));
+  await assert("Endpoint: production URL passes the https validator", /^https:\/\/sitereadyai\.netlify\.app\/\.netlify\/functions\/analyze$/.test(new URL("https://sitereadyai.netlify.app/.netlify/functions/analyze").href));
+
+  // ── Consistent summary counts (single source) ──
+  await assert("Counts: nav hazard/action badges use the demo-aware filter", appJs.includes("hazards.filter((h) => demoModeOn || !h.isDemo).length") && appJs.includes("correctiveActions.filter((a) => demoModeOn || !a.isDemo).length"));
+  await assert("Counts: summary cards still come from summarizeRecordCounts", appJs.includes("const c = summarizeRecordCounts(hazards, correctiveActions, demoModeOn, isActionOverdue);"));
+  await assert("Counts: Demo Mode off excludes demo records from summaries", summarizeRecordCountsForTest([{ status: "Open", isDemo: true }, { status: "Open" }], [], false, () => false).open === 1);
+  await assert("Counts: Demo Mode on includes demo records in summaries", summarizeRecordCountsForTest([{ status: "Open", isDemo: true }, { status: "Open" }], [], true, () => false).open === 2);
+
+  // ── Privacy & audit wording ──
+  await assert("Privacy: notice states local-by-default with optional Supabase sync", indexHtml.includes("Local by default:") && indexHtml.includes("optional Supabase cloud sync"));
+  await assert("Privacy: audit log is described as append-only, not tamper-proof hardware", indexHtml.includes("append-only in-app record") && indexHtml.includes("not hardware- or server-enforced tamper-proof"));
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");

@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -1302,16 +1302,21 @@
       </div>
       <div class="verify-modal-body">
         <p class="guide-safety-note">
-          <strong>In-browser only:</strong> SiteReady AI runs entirely in your browser.
-          Operational data is stored locally in your browser (localStorage) and is never
-          sent to any server. Only the hazard text you submit is transmitted, and it is
-          sent only to the secure AI safety check declared below. No API keys or
-          credentials leave your device.
+          <strong>Local by default:</strong> Operational data is stored in this browser's localStorage.
+          Nothing is uploaded unless you sign in to the optional Supabase cloud sync, which then
+          stores your records and audit events in your own cloud account. Only the hazard text you
+          submit is sent to the AI safety check declared below. No API keys leave the server.
         </p>
         <div class="settings-actions" style="margin-top:12px;">
           <button type="button" id="exportDataBtn" class="btn-outline-subtle">Export data (JSON)</button>
           <button type="button" id="wipeDataBtn" class="btn-outline-subtle">Wipe all data</button>
         </div>
+        <p class="guide-safety-note" style="margin-top:12px;">
+          <strong>Audit log:</strong> the Execution Log is an exportable, append-only in-app record. Each entry
+          is chained to the previous entry so edits are detectable, and wiping it is limited to the Lead HSE Officer
+          and HSE Inspector roles. It is not hardware- or server-enforced tamper-proof storage. Signed-in cloud
+          sync keeps an additional copy in Supabase.
+        </p>
         <p class="guide-safety-note" style="margin-top:12px;">
           This prototype is educational. Real hazards always require qualified on-site
           HSE officer verification; AI suggestions must be reviewed before any action
@@ -1339,7 +1344,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=25" defer></script>
+  <script src="app.js?v=26" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

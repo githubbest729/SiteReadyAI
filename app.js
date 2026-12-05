@@ -2193,8 +2193,9 @@ function screenHazardInput(text) {
     const summaryEl = document.getElementById("summaryGrid");
     if (summaryEl) summaryEl.setAttribute("aria-label", "Safety summary metrics. " + summaryScopeText(c.demoRecords, demoModeOn));
 
-    navHazardCount.textContent = hazards.length;
-    navActionCount.textContent = correctiveActions.length;
+    // Same demo-aware scope as the summary cards, so nav badges never disagree with them
+    navHazardCount.textContent = hazards.filter((h) => demoModeOn || !h.isDemo).length;
+    navActionCount.textContent = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
     renderLiveFacts();
   }
 
@@ -4133,7 +4134,7 @@ function screenHazardInput(text) {
      -------------------------------------------------------------------------- */
   const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze";  // same-origin (Netlify deploy)
   // Production Netlify function, used when the app is served from GitHub Pages. Set this to your deployed URL.
-  const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.netlify.app/.netlify/functions/analyze";
+  const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.netlify.app/.netlify/functions/analyze";  // live HTTPS default for GitHub Pages
   const AI_ENDPOINT_KEY = "siteready_ai_endpoint";
 
   const AI_TIMEOUT_MS = 8000;
