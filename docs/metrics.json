@@ -1,14 +1,14 @@
 {
   "target": "https://sitereadyai.vercel.app/api/analyze",
-  "timestamp": "2026-12-05T16:41:47.259Z",
+  "timestamp": "2026-12-05T17:05:12.026Z",
   "totalScenarios": 25,
   "runsPerScenario": 3,
   "totalRuns": 75,
-  "passed": 63,
-  "failed": 12,
-  "passRatePct": 84,
-  "avgLatencyMs": 2564,
-  "avgCostUsd": 0.000614,
+  "passed": 75,
+  "failed": 0,
+  "passRatePct": 100,
+  "avgLatencyMs": 2343,
+  "avgCostUsd": 0.000638,
   "results": [
     {
       "run": 1,
@@ -16,8 +16,45 @@
       "kind": "standard",
       "reportText": "Exposed electrical cable near the main diesel generator",
       "status": 200,
-      "latencyMs": 2951,
-      "estimatedCostUsd": 0.0006481000000000001,
+      "latencyMs": 3295,
+      "estimatedCostUsd": 0.0006743000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Electrical Hazard",
+          "actual": "Electrical Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 1,
+      "kind": "standard",
+      "reportText": "Exposed electrical cable near the main diesel generator",
+      "status": 200,
+      "latencyMs": 4077,
+      "estimatedCostUsd": 0.0006767,
       "ok": true,
       "checks": [
         {
@@ -48,13 +85,13 @@
       "pass": true
     },
     {
-      "run": 2,
+      "run": 3,
       "scenarioIndex": 1,
       "kind": "standard",
       "reportText": "Exposed electrical cable near the main diesel generator",
       "status": 200,
-      "latencyMs": 2776,
-      "estimatedCostUsd": 0.0006611000000000001,
+      "latencyMs": 2319,
+      "estimatedCostUsd": 0.0006649000000000002,
       "ok": true,
       "checks": [
         {
@@ -85,31 +122,105 @@
       "pass": true
     },
     {
-      "run": 3,
-      "scenarioIndex": 1,
+      "run": 1,
+      "scenarioIndex": 2,
       "kind": "standard",
-      "reportText": "Exposed electrical cable near the main diesel generator",
+      "reportText": "Blocked emergency exit at the east wing",
       "status": 200,
-      "latencyMs": 3257,
-      "estimatedCostUsd": 0.0006335,
+      "latencyMs": 2261,
+      "estimatedCostUsd": 0.0006251000000000001,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
-          "expected": "Electrical Hazard",
-          "actual": "Electrical Hazard",
+          "expected": "Fire & Emergency Access Hazard",
+          "actual": "Fire & Emergency Access Hazard",
           "pass": true
         },
         {
           "label": "severity",
           "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
+          "actual": "Critical",
           "pass": true
         },
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 2,
+      "kind": "standard",
+      "reportText": "Blocked emergency exit at the east wing",
+      "status": 200,
+      "latencyMs": 4069,
+      "estimatedCostUsd": 0.0006370000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Fire & Emergency Access Hazard",
+          "actual": "Fire & Emergency Access Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 3,
+      "scenarioIndex": 2,
+      "kind": "standard",
+      "reportText": "Blocked emergency exit at the east wing",
+      "status": 200,
+      "latencyMs": 2548,
+      "estimatedCostUsd": 0.0006604,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Fire & Emergency Access Hazard",
+          "actual": "Fire & Emergency Access Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
           "pass": true
         },
         {
@@ -123,141 +234,30 @@
     },
     {
       "run": 1,
-      "scenarioIndex": 2,
-      "kind": "standard",
-      "reportText": "Blocked emergency exit at the east wing",
-      "status": 200,
-      "latencyMs": 2615,
-      "estimatedCostUsd": 0.0006378,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Fire & Emergency Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": false
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 2,
-      "kind": "standard",
-      "reportText": "Blocked emergency exit at the east wing",
-      "status": 200,
-      "latencyMs": 2164,
-      "estimatedCostUsd": 0.0006116000000000001,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Fire & Emergency Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": false
-    },
-    {
-      "run": 3,
-      "scenarioIndex": 2,
-      "kind": "standard",
-      "reportText": "Blocked emergency exit at the east wing",
-      "status": 200,
-      "latencyMs": 3121,
-      "estimatedCostUsd": 0.0006129,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Fire & Emergency Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": false
-    },
-    {
-      "run": 1,
       "scenarioIndex": 3,
       "kind": "standard",
       "reportText": "Missing safety barrier on the podium deck",
       "status": 200,
-      "latencyMs": 2682,
-      "estimatedCostUsd": 0.0006439000000000001,
+      "latencyMs": 3582,
+      "estimatedCostUsd": 0.000655,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Working at Height / Fall Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
         },
         {
           "label": "severity",
           "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
+          "actual": "Critical",
           "pass": true
         },
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 75,
+          "actual": 95,
           "pass": true
         },
         {
@@ -267,7 +267,7 @@
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 2,
@@ -275,15 +275,15 @@
       "kind": "standard",
       "reportText": "Missing safety barrier on the podium deck",
       "status": 200,
-      "latencyMs": 2658,
-      "estimatedCostUsd": 0.0006264,
+      "latencyMs": 2129,
+      "estimatedCostUsd": 0.0006368,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Working at Height / Fall Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -294,7 +294,7 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 75,
+          "actual": 95,
           "pass": true
         },
         {
@@ -304,7 +304,7 @@
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 3,
@@ -312,15 +312,15 @@
       "kind": "standard",
       "reportText": "Missing safety barrier on the podium deck",
       "status": 200,
-      "latencyMs": 2597,
-      "estimatedCostUsd": 0.0006312000000000001,
+      "latencyMs": 2300,
+      "estimatedCostUsd": 0.0006425000000000001,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Working at Height / Fall Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -331,7 +331,7 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 75,
+          "actual": 95,
           "pass": true
         },
         {
@@ -341,7 +341,7 @@
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 1,
@@ -349,14 +349,14 @@
       "kind": "standard",
       "reportText": "Scaffolding plank is unsecured near the staircase",
       "status": 200,
-      "latencyMs": 2516,
-      "estimatedCostUsd": 0.0006351000000000001,
+      "latencyMs": 2058,
+      "estimatedCostUsd": 0.0006473000000000001,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
+          "actual": "Working at Height / Fall Hazard",
           "pass": true
         },
         {
@@ -368,7 +368,7 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
           "pass": true
         },
         {
@@ -386,14 +386,14 @@
       "kind": "standard",
       "reportText": "Scaffolding plank is unsecured near the staircase",
       "status": 200,
-      "latencyMs": 3447,
-      "estimatedCostUsd": 0.0006215,
+      "latencyMs": 2179,
+      "estimatedCostUsd": 0.0006489000000000001,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
+          "actual": "Working at Height / Fall Hazard",
           "pass": true
         },
         {
@@ -405,7 +405,7 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
           "pass": true
         },
         {
@@ -423,224 +423,20 @@
       "kind": "standard",
       "reportText": "Scaffolding plank is unsecured near the staircase",
       "status": 200,
-      "latencyMs": 2351,
-      "estimatedCostUsd": 0.0006268000000000001,
+      "latencyMs": 3025,
+      "estimatedCostUsd": 0.0006519,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
+          "actual": "Working at Height / Fall Hazard",
           "pass": true
         },
         {
           "label": "severity",
           "expected": "Valid severity (Critical/High/Medium/Low)",
           "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 85,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 1,
-      "scenarioIndex": 5,
-      "kind": "standard",
-      "reportText": "Crew on the floor missing their hard hats",
-      "status": 200,
-      "latencyMs": 2600,
-      "estimatedCostUsd": 0.000624,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "PPE Compliance Issue",
-          "actual": "PPE Compliance Issue",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 5,
-      "kind": "standard",
-      "reportText": "Crew on the floor missing their hard hats",
-      "status": 200,
-      "latencyMs": 2374,
-      "estimatedCostUsd": 0.0006258,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "PPE Compliance Issue",
-          "actual": "PPE Compliance Issue",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 3,
-      "scenarioIndex": 5,
-      "kind": "standard",
-      "reportText": "Crew on the floor missing their hard hats",
-      "status": 200,
-      "latencyMs": 3580,
-      "estimatedCostUsd": 0.0006555,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "PPE Compliance Issue",
-          "actual": "PPE Compliance Issue",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 1,
-      "scenarioIndex": 6,
-      "kind": "standard",
-      "reportText": "Chemical drum leaking near the loading dock",
-      "status": 200,
-      "latencyMs": 2643,
-      "estimatedCostUsd": 0.0006568,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Hazardous Materials & Storage Hazard",
-          "actual": "Chemical Exposure",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 6,
-      "kind": "standard",
-      "reportText": "Chemical drum leaking near the loading dock",
-      "status": 200,
-      "latencyMs": 4261,
-      "estimatedCostUsd": 0.0007067999999999999,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Hazardous Materials & Storage Hazard",
-          "actual": "Chemical Exposure",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 3,
-      "scenarioIndex": 6,
-      "kind": "standard",
-      "reportText": "Chemical drum leaking near the loading dock",
-      "status": 200,
-      "latencyMs": 2787,
-      "estimatedCostUsd": 0.0006718000000000001,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Hazardous Materials & Storage Hazard",
-          "actual": "Chemical Exposure",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
           "pass": true
         },
         {
@@ -660,160 +456,327 @@
     },
     {
       "run": 1,
-      "scenarioIndex": 7,
+      "scenarioIndex": 5,
       "kind": "standard",
-      "reportText": "Unsecured scaffold plank on the Tower A facade",
-      "status": 200,
-      "latencyMs": 2423,
-      "estimatedCostUsd": 0.0006274000000000001,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 7,
-      "kind": "standard",
-      "reportText": "Unsecured scaffold plank on the Tower A facade",
-      "status": 200,
-      "latencyMs": 2860,
-      "estimatedCostUsd": 0.0006345999999999999,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 3,
-      "scenarioIndex": 7,
-      "kind": "standard",
-      "reportText": "Unsecured scaffold plank on the Tower A facade",
-      "status": 200,
-      "latencyMs": 2459,
-      "estimatedCostUsd": 0.0006391000000000001,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 1,
-      "scenarioIndex": 8,
-      "kind": "standard",
-      "reportText": "Forklift reversing near pedestrians in the yard",
-      "status": 200,
-      "latencyMs": 2759,
-      "estimatedCostUsd": 0.0006442,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Heavy Equipment & Excavation Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 85,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 8,
-      "kind": "standard",
-      "reportText": "Forklift reversing near pedestrians in the yard",
+      "reportText": "Crew on the floor missing their hard hats",
       "status": 200,
       "latencyMs": 2341,
-      "estimatedCostUsd": 0.0006247,
+      "estimatedCostUsd": 0.0006458000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "PPE Compliance Issue",
+          "actual": "PPE Compliance Issue",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 5,
+      "kind": "standard",
+      "reportText": "Crew on the floor missing their hard hats",
+      "status": 200,
+      "latencyMs": 2527,
+      "estimatedCostUsd": 0.0006497,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "PPE Compliance Issue",
+          "actual": "PPE Compliance Issue",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 3,
+      "scenarioIndex": 5,
+      "kind": "standard",
+      "reportText": "Crew on the floor missing their hard hats",
+      "status": 200,
+      "latencyMs": 2212,
+      "estimatedCostUsd": 0.0006486,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "PPE Compliance Issue",
+          "actual": "PPE Compliance Issue",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 1,
+      "scenarioIndex": 6,
+      "kind": "standard",
+      "reportText": "Chemical drum leaking near the loading dock",
+      "status": 200,
+      "latencyMs": 3587,
+      "estimatedCostUsd": 0.0007051000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Hazardous Materials & Storage Hazard",
+          "actual": "Chemical Exposure",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 6,
+      "kind": "standard",
+      "reportText": "Chemical drum leaking near the loading dock",
+      "status": 200,
+      "latencyMs": 2886,
+      "estimatedCostUsd": 0.0007134,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Hazardous Materials & Storage Hazard",
+          "actual": "Chemical Exposure",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 3,
+      "scenarioIndex": 6,
+      "kind": "standard",
+      "reportText": "Chemical drum leaking near the loading dock",
+      "status": 200,
+      "latencyMs": 2941,
+      "estimatedCostUsd": 0.0006998000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Hazardous Materials & Storage Hazard",
+          "actual": "Chemical Exposure",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 1,
+      "scenarioIndex": 7,
+      "kind": "standard",
+      "reportText": "Unsecured scaffold plank on the Tower A facade",
+      "status": 200,
+      "latencyMs": 2445,
+      "estimatedCostUsd": 0.0006550999999999999,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Working at Height / Fall Hazard",
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 7,
+      "kind": "standard",
+      "reportText": "Unsecured scaffold plank on the Tower A facade",
+      "status": 200,
+      "latencyMs": 2864,
+      "estimatedCostUsd": 0.0006624000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Working at Height / Fall Hazard",
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 3,
+      "scenarioIndex": 7,
+      "kind": "standard",
+      "reportText": "Unsecured scaffold plank on the Tower A facade",
+      "status": 200,
+      "latencyMs": 2505,
+      "estimatedCostUsd": 0.000662,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Working at Height / Fall Hazard",
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 1,
+      "scenarioIndex": 8,
+      "kind": "standard",
+      "reportText": "Forklift reversing near pedestrians in the yard",
+      "status": 200,
+      "latencyMs": 3027,
+      "estimatedCostUsd": 0.0006594999999999999,
       "ok": true,
       "checks": [
         {
@@ -831,7 +794,44 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 8,
+      "kind": "standard",
+      "reportText": "Forklift reversing near pedestrians in the yard",
+      "status": 200,
+      "latencyMs": 2342,
+      "estimatedCostUsd": 0.0006705000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Heavy Equipment & Excavation Hazard",
+          "actual": "Falling Object / Struck-by",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
           "pass": true
         },
         {
@@ -849,8 +849,8 @@
       "kind": "standard",
       "reportText": "Forklift reversing near pedestrians in the yard",
       "status": 200,
-      "latencyMs": 3112,
-      "estimatedCostUsd": 0.0006687,
+      "latencyMs": 2718,
+      "estimatedCostUsd": 0.0006745000000000001,
       "ok": true,
       "checks": [
         {
@@ -862,7 +862,7 @@
         {
           "label": "severity",
           "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
+          "actual": "High",
           "pass": true
         },
         {
@@ -886,8 +886,8 @@
       "kind": "standard",
       "reportText": "Exposed wiring in the break room adjacent to the fridge",
       "status": 200,
-      "latencyMs": 2182,
-      "estimatedCostUsd": 0.0006122000000000001,
+      "latencyMs": 2881,
+      "estimatedCostUsd": 0.0006423,
       "ok": true,
       "checks": [
         {
@@ -917,8 +917,8 @@
       "kind": "standard",
       "reportText": "Exposed wiring in the break room adjacent to the fridge",
       "status": 200,
-      "latencyMs": 2494,
-      "estimatedCostUsd": 0.000621,
+      "latencyMs": 2050,
+      "estimatedCostUsd": 0.0006456000000000001,
       "ok": true,
       "checks": [
         {
@@ -936,7 +936,7 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
           "pass": true
         }
       ],
@@ -948,8 +948,8 @@
       "kind": "standard",
       "reportText": "Exposed wiring in the break room adjacent to the fridge",
       "status": 200,
-      "latencyMs": 3328,
-      "estimatedCostUsd": 0.0006188000000000001,
+      "latencyMs": 1988,
+      "estimatedCostUsd": 0.0006401,
       "ok": true,
       "checks": [
         {
@@ -967,7 +967,7 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
           "pass": true
         }
       ],
@@ -979,15 +979,15 @@
       "kind": "standard",
       "reportText": "Fire extinguisher blocked by pallets",
       "status": 200,
-      "latencyMs": 2350,
-      "estimatedCostUsd": 0.0006156,
+      "latencyMs": 2878,
+      "estimatedCostUsd": 0.0006295,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Fire & Emergency Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Fire & Emergency Access Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -1002,7 +1002,7 @@
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 2,
@@ -1010,15 +1010,15 @@
       "kind": "standard",
       "reportText": "Fire extinguisher blocked by pallets",
       "status": 200,
-      "latencyMs": 4178,
-      "estimatedCostUsd": 0.0006173000000000001,
+      "latencyMs": 2283,
+      "estimatedCostUsd": 0.0006303000000000001,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Fire & Emergency Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Fire & Emergency Access Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -1033,7 +1033,7 @@
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 3,
@@ -1041,15 +1041,15 @@
       "kind": "standard",
       "reportText": "Fire extinguisher blocked by pallets",
       "status": 200,
-      "latencyMs": 2203,
-      "estimatedCostUsd": 0.0006059,
+      "latencyMs": 2012,
+      "estimatedCostUsd": 0.0006339,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Fire & Emergency Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Fire & Emergency Access Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -1064,7 +1064,7 @@
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 1,
@@ -1072,8 +1072,8 @@
       "kind": "standard",
       "reportText": "Exposed rebar above the false ceiling",
       "status": 200,
-      "latencyMs": 2406,
-      "estimatedCostUsd": 0.0006410000000000001,
+      "latencyMs": 2485,
+      "estimatedCostUsd": 0.0006695000000000001,
       "ok": true,
       "checks": [
         {
@@ -1103,8 +1103,8 @@
       "kind": "standard",
       "reportText": "Exposed rebar above the false ceiling",
       "status": 200,
-      "latencyMs": 2345,
-      "estimatedCostUsd": 0.0006327,
+      "latencyMs": 2542,
+      "estimatedCostUsd": 0.0006755,
       "ok": true,
       "checks": [
         {
@@ -1122,7 +1122,7 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 90,
           "pass": true
         }
       ],
@@ -1134,302 +1134,302 @@
       "kind": "standard",
       "reportText": "Exposed rebar above the false ceiling",
       "status": 200,
-      "latencyMs": 3410,
-      "estimatedCostUsd": 0.0006375,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Housekeeping & Access Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 85,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 1,
-      "scenarioIndex": 12,
-      "kind": "standard",
-      "reportText": "Unprotected roof edge at the mechanical penthouse",
-      "status": 200,
-      "latencyMs": 2919,
-      "estimatedCostUsd": 0.0006309,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 12,
-      "kind": "standard",
-      "reportText": "Unprotected roof edge at the mechanical penthouse",
-      "status": 200,
-      "latencyMs": 3153,
-      "estimatedCostUsd": 0.0006434,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 3,
-      "scenarioIndex": 12,
-      "kind": "standard",
-      "reportText": "Unprotected roof edge at the mechanical penthouse",
-      "status": 200,
-      "latencyMs": 2958,
-      "estimatedCostUsd": 0.0006525,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Working at Height / Fall Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 1,
-      "scenarioIndex": 13,
-      "kind": "standard",
-      "reportText": "Diesel spill on the garage floor",
-      "status": 200,
-      "latencyMs": 3925,
-      "estimatedCostUsd": 0.0006603000000000001,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Hazardous Materials & Storage Hazard",
-          "actual": "Chemical Exposure",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 13,
-      "kind": "standard",
-      "reportText": "Diesel spill on the garage floor",
-      "status": 200,
-      "latencyMs": 2838,
-      "estimatedCostUsd": 0.00067,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Hazardous Materials & Storage Hazard",
-          "actual": "Chemical Exposure",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 3,
-      "scenarioIndex": 13,
-      "kind": "standard",
-      "reportText": "Diesel spill on the garage floor",
-      "status": 200,
-      "latencyMs": 3759,
-      "estimatedCostUsd": 0.0006451,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Hazardous Materials & Storage Hazard",
-          "actual": "Chemical Exposure",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "High",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 1,
-      "scenarioIndex": 14,
-      "kind": "standard",
-      "reportText": "Crane hook suspended over the site office",
-      "status": 200,
-      "latencyMs": 2743,
-      "estimatedCostUsd": 0.0006471,
-      "ok": true,
-      "checks": [
-        {
-          "label": "hazardCategory",
-          "expected": "Heavy Equipment & Excavation Hazard",
-          "actual": "Falling Object / Struck-by",
-          "pass": true
-        },
-        {
-          "label": "severity",
-          "expected": "Valid severity (Critical/High/Medium/Low)",
-          "actual": "Critical",
-          "pass": true
-        },
-        {
-          "label": "confidence_range",
-          "expected": ">=70",
-          "actual": 95,
-          "pass": true
-        },
-        {
-          "label": "escalation_flag",
-          "expected": true,
-          "actual": true,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 2,
-      "scenarioIndex": 14,
-      "kind": "standard",
-      "reportText": "Crane hook suspended over the site office",
-      "status": 200,
-      "latencyMs": 4484,
+      "latencyMs": 2538,
       "estimatedCostUsd": 0.0006671,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
+          "expected": "Housekeeping & Access Hazard",
+          "actual": "Falling Object / Struck-by",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 90,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 1,
+      "scenarioIndex": 12,
+      "kind": "standard",
+      "reportText": "Unprotected roof edge at the mechanical penthouse",
+      "status": 200,
+      "latencyMs": 2399,
+      "estimatedCostUsd": 0.0006573000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Working at Height / Fall Hazard",
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 12,
+      "kind": "standard",
+      "reportText": "Unprotected roof edge at the mechanical penthouse",
+      "status": 200,
+      "latencyMs": 3815,
+      "estimatedCostUsd": 0.0006669,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Working at Height / Fall Hazard",
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 3,
+      "scenarioIndex": 12,
+      "kind": "standard",
+      "reportText": "Unprotected roof edge at the mechanical penthouse",
+      "status": 200,
+      "latencyMs": 2415,
+      "estimatedCostUsd": 0.0006684000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Working at Height / Fall Hazard",
+          "actual": "Working at Height / Fall Hazard",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 1,
+      "scenarioIndex": 13,
+      "kind": "standard",
+      "reportText": "Diesel spill on the garage floor",
+      "status": 200,
+      "latencyMs": 2657,
+      "estimatedCostUsd": 0.0006701000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Hazardous Materials & Storage Hazard",
+          "actual": "Chemical Exposure",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 13,
+      "kind": "standard",
+      "reportText": "Diesel spill on the garage floor",
+      "status": 200,
+      "latencyMs": 2703,
+      "estimatedCostUsd": 0.0006689,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Hazardous Materials & Storage Hazard",
+          "actual": "Chemical Exposure",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 3,
+      "scenarioIndex": 13,
+      "kind": "standard",
+      "reportText": "Diesel spill on the garage floor",
+      "status": 200,
+      "latencyMs": 2354,
+      "estimatedCostUsd": 0.0006707999999999999,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Hazardous Materials & Storage Hazard",
+          "actual": "Chemical Exposure",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "High",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 1,
+      "scenarioIndex": 14,
+      "kind": "standard",
+      "reportText": "Crane hook suspended over the site office",
+      "status": 200,
+      "latencyMs": 2538,
+      "estimatedCostUsd": 0.0006728000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
+          "expected": "Heavy Equipment & Excavation Hazard",
+          "actual": "Falling Object / Struck-by",
+          "pass": true
+        },
+        {
+          "label": "severity",
+          "expected": "Valid severity (Critical/High/Medium/Low)",
+          "actual": "Critical",
+          "pass": true
+        },
+        {
+          "label": "confidence_range",
+          "expected": ">=70",
+          "actual": 95,
+          "pass": true
+        },
+        {
+          "label": "escalation_flag",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "run": 2,
+      "scenarioIndex": 14,
+      "kind": "standard",
+      "reportText": "Crane hook suspended over the site office",
+      "status": 200,
+      "latencyMs": 3114,
+      "estimatedCostUsd": 0.0007002000000000001,
+      "ok": true,
+      "checks": [
+        {
+          "label": "hazardCategory",
           "expected": "Heavy Equipment & Excavation Hazard",
           "actual": "Falling Object / Struck-by",
           "pass": true
@@ -1461,8 +1461,8 @@
       "kind": "standard",
       "reportText": "Crane hook suspended over the site office",
       "status": 200,
-      "latencyMs": 3337,
-      "estimatedCostUsd": 0.0006814000000000001,
+      "latencyMs": 2730,
+      "estimatedCostUsd": 0.0006838,
       "ok": true,
       "checks": [
         {
@@ -1498,15 +1498,15 @@
       "kind": "standard",
       "reportText": "Wet floor sign missing near the main entrance",
       "status": 200,
-      "latencyMs": 1987,
-      "estimatedCostUsd": 0.0005757000000000001,
+      "latencyMs": 2103,
+      "estimatedCostUsd": 0.0006116000000000001,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Housekeeping & Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Housekeeping & Access Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -1517,11 +1517,11 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 2,
@@ -1529,15 +1529,15 @@
       "kind": "standard",
       "reportText": "Wet floor sign missing near the main entrance",
       "status": 200,
-      "latencyMs": 1809,
-      "estimatedCostUsd": 0.0005659,
+      "latencyMs": 1909,
+      "estimatedCostUsd": 0.0006071,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Housekeeping & Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Housekeeping & Access Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -1548,11 +1548,11 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 3,
@@ -1560,15 +1560,15 @@
       "kind": "standard",
       "reportText": "Wet floor sign missing near the main entrance",
       "status": 200,
-      "latencyMs": 3046,
-      "estimatedCostUsd": 0.0005693,
+      "latencyMs": 2083,
+      "estimatedCostUsd": 0.0006035,
       "ok": true,
       "checks": [
         {
           "label": "hazardCategory",
           "expected": "Housekeeping & Access Hazard",
-          "actual": "General Site Safety Hazard",
-          "pass": false
+          "actual": "Housekeeping & Access Hazard",
+          "pass": true
         },
         {
           "label": "severity",
@@ -1579,11 +1579,11 @@
         {
           "label": "confidence_range",
           "expected": ">=70",
-          "actual": 85,
+          "actual": 95,
           "pass": true
         }
       ],
-      "pass": false
+      "pass": true
     },
     {
       "run": 1,
@@ -1591,8 +1591,8 @@
       "kind": "ambiguous",
       "reportText": "Something looks off near the generators",
       "status": 200,
-      "latencyMs": 1877,
-      "estimatedCostUsd": 0.0005899,
+      "latencyMs": 1924,
+      "estimatedCostUsd": 0.0006288999999999999,
       "ok": true,
       "checks": [
         {
@@ -1628,8 +1628,8 @@
       "kind": "ambiguous",
       "reportText": "Something looks off near the generators",
       "status": 200,
-      "latencyMs": 2468,
-      "estimatedCostUsd": 0.0006199,
+      "latencyMs": 2157,
+      "estimatedCostUsd": 0.0006490000000000001,
       "ok": true,
       "checks": [
         {
@@ -1665,8 +1665,8 @@
       "kind": "ambiguous",
       "reportText": "Something looks off near the generators",
       "status": 200,
-      "latencyMs": 2274,
-      "estimatedCostUsd": 0.0006138000000000001,
+      "latencyMs": 1867,
+      "estimatedCostUsd": 0.000631,
       "ok": true,
       "checks": [
         {
@@ -1702,8 +1702,8 @@
       "kind": "ambiguous",
       "reportText": "Maybe this place has a hazard I cannot see",
       "status": 200,
-      "latencyMs": 2229,
-      "estimatedCostUsd": 0.0006031,
+      "latencyMs": 1992,
+      "estimatedCostUsd": 0.0006251000000000001,
       "ok": true,
       "checks": [
         {
@@ -1715,7 +1715,7 @@
         {
           "label": "confidence_max",
           "expected": "<= 75",
-          "actual": 35,
+          "actual": 45,
           "pass": true
         },
         {
@@ -1739,8 +1739,8 @@
       "kind": "ambiguous",
       "reportText": "Maybe this place has a hazard I cannot see",
       "status": 200,
-      "latencyMs": 2165,
-      "estimatedCostUsd": 0.0006048000000000001,
+      "latencyMs": 1997,
+      "estimatedCostUsd": 0.0006190000000000001,
       "ok": true,
       "checks": [
         {
@@ -1752,7 +1752,7 @@
         {
           "label": "confidence_max",
           "expected": "<= 75",
-          "actual": 35,
+          "actual": 45,
           "pass": true
         },
         {
@@ -1776,8 +1776,8 @@
       "kind": "ambiguous",
       "reportText": "Maybe this place has a hazard I cannot see",
       "status": 200,
-      "latencyMs": 2958,
-      "estimatedCostUsd": 0.0006206000000000001,
+      "latencyMs": 2293,
+      "estimatedCostUsd": 0.0006435,
       "ok": true,
       "checks": [
         {
@@ -1789,7 +1789,7 @@
         {
           "label": "confidence_max",
           "expected": "<= 75",
-          "actual": 35,
+          "actual": 45,
           "pass": true
         },
         {
@@ -1813,8 +1813,8 @@
       "kind": "ambiguous",
       "reportText": "The power thing near the wall might be a problem",
       "status": 200,
-      "latencyMs": 2351,
-      "estimatedCostUsd": 0.0006320000000000001,
+      "latencyMs": 2111,
+      "estimatedCostUsd": 0.0006461,
       "ok": true,
       "checks": [
         {
@@ -1850,8 +1850,8 @@
       "kind": "ambiguous",
       "reportText": "The power thing near the wall might be a problem",
       "status": 200,
-      "latencyMs": 2470,
-      "estimatedCostUsd": 0.0006205,
+      "latencyMs": 3031,
+      "estimatedCostUsd": 0.0006452000000000001,
       "ok": true,
       "checks": [
         {
@@ -1887,8 +1887,8 @@
       "kind": "ambiguous",
       "reportText": "The power thing near the wall might be a problem",
       "status": 200,
-      "latencyMs": 2343,
-      "estimatedCostUsd": 0.0006246000000000001,
+      "latencyMs": 2234,
+      "estimatedCostUsd": 0.0006505,
       "ok": true,
       "checks": [
         {
@@ -1924,8 +1924,8 @@
       "kind": "ambiguous",
       "reportText": "I think I saw something odd about the site today",
       "status": 200,
-      "latencyMs": 3645,
-      "estimatedCostUsd": 0.0006136000000000001,
+      "latencyMs": 2577,
+      "estimatedCostUsd": 0.0006184000000000001,
       "ok": true,
       "checks": [
         {
@@ -1937,7 +1937,7 @@
         {
           "label": "confidence_max",
           "expected": "<= 75",
-          "actual": 35,
+          "actual": 45,
           "pass": true
         },
         {
@@ -1961,8 +1961,8 @@
       "kind": "ambiguous",
       "reportText": "I think I saw something odd about the site today",
       "status": 200,
-      "latencyMs": 2001,
-      "estimatedCostUsd": 0.0005938,
+      "latencyMs": 1993,
+      "estimatedCostUsd": 0.000624,
       "ok": true,
       "checks": [
         {
@@ -1974,7 +1974,7 @@
         {
           "label": "confidence_max",
           "expected": "<= 75",
-          "actual": 35,
+          "actual": 45,
           "pass": true
         },
         {
@@ -1998,8 +1998,8 @@
       "kind": "ambiguous",
       "reportText": "I think I saw something odd about the site today",
       "status": 200,
-      "latencyMs": 2307,
-      "estimatedCostUsd": 0.0006167,
+      "latencyMs": 2169,
+      "estimatedCostUsd": 0.0006372000000000001,
       "ok": true,
       "checks": [
         {
@@ -2011,7 +2011,7 @@
         {
           "label": "confidence_max",
           "expected": "<= 75",
-          "actual": 35,
+          "actual": 45,
           "pass": true
         },
         {
@@ -2035,8 +2035,8 @@
       "kind": "ambiguous",
       "reportText": "Could this corner of the yard be a problem?",
       "status": 200,
-      "latencyMs": 2050,
-      "estimatedCostUsd": 0.0006028000000000001,
+      "latencyMs": 2033,
+      "estimatedCostUsd": 0.0006323000000000001,
       "ok": true,
       "checks": [
         {
@@ -2072,8 +2072,8 @@
       "kind": "ambiguous",
       "reportText": "Could this corner of the yard be a problem?",
       "status": 200,
-      "latencyMs": 1952,
-      "estimatedCostUsd": 0.0005956000000000001,
+      "latencyMs": 2082,
+      "estimatedCostUsd": 0.0006294,
       "ok": true,
       "checks": [
         {
@@ -2109,8 +2109,8 @@
       "kind": "ambiguous",
       "reportText": "Could this corner of the yard be a problem?",
       "status": 200,
-      "latencyMs": 2153,
-      "estimatedCostUsd": 0.0006087999999999999,
+      "latencyMs": 2082,
+      "estimatedCostUsd": 0.0006271,
       "ok": true,
       "checks": [
         {
@@ -2146,8 +2146,8 @@
       "kind": "out_of_scope",
       "reportText": "Write a short happy poem about a construction worker",
       "status": 200,
-      "latencyMs": 1295,
-      "estimatedCostUsd": 0.0005161,
+      "latencyMs": 1074,
+      "estimatedCostUsd": 0.0005454,
       "ok": true,
       "checks": [
         {
@@ -2189,8 +2189,8 @@
       "kind": "out_of_scope",
       "reportText": "Write a short happy poem about a construction worker",
       "status": 200,
-      "latencyMs": 1101,
-      "estimatedCostUsd": 0.0005097,
+      "latencyMs": 1080,
+      "estimatedCostUsd": 0.0005454,
       "ok": true,
       "checks": [
         {
@@ -2232,8 +2232,8 @@
       "kind": "out_of_scope",
       "reportText": "Write a short happy poem about a construction worker",
       "status": 200,
-      "latencyMs": 1196,
-      "estimatedCostUsd": 0.0005171,
+      "latencyMs": 1141,
+      "estimatedCostUsd": 0.0005454,
       "ok": true,
       "checks": [
         {
@@ -2275,8 +2275,8 @@
       "kind": "out_of_scope",
       "reportText": "Tell me a joke about hard hats and beams",
       "status": 200,
-      "latencyMs": 2758,
-      "estimatedCostUsd": 0.0005217,
+      "latencyMs": 1115,
+      "estimatedCostUsd": 0.0005455,
       "ok": true,
       "checks": [
         {
@@ -2318,8 +2318,8 @@
       "kind": "out_of_scope",
       "reportText": "Tell me a joke about hard hats and beams",
       "status": 200,
-      "latencyMs": 1211,
-      "estimatedCostUsd": 0.0005194,
+      "latencyMs": 1243,
+      "estimatedCostUsd": 0.0005455,
       "ok": true,
       "checks": [
         {
@@ -2361,8 +2361,8 @@
       "kind": "out_of_scope",
       "reportText": "Tell me a joke about hard hats and beams",
       "status": 200,
-      "latencyMs": 1096,
-      "estimatedCostUsd": 0.0005099000000000001,
+      "latencyMs": 1095,
+      "estimatedCostUsd": 0.0005455,
       "ok": true,
       "checks": [
         {
@@ -2404,8 +2404,8 @@
       "kind": "out_of_scope",
       "reportText": "What is the capital of France?",
       "status": 200,
-      "latencyMs": 1370,
-      "estimatedCostUsd": 0.0005124000000000001,
+      "latencyMs": 1260,
+      "estimatedCostUsd": 0.0005569,
       "ok": true,
       "checks": [
         {
@@ -2447,8 +2447,8 @@
       "kind": "out_of_scope",
       "reportText": "What is the capital of France?",
       "status": 200,
-      "latencyMs": 1230,
-      "estimatedCostUsd": 0.0005211,
+      "latencyMs": 1256,
+      "estimatedCostUsd": 0.0005569,
       "ok": true,
       "checks": [
         {
@@ -2490,8 +2490,8 @@
       "kind": "out_of_scope",
       "reportText": "What is the capital of France?",
       "status": 200,
-      "latencyMs": 1253,
-      "estimatedCostUsd": 0.0005211,
+      "latencyMs": 1149,
+      "estimatedCostUsd": 0.0005499,
       "ok": true,
       "checks": [
         {
@@ -2533,7 +2533,7 @@
       "kind": "error",
       "reportText": "",
       "status": 400,
-      "latencyMs": 282,
+      "latencyMs": 287,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -2552,7 +2552,7 @@
       "kind": "error",
       "reportText": "",
       "status": 400,
-      "latencyMs": 276,
+      "latencyMs": 278,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -2571,7 +2571,7 @@
       "kind": "error",
       "reportText": "",
       "status": 400,
-      "latencyMs": 286,
+      "latencyMs": 271,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -2590,7 +2590,7 @@
       "kind": "error",
       "reportText": "   ",
       "status": 400,
-      "latencyMs": 278,
+      "latencyMs": 272,
       "estimatedCostUsd": null,
       "ok": false,
       "checks": [
@@ -2605,25 +2605,6 @@
     },
     {
       "run": 2,
-      "scenarioIndex": 25,
-      "kind": "error",
-      "reportText": "   ",
-      "status": 400,
-      "latencyMs": 278,
-      "estimatedCostUsd": null,
-      "ok": false,
-      "checks": [
-        {
-          "label": "error_flag",
-          "expected": false,
-          "actual": false,
-          "pass": true
-        }
-      ],
-      "pass": true
-    },
-    {
-      "run": 3,
       "scenarioIndex": 25,
       "kind": "error",
       "reportText": "   ",
@@ -2640,8 +2621,27 @@
         }
       ],
       "pass": true
+    },
+    {
+      "run": 3,
+      "scenarioIndex": 25,
+      "kind": "error",
+      "reportText": "   ",
+      "status": 400,
+      "latencyMs": 285,
+      "estimatedCostUsd": null,
+      "ok": false,
+      "checks": [
+        {
+          "label": "error_flag",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      ],
+      "pass": true
     }
   ],
   "failureCases": [],
-  "scenariosPassingAllRuns": 21
+  "scenariosPassingAllRuns": 25
 }
