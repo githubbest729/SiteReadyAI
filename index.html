@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=26" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -226,7 +226,7 @@
               Demo Data — Not Live Site Data
             </span>
             <span class="demo-banner-note">
-              Dashboard figures and sample records are simulated for prototype demonstration.
+              Sample construction-site data (Demo Mode) for demonstration. It is not live site data and is not AI output.
             </span>
           </div>
         </section>
@@ -317,7 +317,7 @@
             <div class="guide-step">
               <span class="guide-step-num">Step 2 — Analyze</span>
               <span class="guide-step-title">Run AI Hazard Assistant</span>
-              <span class="guide-step-desc">Click <strong>Analyze Hazard</strong> to generate a simulated category, priority, and action.</span>
+              <span class="guide-step-desc">Click <strong>Analyze Hazard</strong> to get a category, priority, and action from live AI when connected, or from Manual Safety Mode rules when not.</span>
             </div>
             <div class="guide-step">
               <span class="guide-step-num">Step 3 — HSE Approve</span>
@@ -342,7 +342,7 @@
           </div>
 
           <p class="guide-safety-note">
-            <strong>Safety reminder:</strong> This prototype uses simulated AI and Demo Data — Not Live Site Data. Real hazards always require qualified on-site HSE officer verification.
+            <strong>Safety reminder:</strong> Sample construction-site data (Demo Mode) is not live site data. AI results come from the live AI check when it succeeds; otherwise the app shows Manual Safety Mode. Real hazards always require qualified on-site HSE officer verification.
           </p>
         </section>
 
@@ -1344,7 +1344,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=28" defer></script>
+  <script src="app.js?v=29" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

@@ -1251,7 +1251,7 @@
     };
   }
   function summaryScopeText(demoRecords, demoOn) {
-    if (demoOn && demoRecords > 0) return "Demo Mode On: " + demoRecords + " demo record(s) included. Simulated placeholders, not live data.";
+    if (demoOn && demoRecords > 0) return "Demo Mode On: " + demoRecords + " demo record(s) included. Sample construction-site data (Demo Mode), not live data.";
     if (demoOn) return "Demo Mode On: all records shown are live.";
     return "Demo Mode Off: demo records are excluded from these counts.";
   }

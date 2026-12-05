@@ -1719,7 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v16'));
+  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v17'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1801,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v16", /SHELL_CACHE = "siteready-shell-v16"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v17", /SHELL_CACHE = "siteready-shell-v17"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1948,9 +1948,9 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=25"));
-  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=28"));
-  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=25") && swJs.includes("app.js?v=28") && swJs.includes("siteready-shell-v16"));
+  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=26"));
+  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=29"));
+  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=26") && swJs.includes("app.js?v=29") && swJs.includes("siteready-shell-v17"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
@@ -2041,8 +2041,8 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("Workflow 8 closed action no longer overdue: expected false, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), false);
 
     // Versions pinned together (index.html, sw.js)
-    assertEq("Versions v27: index.html loads styles.css?v=25 and app.js?v=28", indexHtml.includes("styles.css?v=25") && indexHtml.includes("app.js?v=28"), true);
-    assertEq("Versions v27: sw.js shell is siteready-shell-v16 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v16"') && swJs.includes("styles.css?v=25") && swJs.includes("app.js?v=28"), true);
+    assertEq("Versions v29: index.html loads styles.css?v=26 and app.js?v=29", indexHtml.includes("styles.css?v=26") && indexHtml.includes("app.js?v=29"), true);
+    assertEq("Versions v27: sw.js shell is siteready-shell-v17 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v17"') && swJs.includes("styles.css?v=26") && swJs.includes("app.js?v=29"), true);
 
     // Fresh-browser auto-probe and neutral initial AI copy
     assertEq("AutoProbe: startAiAutoProbe runs on load", appJs.includes("startAiAutoProbe();") && appJs.includes("function startAiAutoProbe()"), true);
@@ -2075,6 +2075,76 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("Docs: no 'never sent to a server' privacy claim remains", !/never sent to a server|nothing is uploaded to any server by default/i.test(readmeSrc + archSrc), true);
     assertEq("Docs: judge instructions use the absolute HTTPS endpoint", readmeSrc.includes("https://sitereadyai.netlify.app/.netlify/functions/analyze") && !/\(`\/\.netlify\/functions\/analyze`\)/.test(readmeSrc), true);
     assertEq("Docs: 4 Command Center roles are described as stages, not autonomous agents", archSrc.includes("**not** four autonomous") , true);
+  }
+
+  // ── v29: Vercel backend mirror, clean initial-load messaging, Demo Mode wording ──
+  console.log("\nv29: Vercel mirror, initial-load messaging, Demo Mode wording");
+  {
+    const fsMod = await import("node:fs");
+    const vercelSrc = fsMod.readFileSync(new URL("./api/analyze.mjs", import.meta.url), "utf8");
+    const nfSrc = fsMod.readFileSync(new URL("./netlify/functions/analyze.mjs", import.meta.url), "utf8");
+    const idxSrc = fsMod.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appSrcV29 = fsMod.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+
+    // Module contract: default export is a request handler; logic is reused, not copied.
+    const vmod = await import(new URL("./api/analyze.mjs", import.meta.url).href);
+    await assert("Vercel: api/analyze.mjs exports a default handler function", typeof vmod.default === "function");
+    await assert("Vercel: adapter reuses the Netlify handler (single source of truth)", vercelSrc.includes('from "../netlify/functions/analyze.mjs"'));
+    await assert("Vercel: CORS origin is the GitHub Pages origin only", vercelSrc.includes('"https://githubbest729.github.io"') && !vercelSrc.includes('"*"'));
+    await assert("Vercel: Netlify handler still exports handler and HIGH_RISK_RE", /export async function handler/.test(nfSrc) && /export const HIGH_RISK_RE/.test(nfSrc));
+    await assert("Vercel: secrets are read only from process.env inside the function", !/ANTHROPIC_API_KEY\s*=\s*["'`]/.test(vercelSrc + nfSrc) && !/sk-ant-/.test(vercelSrc + nfSrc + idxSrc + appSrcV29));
+
+    // Runtime: fake Node req/res. No network needed; the key is removed so probe fails closed.
+    const makeRes = () => {
+      const r = { statusCode: 200, headers: {}, body: "", ended: false };
+      r.setHeader = (k, v) => { r.headers[k.toLowerCase()] = v; };
+      r.end = (b) => { r.body = b === undefined ? "" : String(b); r.ended = true; };
+      return r;
+    };
+    const savedKey = process.env.ANTHROPIC_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+
+    const optRes = makeRes();
+    await vmod.default({ method: "OPTIONS", headers: {} }, optRes);
+    await assert("Vercel: OPTIONS preflight returns 204", optRes.statusCode === 204);
+    await assert("Vercel: preflight sends CORS origin for GitHub Pages", optRes.headers["access-control-allow-origin"] === "https://githubbest729.github.io");
+
+    const probeRes = makeRes();
+    await vmod.default({ method: "POST", body: JSON.stringify({ action: "probe" }) }, probeRes);
+    let probeJson = null; try { probeJson = JSON.parse(probeRes.body); } catch (_) {}
+    await assert("Vercel: probe with no server key fails closed with missing_api_key (HTTP 500)", probeRes.statusCode === 500 && probeJson && probeJson.error === "missing_api_key");
+    await assert("Vercel: POST response carries the GitHub Pages CORS origin", probeRes.headers["access-control-allow-origin"] === "https://githubbest729.github.io");
+
+    const badRes = makeRes();
+    await vmod.default({ method: "POST", body: JSON.stringify({ action: "bogus" }) }, badRes);
+    await assert("Vercel: unknown action is rejected with 400 invalid_payload", badRes.statusCode === 400 && /invalid_payload/.test(badRes.body));
+
+    const getRes = makeRes();
+    await vmod.default({ method: "GET", headers: {} }, getRes);
+    await assert("Vercel: GET is rejected with 405", getRes.statusCode === 405);
+
+    if (savedKey !== undefined) process.env.ANTHROPIC_API_KEY = savedKey;
+
+    // Initial-load messaging: no alarm copy before a live check has failed.
+    const badgeMatch = idxSrc.match(/<span id="aiModeBadge"[^>]*>([^<]*)<\/span>/);
+    await assert("Initial load: badge starts as neutral 'Checking live AI connection…'", !!badgeMatch && /Checking live AI connection/.test(badgeMatch[1]));
+    await assert("Initial load: index.html has no 'AI Unavailable' copy", !/AI Unavailable/.test(idxSrc));
+    await assert("Initial load: index.html has no 'AI safety check did not respond' copy", !/AI safety check did not respond/.test(idxSrc));
+    await assert("Initial load: index.html fallback notice is hidden by default", /id="fallbackNotice" class="fallback-notice hidden"/.test(idxSrc));
+    await assert("Initial load: index.html Manual Safety Mode banner is hidden by default", /id="modalAiBanner" class="modal-ai-banner hidden"/.test(idxSrc));
+    await assert("Initial load: auto-probe runs only when online and not simulated", /startAiAutoProbe[\s\S]{0,400}simulateAiOffline[\s\S]{0,200}navigator\.onLine/.test(appSrcV29));
+    await assert("Initial load: auto-probe is non-blocking (.catch and .finally, no await)", /runAiConnectionProbe\(\)\s*\.catch\(\(\) => \{\}\)\s*\.finally/.test(appSrcV29));
+
+    // Demo Mode wording separates sample data from live AI.
+    await assert("Demo copy: index.html names 'Sample construction-site data (Demo Mode)'", idxSrc.includes("Sample construction-site data (Demo Mode)"));
+    await assert("Demo copy: index.html no longer says 'simulated AI' in the demo banner or safety reminder", !/simulated AI and Demo Data/.test(idxSrc) && !/Dashboard figures and sample records are simulated/.test(idxSrc));
+    await assert("Demo copy: summary scope text names Sample construction-site data (Demo Mode)", appSrcV29.includes("Sample construction-site data (Demo Mode), not live data."));
+    await assert("Demo copy: summary scope text no longer says 'Simulated placeholders'", !appSrcV29.includes("Simulated placeholders"));
+
+    // Version pins: styles v26, app v29, shell-v17 everywhere.
+    const swSrcV29 = fsMod.readFileSync(new URL("./sw.js", import.meta.url), "utf8");
+    await assert("Versions v29: index.html loads styles.css?v=26 and app.js?v=29", idxSrc.includes("styles.css?v=26") && idxSrc.includes("app.js?v=29"));
+    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v17", swSrcV29.includes("styles.css?v=26") && swSrcV29.includes("app.js?v=29") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v17"'));
   }
 
   // ── Summary ──
