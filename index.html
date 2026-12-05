@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -547,6 +547,7 @@
              4. SAFETY ANALYTICS VIEW (Live Breakdown from Current Demo Records)
              =================================================================== -->
         <section id="analyticsSection" class="hidden" aria-label="Safety analytics">
+          <div id="analyticsDecisionSupport" class="analytics-grid analytics-decision-grid"></div>
           <div class="summary-grid">
             <article class="stat-card">
               <div class="stat-card-top">
@@ -1026,6 +1027,11 @@
         </div>
 
         <div class="form-group">
+          <label for="contractorInput" class="form-label">Contractor / subcontractor (optional)</label>
+          <input type="text" id="contractorInput" class="form-input" maxlength="120" placeholder="e.g., ABC Electrical LLC" />
+        </div>
+
+        <div class="form-group">
           <label for="hazardEvidence" class="form-label">Photo evidence (optional)</label>
           <input type="file" id="hazardEvidence" class="form-input" accept="image/png,image/jpeg,image/webp,image/gif" />
           <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Images only, max 250 KB.</span>
@@ -1088,6 +1094,11 @@
           <span class="verify-summary-label">Corrective Action</span>
           <span id="verifyActionText" class="verify-summary-text"></span>
           <span id="verifyActionMeta" class="verify-summary-meta"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="verifyEvidenceText" class="form-label">Closure evidence (what was checked on site)</label>
+          <textarea id="verifyEvidenceText" class="form-input" rows="3" maxlength="500" placeholder="e.g., Re-inspected Level 4 DB: cover refitted, isolation tag removed, photo attached."></textarea>
         </div>
 
         <label class="verify-checkbox-row">
@@ -1269,7 +1280,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

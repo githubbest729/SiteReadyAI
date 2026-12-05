@@ -2,7 +2,7 @@
    SiteReady AI — Access Control Gate Tests (gate_test.js)
    Per-profile credential hashing, brute-force lockout, session expiry, 
    manual lock, and cross-inspector isolation verification.
-   Version: styles.css v13 / app.js v16 (UI polish pass)
+   Version: styles.css v14 / app.js v17 (analytics, closure evidence, role history)
    ============================================================================ */
 
 (async () => {
@@ -105,6 +105,101 @@
   console.log("Test 1: Wrong passcode rejection");
   const cred1 = await createCredential("site-a", "inspector-1", "correct-pass");
   const wrongHash = await hashWithSalt("wrong-pass", cred1.credentialSalt);
+  // ANALYTICS_HELPERS_START
+// v11: decision-support analytics, closure evidence and status history (pure; mirrored in gate_test.js)
+const DAY_MS = 86400000;
+const HSE_VERIFIER_ROLES = ["Lead HSE Officer", "HSE Inspector"];
+const CLOSURE_EVIDENCE_MIN_CHARS = 10;
+function canVerifyClosure(role) {
+  return HSE_VERIFIER_ROLES.indexOf(role) !== -1;
+}
+function validateClosureEvidence(text) {
+  const t = String(text || "").trim();
+  if (t.length < CLOSURE_EVIDENCE_MIN_CHARS) {
+    return { ok: false, reason: "Closure evidence needs at least " + CLOSURE_EVIDENCE_MIN_CHARS + " characters describing what was checked." };
+  }
+  return { ok: true, reason: "" };
+}
+function buildStatusHistoryEntry(status, actor, role, nowIso, note) {
+  return Object.freeze({
+    status: String(status || ""),
+    actor: String(actor || "Unknown"),
+    role: String(role || "Unknown"),
+    at: nowIso,
+    note: String(note || "").slice(0, 500),
+  });
+}
+// Append-only: returns a new array and never mutates the previous history.
+function appendStatusHistory(history, entry) {
+  const prev = Array.isArray(history) ? history : [];
+  return prev.concat([entry]);
+}
+function zoneOf(location) {
+  const s = String(location || "").trim();
+  if (!s) return "Unassigned zone";
+  const first = s.split(/\s+[\u2014-]\s+/)[0].trim();
+  return first || "Unassigned zone";
+}
+function normalizeHazardKey(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function ageInDays(iso, nowMs) {
+  const t = Date.parse(iso);
+  if (isNaN(t)) return null;
+  return (nowMs - t) / DAY_MS;
+}
+function windowStats(hzList, days, nowMs) {
+  const inWin = (lo, hi) => hzList.filter((h) => {
+    const age = ageInDays(h.reportedAt, nowMs);
+    return age !== null && age >= lo && age < hi;
+  });
+  const cur = inWin(0, days);
+  const prev = inWin(days, days * 2);
+  const hc = (list) => list.filter((h) => h.priority === "Critical" || h.priority === "High").length;
+  return { reports: cur.length, highCritical: hc(cur), priorReports: prev.length, priorHighCritical: hc(prev) };
+}
+// One pure function feeds every analytics number, so cards, badges and export never disagree.
+function buildAnalyticsSummary(hazardList, actionList, includeDemo, isOverdue, nowMs) {
+  const keep = (r) => includeDemo || !r.isDemo;
+  const hz = hazardList.filter(keep);
+  const ac = actionList.filter(keep);
+  const open = ac.filter((a) => a.status !== "Verified Closed");
+  const zones = {};
+  hz.forEach((h) => { const z = zoneOf(h.location); zones[z] = (zones[z] || 0) + 1; });
+  const zoneRows = Object.keys(zones)
+    .map((z) => ({ zone: z, count: zones[z] }))
+    .sort((a, b) => b.count - a.count || a.zone.localeCompare(b.zone));
+  const groups = {};
+  hz.forEach((h) => {
+    const k = normalizeHazardKey(h.hazard);
+    if (!k) return;
+    groups[k] = groups[k] || { hazard: String(h.hazard), count: 0 };
+    groups[k].count += 1;
+  });
+  const repeats = Object.keys(groups).map((k) => groups[k]).filter((g) => g.count > 1)
+    .sort((a, b) => b.count - a.count || a.hazard.localeCompare(b.hazard));
+  const durations = ac
+    .filter((a) => a.status === "Verified Closed" && a.createdAt && a.verification && a.verification.timestamp)
+    .map((a) => ageInDays(a.createdAt, Date.parse(a.verification.timestamp)))
+    .filter((d) => d !== null && d >= 0);
+  const avgDaysToClose = durations.length
+    ? Math.round((durations.reduce((s, d) => s + d, 0) / durations.length) * 10) / 10
+    : null;
+  return {
+    highCriticalHazards: hz.filter((h) => h.priority === "Critical" || h.priority === "High").length,
+    highCriticalOpenActions: open.filter((a) => a.priority === "Critical" || a.priority === "High").length,
+    overdueOpenActions: open.filter((a) => isOverdue(a)).length,
+    zones: zoneRows,
+    repeatHazards: repeats,
+    avgDaysToClose: avgDaysToClose,
+    closedMeasured: durations.length,
+    closedUntimed: ac.filter((a) => a.status === "Verified Closed" && !(a.createdAt && a.verification && a.verification.timestamp)).length,
+    trend7: windowStats(hz, 7, nowMs),
+    trend30: windowStats(hz, 30, nowMs),
+  };
+}
+  // ANALYTICS_HELPERS_END
+
   await assert("Wrong passcode produces different hash", wrongHash !== cred1.credentialHash);
   await assert("Passcode verification fails for wrong input", !(await verifyPasscode("wrong-pass", cred1.credentialHash, cred1.credentialSalt)));
   await assert("Passcode verification succeeds for correct input", await verifyPasscode("correct-pass", cred1.credentialHash, cred1.credentialSalt));
@@ -1296,6 +1391,47 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   await assert("Merge: a single cloud page does not delete local-only records",
     mergeById([{ id: "local-1" }, { id: "h1" }], [{ id: "h1", v: "cloud" }]).length === 2);
   await assert("Merge: cloud row wins for the same id", mergeById([{ id: "h1", v: "local" }], [{ id: "h1", v: "cloud" }])[0].v === "cloud");
+
+  // Analytics helpers (v11)
+  await assert("canVerifyClosure allows HSE roles", canVerifyClosure("Lead HSE Officer") === true && canVerifyClosure("HSE Inspector") === true && canVerifyClosure("Site Supervisor") === false);
+  
+  const evi1 = validateClosureEvidence("short");
+  await assert("validateClosureEvidence rejects < 10 chars", evi1.ok === false && evi1.reason.includes("at least"));
+  const evi2 = validateClosureEvidence("re-inspected and confirmed safe");
+  await assert("validateClosureEvidence accepts >= 10 chars", evi2.ok === true);
+
+  const h1 = buildStatusHistoryEntry("Open", "Alice", "Lead HSE Officer", "2026-12-05T10:00:00Z", "created");
+  await assert("buildStatusHistoryEntry freezes entry", Object.isFrozen(h1) === true && h1.status === "Open" && h1.actor === "Alice");
+
+  const hist0 = appendStatusHistory(null, h1);
+  await assert("appendStatusHistory starts with null", hist0.length === 1 && hist0[0] === h1);
+  const hist1 = appendStatusHistory(hist0, h1);
+  await assert("appendStatusHistory appends immutably", hist1.length === 2 && hist0.length === 1);
+
+  await assert("zoneOf extracts first segment", zoneOf("Tower A — Level 4") === "Tower A" && zoneOf("   Zone B  -  Ext") === "Zone B" && zoneOf("") === "Unassigned zone");
+  await assert("normalizeHazardKey lowercases and cleans", normalizeHazardKey("Fall Hazard!") === "fall hazard" && normalizeHazardKey("  Multi  Word   ") === "multi word");
+
+  const now = Date.now();
+  const yesterday = new Date(now - 86400000).toISOString();
+  await assert("ageInDays calculates correctly", Math.abs(ageInDays(yesterday, now) - 1.0) < 0.01 && ageInDays("invalid", now) === null);
+
+  const trendHaz = [
+    { priority: "Critical", reportedAt: new Date(now - 1*86400000).toISOString() },
+    { priority: "High", reportedAt: new Date(now - 1*86400000).toISOString() },
+    { priority: "Medium", reportedAt: new Date(now - 10*86400000).toISOString() },
+    { priority: "Low", reportedAt: new Date(now - 32*86400000).toISOString() },
+  ];
+  const trend = windowStats(trendHaz, 7, now);
+  await assert("windowStats counts 7-day window correctly", trend.reports === 2 && trend.highCritical === 2);
+
+  const demoHaz = [{ id: "h1", location: "Tower A — L4", priority: "Critical", isDemo: true, reportedAt: now }];
+  const demoAct = [{ id: "a1", status: "Open", isDemo: true, priority: "High" }];
+  const demo = buildAnalyticsSummary(demoHaz, demoAct, false, () => false, now);
+  await assert("buildAnalyticsSummary excludes demo when flag false", demo.highCriticalHazards === 0 && demo.highCriticalOpenActions === 0);
+  
+  const live = buildAnalyticsSummary(demoHaz, demoAct, true, () => false, now);
+  await assert("buildAnalyticsSummary includes demo when flag true", live.highCriticalHazards === 1 && live.highCriticalOpenActions === 1);
+
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");

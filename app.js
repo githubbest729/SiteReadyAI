@@ -748,6 +748,9 @@
         dueDate: getDefaultDueDate(-1), // Sample overdue action
         verifiedByHse: false,
         isDemo: true,
+        createdAt: new Date().toISOString(),
+        contractor: "Demo Contractor A",
+        statusHistory: [{status: "Open", actor: "Khalid Al-Harbi", role: "Site Supervisor", at: new Date().toISOString(), note: "Demo action"}],
       },
       {
         id: "ca-sample-2",
@@ -761,6 +764,9 @@
         dueDate: getDefaultDueDate(1),
         verifiedByHse: false,
         isDemo: true,
+        createdAt: new Date().toISOString(),
+        contractor: "Demo Contractor B",
+        statusHistory: [{status: "Open", actor: "Rami Haddad", role: "Site Supervisor", at: new Date().toISOString(), note: "Demo action"}, {status: "In Progress", actor: "Rami Haddad", role: "Site Supervisor", at: new Date().toISOString(), note: "Demo update"}],
       },
       {
         id: "ca-sample-3",
@@ -774,6 +780,9 @@
         dueDate: getDefaultDueDate(2),
         verifiedByHse: false,
         isDemo: true,
+        createdAt: new Date().toISOString(),
+        contractor: "Demo Contractor C",
+        statusHistory: [{status: "Open", actor: "Fatima Al-Mansouri", role: "HSE Officer", at: new Date().toISOString(), note: "Demo action"}],
       },
     ];
   }
@@ -1189,6 +1198,101 @@
     if (demoOn) return "Demo Mode On: all records shown are live.";
     return "Demo Mode Off: demo records are excluded from these counts.";
   }
+  // ANALYTICS_HELPERS_START
+  // v11: decision-support analytics, closure evidence and status history (pure; mirrored in gate_test.js)
+  const DAY_MS = 86400000;
+  const HSE_VERIFIER_ROLES = ["Lead HSE Officer", "HSE Inspector"];
+  const CLOSURE_EVIDENCE_MIN_CHARS = 10;
+  function canVerifyClosure(role) {
+    return HSE_VERIFIER_ROLES.indexOf(role) !== -1;
+  }
+  function validateClosureEvidence(text) {
+    const t = String(text || "").trim();
+    if (t.length < CLOSURE_EVIDENCE_MIN_CHARS) {
+      return { ok: false, reason: "Closure evidence needs at least " + CLOSURE_EVIDENCE_MIN_CHARS + " characters describing what was checked." };
+    }
+    return { ok: true, reason: "" };
+  }
+  function buildStatusHistoryEntry(status, actor, role, nowIso, note) {
+    return Object.freeze({
+      status: String(status || ""),
+      actor: String(actor || "Unknown"),
+      role: String(role || "Unknown"),
+      at: nowIso,
+      note: String(note || "").slice(0, 500),
+    });
+  }
+  // Append-only: returns a new array and never mutates the previous history.
+  function appendStatusHistory(history, entry) {
+    const prev = Array.isArray(history) ? history : [];
+    return prev.concat([entry]);
+  }
+  function zoneOf(location) {
+    const s = String(location || "").trim();
+    if (!s) return "Unassigned zone";
+    const first = s.split(/\s+[\u2014-]\s+/)[0].trim();
+    return first || "Unassigned zone";
+  }
+  function normalizeHazardKey(text) {
+    return String(text || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function ageInDays(iso, nowMs) {
+    const t = Date.parse(iso);
+    if (isNaN(t)) return null;
+    return (nowMs - t) / DAY_MS;
+  }
+  function windowStats(hzList, days, nowMs) {
+    const inWin = (lo, hi) => hzList.filter((h) => {
+      const age = ageInDays(h.reportedAt, nowMs);
+      return age !== null && age >= lo && age < hi;
+    });
+    const cur = inWin(0, days);
+    const prev = inWin(days, days * 2);
+    const hc = (list) => list.filter((h) => h.priority === "Critical" || h.priority === "High").length;
+    return { reports: cur.length, highCritical: hc(cur), priorReports: prev.length, priorHighCritical: hc(prev) };
+  }
+  // One pure function feeds every analytics number, so cards, badges and export never disagree.
+  function buildAnalyticsSummary(hazardList, actionList, includeDemo, isOverdue, nowMs) {
+    const keep = (r) => includeDemo || !r.isDemo;
+    const hz = hazardList.filter(keep);
+    const ac = actionList.filter(keep);
+    const open = ac.filter((a) => a.status !== "Verified Closed");
+    const zones = {};
+    hz.forEach((h) => { const z = zoneOf(h.location); zones[z] = (zones[z] || 0) + 1; });
+    const zoneRows = Object.keys(zones)
+      .map((z) => ({ zone: z, count: zones[z] }))
+      .sort((a, b) => b.count - a.count || a.zone.localeCompare(b.zone));
+    const groups = {};
+    hz.forEach((h) => {
+      const k = normalizeHazardKey(h.hazard);
+      if (!k) return;
+      groups[k] = groups[k] || { hazard: String(h.hazard), count: 0 };
+      groups[k].count += 1;
+    });
+    const repeats = Object.keys(groups).map((k) => groups[k]).filter((g) => g.count > 1)
+      .sort((a, b) => b.count - a.count || a.hazard.localeCompare(b.hazard));
+    const durations = ac
+      .filter((a) => a.status === "Verified Closed" && a.createdAt && a.verification && a.verification.timestamp)
+      .map((a) => ageInDays(a.createdAt, Date.parse(a.verification.timestamp)))
+      .filter((d) => d !== null && d >= 0);
+    const avgDaysToClose = durations.length
+      ? Math.round((durations.reduce((s, d) => s + d, 0) / durations.length) * 10) / 10
+      : null;
+    return {
+      highCriticalHazards: hz.filter((h) => h.priority === "Critical" || h.priority === "High").length,
+      highCriticalOpenActions: open.filter((a) => a.priority === "Critical" || a.priority === "High").length,
+      overdueOpenActions: open.filter((a) => isOverdue(a)).length,
+      zones: zoneRows,
+      repeatHazards: repeats,
+      avgDaysToClose: avgDaysToClose,
+      closedMeasured: durations.length,
+      closedUntimed: ac.filter((a) => a.status === "Verified Closed" && !(a.createdAt && a.verification && a.verification.timestamp)).length,
+      trend7: windowStats(hz, 7, nowMs),
+      trend30: windowStats(hz, 30, nowMs),
+    };
+  }
+  // ANALYTICS_HELPERS_END
+
   function resolveGuideDefault(stored, visited) {
     if (stored === "expanded") return true;
     if (stored === "collapsed") return false;
@@ -1330,6 +1434,8 @@
   const verifyActionText = document.getElementById("verifyActionText");
   const verifyActionMeta = document.getElementById("verifyActionMeta");
   const verifyConfirmCheckbox = document.getElementById("verifyConfirmCheckbox");
+  const verifyEvidenceText = document.getElementById("verifyEvidenceText");
+  const contractorInput = document.getElementById("contractorInput");
 
   // Reset Demo Confirmation Modal
   const resetDemoModal = document.getElementById("resetDemoModal");
@@ -2328,13 +2434,40 @@ function screenHazardInput(text) {
     }
   }
 
+  // Decision-support cards: zone breakdown, repeat hazards, close time, 7/30-day trend. Same counts as the overview.
+  function renderDecisionSupport() {
+    const el = document.getElementById("analyticsDecisionSupport");
+    if (!el) return;
+    const s = buildAnalyticsSummary(hazards, correctiveActions, demoModeOn, isActionOverdue, Date.now());
+    const delta = (cur, prev) => (cur === prev ? "no change" : cur > prev ? "up " + (cur - prev) : "down " + (prev - cur));
+    const zoneHtml = s.zones.length
+      ? s.zones.slice(0, 6).map((z) => '<li><span>' + escapeHtml(z.zone) + "</span><strong>" + z.count + "</strong></li>").join("")
+      : '<li class="analytics-card-sub">No hazard reports in scope.</li>';
+    const repeatHtml = s.repeatHazards.length
+      ? s.repeatHazards.slice(0, 5).map((r) => '<li><span>' + escapeHtml(r.hazard) + "</span><strong>" + r.count + "×</strong></li>").join("")
+      : '<li class="analytics-card-sub">No repeated hazards yet.</li>';
+    const closeText = s.avgDaysToClose === null
+      ? "No verified closures with timestamps yet."
+      : "Average " + s.avgDaysToClose + " day(s) from creation to HSE verification (" + s.closedMeasured + " closed).";
+    el.innerHTML =
+      '<article class="analytics-card"><h2 class="analytics-card-title">Risk at a glance</h2>' +
+      '<p class="analytics-card-sub">Critical + High hazards: <strong>' + s.highCriticalHazards + "</strong> · Open Critical/High actions: <strong>" + s.highCriticalOpenActions + "</strong> · Overdue open actions: <strong>" + s.overdueOpenActions + "</strong></p>" +
+      '<p class="analytics-card-sub">' + escapeHtml(closeText) + "</p></article>" +
+      '<article class="analytics-card"><h2 class="analytics-card-title">Trend (reports)</h2>' +
+      '<p class="analytics-card-sub">Last 7 days: <strong>' + s.trend7.reports + "</strong> (" + delta(s.trend7.reports, s.trend7.priorReports) + " vs prior 7) · Critical/High: <strong>" + s.trend7.highCritical + "</strong></p>" +
+      '<p class="analytics-card-sub">Last 30 days: <strong>' + s.trend30.reports + "</strong> (" + delta(s.trend30.reports, s.trend30.priorReports) + " vs prior 30) · Critical/High: <strong>" + s.trend30.highCritical + "</strong></p></article>" +
+      '<article class="analytics-card"><h2 class="analytics-card-title">By construction zone</h2><ul class="analytics-mini-list">' + zoneHtml + "</ul></article>" +
+      '<article class="analytics-card"><h2 class="analytics-card-title">Repeat hazards</h2><ul class="analytics-mini-list">' + repeatHtml + "</ul></article>";
+  }
+
   function renderAnalytics() {
-    const total = correctiveActions.length;
-    const verifiedClosed = correctiveActions.filter(
+    const correctiveActionsInScope = correctiveActionsInScope.filter((a) => demoModeOn || !a.isDemo);
+    const total = correctiveActionsInScope.length;
+    const verifiedClosed = correctiveActionsInScope.filter(
       (a) => a.status === "Verified Closed" && a.verifiedByHse
     ).length;
-    const overdue = correctiveActions.filter((a) => isActionOverdue(a)).length;
-    const highOrCritical = correctiveActions.filter(
+    const overdue = correctiveActionsInScope.filter((a) => isActionOverdue(a)).length;
+    const highOrCritical = correctiveActionsInScope.filter(
       (a) => a.priority === "High" || a.priority === "Critical"
     ).length;
     const closureRate = total > 0 ? Math.round((verifiedClosed / total) * 100) : 0;
@@ -2354,7 +2487,7 @@ function screenHazardInput(text) {
 
     analyticsStatusStackedBar.innerHTML = statusConfig
       .map((s) => {
-        const count = correctiveActions.filter((a) => a.status === s.label).length;
+        const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
         const pct = total > 0 ? (count / total) * 100 : 0;
         return `<div class="stacked-segment" style="width:${pct}%; background-color:${s.color};" title="${escapeHtml(s.label)}: ${count}"></div>`;
       })
@@ -2362,7 +2495,7 @@ function screenHazardInput(text) {
 
     analyticsStatusLegend.innerHTML = statusConfig
       .map((s) => {
-        const count = correctiveActions.filter((a) => a.status === s.label).length;
+        const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
         return `
           <span class="legend-item">
             <span class="legend-dot" style="background-color:${s.color};"></span>
@@ -2374,7 +2507,7 @@ function screenHazardInput(text) {
 
     // 2) Actions by Hazard Category
     const categoryCounts = {};
-    correctiveActions.forEach((a) => {
+    correctiveActionsInScope.forEach((a) => {
       const cat = a.category || "General Site Safety Hazard";
       categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
     });
@@ -2412,7 +2545,7 @@ function screenHazardInput(text) {
 
     analyticsPriorityBars.innerHTML = priorities
       .map((p) => {
-        const count = correctiveActions.filter((a) => a.priority === p.label).length;
+        const count = correctiveActionsInScope.filter((a) => a.priority === p.label).length;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
         return `
           <div class="bar-item">
@@ -2880,6 +3013,9 @@ function screenHazardInput(text) {
       isDemo: isDemoScenarioActive,
       approvedBy: appSettings.officerName || "HSE Officer",
       approvedAt: approvalRecordedAt,
+      createdAt: new Date().toISOString(),
+      contractor: (contractorInput && contractorInput.value.trim().slice(0, 120)) || "",
+      statusHistory: [buildStatusHistoryEntry("Open", appSettings.officerName, appSettings.officerRole, new Date().toISOString(), "Created after HSE approval")],
     };
 
     recordAuditEvent("create", {
@@ -3164,6 +3300,7 @@ function screenHazardInput(text) {
       action.status = nextStatus;
       recordAuditEvent("track");
       action.verifiedByHse = false;
+      action.statusHistory = appendStatusHistory(action.statusHistory, buildStatusHistoryEntry(nextStatus, appSettings.officerName, appSettings.officerRole, new Date().toISOString(), ""));
       saveCorrectiveActions();
       
       // Q2 & Q3: Sync to cloud if signed in
@@ -3190,6 +3327,7 @@ function screenHazardInput(text) {
   function closeHseVerifyModal() {
     pendingVerifyActionId = null;
     verifyConfirmCheckbox.checked = false;
+    verifyEvidenceText.value = "";
     confirmVerifyBtn.disabled = true;
     hseVerifyModal.classList.remove("open");
   }
@@ -3201,13 +3339,26 @@ function screenHazardInput(text) {
   confirmVerifyBtn.addEventListener("click", () => {
     if (!pendingVerifyActionId || !verifyConfirmCheckbox.checked) return;
     if (!requireAccess()) return;
+    if (!canVerifyClosure(appSettings.officerRole)) {
+      showToast("Only a Lead HSE Officer or HSE Inspector can verify closure.", "error");
+      return;
+    }
+    const evidenceCheck = validateClosureEvidence(verifyEvidenceText.value);
+    if (!evidenceCheck.ok) {
+      showToast(evidenceCheck.reason, "error");
+      return;
+    }
 
     const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
     if (action) {
+      const nowIso = new Date().toISOString();
       recordAuditEvent("verify", null, action.id);
       action.status = "Verified Closed";
       action.verifiedByHse = true;
-      action.verification = buildVerificationRecord(appSettings.officerName, new Date().toISOString());
+      action.verification = buildVerificationRecord(appSettings.officerName, nowIso);
+      action.verification.role = appSettings.officerRole;
+      action.verification.evidence = verifyEvidenceText.value.trim();
+      action.statusHistory = appendStatusHistory(action.statusHistory, buildStatusHistoryEntry("Verified Closed", appSettings.officerName, appSettings.officerRole, nowIso, action.verification.evidence));
       saveCorrectiveActions();
       
       // Q2 & Q3: Sync to cloud if signed in
@@ -3946,7 +4097,7 @@ function screenHazardInput(text) {
       id: "au-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       event: event,
       officer: officer,
-      role: hseEvent ? "HSE Officer" : "Site Supervisor",
+      role: (appSettings && appSettings.officerRole) || (hseEvent ? "HSE Officer" : "Site Supervisor"),
       timestamp: new Date().toISOString(),
       recordId: recordId || (draft.payload && (draft.payload.actionId || draft.payload.recordId)) || null,
       hseVerified: event === "verify",
