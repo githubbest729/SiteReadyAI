@@ -10,7 +10,7 @@
 
 SiteReady AI is a single-agent, human-supervised safety system. One agent
 handles each hazard report through a fixed workflow. It classifies the hazard
-with Claude Haiku 4.5 (via a Netlify serverless function). If the AI is
+with Claude Haiku 4.5 (via a Vercel serverless function). If the AI is
 unavailable, it falls back to a deterministic rule engine and says so.
 
 **Important: the four Command Center roles** (Safety Intelligence, Corrective
@@ -20,10 +20,9 @@ agents. None of them can act alone. Each step's output goes to a human HSE
 officer, who approves, edits or rejects it. No role creates or closes an action
 without a human decision.
 
-**Live endpoint:** `https://sitereadyai.netlify.app/.netlify/functions/analyze`
+**Live endpoint:** `https://sitereadyai.vercel.app/api/analyze`
 (absolute HTTPS URL, the only value the GitHub Pages build should use). Current
-status: the endpoint answers POST requests, but the deployed build does not yet
-support the `probe` action from this repository. Redeploy before relying on it.
+status: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:true` (verified 5 Dec 2026).
 
 ```
                               ┌──────────────────────────────┐
@@ -39,7 +38,7 @@ support the `probe` action from this repository. Redeploy before relying on it.
 └──────────────────────────────┬───────────────────────────────┘
                                ▼
 ┌──────────────────────────────────────────────────────────────┐
-│  Netlify Serverless Function (.netlify/functions/analyze)   │
+│  Vercel Serverless Function (/api/analyze)                  │
 │  • Calls Claude Haiku 4.5 via server-side env vars          │
 │  • Parses schema-strict response (JSON)                      │
 │  • Returns: { hazardCategory, severity, confidence,          │
@@ -105,7 +104,7 @@ rules:
 - `localStorage` holds the operational data (hazards, actions, settings, audit
   trail) on the user's device by default. Nothing leaves the browser unless the
   user chooses one of these two paths:
-  1. **Live AI hop** (when connected): the hazard text and location go to the Netlify function.
+  1. **Live AI hop** (when connected): the hazard text, location and officer name (`reporter`) go to the Vercel function.
   2. **Optional signed-in Supabase sync**: records and audit events are stored in that user's cloud account, protected by RLS.
 - The user can **Export** the workflow log (JSON) or **Wipe** all data at any time.
 
@@ -194,9 +193,9 @@ The fallback rule engine activates under **any** of the following conditions:
 | Condition | Trigger | Reaction |
 |---|---|---|
 | **AI function unreachable** | `fetch()` fails, `TypeError`, network error | Switch to rule engine; badge → "Fallback: Rule Engine" |
-| **Non-200 HTTP response** | `HTTP 404`/`500` from `.netlify/functions/analyze` | Switch to rule engine |
+| **Non-200 HTTP response** | `HTTP 404`/`500` from `/api/analyze` | Switch to rule engine |
 | **Malformed response** | JSON parse fails, missing required fields | Switch to rule engine |
-| **Missing API key** | `ANTHROPIC_API_KEY` not set in Netlify env vars | Function returns `{ ok:false }`; frontend falls back |
+| **Missing API key** | `ANTHROPIC_API_KEY` not set in Vercel env vars | Function returns `{ ok:false }`; frontend falls back |
 | **Confidence too low** | `confidence < 0.75` | Keep AI result but open escalation gate |
 | **Out of scope** | `outOfScope: true` | Keep AI result but open escalation gate |
 
@@ -292,12 +291,12 @@ An **Execution Log & Metrics** drawer shows the audit trail in real time.
 
 ## 8. Endpoint & Deployment Details
 
-- **Function:** `netlify/functions/analyze.mjs` — serverless function on Netlify.
+- **Function:** `api/analyze.mjs` (Vercel entry point) wrapping the shared handler in `netlify/functions/analyze.mjs`.
 - **Model:** Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) called via `ANTHROPIC_BASE_URL` + `ANTHROPIC_API_KEY`.
 - **Env vars:** MUST stay server-side. No hardcoded keys in `app.js` or public assets.
 - **Demo:** https://githubbest729.github.io/SiteReadyAI/ (GitHub Pages) holds the latest build.
-- **Deploy:** the Netlify site serves the analysis function. Redeploy it from this repository after changes; the app's probe needs the `probe` action to be present in the deployed build.
-- **Scheduled monitoring:** `.github/workflows/scheduled-monitoring.yml` runs a read-only probe every 6 hours. Optional `ESCALATION_WEBHOOK_URL` (Netlify env var) enables Critical/overdue notifications through `escalation_check`. Notify-only: it never closes or edits actions.
+- **Deploy:** the Vercel project serves the analysis function at `https://sitereadyai.vercel.app/api/analyze`. Redeploy it from this repository after changes; the app's probe needs the `probe` action to be present in the deployed build.
+- **Scheduled monitoring:** `.github/workflows/scheduled-monitoring.yml` runs a read-only probe every 6 hours. Optional `ESCALATION_WEBHOOK_URL` (Vercel env var) enables Critical/overdue notifications through `escalation_check`. Notify-only: it never closes or edits actions.
 
 ---
 

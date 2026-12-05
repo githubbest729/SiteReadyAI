@@ -2073,7 +2073,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const archSrc = (await import("node:fs")).readFileSync(new URL("./ARCHITECTURE.md", import.meta.url), "utf8");
     assertEq("Docs: no 'paused' Netlify claim remains", !/paused on operational credits|is paused/i.test(readmeSrc + archSrc), true);
     assertEq("Docs: no 'never sent to a server' privacy claim remains", !/never sent to a server|nothing is uploaded to any server by default/i.test(readmeSrc + archSrc), true);
-    assertEq("Docs: judge instructions use the absolute HTTPS endpoint", readmeSrc.includes("https://sitereadyai.netlify.app/.netlify/functions/analyze") && !/\(`\/\.netlify\/functions\/analyze`\)/.test(readmeSrc), true);
+    assertEq("Docs: judge instructions use the absolute HTTPS endpoint", readmeSrc.includes("https://sitereadyai.vercel.app/api/analyze") && !/\(`\/\.netlify\/functions\/analyze`\)/.test(readmeSrc), true);
     assertEq("Docs: 4 Command Center roles are described as stages, not autonomous agents", archSrc.includes("**not** four autonomous") , true);
   }
 

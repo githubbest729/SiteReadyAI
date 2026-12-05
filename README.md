@@ -6,12 +6,12 @@
 
 > **Demo:** the static GitHub Pages build is the demo URL: https://githubbest729.github.io/SiteReadyAI/
 >
-> **Live AI endpoint (HTTPS, absolute URL):** `https://sitereadyai.netlify.app/.netlify/functions/analyze`
+> **Live AI endpoint (HTTPS, absolute URL):** `https://sitereadyai.vercel.app/api/analyze`
 > - Fresh browsers on GitHub Pages use this URL automatically and run a short probe on page load.
-> - Status as of 5 Dec 2026: the endpoint answers HTTPS POST requests, but the build currently deployed there does not yet support the `probe` action from this repo. Until the Netlify site is redeployed from this repository, the app shows **Manual Safety Mode — Active** with the reason. Judges should not rely on a "Live AI Connected" result until the badge shows it.
-> - Do not use a relative path such as `/.netlify/functions/analyze` as the judge instruction. It only resolves on the Netlify site itself, not on GitHub Pages.
+> - Status as of 5 Dec 2026: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:true`. The badge shows **Live AI Connected** when the page-load probe succeeds, and **Manual Safety Mode — Active** with the reason otherwise.
+> - Do not use a relative path such as `/api/analyze` as the judge instruction. It only resolves on the Vercel site itself, not on GitHub Pages.
 
-**Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Netlify serverless function that calls **Claude Haiku 4.5**. If the live call fails, a rule engine takes over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
+**Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Vercel serverless function that calls **Claude Haiku 4.5**. If the live call fails, a rule engine takes over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
 
 ---
 
@@ -23,7 +23,7 @@
 | **Version** | 2.0.0 (v2, Real AI Agent) |
 | **Category** | Best Business AI Agent — site safety & HSE workflow assistant |
 | **Domain** | Construction / industrial site safety (Dubai/Abu Dhabi site context) |
-| **Interface** | Web UI (single-page app) + JSON API (`.netlify/functions/analyze`) |
+| **Interface** | Web UI (single-page app) + JSON API (`/api/analyze` on Vercel) |
 | **Agent shape** | Single agent with two execution modes: **Live AI** and **Rule Engine fallback** |
 
 ---
@@ -32,14 +32,14 @@
 
 **Demo link:** https://githubbest729.github.io/SiteReadyAI/
 
-> **Status:** the static GitHub Pages build is the canonical demo URL. The live Netlify
-> analysis endpoint (`https://sitereadyai.netlify.app/.netlify/functions/analyze`) is the default
+> **Status:** the static GitHub Pages build is the canonical demo URL. The live Vercel
+> analysis endpoint (`https://sitereadyai.vercel.app/api/analyze`) is the default
 > for fresh browsers on GitHub Pages, so judges get live AI without entering a URL.
 
 **3-step end-to-end test for judges (one real task):**
 
 1. Open **Hazard Reports** and tap **Analyze**.
-2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The app posts only the hazard text and location to `https://sitereadyai.netlify.app/.netlify/functions/analyze` (Claude Haiku) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
+2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The app posts the hazard text, location and officer name (as reporter) to `https://sitereadyai.vercel.app/api/analyze` (Claude Haiku) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
 3. Check the status badge. It shows **Live AI Connected** only after the page-load probe succeeds. Otherwise it shows **Manual Safety Mode — Active** with the exact reason (for example, "AI endpoint returned HTTP 400"). Manual mode is a supported path: the officer picks Category, Severity and Role and the report still needs HSE approval. Open the **Execution Log & Metrics** drawer to see the audit entry for the action.
 
 ---
@@ -53,7 +53,7 @@
 **Workflow:**
 
 1. **Report** — user submits a free-text hazard report and location.
-2. **Analyze** — agent posts `{reportText, location}` to `https://sitereadyai.netlify.app/.netlify/functions/analyze` (live Claude Haiku); on failure, automatically falls back to the rule engine. Mode badge updates (Live/Fallback).
+2. **Analyze** — agent posts `{reportText, location, reporter}` to `https://sitereadyai.vercel.app/api/analyze` (live Claude Haiku); on failure, automatically falls back to the rule engine. Mode badge updates (Live/Fallback).
 3. **Human Approval (Human Escalation)** — if confidence < 75% or `outOfScope`, an **ESCALATION** warning requires an explicit HSE Officer review/acknowledge before the action can be created.
 4. **Create** — an action record is created with a suggested corrective action.
 5. **Track** — corrective actions are tracked with status and due dates.
@@ -65,13 +65,13 @@
 
 | Tool / Integration | Role | Status |
 |---|---|---|
-| `https://sitereadyai.netlify.app/.netlify/functions/analyze` (Netlify function) | AI analysis endpoint | **Deployed, redeploy needed for the probe action** (see Known Limitations) |
+| `https://sitereadyai.vercel.app/api/analyze` (Vercel serverless function) | AI analysis endpoint | **Live** (probe verified 5 Dec 2026) |
 | **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`) | Inference for hazard analysis | **Live** via server-side env vars |
 | Rule-based engine (vanilla JS) | Fallback classifier when AI is unavailable | **Live** (always runs as fallback) |
 | `localStorage` (browser) | Audit trail + app data | Live |
 | CSV export (client-side) | Export workflow log | Live |
 
-**No hardcoded keys anywhere in public JS.** All credentials (`ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`) live in Netlify environment variables **server-side only**.
+**No hardcoded keys anywhere in public JS.** All credentials (`ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`) live in Vercel environment variables **server-side only**.
 
 ---
 
@@ -86,7 +86,7 @@
 ## 6. Agent Shape
 
 - **Single agent role** — one HSE hazard-assistant loop, but with explicit **Live AI** vs **Fallback Rule Engine** modes.
-- **No mult-agent coordination at runtime** — the "two modes" are implemented as a mode switch inside the single agent loop (the fallback is automatic, not a hand-off between agents).
+- **No multi-agent coordination at runtime** — the "two modes" are implemented as a mode switch inside the single agent loop (the fallback is automatic, not a hand-off between agents).
 - **State persistence**: `localStorage` under a per-profile key scheme (`siteready_hazards_v1`, `siteready_corrective_actions_v1`, `siteready_settings_v1`, `siteready_audit_v1`).
 
 ---
@@ -115,9 +115,9 @@
 
 ## 9. Data Handling & Privacy Protections
 
-- **Local by default**: hazards, actions, settings, and the audit trail are stored in `localStorage` on the user's device. This is the default for every visitor.
+- **Local by default**: hazards, actions, settings, and the audit trail are stored in `localStorage` on the user's device. This is the default for every visitor. Nothing is written to Supabase unless the user signs in.
 - **Optional signed-in cloud sync**: a user can sign in to Supabase. Records and audit events are then also saved to that user's account, protected by row-level security (`supabase_rls.sql`). Signing in is never required.
-- **Live AI hop**: the hazard text and location are sent to the Netlify analysis function when live AI is connected. Names, access codes, and site/inspector IDs are not sent. This is a server call, so the app is not "browser-only" when live AI is on.
+- **Live AI hop**: when live AI is connected, the hazard text, location and officer name (sent as `reporter`) are sent to the Vercel analysis function. Access codes and site/inspector IDs are not sent. This is a server call, so the app is not "browser-only" when live AI is on.
 - **Scheduled monitoring** (optional, see §10): a GitHub Actions job probes the AI endpoint every 6 hours. It can also post a notification webhook for Critical or overdue items. It does not read browser data and never closes an action.
 - **Data & Privacy Notice** (modal + footer): describes local storage, the optional cloud sync, the AI hop, and the one-click **Export** / **Wipe** controls.
 - **One-click controls:** Export workflow-log.json, Wipe audit log, Export all data (JSON), Wipe all data — all in the UI.
@@ -173,15 +173,15 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 - Every request records `latency_ms`, `tokenUsage`, and `estimated_cost_usd` from the endpoint so estimated vs. measured cost is always visible.
 
 **Measured (from evaluation run):**
-- Evaluation run 2 December 2026 against the live endpoint (`docs/metrics.json`): **72 of 75 runs passed (96%)** across 25 scenarios x 3 runs. **Average latency 3.41 s** (3,410 ms). **Average estimated cost $0.000192 per task** (estimate from token usage, not an invoice).
-- The 3 failed runs were all the diesel-spill escalation check (Medium severity, escalation flag missed). That gap is addressed in this build by a server-side rule that escalates Medium-or-higher spill, fuel, diesel and chemical reports. The fix is covered by gate tests but has not yet been re-measured against the live endpoint.
+- Evaluation run 5 December 2026 against the live endpoint (`docs/metrics.json`): **63 of 75 runs passed (84%)** across 25 scenarios x 3 runs. **Average latency 2.46 s** (2,457 ms). **Average estimated cost $0.000575 per task** (estimate from token usage, not an invoice).
+- The 12 failed runs are all `hazardCategory` label mismatches, not errors or escalation misses: "Crew on the floor missing their hard hats" (3/3 returned Falling Object / Struck-by) and the three out-of-scope prompts (9/9 returned "Not Applicable"). Diesel-spill escalation passed 3/3 after the server-side fix.
 
 ---
 
 ## 11. Built vs. Planned Features & Known Limitations
 
 **Built (v2):**
-- ✅ Netlify function calling Claude Haiku (schema-strict response)
+- ✅ Vercel serverless function calling Claude Haiku (schema-strict response)
 - ✅ Live/Fallback badge (transparent mode switching)
 - ✅ Human Escalation gate (confidence < 75% or outOfScope)
 - ✅ localStorage Audit Trail + Execution Log drawer
@@ -189,12 +189,11 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 - ✅ Zero hardcoded API keys in public JS
 
 **Known limitations:**
-- ⚠️ Live AI is not yet verified end to end. The Netlify endpoint responds to HTTPS POST, but the currently deployed build does not support the `probe` action in this repository. Redeploy the Netlify site from this repository, then confirm the badge reads **Live AI Connected** in a fresh browser. Earlier run statistics referred to a previous build and are not a claim about the current one.
+- ✅ Live AI verified: the Vercel endpoint returns HTTP 200 for the `probe` action (5 Dec 2026). Confirm the badge reads **Live AI Connected** in a fresh browser.
 - ⚠️ Prototype sample data (Al Maryah Tower — Abu Dhabi) is demo records, not operator data.
-- ⚠️ The 3 diesel-spill escalation misses from the 2 December run are fixed in code but need a fresh live run to confirm.
+- ⚠️ 12 of 75 runs fail on exact category wording (see §12). Diesel-spill escalation now passes 3/3 on the live endpoint.
 
 **Planned:**
-- Re-run `node scripts/run-evaluation.mjs` against the live endpoint to measure the diesel-spill fix and refresh `docs/metrics.json`.
 - Add a self-heal health check that auto-falls back only after the function returns a malformed/non-ok response (not just a 404/offline state).
 
 ---
@@ -213,7 +212,7 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 - Average `latency_ms`
 - Average `estimated_cost_usd` per task
 
-*(Current evaluation, 2 December 2026: 72/75 runs passed (96%), average latency 3.41 s.)*
+*(Current evaluation, 5 December 2026, against the live Vercel endpoint: 63/75 runs passed (84%), average latency 2,457 ms, average estimated cost $0.000575 per task. The 12 failures are all `hazardCategory` label mismatches: "Crew on the floor missing their hard hats" (3/3, returned Falling Object / Struck-by) and the three out-of-scope prompts (9/9, returned "Not Applicable" instead of an out-of-scope label). Diesel-spill escalation passed 3/3.)*
 
 ---
 
@@ -223,7 +222,7 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 |---|---|
 || **Live Judge Demo** | https://githubbest729.github.io/SiteReadyAI/  *(GitHub Pages holds latest build; see note below)* |
 | **React app (GitHub)** | https://github.com/githubbest729/SiteReadyAI |
-| **Netlify function source** | `netlify/functions/analyze.mjs` (in repo) |
+| **Serverless function source** | `netlify/functions/analyze.mjs` (shared handler) and `api/analyze.mjs` (Vercel entry point) |
 | **Evaluation harness** | `scripts/run-evaluation.mjs` |
 | **Metrics / results** | `docs/metrics.json` |
 || **Dubai Chamber Create AI Agents** | https://www.dubaichamberdigital.com/en/create-ai-agents |
