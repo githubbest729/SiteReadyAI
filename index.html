@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="styles.css?v=28" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -688,7 +688,7 @@
               <div class="agent-endpoint-row">
                 <label for="agentEndpointInput" class="form-label">Live AI endpoint (optional https:// URL, leave blank for Manual Safety Mode)</label>
                 <div class="agent-endpoint-inputs">
-                  <input type="url" id="agentEndpointInput" class="form-input" placeholder="e.g., https://your-site.netlify.app/.netlify/functions/analyze" autocomplete="off" />
+                  <input type="url" id="agentEndpointInput" class="form-input" placeholder="e.g., https://sitereadyai.vercel.app/api/analyze" autocomplete="off" />
                   <button type="button" id="agentEndpointSaveBtn" class="btn-outline-subtle">Save endpoint</button>
                 </div>
                 <p id="agentEndpointStatus" class="field-help"></p>
@@ -1344,7 +1344,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=30" defer></script>
+  <script src="app.js?v=31" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

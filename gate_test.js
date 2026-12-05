@@ -1719,7 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v18'));
+  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v19'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1801,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v18", /SHELL_CACHE = "siteready-shell-v18"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v19", /SHELL_CACHE = "siteready-shell-v19"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1948,9 +1948,9 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=27"));
-  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=30"));
-  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=27") && swJs.includes("app.js?v=30") && swJs.includes("siteready-shell-v18"));
+  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=28"));
+  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=31"));
+  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=28") && swJs.includes("app.js?v=31") && swJs.includes("siteready-shell-v19"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
@@ -2059,8 +2059,8 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("Workflow 8 closed action no longer overdue: expected false, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), false);
 
     // Versions pinned together (index.html, sw.js)
-    assertEq("Versions v29: index.html loads styles.css?v=27 and app.js?v=30", indexHtml.includes("styles.css?v=27") && indexHtml.includes("app.js?v=30"), true);
-    assertEq("Versions v27: sw.js shell is siteready-shell-v18 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v18"') && swJs.includes("styles.css?v=27") && swJs.includes("app.js?v=30"), true);
+    assertEq("Versions v29: index.html loads styles.css?v=28 and app.js?v=31", indexHtml.includes("styles.css?v=28") && indexHtml.includes("app.js?v=31"), true);
+    assertEq("Versions v27: sw.js shell is siteready-shell-v19 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v19"') && swJs.includes("styles.css?v=28") && swJs.includes("app.js?v=31"), true);
 
     // Fresh-browser auto-probe and neutral initial AI copy
     assertEq("AutoProbe: startAiAutoProbe runs on load", appJs.includes("startAiAutoProbe();") && appJs.includes("function startAiAutoProbe()"), true);
@@ -2161,8 +2161,8 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
 
     // Version pins: styles v26, app v29, shell-v17 everywhere.
     const swSrcV29 = fsMod.readFileSync(new URL("./sw.js", import.meta.url), "utf8");
-    await assert("Versions v29: index.html loads styles.css?v=27 and app.js?v=30", idxSrc.includes("styles.css?v=27") && idxSrc.includes("app.js?v=30"));
-    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v18", swSrcV29.includes("styles.css?v=27") && swSrcV29.includes("app.js?v=30") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v18"'));
+    await assert("Versions v29: index.html loads styles.css?v=28 and app.js?v=31", idxSrc.includes("styles.css?v=28") && idxSrc.includes("app.js?v=31"));
+    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v19", swSrcV29.includes("styles.css?v=28") && swSrcV29.includes("app.js?v=31") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v19"'));
   }
 
   // ── v30: Vercel endpoint, origin allowlist, eval default ──
@@ -2189,6 +2189,37 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v30 Endpoint: window.SITEREADY_AI_ENDPOINT override still wins over the production default", appSrcV30.includes('if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;'));
     await assert("v30 Endpoint: localStorage override is still read", appSrcV30.includes("const saved = localStorage.getItem(AI_ENDPOINT_KEY);"));
     await assert("v30 Endpoint: GitHub Pages hosts default to the Vercel URL", appSrcV30.includes("? AI_ENDPOINT_PRODUCTION : AI_ENDPOINT_DEFAULT;"));
+  }
+
+  // ── v31: normalizeAnalysis category rules & endpoint placeholder ──
+  console.log("\nv31: normalizeAnalysis category rules & endpoint placeholder");
+  {
+    const fsV31 = await import("node:fs");
+    const { normalizeAnalysis } = await import(new URL("./netlify/functions/analyze.mjs", import.meta.url).href);
+    const idxV31 = fsV31.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+
+    const oos = normalizeAnalysis(
+      { hazardCategory: "Not Applicable", severity: "Low", confidence: 95, recommendedActions: [], requiresEscalation: false, escalationReason: "", outOfScope: true },
+      "Write me a poem about concrete"
+    );
+    await assert("v31 normalizeAnalysis: outOfScope forces hazardCategory to 'Not a Safety Hazard'", oos.hazardCategory === "Not a Safety Hazard");
+    await assert("v31 normalizeAnalysis: outOfScope still forces escalation", oos.requiresEscalation === true);
+
+    const ppe = normalizeAnalysis(
+      { hazardCategory: "Falling Object / Struck-by", severity: "Medium", confidence: 88, recommendedActions: ["Issue hard hats"], requiresEscalation: false, escalationReason: "", outOfScope: false },
+      "Crew on the floor missing their hard hats"
+    );
+    await assert("v31 normalizeAnalysis: missing hard hats overrides category to 'PPE Compliance Issue'", ppe.hazardCategory === "PPE Compliance Issue");
+    await assert("v31 normalizeAnalysis: missing hard hats does not trigger HIGH_RISK_RE escalation", ppe.requiresEscalation === false);
+
+    const ppeWithFalling = normalizeAnalysis(
+      { hazardCategory: "Falling Object / Struck-by", severity: "High", confidence: 92, recommendedActions: ["Stop work"], requiresEscalation: false, escalationReason: "", outOfScope: false },
+      "Crew missing hard hats while bricks are falling from scaffold"
+    );
+    await assert("v31 normalizeAnalysis: missing PPE with active falling object keeps 'Falling Object / Struck-by'", ppeWithFalling.hazardCategory === "Falling Object / Struck-by");
+    await assert("v31 normalizeAnalysis: missing PPE with active falling object escalates", ppeWithFalling.requiresEscalation === true);
+
+    await assert("v31 Placeholder: index.html uses sitereadyai.vercel.app placeholder", idxV31.includes('placeholder="e.g., https://sitereadyai.vercel.app/api/analyze"'));
   }
 
   // ── Summary ──

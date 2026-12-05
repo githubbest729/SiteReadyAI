@@ -441,11 +441,17 @@ export function normalizeAnalysis(raw, reportText = "") {
       typeof raw.confidence === "number" && raw.confidence >= 0 && raw.confidence <= 100
         ? Math.round(raw.confidence)
         : 0;
+    const outOfScopeFinal = raw.outOfScope === true;
+    const categoryFinal = outOfScopeFinal
+      ? "Not a Safety Hazard"
+      : isPpeMissingReport(reportText)
+        ? "PPE Compliance Issue"
+        : String(raw.hazardCategory || "General Site Safety Hazard");
     // Deterministic escalation: force requiresEscalation when severity is High/Critical,
     // confidence drops below 75, or the report is out of scope.
     // Safety-critical scenarios (HIGH_RISK_RE) always escalate, even if the model says otherwise.
     const hazmatEscalation =
-      HIGH_RISK_RE.test(String(reportText || "")) || HIGH_RISK_RE.test(String(raw.hazardCategory || ""));
+      HIGH_RISK_RE.test(String(reportText || "")) || HIGH_RISK_RE.test(categoryFinal);
     const forcedEscalation =
       severity === "High" || severity === "Critical" || confidence < 75 || raw.outOfScope === true || hazmatEscalation;
     const requiresEscalation = Boolean(raw.requiresEscalation) || forcedEscalation;
@@ -462,12 +468,6 @@ export function normalizeAnalysis(raw, reportText = "") {
                 : "Out-of-scope input routed for manual review."
           : "Escalation required per policy."
         : escalationReason;
-    const outOfScopeFinal = raw.outOfScope === true;
-    const categoryFinal = outOfScopeFinal
-      ? "Not a Safety Hazard"
-      : isPpeMissingReport(reportText)
-        ? "PPE Compliance Issue"
-        : String(raw.hazardCategory || "General Site Safety Hazard");
     return {
       hazardCategory: categoryFinal,
       severity,
