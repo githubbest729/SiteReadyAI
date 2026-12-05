@@ -2278,6 +2278,28 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     }
   }
 
+  // ── v34: canonical hazardCategory list in analyze.mjs prompt ──
+  console.log("\nv34: canonical hazardCategory list in analyze.mjs prompt");
+  {
+    const fsV34 = await import("node:fs");
+    const analyzeSrcV34 = fsV34.readFileSync(new URL("./netlify/functions/analyze.mjs", import.meta.url), "utf8");
+    const canonicalCategories = [
+      "Electrical Hazard",
+      "Fire & Emergency Access Hazard",
+      "Working at Height / Fall Hazard",
+      "Falling Object / Struck-by",
+      "Chemical Exposure",
+      "PPE Compliance Issue",
+      "Housekeeping & Access Hazard",
+      "General Site Safety Hazard",
+      "Not a Safety Hazard",
+    ];
+    for (const cat of canonicalCategories) {
+      await assert(`v34 Prompt: analyze.mjs includes canonical category "${cat}"`, analyzeSrcV34.includes(cat));
+    }
+    await assert("v34 Prompt: explicitly forbids General Site Safety Hazard for specific hazards", analyzeSrcV34.includes("NEVER use 'General Site Safety Hazard' when a specific hazard is named"));
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

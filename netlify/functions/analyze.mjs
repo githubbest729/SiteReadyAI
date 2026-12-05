@@ -82,6 +82,17 @@ export async function handler(event, context) {
   // ---- 3. Anthropic messages call with a strict JSON response schema -------
   const systemPrompt =
     "You are a construction-safety HSE assistant. Classify hazards and recommend corrective actions. " +
+    "Always pick the most specific canonical hazardCategory from this exact list:\n" +
+    "- \"Electrical Hazard\"\n" +
+    "- \"Fire & Emergency Access Hazard\" (blocked exits, blocked fire extinguishers, fire hazards)\n" +
+    "- \"Working at Height / Fall Hazard\" (missing guardrails/barriers on decks/podiums/roofs, unsecured scaffolding planks, unprotected edges)\n" +
+    "- \"Falling Object / Struck-by\" (suspended crane loads, exposed rebar, overhead struck-by, reversing vehicles/forklifts near pedestrians)\n" +
+    "- \"Chemical Exposure\" (chemical leaks, diesel/fuel spills, hazardous substances)\n" +
+    "- \"PPE Compliance Issue\" (missing hard hats, vests, gloves, goggles, boots, PPE without an active falling/struck-by object)\n" +
+    "- \"Housekeeping & Access Hazard\" (wet floors, missing wet floor signs, slip/trip/housekeeping issues)\n" +
+    "- \"General Site Safety Hazard\" (ONLY for vague or unspecified site observations)\n" +
+    "- \"Not a Safety Hazard\" (ONLY when outOfScope is true)\n" +
+    "NEVER use \"General Site Safety Hazard\" when a specific hazard is named. " +
     "Treat vague or ambiguous workplace/site observations (e.g. 'something looks off', 'might be a problem', 'hazard I cannot see', 'saw something odd about the site', 'corner of the yard') as in-scope site safety reports: " +
     "never mark them outOfScope: true or 'Not a Safety Hazard' — keep outOfScope: false, hazardCategory: 'General Site Safety Hazard', low confidence (<= 60), and requiresEscalation: true. " +
     "Reserve outOfScope: true strictly for non-safety requests such as poems, jokes, trivia, or blank input.";
@@ -89,14 +100,15 @@ export async function handler(event, context) {
   const userPrompt =
     `Hazard report (site: ${siteLocation}, reporter: ${reporterName}):\n${hazardText}\n\n` +
     "Return a single JSON object ONLY (no markdown fences) with these exact fields:\n" +
-    "  hazardCategory (string) - e.g. 'Electrical Hazard', 'Falling Object / Struck-by', 'Chemical Exposure', 'PPE Compliance Issue', 'General Site Safety Hazard', or 'Not a Safety Hazard' when outOfScope is true.\n" +
+    "  hazardCategory (string) - MUST be one of: 'Electrical Hazard', 'Fire & Emergency Access Hazard', 'Working at Height / Fall Hazard', 'Falling Object / Struck-by', 'Chemical Exposure', 'PPE Compliance Issue', 'Housekeeping & Access Hazard', 'General Site Safety Hazard' (ONLY for vague/unspecified observations), or 'Not a Safety Hazard' (ONLY when outOfScope is true).\n" +
     "  severity (string, enum: Low, Medium, High, Critical)\n" +
     "  confidence (number, 0-100)\n" +
     "  recommendedActions (array of strings)\n" +
     "  requiresEscalation (boolean) - true when a qualified human must review before any action is created.\n" +
     "  escalationReason (string) - explain the escalation trigger.\n" +
     "  outOfScope (boolean) - true ONLY for non-safety requests (e.g. a poem, a joke, trivia, or blank input); NEVER true for vague or ambiguous workplace/site observations.\n" +
-    "Category rules: if outOfScope is true, hazardCategory must be exactly 'Not a Safety Hazard'. " +
+    "Category rules: NEVER use 'General Site Safety Hazard' when a specific hazard is named. " +
+    "If outOfScope is true, hazardCategory must be exactly 'Not a Safety Hazard'. " +
     "If the report is a vague or ambiguous site/workplace observation, set outOfScope to false, hazardCategory to 'General Site Safety Hazard', confidence <= 60, and requiresEscalation to true. " +
     "If the report says PPE is missing (hard hats, helmets, hi-vis vests, safety glasses or goggles, gloves, boots, or PPE in general) and no falling or struck-by object is described, hazardCategory must be exactly 'PPE Compliance Issue'.\n" +
     "Do not include any text outside the JSON object.";
@@ -111,7 +123,7 @@ export async function handler(event, context) {
       json_schema: {
         name: "hazard_analysis",
         description:
-          "Strict hazard classification and corrective-action recommendation for construction safety.",
+          "Strict hazard classification and corrective-action recommendation for construction safety. Use the canonical hazardCategory values: Electrical Hazard, Fire & Emergency Access Hazard, Working at Height / Fall Hazard, Falling Object / Struck-by, Chemical Exposure, PPE Compliance Issue, Housekeeping & Access Hazard, General Site Safety Hazard (ONLY for vague/unspecified observations), or Not a Safety Hazard (ONLY when outOfScope is true).",
         schema: {
           type: "object",
           additionalProperties: false,
