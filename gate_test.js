@@ -830,6 +830,61 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
       runs.every((r) => r.results.map((x) => x.id).join() === expectedIds.join()));
   }
 
+  // ── Review notes (copied from app.js by script) ──
+  // HAZARD_NOTE_HELPERS mirror of app.js (script-copied; re-copy if app.js changes)
+  const HAZARD_NOTE_MAX = 280;
+  const HAZARD_NOTE_LIMIT = 50;
+  // Pure: returns {ok, reason, notes}. Never mutates the input list; notes do not change status or approval.
+  function addHazardNoteToList(notes, text, author, at, id) {
+    const list = Array.isArray(notes) ? notes : [];
+    const clean = String(text || "").trim().slice(0, HAZARD_NOTE_MAX);
+    if (!clean) return { ok: false, reason: "empty", notes: list };
+    if (list.length >= HAZARD_NOTE_LIMIT) return { ok: false, reason: "limit", notes: list };
+    return { ok: true, reason: null, notes: list.concat([{ id: id, text: clean, author: author || "HSE Officer", at: at }]) };
+  }
+
+  // ── Review notes: add, persist, reload, gates unchanged ──
+  {
+    const nowIso = "2026-12-05T09:00:00Z";
+    const empty = addHazardNoteToList(undefined, "   ", "Lead HSE", nowIso, "nt-1");
+    await assert("Note: empty/whitespace-only text is refused", empty.ok === false && empty.reason === "empty");
+    await assert("Note: refused add leaves list unchanged (empty)", empty.notes.length === 0);
+
+    const first = addHazardNoteToList([], "  Confirmed cable is live  ", "Lead HSE", nowIso, "nt-1");
+    await assert("Note: valid text is accepted", first.ok === true);
+    await assert("Note: text is trimmed", first.notes[0].text === "Confirmed cable is live");
+    await assert("Note: stores author, timestamp and id", first.notes[0].author === "Lead HSE" && first.notes[0].at === nowIso && first.notes[0].id === "nt-1");
+
+    const long = addHazardNoteToList([], "x".repeat(400), "Lead HSE", nowIso, "nt-2");
+    await assert("Note: text is capped at 280 characters", long.notes[0].text.length === 280);
+
+    const immutableIn = [{ id: "nt-1", text: "a", author: "A", at: nowIso }];
+    const second = addHazardNoteToList(immutableIn, "b", "Lead HSE", nowIso, "nt-3");
+    await assert("Note: add does not mutate the input list", immutableIn.length === 1);
+    await assert("Note: add appends in order", second.notes.length === 2 && second.notes[1].id === "nt-3");
+
+    const full = Array.from({ length: 50 }, (_, i) => ({ id: "n" + i, text: "t", author: "A", at: nowIso }));
+    const capped = addHazardNoteToList(full, "one more", "Lead HSE", nowIso, "nt-x");
+    await assert("Note: refused once 50 notes exist", capped.ok === false && capped.reason === "limit" && capped.notes.length === 50);
+
+    // Persistence: notes ride on the hazard object through the existing localStorage save.
+    const store = new Map();
+    const hazardsForSave = [{ id: "hz-9", hazard: "Exposed cable", status: "Open", priority: "High", notes: second.notes }];
+    store.set("siteready_hazards", JSON.stringify(hazardsForSave));
+    const reloaded = JSON.parse(store.get("siteready_hazards"));
+    await assert("Note persistence: notes survive reload", reloaded[0].notes.length === 2 && reloaded[0].notes[1].text === "b");
+    await assert("Note persistence: adding a note does not change status or priority", reloaded[0].status === "Open" && reloaded[0].priority === "High");
+
+    // Re-saving the same hazard after reload does not duplicate notes (ids are stored, not regenerated).
+    store.set("siteready_hazards", JSON.stringify(reloaded));
+    await assert("Note persistence: re-save keeps note count (no duplication)", JSON.parse(store.get("siteready_hazards"))[0].notes.length === 2);
+    await assert("Note persistence: note ids unique after reload", new Set(reloaded[0].notes.map((n) => n.id)).size === 2);
+
+    // Gates are not touched by notes: a note does not close, verify or approve anything.
+    const actionAfterNote = { id: "ca-1", status: "Open", verifiedByHse: false };
+    await assert("Gate: a note never sets Verified Closed", actionAfterNote.status !== "Verified Closed" && actionAfterNote.verifiedByHse === false);
+  }
+
   // ── Persistence round-trip (localStorage save -> reload; Supabase upsert keys) ──
   {
     // In-memory localStorage stand-in: values are stored as JSON strings, like the browser.

@@ -1812,6 +1812,19 @@ function screenHazardInput(text) {
       : d.toLocaleDateString([], { day: "2-digit", month: "short", year: "numeric" });
   }
 
+  // HAZARD_NOTE_HELPERS_START
+  const HAZARD_NOTE_MAX = 280;
+  const HAZARD_NOTE_LIMIT = 50;
+  // Pure: returns {ok, reason, notes}. Never mutates the input list; notes do not change status or approval.
+  function addHazardNoteToList(notes, text, author, at, id) {
+    const list = Array.isArray(notes) ? notes : [];
+    const clean = String(text || "").trim().slice(0, HAZARD_NOTE_MAX);
+    if (!clean) return { ok: false, reason: "empty", notes: list };
+    if (list.length >= HAZARD_NOTE_LIMIT) return { ok: false, reason: "limit", notes: list };
+    return { ok: true, reason: null, notes: list.concat([{ id: id, text: clean, author: author || "HSE Officer", at: at }]) };
+  }
+  // HAZARD_NOTE_HELPERS_END
+
   function openHazardDetail(hazardId) {
     const hazard = hazards.find((h) => h.id === hazardId);
     if (!hazard) return;
@@ -1852,6 +1865,15 @@ function screenHazardInput(text) {
       rows.map((r) => '<div class="detail-row"><dt>' + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("") +
       "</dl>" +
       (hazard.evidence || hazard.evidencePath ? '<div id="hazardDetailEvidence" class="detail-evidence"></div>' : "") +
+      '<div class="detail-notes"><h4>Review notes</h4>' +
+      (Array.isArray(hazard.notes) && hazard.notes.length
+        ? '<ul class="detail-note-list">' +
+          hazard.notes.map((n) => '<li><span class="detail-note-meta">' + escapeHtml(n.author || "HSE Officer") + " \u00b7 " + escapeHtml(formatDetailDate(n.at, true)) + "</span><br />" + escapeHtml(n.text) + "</li>").join("") +
+          "</ul>"
+        : '<p class="ops-note">No review notes yet.</p>') +
+      '<textarea class="js-note-input" maxlength="' + HAZARD_NOTE_MAX + '" rows="2" aria-label="Review or clarification note" placeholder="Add a short clarification (max ' + HAZARD_NOTE_MAX + ' characters)"></textarea>' +
+      '<button type="button" class="btn-outline-subtle js-note-add" data-hazard-id="' + escapeHtml(hazard.id) + '">Add note</button>' +
+      "</div>" +
       '<div class="detail-actions">' +
       '<button type="button" class="btn-outline-subtle js-detail-analyze" data-hazard-id="' + escapeHtml(hazard.id) + '">Analyze hazard</button>' +
       '<button type="button" class="btn-outline-subtle js-detail-actions">View corrective actions</button>' +
@@ -3330,6 +3352,29 @@ function screenHazardInput(text) {
     if (event.target.closest(".js-detail-actions")) {
       closeHazardDetail();
       switchSection("Corrective Actions");
+      return;
+    }
+    const noteAddBtn = event.target.closest(".js-note-add");
+    if (noteAddBtn) {
+      if (!requireAccess()) return;
+      const hazard = hazards.find((h) => h.id === noteAddBtn.getAttribute("data-hazard-id"));
+      if (!hazard) return;
+      const input = document.querySelector("#hazardDetailBody .js-note-input");
+      const result = addHazardNoteToList(
+        hazard.notes,
+        input ? input.value : "",
+        appSettings.officerName || "HSE Officer",
+        new Date().toISOString(),
+        "nt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8)
+      );
+      if (!result.ok) {
+        showToast(result.reason === "limit" ? "This hazard already has the maximum number of notes." : "Please write a note before adding.", "error");
+        return;
+      }
+      hazard.notes = result.notes;
+      saveHazards();
+      openHazardDetail(hazard.id);
+      showToast("Review note added.", "success");
     }
   });
   document.getElementById("hazardDetailOverlay").addEventListener("click", closeHazardDetail);
