@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -226,7 +226,7 @@
               Demo Data — Not Live Site Data
             </span>
             <span class="demo-banner-note">
-              Sample construction-site data (Demo Mode) for demonstration. It is not live site data and is not AI output.
+              Sample construction-site data (Demo Mode). It is not live site data and is not AI output.
             </span>
           </div>
         </section>
@@ -568,7 +568,7 @@
               <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
             </svg>
             <span>
-              Prototype tracking data saved in your browser. Actions are never automatically marked safe — a qualified HSE officer must manually verify closure.
+              Tracking data is saved in local browser storage by default for instant demo access, with optional Supabase multi-user cloud sync (Row-Level Security). Actions are never automatically marked safe — a qualified HSE officer must manually verify closure.
             </span>
           </div>
         </section>
@@ -655,7 +655,7 @@
               <div class="analytics-card-header">
                 <div>
                   <h2 class="analytics-card-title">Actions by Hazard Category</h2>
-                  <p class="analytics-card-sub">Most frequent site safety categories in current prototype records</p>
+                  <p class="analytics-card-sub">Most frequent site safety categories in current site records</p>
                 </div>
               </div>
               <div id="analyticsCategoryBars" class="bar-list"></div>
@@ -811,7 +811,7 @@
               <div>
                 <h2 class="analytics-card-title">Safety Governance &amp; <span class="demo-only">Demo Data</span></h2>
                 <p class="analytics-card-sub">
-                  Human-in-the-loop safety guardrails enforced in this prototype.
+                  Human-in-the-loop safety guardrails enforced across all AI workflows.
                 </p>
               </div>
 
@@ -980,8 +980,8 @@
               <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
             </svg>
             <span>
-              <strong>Requires HSE officer review:</strong> This is an AI-generated
-              suggestion for demonstration purposes only. It does not confirm that the area is
+              <strong>AI Suggestion — Pending HSE Review:</strong> This AI-generated
+              suggestion does not confirm that the area is
               safe or that any corrective action has been completed.
             </span>
           </div>
@@ -1145,7 +1145,7 @@
           <span>
             <strong>Manual HSE sign-off required:</strong> Closure must be verified on-site by a
             qualified HSE officer. Selecting <em>Verified Closed</em> records manual verification
-            in this prototype and does not automatically confirm a real site hazard is safe.
+            in this workspace and does not automatically confirm a real site hazard is safe.
           </span>
         </div>
 
@@ -1318,7 +1318,7 @@
           sync keeps an additional copy in Supabase.
         </p>
         <p class="guide-safety-note" style="margin-top:12px;">
-          This prototype is educational. Real hazards always require qualified on-site
+          Real hazards always require qualified on-site
           HSE officer verification; AI suggestions must be reviewed before any action
           is created.
         </p>
@@ -1344,7 +1344,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=33" defer></script>
+  <script src="app.js?v=34" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

@@ -662,7 +662,7 @@
     },
     "Safety Analytics": {
       title: "Safety Analytics",
-      subtitle: "Live safety breakdowns calculated from your current prototype records (Demo Data).",
+      subtitle: "Live safety breakdowns calculated from your current site records.",
     },
     "Agent Command Center": {
       title: "AI Agent Command Center",
@@ -670,7 +670,7 @@
     },
     Settings: {
       title: "Workspace Settings",
-      subtitle: "Configure active site details, default SLA targets, and local prototype preferences.",
+      subtitle: "Configure active site details, default SLA targets, local storage, and optional Supabase cloud sync (RLS).",
     },
   };
 
@@ -1976,7 +1976,7 @@ function screenHazardInput(text) {
       item.dueDate || "Not set",
       item.status || "Open",
       item.status === "Verified Closed" && item.verifiedByHse
-        ? "Manually Verified (Simulated HSE Demo)"
+        ? "Manually Verified by HSE"
         : "Pending HSE Verification",
       (item.verification && item.verification.closureEvidence) ? item.verification.closureEvidence : "",
       (item.statusHistory && Array.isArray(item.statusHistory)) ? item.statusHistory.map(s => s.status + " (" + s.actor + " at " + s.at + ")").join("; ") : "",
