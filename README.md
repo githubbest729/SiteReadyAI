@@ -173,7 +173,7 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 - Every request records `latency_ms`, `tokenUsage`, and `estimated_cost_usd` from the endpoint so estimated vs. measured cost is always visible.
 
 **Measured (from evaluation run):**
-- Evaluation run 5 December 2026 against the live endpoint (`docs/metrics.json`): **63 of 75 runs passed (84%)** across 25 scenarios x 3 runs. **Average latency 2.46 s** (2,457 ms). **Average estimated cost $0.000575 per task** (estimate from token usage, not an invoice).
+- Evaluation run 5 December 2026 against the live endpoint (`docs/metrics.json`): **66 of 75 runs passed (88%)** across 25 scenarios x 3 runs. **Average latency 2.32 s** (2,321 ms). **Average estimated cost $0.000581 per task** (estimate from token usage, not an invoice).
 - The 12 failed runs are all `hazardCategory` label mismatches, not errors or escalation misses: "Crew on the floor missing their hard hats" (3/3 returned Falling Object / Struck-by) and the three out-of-scope prompts (9/9 returned "Not Applicable"). Diesel-spill escalation passed 3/3 after the server-side fix.
 
 ---
@@ -191,7 +191,7 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 **Known limitations:**
 - ✅ Live AI verified: the Vercel endpoint returns HTTP 200 for the `probe` action (5 Dec 2026). Confirm the badge reads **Live AI Connected** in a fresh browser.
 - ⚠️ Prototype sample data (Al Maryah Tower — Abu Dhabi) is demo records, not operator data.
-- ⚠️ 12 of 75 runs fail on exact category wording (see §12). Diesel-spill escalation now passes 3/3 on the live endpoint.
+- ⚠️ 9 of 75 runs fail on ambiguous/vague prompts classified as `"Not a Safety Hazard"` (see §12). Missing-PPE, out-of-scope, and diesel-spill escalation scenarios all pass 3/3 on the live endpoint.
 
 **Planned:**
 - Add a self-heal health check that auto-falls back only after the function returns a malformed/non-ok response (not just a 404/offline state).
@@ -212,7 +212,7 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 - Average `latency_ms`
 - Average `estimated_cost_usd` per task
 
-*(Current evaluation, 5 December 2026, against the live Vercel endpoint: 63/75 runs passed (84%), average latency 2,457 ms, average estimated cost $0.000575 per task. The 12 failures are all `hazardCategory` label mismatches: "Crew on the floor missing their hard hats" (3/3, returned Falling Object / Struck-by) and the three out-of-scope prompts (9/9, returned "Not Applicable" instead of an out-of-scope label). Diesel-spill escalation passed 3/3.)*
+*(Current evaluation, 5 December 2026, against the live Vercel endpoint: 66/75 runs passed (88%), average latency 2,321 ms, average estimated cost $0.000581 per task. Missing hard hats (3/3), out-of-scope prompts, and diesel-spill escalation (3/3) all pass; the 9 remaining failures are ambiguous/vague prompts that the model treated as `"Not a Safety Hazard"`.)*
 
 ---
 

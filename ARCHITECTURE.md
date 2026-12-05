@@ -297,6 +297,7 @@ An **Execution Log & Metrics** drawer shows the audit trail in real time.
 - **Demo:** https://githubbest729.github.io/SiteReadyAI/ (GitHub Pages) holds the latest build.
 - **Deploy:** the Vercel project serves the analysis function at `https://sitereadyai.vercel.app/api/analyze`. Redeploy it from this repository after changes; the app's probe needs the `probe` action to be present in the deployed build.
 - **Scheduled monitoring:** `.github/workflows/scheduled-monitoring.yml` runs a read-only probe every 6 hours. Optional `ESCALATION_WEBHOOK_URL` (Vercel env var) enables Critical/overdue notifications through `escalation_check`. Notify-only: it never closes or edits actions.
+- **Latest evaluation metrics (`docs/metrics.json`, 2026-12-05):** **66 of 75 runs passed (88%)** across 25 scenarios × 3 runs against `https://sitereadyai.vercel.app/api/analyze`; average latency **2,321 ms** (2.32 s); average estimated cost **$0.000581** per task.
 
 ---
 

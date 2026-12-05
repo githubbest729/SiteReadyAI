@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiteReady AI — Construction Safety Management Prototype</title>
+  <title>SiteReady AI — Construction Safety Management</title>
   <meta
     name="description"
-    content="SiteReady AI prototype for UAE construction-site safety officers: simulated AI hazard analysis, HSE approval gate, corrective action tracking, analytics, and settings."
+    content="SiteReady AI for UAE construction-site safety officers: live AI hazard analysis, mandatory HSE approval gate, corrective action tracking, analytics, and settings."
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=30" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -98,7 +98,7 @@
             </svg>
             Corrective Actions
           </span>
-          <span id="navActionCount" class="nav-count">3</span>
+          <span id="navActionCount" class="nav-count">4</span>
         </button>
 
         <button type="button" class="nav-link" data-section="Safety Analytics">
@@ -322,7 +322,7 @@
             <div class="guide-step">
               <span class="guide-step-num">Step 3 — HSE Approve</span>
               <span class="guide-step-title">Human Review Gate</span>
-              <span class="guide-step-desc"><strong>Approve</strong>, <strong>Edit Action</strong>, or <strong>Reject</strong> the AI suggestion (simulated HSE review). <strong>HSE sign-off is required before any action is created.</strong></span>
+              <span class="guide-step-desc"><strong>Approve</strong>, <strong>Edit Action</strong>, or <strong>Reject</strong> the AI suggestion (HSE review). <strong>HSE sign-off is required before any action is created.</strong></span>
             </div>
             <div class="guide-step">
               <span class="guide-step-num">Step 4 — Create</span>
@@ -534,7 +534,7 @@
                 </svg>
                 Export Fix-up tasks to make the site safe CSV
               </button>
-              <span id="actionCountBadge" class="count-pill">3 actions</span>
+              <span id="actionCountBadge" class="count-pill">4 actions</span>
             </div>
           </div>
 
@@ -818,8 +818,8 @@
               <div class="policy-list">
                 <div class="policy-row">
                   <div>
-                    <div class="policy-title">Simulated AI Disclaimer</div>
-                    <div class="policy-desc">All AI suggestions are explicitly labeled as prototype outputs.</div>
+                    <div class="policy-title">AI Review Disclaimer</div>
+                    <div class="policy-desc">All AI suggestions require qualified HSE officer review before action creation.</div>
                   </div>
                   <span class="badge badge--resolved">Enforced</span>
                 </div>
@@ -933,7 +933,7 @@
           </div>
         </div>
 
-        <!-- Simulated AI Result + Mandatory HSE Approval Step -->
+        <!-- Live AI Result + Mandatory HSE Approval Step -->
         <div id="aiResultCard" class="ai-result-card hidden" aria-live="polite">
           <div class="ai-result-header">
             <div class="ai-result-title-group">
@@ -997,7 +997,7 @@
             </div>
 
             <p class="hse-approval-sub">
-              <strong>Simulated HSE Review (Demo):</strong> An HSE officer must approve, edit, or
+              <strong>Mandatory HSE Review:</strong> An HSE officer must approve, edit, or
               reject the AI-suggested corrective action before it can be created and assigned.
             </p>
 
@@ -1026,7 +1026,7 @@
             </div>
 
             <div id="hseApprovalStatusMsg" class="hse-approval-status-msg">
-              Awaiting simulated HSE officer review. Approve the suggestion to unlock creating a corrective action.
+              Awaiting HSE officer review. Approve the suggestion to unlock creating a corrective action.
             </div>
           </div>
 
@@ -1344,7 +1344,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=32" defer></script>
+  <script src="app.js?v=33" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

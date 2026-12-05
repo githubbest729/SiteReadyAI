@@ -1891,7 +1891,7 @@ function screenHazardInput(text) {
       approve: {
         chip: "Step 3 of 6",
         dashboardHtml:
-          "<strong>Next step:</strong> Review the AI suggestion and click <em>Approve</em> (or <em>Edit Action</em> / <em>Reject</em>) in the simulated HSE review step.",
+          "<strong>Next step:</strong> Review the AI suggestion and click <em>Approve</em> (or <em>Edit Action</em> / <em>Reject</em>) in the HSE review step.",
         modalHtml:
           "Review the AI output, optionally click <strong>Edit Action</strong>, then click <strong>Approve</strong> (or <strong>Reject</strong>).",
       },
@@ -2839,10 +2839,10 @@ function screenHazardInput(text) {
 
     if (state === "approved") {
       hseApprovalBadge.classList.add("approval-pill--approved");
-      hseApprovalBadge.textContent = "Approved (Simulated HSE Review)";
+      hseApprovalBadge.textContent = "Approved (HSE Review)";
       hseApprovalStatusMsg.classList.add("hse-approval-status-msg--approved");
       hseApprovalStatusMsg.textContent =
-        "Approved in simulated HSE review. You can now create and assign the corrective action below.";
+        "Approved in HSE review. You can now create and assign the corrective action below.";
       createActionBtn.disabled = false;
       createActionHint.textContent = "Approved — ready to create corrective action";
     } else if (state === "rejected") {
@@ -2850,14 +2850,14 @@ function screenHazardInput(text) {
       hseApprovalBadge.textContent = "Rejected — Not Created";
       hseApprovalStatusMsg.classList.add("hse-approval-status-msg--rejected");
       hseApprovalStatusMsg.textContent =
-        "AI suggestion rejected (Simulated HSE Review). No corrective action was created. Edit the hazard description and re-analyze, or close this dialog.";
+        "AI suggestion rejected (HSE Review). No corrective action was created. Edit the hazard description and re-analyze, or close this dialog.";
       createActionBtn.disabled = true;
       createActionHint.textContent = "Rejected — corrective action cannot be created";
     } else {
       hseApprovalBadge.classList.add("approval-pill--pending");
       hseApprovalBadge.textContent = "Pending HSE Approval";
       hseApprovalStatusMsg.textContent =
-        "Awaiting simulated HSE officer review. Approve the suggestion to unlock creating a corrective action.";
+        "Awaiting HSE officer review. Approve the suggestion to unlock creating a corrective action.";
       createActionBtn.disabled = true;
       createActionHint.textContent = "Approval required before creating action";
     }
@@ -3206,7 +3206,7 @@ function screenHazardInput(text) {
       syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
     }
     updateWorkflowGuidance("create");
-    showToast("AI suggestion approved (Simulated HSE Review). Ready to create action.", "success");
+    showToast("AI suggestion approved (HSE Review). Ready to create action.", "success");
   });
 
   rejectSuggestionBtn.addEventListener("click", () => {
