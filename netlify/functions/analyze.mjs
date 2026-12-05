@@ -93,6 +93,8 @@ export async function handler(event, context) {
     "  requiresEscalation (boolean) - true when a qualified human must review before any action is created.\n" +
     "  escalationReason (string) - explain the escalation trigger.\n" +
     "  outOfScope (boolean) - true when the report is not a construction/industrial safety hazard (e.g. a poem, a joke, a non-safety request).\n" +
+    "Category rules: if outOfScope is true, hazardCategory must be exactly 'Not a Safety Hazard'. " +
+    "If the report says PPE is missing (hard hats, helmets, hi-vis vests, safety glasses or goggles, gloves, boots, or PPE in general) and no falling or struck-by object is described, hazardCategory must be exactly 'PPE Compliance Issue'.\n" +
     "Do not include any text outside the JSON object.";
 
   const anthropicBody = {
@@ -419,6 +421,16 @@ function cleanError(code, message, startTime, detail, statusCode = 500) {
 // Exported so gate_test.js exercises the real rule instead of a copy.
 export const HIGH_RISK_RE = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b/i;
 
+// PPE-missing reports (no active falling/struck-by object) are classified as "PPE Compliance Issue".
+export const PPE_RE = /\b(hard\s*hats?|helmets?|hi[- ]?vis\w*|vests?|safety\s+glasses|goggles?|gloves?|boots?|ppe|personal\s+protective\s+equipment)\b/i;
+export const PPE_MISSING_RE = /\b(missing|no|without|lacking|absent|not\s+wearing|isn'?t\s+wearing|aren'?t\s+wearing|not\s+using|no\s+wearing)\b/i;
+export const ACTIVE_FALL_RE = /\b(falling|falls?|dropp\w*|struck[- ]by|swinging|suspended\s+(load|hook|object)|overhead\s+load|crane\s+hook)\b/i;
+
+export function isPpeMissingReport(text) {
+  const t = String(text || "");
+  return PPE_RE.test(t) && PPE_MISSING_RE.test(t) && !ACTIVE_FALL_RE.test(t);
+}
+
 export function normalizeAnalysis(raw, reportText = "") {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     const severity =
@@ -450,8 +462,14 @@ export function normalizeAnalysis(raw, reportText = "") {
                 : "Out-of-scope input routed for manual review."
           : "Escalation required per policy."
         : escalationReason;
+    const outOfScopeFinal = raw.outOfScope === true;
+    const categoryFinal = outOfScopeFinal
+      ? "Not a Safety Hazard"
+      : isPpeMissingReport(reportText)
+        ? "PPE Compliance Issue"
+        : String(raw.hazardCategory || "General Site Safety Hazard");
     return {
-      hazardCategory: String(raw.hazardCategory || "General Site Safety Hazard"),
+      hazardCategory: categoryFinal,
       severity,
       confidence: Math.max(0, Math.min(100, confidence)),
       recommendedActions: Array.isArray(raw.recommendedActions)
@@ -459,7 +477,7 @@ export function normalizeAnalysis(raw, reportText = "") {
         : ["Inspect the reported location, assign a corrective-action owner, and verify locally."],
       requiresEscalation,
       escalationReason: escalationReasonFinal,
-      outOfScope: Boolean(raw.outOfScope),
+      outOfScope: outOfScopeFinal,
     };
   }
   throw new Error("invalid analysis shape");

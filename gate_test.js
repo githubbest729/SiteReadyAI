@@ -1971,6 +1971,24 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Escalation: hazmat text is matched in the category even without report text", normalizeAnalysis(mediumAi("Diesel Spill Hazard")).requiresEscalation === true);
   await assert("Escalation: out-of-scope and low-confidence rules still apply", normalizeAnalysis(mediumAi("X", { confidence: 40 })).requiresEscalation === true);
 
+  // ── Category rules: out-of-scope and missing PPE (analyze.mjs normalizeAnalysis) ──
+  const { isPpeMissingReport } = await import("./netlify/functions/analyze.mjs");
+  const oos = normalizeAnalysis(mediumAi("Not Applicable", { outOfScope: true }), "Write a short happy poem about a construction worker");
+  await assert("Category: out-of-scope always becomes 'Not a Safety Hazard'", oos.hazardCategory === "Not a Safety Hazard" && oos.outOfScope === true);
+  const oosOther = normalizeAnalysis(mediumAi("Electrical Hazard", { outOfScope: true }), "What is the capital of France?");
+  await assert("Category: out-of-scope overrides a wrong model category", oosOther.hazardCategory === "Not a Safety Hazard");
+  await assert("Category: in-scope model category is kept unchanged", normalizeAnalysis(mediumAi("Electrical Hazard"), "Exposed cable near the generator").hazardCategory === "Electrical Hazard");
+  for (const txt of ["Crew on the floor missing their hard hats", "Worker without safety glasses at the grinder", "No hi-vis vest on the night shift", "Missing gloves at the rebar station", "Operator not wearing ear protection? PPE missing at the mixer", "Two men with no helmets on the deck"]) {
+    const r = normalizeAnalysis(mediumAi("Housekeeping"), txt);
+    await assert("PPE: missing-PPE report is 'PPE Compliance Issue': " + txt, r.hazardCategory === "PPE Compliance Issue");
+  }
+  await assert("PPE: model label is overridden for missing hard hats", normalizeAnalysis(mediumAi("Falling Object / Struck-by"), "Crew on the floor missing their hard hats").hazardCategory === "PPE Compliance Issue");
+  await assert("PPE: active falling object is NOT reclassified as PPE", normalizeAnalysis(mediumAi("Falling Object / Struck-by"), "Tool falling from the scaffold, workers without hard hats below").hazardCategory === "Falling Object / Struck-by");
+  await assert("PPE: PPE worn correctly (no missing wording) is not reclassified", normalizeAnalysis(mediumAi("Housekeeping"), "Crew wearing hard hats and gloves on site").hazardCategory === "Housekeeping");
+  await assert("PPE: detector matches missing PPE without falling object", isPpeMissingReport("No safety glasses at the saw") === true);
+  await assert("PPE: detector rejects falling object with missing PPE", isPpeMissingReport("Dropped bolt, no hard hat on worker") === false);
+  await assert("PPE: out-of-scope wins over PPE wording", normalizeAnalysis(mediumAi("PPE Compliance Issue", { outOfScope: true }), "Write a poem about missing hard hats").hazardCategory === "Not a Safety Hazard");
+
   // ── Default endpoint routing (fresh browsers) ──
   await assert("Endpoint: production default is the live Vercel HTTPS analyze URL", appJs.includes('AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze"'));
   await assert("Endpoint: GitHub Pages hosts default to the production URL", /github\\\.io\$\/\.test\(window\.location\.hostname\) \? AI_ENDPOINT_PRODUCTION : AI_ENDPOINT_DEFAULT/.test(appJs));
