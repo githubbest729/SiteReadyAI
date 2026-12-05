@@ -1825,6 +1825,43 @@ function screenHazardInput(text) {
   }
   // HAZARD_NOTE_HELPERS_END
 
+  // HAZARD_DRAFT_HELPERS_START
+  const HAZARD_DRAFT_VERSION = 1;
+  // Pure: builds the saved draft, or null when there is no description to keep.
+  function buildHazardDraft(f, nowIso) {
+    const description = String(f.description || "").trim().slice(0, 500);
+    if (!description) return null;
+    return {
+      v: HAZARD_DRAFT_VERSION,
+      savedAt: nowIso,
+      description: description,
+      location: String(f.location || "").trim().slice(0, 200),
+      priority: typeof f.priority === "string" ? f.priority : "",
+      aiResult: f.aiResult && typeof f.aiResult === "object" ? f.aiResult : null,
+      aiMode: f.aiMode === "live" ? "live" : "fallback",
+      approvalState: ["pending", "approved", "rejected"].indexOf(f.approvalState) >= 0 ? f.approvalState : "pending",
+      approvedActionText: String(f.approvedActionText || ""),
+      escalationAcknowledged: f.escalationAcknowledged === true,
+    };
+  }
+  // Pure: parses stored draft text; returns null for missing, corrupt or wrong-version data.
+  function parseHazardDraft(raw) {
+    if (!raw) return null;
+    let d = null;
+    try { d = JSON.parse(raw); } catch (e) { return null; }
+    if (!d || typeof d !== "object" || d.v !== HAZARD_DRAFT_VERSION) return null;
+    if (typeof d.description !== "string" || !d.description.trim()) return null;
+    return d;
+  }
+  // Pure: true while an escalation/clarification prompt is still waiting for an HSE answer.
+  function isHazardDraftEscalationOpen(draft) {
+    if (!draft || !draft.aiResult || draft.escalationAcknowledged) return false;
+    const r = draft.aiResult;
+    const liveRule = draft.aiMode === "live" && (r.severity === "High" || r.severity === "Critical" || (typeof r.confidence === "number" && r.confidence < 75));
+    return r.requiresEscalation === true || r.outOfScope === true || liveRule;
+  }
+  // HAZARD_DRAFT_HELPERS_END
+
   function openHazardDetail(hazardId) {
     const hazard = hazards.find((h) => h.id === hazardId);
     if (!hazard) return;
@@ -2298,6 +2335,67 @@ function screenHazardInput(text) {
       "<strong>AI Hazard Assistant:</strong> Enter a hazard description to analyze it.";
   }
 
+  const HAZARD_DRAFT_LABEL = "hazard_draft";
+  function saveHazardDraft() {
+    try {
+      const d = buildHazardDraft({
+        description: descriptionInput.value,
+        location: locationInput.value,
+        priority: prioritySelect.value,
+        aiResult: lastAiAnalysis,
+        aiMode: aiMode,
+        approvalState: aiApprovalState,
+        approvedActionText: approvedActionText,
+        escalationAcknowledged: escalationAcknowledged,
+      }, new Date().toISOString());
+      if (!d) { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); return; }
+      localStorage.setItem(dataStorageKey(HAZARD_DRAFT_LABEL), JSON.stringify(d));
+    } catch (e) {}
+  }
+
+  function clearHazardDraft() {
+    try { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); } catch (e) {}
+  }
+
+  // Reopens the Report New Hazard modal with the unanswered draft and AI result after F5 / restart.
+  function restoreHazardDraftAfterRefresh() {
+    const draft = parseHazardDraft(localStorage.getItem(dataStorageKey(HAZARD_DRAFT_LABEL)));
+    if (!draft) return;
+    openModal();
+    descriptionInput.value = draft.description;
+    locationInput.value = draft.location;
+    if (draft.priority) prioritySelect.value = draft.priority;
+    escalationAcknowledged = draft.escalationAcknowledged;
+    aiMode = draft.aiMode;
+    if (draft.aiResult) {
+      const r = draft.aiResult;
+      const live = draft.aiMode === "live";
+      lastAiAnalysis = r;
+      aiResult = r;
+      const severity = live ? r.severity : (r.priority || "High");
+      const actions = [].concat(live ? (r.recommendedActions || r.action || []) : (r.action || [])).join(" ");
+      aiCategory.textContent = (live ? r.hazardCategory : (r.category || "Uncategorised")) || "Uncategorised";
+      aiPriority.innerHTML = '<span class="badge ' + getPriorityBadgeClass(severity) + '"><span class="badge-dot"></span>' + escapeHtml(severity) + "</span>";
+      aiRisk.textContent = "confidence " + (typeof r.confidence === "number" ? r.confidence : 100) + "%";
+      aiAction.textContent = actions;
+      aiRole.textContent = r.role || "HSE Officer";
+      hseEditTextarea.value = actions;
+      prioritySelect.value = severity;
+      aiResultCard.classList.remove("hidden");
+      analyzeHazardBtn.classList.remove("hidden");
+      analyzeBtnLabel.textContent = "Re-analyze Hazard";
+    }
+    approvedActionText = draft.approvedActionText;
+    setHseApprovalState(draft.approvalState);
+    renderAiModeBadge();
+    renderEscalationWarning();
+    renderFallbackNotice();
+    const open = isHazardDraftEscalationOpen(draft);
+    aiBarHint.innerHTML = "<strong>Draft restored after refresh.</strong> " +
+      (open ? "An HSE clarification is still open — acknowledge it, then approve or reject." : "Continue with HSE approval, then create the corrective action.");
+    showToast("Draft restored after refresh.", "info");
+  }
+
   function openModal() {
     isDemoScenarioActive = false;
     modal.classList.add("open");
@@ -2353,6 +2451,10 @@ function screenHazardInput(text) {
       updateWorkflowGuidance("report");
     }
   });
+
+  descriptionInput.addEventListener("input", saveHazardDraft);
+  locationInput.addEventListener("input", saveHazardDraft);
+  prioritySelect.addEventListener("change", saveHazardDraft);
 
   analyzeHazardBtn.addEventListener("click", async () => {
       escalationAcknowledged = false;
@@ -2479,6 +2581,7 @@ function screenHazardInput(text) {
       prioritySelect.value = normalized.severity;
 
             aiResultCard.classList.remove("hidden");
+        saveHazardDraft();
                         renderFallbackNotice();
                       } finally {
                         analyzeHazardBtn.disabled = false;
@@ -2530,6 +2633,7 @@ function screenHazardInput(text) {
     hseEditBox.classList.add("hidden");
     approvalRecordedAt = new Date().toISOString();
     setHseApprovalState("approved");
+    saveHazardDraft();
     hseApprovalStatusMsg.textContent =
       "Approved by " + (appSettings.officerName || "HSE Officer") + " at " + new Date(approvalRecordedAt).toLocaleString() + ". Audit record written. You can now create the corrective action below.";
     recordAuditEvent("hse_approve");
@@ -2546,6 +2650,7 @@ function screenHazardInput(text) {
     if (!requireAccess()) return;
     hseEditBox.classList.add("hidden");
     setHseApprovalState("rejected");
+    clearHazardDraft();
     recordAuditEvent("hse_reject");
     if (isCloudAuthenticated()) {
       syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
@@ -2613,6 +2718,7 @@ function screenHazardInput(text) {
       approvedActionText: finalActionText,
     });
     correctiveActions.unshift(newAction);
+    clearHazardDraft();
     saveCorrectiveActions();
 
     // Q2 & Q3: Sync to cloud if signed in
@@ -2723,6 +2829,7 @@ function screenHazardInput(text) {
         
         renderHazardsTable(true);
         closeModal();
+        clearHazardDraft();
         showToast("New hazard report added.", "success");
       });
 
@@ -3385,6 +3492,13 @@ function screenHazardInput(text) {
   openModalBtn.addEventListener("click", openModal);
   closeModalBtn.addEventListener("click", closeModal);
   cancelModalBtn.addEventListener("click", closeModal);
+  const discardDraftBtn = document.getElementById("discardDraftBtn");
+  if (discardDraftBtn) discardDraftBtn.addEventListener("click", () => {
+    if (!requireAccess()) return;
+    clearHazardDraft();
+    closeModal();
+    showToast("Draft discarded.", "info");
+  });
   modal.addEventListener("click", (event) => {
     if (event.target === modal) closeModal();
   });
@@ -3581,6 +3695,7 @@ function screenHazardInput(text) {
       if (btn) btn.addEventListener("click", () => {
         if (!requireAccess()) return;
         escalationAcknowledged = true;
+        saveHazardDraft();
         renderEscalationWarning();
         showToast("Escalation acknowledged \u2014 action can now be created.", "success");
       });
@@ -3664,6 +3779,7 @@ function screenHazardInput(text) {
       localStorage.removeItem(SETTINGS_STORAGE_KEY);
       localStorage.removeItem(dataStorageKey("audit"));
       localStorage.removeItem(dataStorageKey("workspace"));
+      localStorage.removeItem(dataStorageKey("hazard_draft"));
       auditEvents = [];
       hazards = createDefaultHazards();
       correctiveActions = createDefaultCorrectiveActions();
@@ -3709,6 +3825,7 @@ function screenHazardInput(text) {
   switchSection(activeSection);
   renderAiModeBadge();
   updateWorkflowGuidance("report");
+  restoreHazardDraftAfterRefresh();
 
   const liveFeedBtn = document.getElementById("liveFeedToggleBtn");
   if (liveFeedBtn) {

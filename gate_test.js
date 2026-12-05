@@ -843,6 +843,99 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     return { ok: true, reason: null, notes: list.concat([{ id: id, text: clean, author: author || "HSE Officer", at: at }]) };
   }
 
+  // ── Hazard draft helpers (copied from app.js by script) ──
+  const HAZARD_DRAFT_VERSION = 1;
+  // Pure: builds the saved draft, or null when there is no description to keep.
+  function buildHazardDraft(f, nowIso) {
+    const description = String(f.description || "").trim().slice(0, 500);
+    if (!description) return null;
+    return {
+      v: HAZARD_DRAFT_VERSION,
+      savedAt: nowIso,
+      description: description,
+      location: String(f.location || "").trim().slice(0, 200),
+      priority: typeof f.priority === "string" ? f.priority : "",
+      aiResult: f.aiResult && typeof f.aiResult === "object" ? f.aiResult : null,
+      aiMode: f.aiMode === "live" ? "live" : "fallback",
+      approvalState: ["pending", "approved", "rejected"].indexOf(f.approvalState) >= 0 ? f.approvalState : "pending",
+      approvedActionText: String(f.approvedActionText || ""),
+      escalationAcknowledged: f.escalationAcknowledged === true,
+    };
+  }
+  // Pure: parses stored draft text; returns null for missing, corrupt or wrong-version data.
+  function parseHazardDraft(raw) {
+    if (!raw) return null;
+    let d = null;
+    try { d = JSON.parse(raw); } catch (e) { return null; }
+    if (!d || typeof d !== "object" || d.v !== HAZARD_DRAFT_VERSION) return null;
+    if (typeof d.description !== "string" || !d.description.trim()) return null;
+    return d;
+  }
+  // Pure: true while an escalation/clarification prompt is still waiting for an HSE answer.
+  function isHazardDraftEscalationOpen(draft) {
+    if (!draft || !draft.aiResult || draft.escalationAcknowledged) return false;
+    const r = draft.aiResult;
+    const liveRule = draft.aiMode === "live" && (r.severity === "High" || r.severity === "Critical" || (typeof r.confidence === "number" && r.confidence < 75));
+    return r.requiresEscalation === true || r.outOfScope === true || liveRule;
+  }
+
+  // ── Hazard draft: mid-draft + unanswered clarification survive reload ──
+  {
+    const now = "2026-12-05T09:30:00Z";
+    const store = new Map();
+    const KEY = "siteready_hazard_draft";
+    // Save path mirrors saveHazardDraft(): write on every edit / analysis, remove when empty.
+    const saveDraft = (f) => {
+      const d = buildHazardDraft(f, now);
+      if (!d) { store.delete(KEY); return null; }
+      store.set(KEY, JSON.stringify(d));
+      return d;
+    };
+    const reload = () => parseHazardDraft(store.get(KEY) || null);
+
+    // Unanswered clarification: a low-confidence AI result, escalation not acknowledged.
+    const pendingAi = { hazardCategory: "Unknown", severity: "High", confidence: 60, requiresEscalation: true, recommendedActions: ["Inspect and barricade"], role: "HSE Officer" };
+    saveDraft({ description: "  Something near the crane  ", location: "Tower B", priority: "High", aiResult: pendingAi, aiMode: "live", approvalState: "pending", approvedActionText: "", escalationAcknowledged: false });
+
+    const restored = reload();
+    await assert("Draft: mid-draft description survives reload", restored !== null && restored.description === "Something near the crane");
+    await assert("Draft: location and priority survive reload", restored.location === "Tower B" && restored.priority === "High");
+    await assert("Draft: pending AI suggestion survives reload", restored.aiResult && restored.aiResult.confidence === 60 && restored.aiResult.requiresEscalation === true);
+    await assert("Draft: unanswered escalation is still open after reload", isHazardDraftEscalationOpen(restored) === true);
+    await assert("Draft: approval state stays pending after reload (no silent approval)", restored.approvalState === "pending");
+    await assert("Draft: saved description is trimmed", restored.description === restored.description.trim());
+
+    // Answering the clarification (Acknowledge & Continue) closes the open prompt, and it stays closed after reload.
+    saveDraft({ description: restored.description, location: restored.location, priority: restored.priority, aiResult: restored.aiResult, aiMode: "live", approvalState: "pending", escalationAcknowledged: true });
+    await assert("Draft: acknowledging escalation closes the prompt", isHazardDraftEscalationOpen(reload()) === false);
+
+    // Approve keeps the draft (Create needs the description after refresh) and records the approved text.
+    saveDraft({ description: restored.description, location: restored.location, priority: restored.priority, aiResult: restored.aiResult, aiMode: "live", approvalState: "approved", approvedActionText: "Barricade the crane zone", escalationAcknowledged: true });
+    const afterApprove = reload();
+    await assert("Draft: approve keeps draft and approved action text", afterApprove !== null && afterApprove.approvalState === "approved" && afterApprove.approvedActionText === "Barricade the crane zone");
+
+    // Reject / Create / Discard clear the draft (store.delete path in clearHazardDraft).
+    store.delete(KEY);
+    await assert("Draft: cleared after reject/create/discard (nothing restored)", reload() === null);
+
+    // Empty description is never saved, so an empty form can't resurrect later.
+    const empty = saveDraft({ description: "   ", location: "x", priority: "High", aiResult: null, aiMode: "fallback", approvalState: "pending" });
+    await assert("Draft: empty description is not saved", empty === null && store.has(KEY) === false);
+
+    // Corrupt or wrong-version data is ignored safely (no crash, no restore).
+    store.set(KEY, "{not json");
+    await assert("Draft: corrupt stored JSON is ignored", reload() === null);
+    store.set(KEY, JSON.stringify({ v: 99, description: "old" }));
+    await assert("Draft: unknown version is ignored", reload() === null);
+
+    // Fallback (rule-engine) analysis with a high severity also keeps the escalation open.
+    const fallbackDraft = buildHazardDraft({ description: "Diesel spill", location: "Yard", priority: "High", aiResult: { category: "Chemical", priority: "High" }, aiMode: "fallback", approvalState: "pending", escalationAcknowledged: false }, now);
+    await assert("Draft: fallback High without requiresEscalation is not gated (matches Create gate)", isHazardDraftEscalationOpen(fallbackDraft) === false);
+    const fallbackFlagged = buildHazardDraft({ description: "Diesel spill", location: "Yard", priority: "High", aiResult: { category: "Chemical", priority: "High", requiresEscalation: true }, aiMode: "fallback", approvalState: "pending", escalationAcknowledged: false }, now);
+    await assert("Draft: fallback with requiresEscalation stays open after reload", isHazardDraftEscalationOpen(fallbackFlagged) === true);
+    await assert("Draft: AI mode and approval state are normalised", fallbackDraft.aiMode === "fallback" && buildHazardDraft({ description: "x", approvalState: "bogus" }, now).approvalState === "pending");
+  }
+
   // ── Review notes: add, persist, reload, gates unchanged ──
   {
     const nowIso = "2026-12-05T09:00:00Z";
