@@ -654,7 +654,7 @@
     },
     "Hazard Reports": {
       title: "Hazard Reports",
-      subtitle: "Search, filter, and launch simulated AI hazard analysis on reported site hazards.",
+      subtitle: "Search, filter, and launch AI hazard analysis on reported site hazards.",
     },
     "Corrective Actions": {
       title: "Corrective Actions",
@@ -1884,9 +1884,9 @@ function screenHazardInput(text) {
       analyze: {
         chip: "Step 2 of 6",
         dashboardHtml:
-          "<strong>Next step:</strong> Click <em>Analyze Hazard</em> to run the simulated AI Hazard Assistant.",
+          "<strong>Next step:</strong> Click <em>Analyze Hazard</em> to run the AI Hazard Assistant.",
         modalHtml:
-          "Click <strong>Analyze Hazard</strong> to generate a simulated category, priority, and action.",
+          "Click <strong>Analyze Hazard</strong> to generate a category, priority, and action.",
       },
       approve: {
         chip: "Step 3 of 6",
@@ -4249,9 +4249,13 @@ function screenHazardInput(text) {
   // AI_FAIL_HELPERS_END
 
   // Stored endpoint: window.SITEREADY_AI_ENDPOINT overrides localStorage; an empty saved value means unconfigured.
-  // GitHub Pages cannot reach a same-origin Netlify function, so it uses the production URL.
-  function defaultAiEndpoint() {
-    return /(^|\.)github\.io$/.test(window.location.hostname) ? AI_ENDPOINT_PRODUCTION : AI_ENDPOINT_DEFAULT;
+  // Vercel uses same-origin /api/analyze; GitHub Pages uses the live Vercel URL; Netlify uses /.netlify/functions/analyze.
+  function defaultAiEndpoint(hostname) {
+    const host = typeof hostname === "string" ? hostname : (typeof window !== "undefined" && window.location ? window.location.hostname : "");
+    if (/(^|\.)vercel\.app$/.test(host)) return "/api/analyze";
+    if (/(^|\.)github\.io$/.test(host)) return AI_ENDPOINT_PRODUCTION;
+    if (/(^|\.)netlify\.app$/.test(host)) return AI_ENDPOINT_DEFAULT;
+    return AI_ENDPOINT_PRODUCTION;
   }
   function getAiEndpointSetting() {
     if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;
