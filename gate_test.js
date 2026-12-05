@@ -2,6 +2,7 @@
    SiteReady AI — Access Control Gate Tests (gate_test.js)
    Per-profile credential hashing, brute-force lockout, session expiry, 
    manual lock, and cross-inspector isolation verification.
+   Version: styles.css v13 / app.js v16 (UI polish pass)
    ============================================================================ */
 
 (async () => {

@@ -3303,17 +3303,33 @@ function screenHazardInput(text) {
     try { localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(list.slice(0, 20))); } catch (error) {}
   }
 
+  // Human-readable site / inspector labels for the sidebar and profile picker (raw ids stay in storage)
+  function friendlySiteLabel(s) {
+    if (!s) return "Site";
+    if (s.siteName && String(s.siteName).trim()) return String(s.siteName).trim();
+    return s.siteId === "site-default" ? "Main site" : String(s.siteId || "Site");
+  }
+
+  function friendlyInspectorLabel(s) {
+    if (!s) return "Officer";
+    if (s.officerName && String(s.officerName).trim()) return String(s.officerName).trim();
+    return s.inspectorId === "inspector-default" ? "Default officer" : String(s.inspectorId || "Officer");
+  }
+
   function renderProfileSwitcher() {
     const badge = document.getElementById("profileBadge");
     const sel = document.getElementById("profileSwitcher");
-    if (badge) badge.textContent = "Site: " + appSettings.siteId + " · Inspector: " + appSettings.inspectorId;
+    if (badge) {
+      badge.textContent = "Site: " + friendlySiteLabel(appSettings) + " · Officer: " + friendlyInspectorLabel(appSettings);
+      badge.title = "Site ID " + appSettings.siteId + " · Inspector ID " + appSettings.inspectorId;
+    }
     if (!sel) return;
     profileList = loadProfiles();
     if (!profileList.some((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId)) {
       profileList.unshift({ siteId: appSettings.siteId, inspectorId: appSettings.inspectorId, officerName: appSettings.officerName, siteName: appSettings.siteName });
     }
     sel.innerHTML = profileList
-      .map((p, i) => '<option value="' + i + '">' + escapeHtml(p.officerName || p.inspectorId) + " — " + escapeHtml(p.siteId) + "</option>")
+      .map((p, i) => '<option value="' + i + '">' + escapeHtml(friendlyInspectorLabel(p)) + " — " + escapeHtml(friendlySiteLabel(p)) + "</option>")
       .join("");
     sel.value = String(profileList.findIndex((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId));
   }
