@@ -1719,7 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v17'));
+  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v18'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1801,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v17", /SHELL_CACHE = "siteready-shell-v17"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v18", /SHELL_CACHE = "siteready-shell-v18"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1948,9 +1948,9 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=26"));
-  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=29"));
-  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=26") && swJs.includes("app.js?v=29") && swJs.includes("siteready-shell-v17"));
+  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=27"));
+  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=30"));
+  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=27") && swJs.includes("app.js?v=30") && swJs.includes("siteready-shell-v18"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
@@ -1972,11 +1972,11 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Escalation: out-of-scope and low-confidence rules still apply", normalizeAnalysis(mediumAi("X", { confidence: 40 })).requiresEscalation === true);
 
   // ── Default endpoint routing (fresh browsers) ──
-  await assert("Endpoint: production default is the live Netlify HTTPS analyze URL", appJs.includes('AI_ENDPOINT_PRODUCTION = "https://sitereadyai.netlify.app/.netlify/functions/analyze"'));
+  await assert("Endpoint: production default is the live Vercel HTTPS analyze URL", appJs.includes('AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze"'));
   await assert("Endpoint: GitHub Pages hosts default to the production URL", /github\\\.io\$\/\.test\(window\.location\.hostname\) \? AI_ENDPOINT_PRODUCTION : AI_ENDPOINT_DEFAULT/.test(appJs));
   await assert("Endpoint: window.SITEREADY_AI_ENDPOINT still overrides the default", appJs.includes('if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;'));
   await assert("Endpoint: localStorage override is still read before the default", appJs.includes("const saved = localStorage.getItem(AI_ENDPOINT_KEY);"));
-  await assert("Endpoint: production URL passes the https validator", /^https:\/\/sitereadyai\.netlify\.app\/\.netlify\/functions\/analyze$/.test(new URL("https://sitereadyai.netlify.app/.netlify/functions/analyze").href));
+  await assert("Endpoint: production URL passes the https validator", /^https:\/\/sitereadyai\.vercel\.app\/api\/analyze$/.test(new URL("https://sitereadyai.vercel.app/api/analyze").href));
 
   // ── Consistent summary counts (single source) ──
   await assert("Counts: nav hazard/action badges use the demo-aware filter", appJs.includes("hazards.filter((h) => demoModeOn || !h.isDemo).length") && appJs.includes("correctiveActions.filter((a) => demoModeOn || !a.isDemo).length"));
@@ -2041,15 +2041,15 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("Workflow 8 closed action no longer overdue: expected false, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), false);
 
     // Versions pinned together (index.html, sw.js)
-    assertEq("Versions v29: index.html loads styles.css?v=26 and app.js?v=29", indexHtml.includes("styles.css?v=26") && indexHtml.includes("app.js?v=29"), true);
-    assertEq("Versions v27: sw.js shell is siteready-shell-v17 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v17"') && swJs.includes("styles.css?v=26") && swJs.includes("app.js?v=29"), true);
+    assertEq("Versions v29: index.html loads styles.css?v=27 and app.js?v=30", indexHtml.includes("styles.css?v=27") && indexHtml.includes("app.js?v=30"), true);
+    assertEq("Versions v27: sw.js shell is siteready-shell-v18 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v18"') && swJs.includes("styles.css?v=27") && swJs.includes("app.js?v=30"), true);
 
     // Fresh-browser auto-probe and neutral initial AI copy
     assertEq("AutoProbe: startAiAutoProbe runs on load", appJs.includes("startAiAutoProbe();") && appJs.includes("function startAiAutoProbe()"), true);
     assertEq("AutoProbe: skipped when Simulate AI Offline is on or browser offline", appJs.includes("if (simulateAiOffline || navigator.onLine === false || !/^https?:$/.test(window.location.protocol))"), true);
     assertEq("AutoProbe: badge shows neutral 'Checking live AI connection' while pending", appJs.includes("Checking live AI connection") && appJs.includes("aiAutoProbePending && aiMode !== \"live\""), true);
     assertEq("AutoProbe: a successful probe marks the badge Live AI Connected", appJs.includes("live: aiMode === \"live\" || probeOk"), true);
-    assertEq("AutoProbe: AI_ENDPOINT_PRODUCTION is the absolute https Netlify URL", appJs.includes('const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.netlify.app/.netlify/functions/analyze"'), true);
+    assertEq("AutoProbe: AI_ENDPOINT_PRODUCTION is the absolute https Vercel URL", appJs.includes('const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze"'), true);
     assertEq("AutoProbe: index.html no longer ships 'AI Unavailable' or 'did not respond' copy", !indexHtml.includes("AI Unavailable") && !indexHtml.includes("did not respond"), true);
     assertEq("AutoProbe: index.html initial badge is the neutral checking state", indexHtml.includes(">Checking live AI connection…</span>") && !indexHtml.includes('id="aiModeBadge" class="ai-mode-badge">Manual Safety Mode'), true);
 
@@ -2090,7 +2090,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const vmod = await import(new URL("./api/analyze.mjs", import.meta.url).href);
     await assert("Vercel: api/analyze.mjs exports a default handler function", typeof vmod.default === "function");
     await assert("Vercel: adapter reuses the Netlify handler (single source of truth)", vercelSrc.includes('from "../netlify/functions/analyze.mjs"'));
-    await assert("Vercel: CORS origin is the GitHub Pages origin only", vercelSrc.includes('"https://githubbest729.github.io"') && !vercelSrc.includes('"*"'));
+    await assert("Vercel: CORS allowlist has GitHub Pages and Vercel origins, no wildcard", vercelSrc.includes('"https://githubbest729.github.io"') && vercelSrc.includes('"https://sitereadyai.vercel.app"') && !vercelSrc.includes('"*"'));
     await assert("Vercel: Netlify handler still exports handler and HIGH_RISK_RE", /export async function handler/.test(nfSrc) && /export const HIGH_RISK_RE/.test(nfSrc));
     await assert("Vercel: secrets are read only from process.env inside the function", !/ANTHROPIC_API_KEY\s*=\s*["'`]/.test(vercelSrc + nfSrc) && !/sk-ant-/.test(vercelSrc + nfSrc + idxSrc + appSrcV29));
 
@@ -2105,15 +2105,15 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     delete process.env.ANTHROPIC_API_KEY;
 
     const optRes = makeRes();
-    await vmod.default({ method: "OPTIONS", headers: {} }, optRes);
+    await vmod.default({ method: "OPTIONS", headers: { origin: "https://githubbest729.github.io" } }, optRes);
     await assert("Vercel: OPTIONS preflight returns 204", optRes.statusCode === 204);
-    await assert("Vercel: preflight sends CORS origin for GitHub Pages", optRes.headers["access-control-allow-origin"] === "https://githubbest729.github.io");
+    await assert("Vercel: preflight echoes CORS origin for GitHub Pages", optRes.headers["access-control-allow-origin"] === "https://githubbest729.github.io");
 
     const probeRes = makeRes();
-    await vmod.default({ method: "POST", body: JSON.stringify({ action: "probe" }) }, probeRes);
+    await vmod.default({ method: "POST", headers: { origin: "https://githubbest729.github.io" }, body: JSON.stringify({ action: "probe" }) }, probeRes);
     let probeJson = null; try { probeJson = JSON.parse(probeRes.body); } catch (_) {}
     await assert("Vercel: probe with no server key fails closed with missing_api_key (HTTP 500)", probeRes.statusCode === 500 && probeJson && probeJson.error === "missing_api_key");
-    await assert("Vercel: POST response carries the GitHub Pages CORS origin", probeRes.headers["access-control-allow-origin"] === "https://githubbest729.github.io");
+    await assert("Vercel: POST response echoes the GitHub Pages CORS origin", probeRes.headers["access-control-allow-origin"] === "https://githubbest729.github.io");
 
     const badRes = makeRes();
     await vmod.default({ method: "POST", body: JSON.stringify({ action: "bogus" }) }, badRes);
@@ -2143,8 +2143,34 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
 
     // Version pins: styles v26, app v29, shell-v17 everywhere.
     const swSrcV29 = fsMod.readFileSync(new URL("./sw.js", import.meta.url), "utf8");
-    await assert("Versions v29: index.html loads styles.css?v=26 and app.js?v=29", idxSrc.includes("styles.css?v=26") && idxSrc.includes("app.js?v=29"));
-    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v17", swSrcV29.includes("styles.css?v=26") && swSrcV29.includes("app.js?v=29") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v17"'));
+    await assert("Versions v29: index.html loads styles.css?v=27 and app.js?v=30", idxSrc.includes("styles.css?v=27") && idxSrc.includes("app.js?v=30"));
+    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v18", swSrcV29.includes("styles.css?v=27") && swSrcV29.includes("app.js?v=30") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v18"'));
+  }
+
+  // ── v30: Vercel endpoint, origin allowlist, eval default ──
+  console.log("\nv30: Vercel endpoint, origin allowlist, eval default");
+  {
+    const fsV30 = await import("node:fs");
+    const apiSrcV30 = fsV30.readFileSync(new URL("./api/analyze.mjs", import.meta.url), "utf8");
+    const evalSrcV30 = fsV30.readFileSync(new URL("./scripts/run-evaluation.mjs", import.meta.url), "utf8");
+    const appSrcV30 = fsV30.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+    const vmodV30 = await import(new URL("./api/analyze.mjs", import.meta.url).href);
+    const fakeResV30 = () => ({ statusCode: 200, headers: {}, body: "", setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, end(b) { this.body = b === undefined ? "" : String(b); } });
+    const savedKeyV30 = process.env.ANTHROPIC_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+    const vercelOptRes = fakeResV30();
+    await vmodV30.default({ method: "OPTIONS", headers: { origin: "https://sitereadyai.vercel.app" } }, vercelOptRes);
+    const vercelBadRes = fakeResV30();
+    await vmodV30.default({ method: "POST", headers: { origin: "https://evil.example" }, body: JSON.stringify({ action: "probe" }) }, vercelBadRes);
+    if (savedKeyV30 !== undefined) process.env.ANTHROPIC_API_KEY = savedKeyV30;
+    await assert("v30 Vercel: allowlist contains GitHub Pages and sitereadyai.vercel.app origins", apiSrcV30.includes('"https://githubbest729.github.io"') && apiSrcV30.includes('"https://sitereadyai.vercel.app"'));
+    await assert("v30 Vercel: allowed origin sitereadyai.vercel.app is echoed back", vercelOptRes.headers["access-control-allow-origin"] === "https://sitereadyai.vercel.app");
+    await assert("v30 Vercel: unknown origin gets no Access-Control-Allow-Origin header", vercelBadRes.headers["access-control-allow-origin"] === undefined);
+    await assert("v30 Vercel: adapter does not hardcode ANTHROPIC_API_KEY or ANTHROPIC_BASE_URL", !/ANTHROPIC_API_KEY\s*=\s*["'`]/.test(apiSrcV30) && !/ANTHROPIC_BASE_URL\s*=\s*["'`]/.test(apiSrcV30));
+    await assert("v30 Eval: run-evaluation.mjs default target is https://sitereadyai.vercel.app/api/analyze", evalSrcV30.includes('process.env.ANALYZE_URL || "https://sitereadyai.vercel.app/api/analyze"'));
+    await assert("v30 Endpoint: window.SITEREADY_AI_ENDPOINT override still wins over the production default", appSrcV30.includes('if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;'));
+    await assert("v30 Endpoint: localStorage override is still read", appSrcV30.includes("const saved = localStorage.getItem(AI_ENDPOINT_KEY);"));
+    await assert("v30 Endpoint: GitHub Pages hosts default to the Vercel URL", appSrcV30.includes("? AI_ENDPOINT_PRODUCTION : AI_ENDPOINT_DEFAULT;"));
   }
 
   // ── Summary ──

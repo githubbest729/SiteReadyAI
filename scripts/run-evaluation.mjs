@@ -1,7 +1,7 @@
 // scripts/run-evaluation.mjs
 //
 // Zero-fabrication evaluation harness for the SiteReady AI Live AI endpoint
-// (https://sitereadyai.netlify.app/.netlify/functions/analyze).
+// (https://sitereadyai.vercel.app/api/analyze).
 //
 // Runs 25 realistic HSE scenarios, verifies expected-vs-actual hazardCategory,
 // escalation behavior, latency_ms and estimated_cost_usd, then persists a
@@ -14,7 +14,7 @@
 import fs from "fs";
 import path from "path";
 
-const TARGET = process.env.ANALYZE_URL || "https://sitereadyai.netlify.app/.netlify/functions/analyze";
+const TARGET = process.env.ANALYZE_URL || "https://sitereadyai.vercel.app/api/analyze";
 
 // ---- Per-scenario runs (default 3) ----
 // Each scenario runs N times so we can report per-scenario consistency

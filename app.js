@@ -4181,7 +4181,7 @@ function screenHazardInput(text) {
      -------------------------------------------------------------------------- */
   const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze";  // same-origin (Netlify deploy)
   // Production Netlify function, used when the app is served from GitHub Pages. Set this to your deployed URL.
-  const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.netlify.app/.netlify/functions/analyze";  // live HTTPS default for GitHub Pages
+  const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze";  // live HTTPS default for GitHub Pages
   const AI_ENDPOINT_KEY = "siteready_ai_endpoint";
 
   const AI_TIMEOUT_MS = 8000;

@@ -2,13 +2,13 @@
    Caches the app shell after first load so F5 works offline. localStorage data is unaffected.
    Live AI / Supabase / Netlify calls are never cached: they always go to the network. */
 
-const SHELL_CACHE = "siteready-shell-v17";
+const SHELL_CACHE = "siteready-shell-v18";
 const CDN_CACHE = "siteready-cdn-v1";
 const SHELL_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=26",
-  "./app.js?v=29",
+  "./styles.css?v=27",
+  "./app.js?v=30",
   "./assets/favicon.svg",
   "./manifest.webmanifest",
 ];

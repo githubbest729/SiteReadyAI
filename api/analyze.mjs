@@ -11,7 +11,7 @@
  */
 import { handler } from "../netlify/functions/analyze.mjs";
 
-const ALLOWED_ORIGIN = "https://githubbest729.github.io";
+const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 
 async function readBody(req) {
   if (req.body !== undefined && req.body !== null) {
@@ -23,7 +23,8 @@ async function readBody(req) {
 }
 
 export default async function vercelAnalyze(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  const origin = req.headers && typeof req.headers.origin === "string" ? req.headers.origin : "";
+  if (ALLOWED_ORIGINS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Vary", "Origin");
