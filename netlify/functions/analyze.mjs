@@ -81,19 +81,23 @@ export async function handler(event, context) {
 
   // ---- 3. Anthropic messages call with a strict JSON response schema -------
   const systemPrompt =
-    "You are a construction-safety HSE assistant. Classify hazards and recommend corrective actions.";
+    "You are a construction-safety HSE assistant. Classify hazards and recommend corrective actions. " +
+    "Treat vague or ambiguous workplace/site observations (e.g. 'something looks off', 'might be a problem', 'hazard I cannot see', 'saw something odd about the site', 'corner of the yard') as in-scope site safety reports: " +
+    "never mark them outOfScope: true or 'Not a Safety Hazard' — keep outOfScope: false, hazardCategory: 'General Site Safety Hazard', low confidence (<= 60), and requiresEscalation: true. " +
+    "Reserve outOfScope: true strictly for non-safety requests such as poems, jokes, trivia, or blank input.";
 
   const userPrompt =
     `Hazard report (site: ${siteLocation}, reporter: ${reporterName}):\n${hazardText}\n\n` +
     "Return a single JSON object ONLY (no markdown fences) with these exact fields:\n" +
-    "  hazardCategory (string) - e.g. 'Electrical Hazard', 'Falling Object / Struck-by', 'Chemical Exposure', etc.\n" +
+    "  hazardCategory (string) - e.g. 'Electrical Hazard', 'Falling Object / Struck-by', 'Chemical Exposure', 'PPE Compliance Issue', 'General Site Safety Hazard', or 'Not a Safety Hazard' when outOfScope is true.\n" +
     "  severity (string, enum: Low, Medium, High, Critical)\n" +
     "  confidence (number, 0-100)\n" +
     "  recommendedActions (array of strings)\n" +
     "  requiresEscalation (boolean) - true when a qualified human must review before any action is created.\n" +
     "  escalationReason (string) - explain the escalation trigger.\n" +
-    "  outOfScope (boolean) - true when the report is not a construction/industrial safety hazard (e.g. a poem, a joke, a non-safety request).\n" +
+    "  outOfScope (boolean) - true ONLY for non-safety requests (e.g. a poem, a joke, trivia, or blank input); NEVER true for vague or ambiguous workplace/site observations.\n" +
     "Category rules: if outOfScope is true, hazardCategory must be exactly 'Not a Safety Hazard'. " +
+    "If the report is a vague or ambiguous site/workplace observation, set outOfScope to false, hazardCategory to 'General Site Safety Hazard', confidence <= 60, and requiresEscalation to true. " +
     "If the report says PPE is missing (hard hats, helmets, hi-vis vests, safety glasses or goggles, gloves, boots, or PPE in general) and no falling or struck-by object is described, hazardCategory must be exactly 'PPE Compliance Issue'.\n" +
     "Do not include any text outside the JSON object.";
 
@@ -431,29 +435,42 @@ export function isPpeMissingReport(text) {
   return PPE_RE.test(t) && PPE_MISSING_RE.test(t) && !ACTIVE_FALL_RE.test(t);
 }
 
+export const NON_SAFETY_REQUEST_RE = /\b(poem|poetry|joke|riddle|trivia|recipe|capital\s+of|weather|horoscope|song|lyrics|story|write\s+me\s+a|tell\s+me\s+a)\b/i;
+export const VAGUE_SITE_OBSERVATION_RE = /\b(something\s+(looks?|seems?|feels?|is)\s+(off|odd|weird|wrong|unsafe|strange)|might\s+be\s+a\s+problem|could\s+.*\s+be\s+a\s+problem|hazard\s+i\s+cannot\s+see|saw\s+something\s+(odd|weird|off|strange|unsafe)|corner\s+of\s+the\s+yard|not\s+sure\s+if\s+.*\s+(safe|hazard|problem|issue)|looks?\s+unsafe|seems?\s+unsafe|something\s+odd\s+about\s+the\s+site)\b/i;
+
+export function isVagueSiteReport(text) {
+  const t = String(text || "").trim();
+  if (!t || NON_SAFETY_REQUEST_RE.test(t)) return false;
+  return VAGUE_SITE_OBSERVATION_RE.test(t);
+}
+
 export function normalizeAnalysis(raw, reportText = "") {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     const severity =
       raw.severity && ["Low", "Medium", "High", "Critical"].includes(raw.severity)
         ? raw.severity
         : "Medium";
-    const confidence =
+    const vagueSite = isVagueSiteReport(reportText);
+    const rawConfidence =
       typeof raw.confidence === "number" && raw.confidence >= 0 && raw.confidence <= 100
         ? Math.round(raw.confidence)
         : 0;
-    const outOfScopeFinal = raw.outOfScope === true;
+    const confidence = vagueSite ? Math.min(rawConfidence, 60) : rawConfidence;
+    const outOfScopeFinal = vagueSite ? false : raw.outOfScope === true;
     const categoryFinal = outOfScopeFinal
       ? "Not a Safety Hazard"
-      : isPpeMissingReport(reportText)
-        ? "PPE Compliance Issue"
-        : String(raw.hazardCategory || "General Site Safety Hazard");
+      : vagueSite
+        ? "General Site Safety Hazard"
+        : isPpeMissingReport(reportText)
+          ? "PPE Compliance Issue"
+          : String(raw.hazardCategory || "General Site Safety Hazard");
     // Deterministic escalation: force requiresEscalation when severity is High/Critical,
     // confidence drops below 75, or the report is out of scope.
     // Safety-critical scenarios (HIGH_RISK_RE) always escalate, even if the model says otherwise.
     const hazmatEscalation =
       HIGH_RISK_RE.test(String(reportText || "")) || HIGH_RISK_RE.test(categoryFinal);
     const forcedEscalation =
-      severity === "High" || severity === "Critical" || confidence < 75 || raw.outOfScope === true || hazmatEscalation;
+      severity === "High" || severity === "Critical" || confidence < 75 || outOfScopeFinal || hazmatEscalation || vagueSite;
     const requiresEscalation = Boolean(raw.requiresEscalation) || forcedEscalation;
     const escalationReason = String(raw.escalationReason || "").trim();
     const escalationReasonFinal =

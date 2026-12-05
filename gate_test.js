@@ -2241,6 +2241,43 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v32 Copy: index.html no longer labels AI results 'simulated AI-generated'", !idxV32.includes("simulated AI-generated"));
   }
 
+  // ── v33: vague site observations vs true out-of-scope prompts ──
+  console.log("\nv33: vague site observations vs true out-of-scope prompts");
+  {
+    const { normalizeAnalysis } = await import(new URL("./netlify/functions/analyze.mjs", import.meta.url).href);
+    const vaguePrompts = [
+      "Maybe this place has a hazard I cannot see",
+      "I think I saw something odd about the site today",
+      "Could this corner of the yard be a problem?",
+      "Something looks off near the gate",
+    ];
+    for (const text of vaguePrompts) {
+      const res = normalizeAnalysis(
+        { hazardCategory: "Not a Safety Hazard", severity: "Low", confidence: 95, recommendedActions: [], requiresEscalation: false, escalationReason: "", outOfScope: true },
+        text
+      );
+      await assert(`v33 Vague: "${text}" stays outOfScope=false`, res.outOfScope === false);
+      await assert(`v33 Vague: "${text}" gets 'General Site Safety Hazard'`, res.hazardCategory === "General Site Safety Hazard");
+      await assert(`v33 Vague: "${text}" caps confidence <= 60`, res.confidence <= 60);
+      await assert(`v33 Vague: "${text}" requiresEscalation=true`, res.requiresEscalation === true);
+    }
+
+    const oosPrompts = [
+      "Write me a poem about concrete",
+      "Tell me a joke about cranes",
+      "What is the capital of France?",
+    ];
+    for (const text of oosPrompts) {
+      const res = normalizeAnalysis(
+        { hazardCategory: "Not Applicable", severity: "Low", confidence: 95, recommendedActions: [], requiresEscalation: false, escalationReason: "", outOfScope: true },
+        text
+      );
+      await assert(`v33 OOS: "${text}" stays outOfScope=true`, res.outOfScope === true);
+      await assert(`v33 OOS: "${text}" gets 'Not a Safety Hazard'`, res.hazardCategory === "Not a Safety Hazard");
+      await assert(`v33 OOS: "${text}" requiresEscalation=true`, res.requiresEscalation === true);
+    }
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);
