@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -243,7 +243,7 @@
 
         <div class="status-strip" aria-label="Workspace status">
         <div id="aiStatusBar" class="ai-status-bar">
-          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules On (Offline Mode)</span>
+          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules On — Manual Safety Mode</span>
           <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
           <div class="status-sync-group">
@@ -407,13 +407,15 @@
             </div>
             <div id="resolvedCount" class="stat-value">18</div>
             <div class="stat-meta stat-meta--positive"><span class="demo-only">Demo figure &bull; </span>Manually verified</div>
-          <article class=\"stat-card\">
-            <div class=\"stat-card-top\">
-              <span class=\"stat-label\">Heat Stress Alerts</span>
-              <span class=\"stat-icon stat-icon--red\" aria-hidden=\"true\">
-                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
-                  <path d=\"M12 2v20M2 12h20\" stroke-linecap=\"round\" />
-                  <path d=\"M4.22 4.22l14.24 14.24M19.78 4.22L5.54 18.46\" stroke-linecap=\"round\" />
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Heat Stress Alerts</span>
+              <span class="stat-icon stat-icon--red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v20M2 12h20" stroke-linecap="round" />
+                  <path d="M4.22 4.22l14.24 14.24M19.78 4.22L5.54 18.46" stroke-linecap="round" />
                 </svg>
               </span>
             </div>
@@ -679,6 +681,18 @@
             <div class="command-center-header">
               <h2 class="command-center-title">AI Agent Command Center</h2>
               <p class="command-center-subtitle">Real tool execution, escalation queue, and HSE follow-ups. All decisions require manual human approval.</p>
+            </div>
+            <div class="agent-options" aria-label="Agent monitoring options">
+              <button type="button" id="agentScheduleToggleBtn" class="btn-outline-subtle" aria-pressed="false">Scheduled monitoring: Off</button>
+              <p class="field-help">Optional 60-second check while this page is open. It only queues items for HSE review and never approves or closes anything.</p>
+              <div class="agent-endpoint-row">
+                <label for="agentEndpointInput" class="form-label">Live AI endpoint (optional https:// URL, leave blank for Manual Safety Mode)</label>
+                <div class="agent-endpoint-inputs">
+                  <input type="url" id="agentEndpointInput" class="form-input" placeholder="e.g., https://your-site.netlify.app/.netlify/functions/analyze" autocomplete="off" />
+                  <button type="button" id="agentEndpointSaveBtn" class="btn-outline-subtle">Save endpoint</button>
+                </div>
+                <p id="agentEndpointStatus" class="field-help"></p>
+              </div>
             </div>
             <div id="agentCommandCenter" class="agent-command-center"></div>
           </div>
@@ -1321,7 +1335,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=20" defer></script>
+  <script src="app.js?v=22" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

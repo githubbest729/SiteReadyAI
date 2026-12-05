@@ -2903,3 +2903,77 @@ body.live-enterprise .demo-only { display: none !important; }
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Agent options (scheduled monitoring, live endpoint) & reasoning trace ── */
+.agent-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.agent-options .field-help {
+  margin: 0;
+}
+
+.agent-endpoint-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-endpoint-inputs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.agent-endpoint-inputs .form-input {
+  flex: 1 1 260px;
+}
+
+.agent-trace {
+  margin-top: 16px;
+}
+
+.agent-trace h4 {
+  font-size: 13px;
+  color: var(--text-navy);
+  margin: 0 0 6px;
+}
+
+.agent-trace-step {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.trace-step-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: var(--text-navy);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trace-role {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-navy);
+}
+
+.trace-line {
+  font-size: 12px;
+  color: #475569;
+}
+
+.trace-reason {
+  font-style: italic;
+}

@@ -4129,13 +4129,31 @@ function screenHazardInput(text) {
   /* --------------------------------------------------------------------------
      16-A. AI ENDPOINT + AUDIT TRAIL + EXECUTION LOG (Live Claude Haiku, rule fallback)
      -------------------------------------------------------------------------- */
-  const AI_ENDPOINT = "/.netlify/functions/analyze";
+  const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze";
+  const AI_ENDPOINT_KEY = "siteready_ai_endpoint";
 
   const AI_TIMEOUT_MS = 8000;
   const MAX_AUTO_AI_RETRIES = 2; // automatic retries when back online; never loops
   const SIM_AI_OFFLINE_KEY = "siteready_sim_ai_offline";
 
   // AI_FAIL_HELPERS_START
+  // Pure: resolve the live AI endpoint. url "" means not configured -> Manual Safety Mode, no request sent.
+  // Accepts a same-origin path (starts with a single "/") or an https:// URL only.
+  function resolveAiEndpoint(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return { url: "", error: "no AI endpoint configured" };
+    if (value.charAt(0) === "/" && value.charAt(1) !== "/") return { url: value, error: "" };
+    let parsed = null;
+    try { parsed = new URL(value); } catch (e) { return { url: "", error: "AI endpoint URL is invalid" }; }
+    if (parsed.protocol !== "https:") return { url: "", error: "AI endpoint must use https" };
+    return { url: parsed.href, error: "" };
+  }
+  // Pure: plain-English reason Manual Safety Mode is active (cloud sync is shown separately).
+  function describeAiModeReason(state) {
+    if (state.simulated) return "Simulate AI Offline is On";
+    if (state.online === false) return "browser is offline";
+    return state.failReason || "";
+  }
   // Pure: plain-English reason the live AI was skipped, or "" when the live result can be used.
   function aiFailureReason(state) {
     if (state.simulated) return "simulated AI offline (demo switch)";
@@ -4171,6 +4189,15 @@ function screenHazardInput(text) {
   }
   // AI_FAIL_HELPERS_END
 
+  // Stored endpoint: window.SITEREADY_AI_ENDPOINT overrides localStorage; an empty saved value means unconfigured.
+  function getAiEndpointSetting() {
+    if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;
+    try {
+      const saved = localStorage.getItem(AI_ENDPOINT_KEY);
+      if (saved !== null) return saved;
+    } catch (e) {}
+    return AI_ENDPOINT_DEFAULT;
+  }
   function loadSimulateAiOffline() {
     try { simulateAiOffline = localStorage.getItem(SIM_AI_OFFLINE_KEY) === "on"; } catch (e) { simulateAiOffline = false; }
   }
@@ -4200,6 +4227,7 @@ function screenHazardInput(text) {
     });
     window.addEventListener("online", () => {
       renderFallbackNotice();
+      renderAiModeBadge();
       if (!modal.classList.contains("open") || simulateAiOffline || aiMode !== "fallback") return;
       if (aiApprovalState !== "pending" || !descriptionInput.value.trim()) return;
       if (!canAutoRetryAi(autoAiRetryCount)) return;
@@ -4228,11 +4256,16 @@ function screenHazardInput(text) {
       aiFailReason = "no AI server (file mode)";
       return null;
     }
+    const endpoint = resolveAiEndpoint(getAiEndpointSetting());
+    if (!endpoint.url) {
+      aiFailReason = endpoint.error;
+      return null;
+    }
     const payload = buildOutboundAiPayload(reportText, location, reporter);
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
     try {
-      const res = await fetch(AI_ENDPOINT, {
+      const res = await fetch(endpoint.url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -4346,7 +4379,7 @@ function screenHazardInput(text) {
     if (!el) return;
     el.textContent = aiMode === "live"
       ? "Live AI: Claude Haiku"
-      : "Backup Rules On (Offline Mode)" + (aiFailReason ? " — " + aiFailReason : "");
+      : "Backup Rules On — Manual Safety Mode" + (describeAiModeReason({ simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason }) ? " (" + describeAiModeReason({ simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason }) + ")" : "");
     el.className = aiMode === "live" ? "ai-mode-badge badge--resolved" : "ai-mode-badge badge--critical";
   }
 
@@ -4413,6 +4446,14 @@ function screenHazardInput(text) {
     lastCycleAt: null,
     nextCycleAt: null,
   };
+
+  const AGENT_ROLE_TITLES = {
+    safetyIntelligence: "Safety Intelligence",
+    correctiveAction: "Corrective Action",
+    safetyMonitoring: "Safety Monitoring",
+    complianceIntelligence: "Compliance Intelligence",
+  };
+  let lastCycleTrace = null;  // { trace: [...], context: {...} } from the most recent cycle (display only)
 
   const AGENT_STORAGE_KEY = dataStorageKey("agent_log");
   const AGENT_FOLLOWUP_KEY = dataStorageKey("agent_followups");
@@ -4604,6 +4645,8 @@ function screenHazardInput(text) {
 
   // ── Tool 6: queueHumanApproval — Escalation & follow-up queue manager
   function queueHumanApproval(type, description, details = {}) {
+    const duplicate = queuedFollowups.find(f => f.status === "pending" && f.type === type && f.description === description);
+    if (duplicate) return duplicate;  // repeated cycles never stack identical pending items
     const followup = {
       id: "fu-" + Date.now(),
       type: type,  // "overdue_escalation" | "repeat_hazard" | "compliance_gap" | "manual_review"
@@ -4619,16 +4662,63 @@ function screenHazardInput(text) {
     return followup;
   }
 
-  // ── Agent Monitoring Cycle: inspects hazards, checks overdue, detects patterns, proposes escalations
+  // ── Agent Monitoring Cycle: inspects hazards, checks overdue, detects patterns, proposes escalations.
+  // Shared context is passed role-to-role; each step records what it received and what it produced.
+  // The cycle only queues items for HSE review. It never approves, creates or closes any action.
   function runAgentMonitoringCycle() {
     agentStatusState.lastCycleAt = new Date().toISOString();
-    
-    // Run each tool
+    const shared = {
+      siteId: appSettings.siteId || "",
+      hazardCount: hazards.length,
+      riskLevel: "Unknown",
+      overdueCount: 0,
+      repeatPatterns: 0,
+      complianceScore: null,
+    };
+    const trace = [];
+    const addStep = (role, tool, received, result, produced) => {
+      trace.push({
+        step: trace.length + 1,
+        role: role,
+        tool: tool,
+        received: Object.assign({}, received),
+        produced: produced,
+        reasoning: result.reasoning,
+      });
+    };
+
     const safetyResult = inspectSiteHazards();
+    shared.riskLevel = safetyResult.outputs.riskLevel;
+    addStep("safetyIntelligence", "inspectSiteHazards", { hazardCount: shared.hazardCount },
+      safetyResult, "Risk level " + shared.riskLevel + " (" + safetyResult.outputs.critical + " critical, " + safetyResult.outputs.high + " high)");
+
     const overdueResult = checkOverdueActions();
+    shared.overdueCount = overdueResult.outputs.overdueCount;
+    addStep("safetyMonitoring", "checkOverdueActions", { riskLevel: shared.riskLevel },
+      overdueResult, shared.overdueCount + " overdue corrective action(s)");
+
     const repeatsResult = detectRepeatHazards();
+    shared.repeatPatterns = repeatsResult.outputs.repeatHazardsFound;
+    addStep("safetyMonitoring", "detectRepeatHazards", { overdueCount: shared.overdueCount },
+      repeatsResult, shared.repeatPatterns + " repeat hazard pattern(s)");
+
+    const openActions = correctiveActions.filter(a => a.status === "Open").length;
+    const inProgressActions = correctiveActions.filter(a => a.status === "In Progress").length;
+    trace.push({
+      step: trace.length + 1,
+      role: "correctiveAction",
+      tool: "reviewOpenActions (read-only)",
+      received: { overdueCount: shared.overdueCount, repeatPatterns: shared.repeatPatterns },
+      produced: openActions + " open, " + inProgressActions + " in progress; proposals await HSE approval",
+      reasoning: "Read-only review. The agent does not create, approve or close corrective actions.",
+    });
+
     const complianceResult = evaluateAdoshChecklist();
-    
+    shared.complianceScore = complianceResult.outputs.complianceScore;
+    addStep("complianceIntelligence", "evaluateAdoshChecklist",
+      { repeatPatterns: shared.repeatPatterns, riskLevel: shared.riskLevel },
+      complianceResult, shared.complianceScore + "% of ADOSH checklist complete");
+
     // Queue follow-ups for human HSE review (never auto-approve or auto-close)
     if (overdueResult.outputs.overdueCount > 0) {
       queueHumanApproval(
@@ -4637,7 +4727,7 @@ function screenHazardInput(text) {
         overdueResult.outputs
       );
     }
-    
+
     if (repeatsResult.outputs.systemicIssue) {
       queueHumanApproval(
         "repeat_hazard",
@@ -4645,7 +4735,7 @@ function screenHazardInput(text) {
         repeatsResult.outputs
       );
     }
-    
+
     if (complianceResult.outputs.missingItems.length > 0) {
       queueHumanApproval(
         "compliance_gap",
@@ -4653,19 +4743,89 @@ function screenHazardInput(text) {
         complianceResult.outputs
       );
     }
-    
+
     agentStatusState.safetyIntelligence = "idle";
     agentStatusState.safetyMonitoring = "idle";
     agentStatusState.correctiveAction = "idle";
     agentStatusState.complianceIntelligence = "idle";
-    agentStatusState.nextCycleAt = new Date(Date.now() + 3600000).toISOString(); // 1 hour
-    
+    agentStatusState.nextCycleAt = isAgentScheduleOn()
+      ? new Date(Date.now() + AGENT_SCHEDULE_INTERVAL_MS).toISOString()
+      : null;
+    lastCycleTrace = { trace: trace, context: shared };
+
     return {
       timestamp: agentStatusState.lastCycleAt,
       toolsRun: 4,
       followupsQueued: queuedFollowups.filter(f => f.status === "pending").length,
       executionLog: agentExecutionLog.slice(0, 10),
+      trace: trace,
+      context: shared,
     };
+  }
+
+  // ── Optional scheduled monitoring: off by default, 60 s while this page is open, cleared cleanly.
+  const AGENT_SCHEDULE_KEY = dataStorageKey("agent_schedule");
+  const AGENT_SCHEDULE_INTERVAL_MS = 60000;
+  let agentScheduleTimer = null;
+  function isAgentScheduleOn() {
+    try { return localStorage.getItem(AGENT_SCHEDULE_KEY) === "on"; } catch (e) { return false; }
+  }
+  function setAgentSchedule(on) {
+    try { localStorage.setItem(AGENT_SCHEDULE_KEY, on ? "on" : "off"); } catch (e) {}
+    clearInterval(agentScheduleTimer);
+    agentScheduleTimer = null;
+    if (on) {
+      agentScheduleTimer = setInterval(() => {
+        runAgentMonitoringCycle();
+        renderAgentCommandCenter();
+      }, AGENT_SCHEDULE_INTERVAL_MS);
+    }
+    agentStatusState.nextCycleAt = on ? new Date(Date.now() + AGENT_SCHEDULE_INTERVAL_MS).toISOString() : null;
+    renderAgentScheduleToggle();
+    renderAgentCommandCenter();
+  }
+  function renderAgentScheduleToggle() {
+    const btn = document.getElementById("agentScheduleToggleBtn");
+    if (!btn) return;
+    const on = isAgentScheduleOn();
+    btn.textContent = "Scheduled monitoring: " + (on ? "On (every 60 s)" : "Off");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  function renderAgentEndpointStatus() {
+    const el = document.getElementById("agentEndpointStatus");
+    const input = document.getElementById("agentEndpointInput");
+    if (!el) return;
+    if (input && document.activeElement !== input) {
+      const saved = getAiEndpointSetting();
+      input.value = saved === AI_ENDPOINT_DEFAULT ? "" : saved;
+    }
+    const resolved = resolveAiEndpoint(getAiEndpointSetting());
+    el.textContent = resolved.url
+      ? "Live AI endpoint in use: " + resolved.url + ". If it fails or times out, Manual Safety Mode takes over."
+      : (resolved.error === "no AI endpoint configured"
+        ? "No live AI endpoint configured. Manual Safety Mode is used."
+        : "Endpoint not used: " + resolved.error + ". Manual Safety Mode is used.");
+  }
+  function wireAgentOptions() {
+    const schedBtn = document.getElementById("agentScheduleToggleBtn");
+    if (schedBtn) schedBtn.addEventListener("click", () => setAgentSchedule(!isAgentScheduleOn()));
+    const saveBtn = document.getElementById("agentEndpointSaveBtn");
+    const input = document.getElementById("agentEndpointInput");
+    if (saveBtn && input) saveBtn.addEventListener("click", () => {
+      const raw = input.value.trim();
+      const check = resolveAiEndpoint(raw);
+      const el = document.getElementById("agentEndpointStatus");
+      if (raw && check.error) {
+        if (el) el.textContent = check.error + ". Use an https:// URL or a path starting with a single /.";
+        return;
+      }
+      try { localStorage.setItem(AI_ENDPOINT_KEY, raw); } catch (e) {}
+      renderAgentEndpointStatus();
+      renderAiModeBadge();
+      showToast(raw ? "AI endpoint saved." : "AI endpoint cleared. Manual Safety Mode is used.", "success");
+    });
+    renderAgentScheduleToggle();
+    renderAgentEndpointStatus();
   }
 
   // ── Render Agent Command Center
@@ -4679,7 +4839,7 @@ function screenHazardInput(text) {
     let html = "";
     html += "<div class='agent-roles-grid'>";
     Object.keys(agentStatusState).filter(k => k !== "lastCycleAt" && k !== "nextCycleAt").forEach(role => {
-      const displayName = role.replace(/([A-Z])/g, " $1").trim();
+      const displayName = AGENT_ROLE_TITLES[role] || role;
       const status = agentStatusState[role];
       html += "<div class='agent-role-card'><div class='agent-role-name'>" + displayName + "</div><div class='agent-role-status badge badge--" + (status === "idle" ? "resolved" : "pending") + "'>" + status + "</div></div>";
     });
@@ -4701,6 +4861,22 @@ function screenHazardInput(text) {
       html += "</div>";
     }
     
+    if (lastCycleTrace && lastCycleTrace.trace.length > 0) {
+      const ctx = lastCycleTrace.context;
+      html += "<div class='agent-trace'><h4>Reasoning trace (last cycle)</h4>";
+      html += "<p class='field-help'>Shared context: site " + escapeHtml(ctx.siteId || "—") + ", " + ctx.hazardCount + " hazard(s), risk " + escapeHtml(ctx.riskLevel) + ", " + ctx.overdueCount + " overdue, " + ctx.repeatPatterns + " repeat pattern(s), compliance " + ctx.complianceScore + "%.</p>";
+      lastCycleTrace.trace.forEach(s => {
+        const received = Object.keys(s.received).map(k => k.replace(/([A-Z])/g, " $1").toLowerCase() + ": " + s.received[k]).join(", ");
+        html += "<div class='agent-trace-step'><span class='trace-step-num'>" + s.step + "</span><div>" +
+          "<div class='trace-role'>" + escapeHtml(AGENT_ROLE_TITLES[s.role] || s.role) + " · " + escapeHtml(s.tool) + "</div>" +
+          "<div class='trace-line'>Received: " + escapeHtml(received || "—") + "</div>" +
+          "<div class='trace-line'>Produced: " + escapeHtml(s.produced) + "</div>" +
+          "<div class='trace-line trace-reason'>" + escapeHtml(s.reasoning) + "</div>" +
+          "</div></div>";
+      });
+      html += "</div>";
+    }
+
     html += "<div class='agent-command-actions'><button type='button' id='runAgentCycleBtn' class='btn-primary'>Run Agent Cycle</button></div>";
     
     container.innerHTML = html;
@@ -4880,7 +5056,9 @@ function screenHazardInput(text) {
   loadAgentLog();
   loadFollowupQueue();
   renderAgentCommandCenter();
-  
+  wireAgentOptions();
+  if (isAgentScheduleOn()) setAgentSchedule(true);
+
   // Initialize cloud auth UI on app load
   renderCloudAuthStatus();
 })();

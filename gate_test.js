@@ -2,7 +2,7 @@
    SiteReady AI — Access Control Gate Tests (gate_test.js)
    Per-profile credential hashing, brute-force lockout, session expiry, 
    manual lock, and cross-inspector isolation verification.
-   Version: styles.css v14 / app.js v17 (analytics, closure evidence, role history)
+   Version: styles.css v19 / app.js v22 (live AI endpoint option, agent labels, scheduled monitoring, reasoning trace)
    ============================================================================ */
 
 (async () => {
@@ -1663,6 +1663,64 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   
   await assert("Direction: English yields LTR", getDocumentDirection("en") === "ltr");
   await assert("Direction: Arabic yields RTL", getDocumentDirection("ar") === "rtl");
+
+  // ── v23: Live AI endpoint, agent labels, scheduled monitoring, reasoning trace (mirrors of app.js; re-copy if it changes) ──
+  console.log("\nv23: Live AI endpoint, agent labels, scheduled monitoring, reasoning trace");
+  const AI_ENDPOINT_DEFAULT_T = "/.netlify/functions/analyze";
+  function resolveAiEndpointT(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return { url: "", error: "no AI endpoint configured" };
+    if (value.charAt(0) === "/" && value.charAt(1) !== "/") return { url: value, error: "" };
+    let parsed = null;
+    try { parsed = new URL(value); } catch (e) { return { url: "", error: "AI endpoint URL is invalid" }; }
+    if (parsed.protocol !== "https:") return { url: "", error: "AI endpoint must use https" };
+    return { url: parsed.href, error: "" };
+  }
+  function describeAiModeReasonT(state) {
+    if (state.simulated) return "Simulate AI Offline is On";
+    if (state.online === false) return "browser is offline";
+    return state.failReason || "";
+  }
+  const AGENT_ROLE_TITLES_T = {
+    safetyIntelligence: "Safety Intelligence",
+    correctiveAction: "Corrective Action",
+    safetyMonitoring: "Safety Monitoring",
+    complianceIntelligence: "Compliance Intelligence",
+  };
+  function queueDedupeT(queue, type, description) {
+    const dup = queue.find(f => f.status === "pending" && f.type === type && f.description === description);
+    if (dup) return dup;
+    const item = { id: "fu-" + queue.length, type, description, status: "pending" };
+    queue.push(item);
+    return item;
+  }
+
+  await assert("Endpoint: empty value means unconfigured (Manual Safety Mode, no request)", resolveAiEndpointT("").url === "" && /no AI endpoint/.test(resolveAiEndpointT("   ").error));
+  await assert("Endpoint: same-origin path is accepted", resolveAiEndpointT(AI_ENDPOINT_DEFAULT_T).url === AI_ENDPOINT_DEFAULT_T);
+  await assert("Endpoint: https Netlify URL is accepted", resolveAiEndpointT("https://demo.netlify.app/.netlify/functions/analyze").url === "https://demo.netlify.app/.netlify/functions/analyze");
+  await assert("Endpoint: plain http URL is rejected", resolveAiEndpointT("http://insecure.example.com/analyze").url === "" && /https/.test(resolveAiEndpointT("http://insecure.example.com/analyze").error));
+  await assert("Endpoint: protocol-relative //host is rejected", resolveAiEndpointT("//evil.example.com/x").url === "");
+  await assert("Endpoint: malformed URL is rejected without throwing", resolveAiEndpointT("not a url").error === "AI endpoint URL is invalid");
+  await assert("Badge reason: Simulate AI Offline is named", describeAiModeReasonT({ simulated: true, online: true }) === "Simulate AI Offline is On");
+  await assert("Badge reason: browser offline is named", describeAiModeReasonT({ simulated: false, online: false }) === "browser is offline");
+  await assert("Badge reason: online with no failure shows no reason", describeAiModeReasonT({ simulated: false, online: true, failReason: "" }) === "");
+  await assert("Badge reason: timeout passes through", describeAiModeReasonT({ simulated: false, online: true, failReason: "AI timed out after 8 s" }) === "AI timed out after 8 s");
+  await assert("Role titles: exact four capitalised labels", AGENT_ROLE_TITLES_T.safetyIntelligence === "Safety Intelligence" && AGENT_ROLE_TITLES_T.correctiveAction === "Corrective Action" && AGENT_ROLE_TITLES_T.safetyMonitoring === "Safety Monitoring" && AGENT_ROLE_TITLES_T.complianceIntelligence === "Compliance Intelligence");
+  await assert("Role titles: no lowercase leading word", Object.values(AGENT_ROLE_TITLES_T).every(t => t[0] === t[0].toUpperCase()));
+  await assert("Follow-ups: repeated identical cycle items do not stack", (() => { const q = []; queueDedupeT(q, "overdue_escalation", "2 overdue"); queueDedupeT(q, "overdue_escalation", "2 overdue"); return q.length === 1; })());
+  await assert("Follow-ups: different descriptions still queue separately", (() => { const q = []; queueDedupeT(q, "overdue_escalation", "2 overdue"); queueDedupeT(q, "overdue_escalation", "3 overdue"); return q.length === 2; })());
+
+  const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
+  const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  await assert("Versions: index.html loads styles.css v19", indexHtml.includes('styles.css?v=19'));
+  await assert("Versions: index.html loads app.js v22", indexHtml.includes('app.js?v=22'));
+  await assert("Versions: sw.js precaches styles v19 / app v22", swJs.includes('styles.css?v=19') && swJs.includes('app.js?v=22'));
+  await assert("Versions: SW cache bumped to shell-v10", swJs.includes('siteready-shell-v10'));
+  await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(AGENT_SCHEDULE_KEY) === "on"'));
+  await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
+  await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
+  await assert("Heat Stress card: no escaped quote markup left in index.html", !indexHtml.includes('\\"stat-card'));
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");
