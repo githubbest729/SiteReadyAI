@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -692,6 +692,10 @@
                   <button type="button" id="agentEndpointSaveBtn" class="btn-outline-subtle">Save endpoint</button>
                 </div>
                 <p id="agentEndpointStatus" class="field-help"></p>
+                <div class="agent-probe-row">
+                  <button type="button" id="testAiConnectionBtn" class="btn-outline-subtle">Test Live AI Connection</button>
+                  <p id="agentProbeStatus" class="field-help" aria-live="polite"></p>
+                </div>
               </div>
             </div>
             <div id="agentCommandCenter" class="agent-command-center"></div>
@@ -1335,7 +1339,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=24" defer></script>
+  <script src="app.js?v=25" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

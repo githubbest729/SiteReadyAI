@@ -1713,11 +1713,11 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: index.html loads styles.css v21", indexHtml.includes('styles.css?v=21'));
-  await assert("Versions: index.html loads app.js v24", indexHtml.includes('app.js?v=24'));
-  await assert("Versions: sw.js precaches styles v21 / app v24", swJs.includes('styles.css?v=21') && swJs.includes('app.js?v=24'));
-  await assert("Versions: SW cache bumped to shell-v12", swJs.includes('siteready-shell-v12'));
-  await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(AGENT_SCHEDULE_KEY) === "on"'));
+  await assert("Versions: index.html loads styles.css v22", indexHtml.includes('styles.css?v=22'));
+  await assert("Versions: index.html loads app.js v25", indexHtml.includes('app.js?v=25'));
+  await assert("Versions: sw.js precaches styles v22 / app v25", swJs.includes('styles.css?v=22') && swJs.includes('app.js?v=25'));
+  await assert("Versions: SW cache bumped to shell-v13", swJs.includes('siteready-shell-v13'));
+  await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
   await assert("Heat Stress card: no escaped quote markup left in index.html", !indexHtml.includes('\\"stat-card'));
@@ -1798,11 +1798,158 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v12", /SHELL_CACHE = "siteready-shell-v12"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v13", /SHELL_CACHE = "siteready-shell-v13"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
   assertEq("Demo: hazard submitted without live AI is tagged for HSE review in source", appJs.includes("manualEntryTag("), true);
+
+  // ── v25: shared cross-role context, live vs fallback agent_cycle routing, connection probe, persistent agent state (script-copied mirror of app.js) ──
+  console.log("\nv25: Shared context, live/fallback routing, connection probe, persistent agent state");
+// v25 helpers mirror START
+// Pure: shared context packet passed role-to-role. Carries hazard text, categories, counts, dates and role summaries only; never site or inspector IDs.
+// Mirrored in gate_test.js by script. Re-copy if this block changes.
+const AGENT_ROLE_ORDER = ["safetyIntelligence", "correctiveAction", "safetyMonitoring", "complianceIntelligence"];
+function buildSharedContextPacket(raw) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const obj = (x) => (x && typeof x === "object" ? x : {});
+  const cap = (arr, n) => (Array.isArray(arr) ? arr.slice(0, n) : []);
+  const txt = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
+  const summaries = {};
+  const given = obj(r.roleSummaries);
+  AGENT_ROLE_ORDER.forEach((role) => { if (typeof given[role] === "string") summaries[role] = txt(given[role], 300); });
+  return Object.freeze({
+    riskLevel: txt(r.riskLevel, 20) || "Unknown",
+    activeHazards: cap(r.activeHazards, 20).map((x) => {
+      const h = obj(x);
+      return { description: txt(h.description, 200), category: txt(h.category, 80), priority: txt(h.priority, 20), location: txt(h.location, 120) };
+    }),
+    overdueActions: cap(r.overdueActions, 20).map((x) => {
+      const a = obj(x);
+      return { action: txt(a.action, 200), daysOverdue: Number(a.daysOverdue) || 0, responsibleRole: txt(a.responsibleRole, 80) };
+    }),
+    repeatZones: cap(r.repeatZones, 20).map((x) => {
+      const z = obj(x);
+      return { category: txt(z.category, 80), count: Number(z.count) || 0, locations: cap(z.locations, 3).map((l) => txt(l, 120)) };
+    }),
+    adoshGaps: cap(r.adoshGaps, 10).map((g) => txt(g, 160)),
+    activeHeatAlerts: cap(r.activeHeatAlerts, 20).map((x) => {
+      const a = obj(x);
+      return { zone: txt(a.zone, 120), riskTier: txt(a.riskTier, 20) };
+    }),
+    roleSummaries: Object.freeze(summaries),
+  });
+}
+// Pure: returns a NEW frozen packet with one role's summary (and any new facts) added. The next role reads this packet. Never mutates.
+function advanceSharedContext(packet, role, summary, patch) {
+  const base = packet || {};
+  return buildSharedContextPacket(Object.assign({}, base, patch || {}, {
+    roleSummaries: Object.assign({}, base.roleSummaries || {}, { [role]: String(summary || "") }),
+  }));
+}
+// Pure: decides whether a live AI call may be made. Any reason -> rule engine only, no request is sent.
+function chooseAgentMode(state) {
+  if (state.simulated) return { mode: "fallback", reason: "Simulate AI Offline is On" };
+  if (state.online === false) return { mode: "fallback", reason: "browser is offline" };
+  if (state.fileMode) return { mode: "fallback", reason: "no AI server (file mode)" };
+  if (state.endpointError) return { mode: "fallback", reason: state.endpointError };
+  return { mode: "live", reason: "" };
+}
+// Pure: interprets an agent_cycle response. Only a well-formed cycle counts as live; anything else falls back with the caller's reason.
+function resolveAgentCycleOutcome(res) {
+  const d = res && res.data;
+  if (d && d.ok === true && d.agentCycle && Array.isArray(d.agentCycle.escalations)) {
+    return { mode: "live", cycle: d.agentCycle, reason: "" };
+  }
+  return { mode: "fallback", cycle: null, reason: (res && res.reason) || "AI agent response was invalid" };
+}
+// Pure: probe outcome -> the status line shown to the user (same wording as the AI badge).
+function describeProbeResult(p) {
+  if (p && p.ok === true) {
+    return {
+      live: true,
+      label: "Live AI Connected",
+      detail: "Latency " + p.latencyMs + " ms \u00b7 model " + (p.model || "unknown") + " \u00b7 mode " + (p.mode || "probe"),
+    };
+  }
+  const reason = (p && p.reason) || "no reason reported";
+  return { live: false, label: "Manual Safety Mode \u2014 Active (" + reason + ")", detail: "" };
+}
+// Pure: catch-up on load runs only when scheduling is on and an interval has elapsed (or it never ran). Never runs when off.
+function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
+  if (!scheduleOn) return false;
+  if (!lastRunAt) return true;
+  const last = Date.parse(lastRunAt);
+  if (isNaN(last)) return true;
+  return nowMs - last >= intervalMs;
+}
+// v25 helpers mirror END
+
+  // Shared cross-role context: each role's summary is handed to the next role
+  const ctxA = buildSharedContextPacket({ riskLevel: "High", activeHazards: [{ description: "Open trench", category: "Excavation", priority: "High", location: "Zone B" }] });
+  await assert("Shared context: packet is frozen", Object.isFrozen(ctxA) && Object.isFrozen(ctxA.roleSummaries));
+  const ctxB = advanceSharedContext(ctxA, "safetyIntelligence", "Risk level High (0 critical, 1 high)", {});
+  await assert("Shared context: role summary is added for the next role", ctxB.roleSummaries.safetyIntelligence === "Risk level High (0 critical, 1 high)");
+  await assert("Shared context: advancing does not mutate the previous packet", ctxA.roleSummaries.safetyIntelligence === undefined);
+  const ctxC = advanceSharedContext(ctxB, "safetyMonitoring", "1 overdue", { overdueActions: [{ action: "Guardrail", daysOverdue: 4, responsibleRole: "Site Supervisor" }] });
+  await assert("Shared context: earlier role summary survives later hops", ctxC.roleSummaries.safetyIntelligence === "Risk level High (0 critical, 1 high)" && ctxC.roleSummaries.safetyMonitoring === "1 overdue");
+  await assert("Shared context: overdue facts from monitoring reach the packet", ctxC.overdueActions.length === 1 && ctxC.overdueActions[0].daysOverdue === 4);
+  await assert("Shared context: packet never carries site or inspector ids", !("siteId" in ctxC) && !("inspectorId" in ctxC));
+  await assert("Shared context: role order is safety intelligence first, compliance last", AGENT_ROLE_ORDER[0] === "safetyIntelligence" && AGENT_ROLE_ORDER[3] === "complianceIntelligence");
+  const capped = buildSharedContextPacket({ activeHazards: Array.from({ length: 50 }, (_, i) => ({ description: "h" + i })) });
+  await assert("Shared context: hazard list is capped at 20", capped.activeHazards.length === 20);
+  await assert("Shared context: oversized text is truncated", buildSharedContextPacket({ adoshGaps: ["x".repeat(900)] }).adoshGaps[0].length === 160);
+
+  // Live vs fallback agent_cycle routing (the 8-second rule is enforced in analyze/probe paths)
+  const liveRoute = chooseAgentMode({ simulated: false, online: true, fileMode: false, endpointError: "" });
+  await assert("Routing: online + endpoint configured -> live agent_cycle", liveRoute.mode === "live" && liveRoute.reason === "");
+  const sim = chooseAgentMode({ simulated: true, online: true, fileMode: false, endpointError: "" });
+  await assert("Routing: Simulate AI Offline forces fallback even when online", sim.mode === "fallback" && sim.reason === "Simulate AI Offline is On");
+  const off = chooseAgentMode({ simulated: false, online: false, fileMode: false, endpointError: "" });
+  await assert("Routing: browser offline -> fallback with exact reason", off.mode === "fallback" && off.reason === "browser is offline");
+  const unconf = chooseAgentMode({ simulated: false, online: true, fileMode: false, endpointError: "no AI endpoint configured" });
+  await assert("Routing: unconfigured endpoint -> fallback, reason shown", unconf.mode === "fallback" && unconf.reason === "no AI endpoint configured");
+  const fileM = chooseAgentMode({ simulated: false, online: true, fileMode: true, endpointError: "" });
+  await assert("Routing: file:// page -> fallback (no server)", fileM.mode === "fallback" && fileM.reason === "no AI server (file mode)");
+  const goodCycle = resolveAgentCycleOutcome({ data: { ok: true, agentCycle: { escalations: [] } } });
+  await assert("Agent cycle: well-formed live response is used", goodCycle.mode === "live" && goodCycle.cycle !== null);
+  const badCycle = resolveAgentCycleOutcome({ data: { ok: false }, reason: "AI endpoint returned HTTP 502 (api_error)" });
+  await assert("Agent cycle: error response falls back with its reason", badCycle.mode === "fallback" && badCycle.reason.indexOf("502") !== -1);
+  const noShape = resolveAgentCycleOutcome({ data: { ok: true, agentCycle: {} } });
+  await assert("Agent cycle: ok without escalations array is not trusted", noShape.mode === "fallback");
+  await assert("Agent cycle: source routes live path through agent_cycle action", appJs.includes('action: "agent_cycle"') && appJs.includes("runAgentCycleWithAi"));
+  await assert("Agent cycle: source keeps the 8 s timeout on the agent path", appJs.includes("postAgentAction") && appJs.includes("AI_TIMEOUT_MS"));
+  await assert("Agent cycle: live escalations queue for HSE, never auto-approve", appJs.includes('queueHumanApproval("ai_escalation"') && !/approveAction\(|closeAction\(|verifiedByHse\s*=/.test(appJs.slice(appJs.indexOf("async function runAgentCycleWithAi"), appJs.indexOf("async function runAgentCycleWithAi") + 2500)));
+  const anthropicKeyInFrontend = /ANTHROPIC_API_KEY|sk-ant-|x-api-key/.test(appJs);
+  await assert("Security: no API key reference in frontend code", anthropicKeyInFrontend === false);
+
+  // Connection probe status
+  const probeOk = describeProbeResult({ ok: true, latencyMs: 812, model: "claude-haiku-4-5-20251001", mode: "probe" });
+  await assert("Probe: success shows Live AI Connected", probeOk.live === true && probeOk.label === "Live AI Connected");
+  await assert("Probe: success shows latency, model and mode", probeOk.detail.indexOf("812 ms") !== -1 && probeOk.detail.indexOf("claude-haiku-4-5") !== -1 && probeOk.detail.indexOf("mode probe") !== -1);
+  const probeFail = describeProbeResult({ ok: false, reason: "AI timed out after 8 s" });
+  await assert("Probe: failure shows Manual Safety Mode with exact reason", probeFail.live === false && probeFail.label === "Manual Safety Mode \u2014 Active (AI timed out after 8 s)");
+  await assert("Probe: source wires the Test Live AI Connection button", appJs.includes('getElementById("testAiConnectionBtn")') && appJs.includes('action: "probe"'));
+
+  // Persistent execution / scheduler state
+  await assert("Persistence: catch-up runs when scheduling on and interval elapsed", isCatchUpDue(true, new Date(Date.now() - 120000).toISOString(), Date.now(), 60000) === true);
+  await assert("Persistence: no catch-up when scheduling is off", isCatchUpDue(false, new Date(Date.now() - 120000).toISOString(), Date.now(), 60000) === false);
+  await assert("Persistence: no catch-up inside the interval", isCatchUpDue(true, new Date(Date.now() - 10000).toISOString(), Date.now(), 60000) === false);
+  await assert("Persistence: first ever run catches up when scheduling on", isCatchUpDue(true, null, Date.now(), 60000) === true);
+  await assert("Persistence: corrupt last-run value does not crash and catches up", isCatchUpDue(true, "not a date", Date.now(), 60000) === true);
+  const logRoundTrip = JSON.parse(JSON.stringify([{ id: "ag-1", tool: "inspectSiteHazards", status: "completed" }]));
+  await assert("Persistence: execution log survives a JSON round trip", logRoundTrip.length === 1 && logRoundTrip[0].tool === "inspectSiteHazards");
+  await assert("Persistence: agent keys are scoped per site and inspector", appJs.includes('dataStorageKey("agent_last_run")') && appJs.includes('function agentLogKey() { return dataStorageKey("agent_log"); }'));
+  await assert("Persistence: workspace switch reloads agent state", appJs.includes("reloadAgentState();\n    isDemoScenarioActive = false;"));
+  await assert("Persistence: wipe clears agent history, follow-ups and last-run", appJs.includes('localStorage.removeItem(agentLogKey());') && appJs.includes('localStorage.removeItem(dataStorageKey("agent_last_run"));'));
+  await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
+
+  // Versions and cache
+  await assert("Versions: index.html loads styles.css v22", indexHtml.includes("styles.css?v=22"));
+  await assert("Versions: index.html loads app.js v25", indexHtml.includes("app.js?v=25"));
+  await assert("Versions: sw.js precaches styles v22 / app v25 and cache is shell-v13", swJs.includes("styles.css?v=22") && swJs.includes("app.js?v=25") && swJs.includes("siteready-shell-v13"));
+  await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
+  await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");

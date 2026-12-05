@@ -34,6 +34,15 @@ export async function handler(event, context) {
     return cleanError("invalid_payload", "Request body must be valid JSON.", startTime, undefined, 400);
   }
 
+  // Action routing: no action (or "analyze") = single-hazard analysis, unchanged below.
+  // "probe" = lightweight live connection check; "agent_cycle" = multi-step agent reasoning over a shared site context.
+  const action = payload && typeof payload.action === "string" ? payload.action : "analyze";
+  if (action === "probe") return runProbe(startTime);
+  if (action === "agent_cycle") return runAgentCycle(payload.context, startTime);
+  if (action !== "analyze") {
+    return cleanError("invalid_payload", "Unknown action. Use analyze, probe or agent_cycle.", startTime, undefined, 400);
+  }
+
   const { reportText, location, reporter } = payload || {};
   if (typeof reportText !== "string" || reportText.trim().length < 3) {
     return cleanError(
@@ -217,6 +226,176 @@ export async function handler(event, context) {
 }
 
 // ---- Helpers ---------------------------------------------------------------
+
+// ---- Agent actions (probe + multi-step cycle) -----------------------------
+
+function readConfig() {
+  return {
+    apiKey: process.env.ANTHROPIC_API_KEY || "",
+    baseUrl: (process.env.ANTHROPIC_BASE_URL || "https://api.mwapi.dev").replace(/\/+$/, ""),
+    model: "claude-haiku-4-5-20251001",
+  };
+}
+
+// Single POST to the Messages API. Returns { apiResponse } or { errorResponse } (already a cleanError).
+async function callMessages(cfg, body, startTime) {
+  try {
+    const res = await fetch(`${cfg.baseUrl}/v1/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.apiKey}` },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      let errBody = null;
+      try { errBody = await res.json(); } catch (_) { errBody = null; }
+      return { errorResponse: cleanError("api_error", `Anthropic API responded HTTP ${res.status}`, startTime, errBody, 502) };
+    }
+    return { apiResponse: await res.json() };
+  } catch (err) {
+    if (err.name === "AbortError" || (err.message && err.message.includes("timeout"))) {
+      return { errorResponse: cleanError("timeout", "AI request timed out.", startTime, undefined, 504) };
+    }
+    return { errorResponse: cleanError("api_error", "AI request failed.", startTime, err?.message, 502) };
+  }
+}
+
+function firstTextBlock(apiResponse) {
+  if (!apiResponse || !Array.isArray(apiResponse.content)) return "";
+  const block = apiResponse.content.find((b) => b.type === "text" && b.text);
+  return block ? block.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "") : "";
+}
+
+// Probe: a tiny real call that proves the endpoint, key and model respond. No site data is sent.
+async function runProbe(startTime) {
+  const cfg = readConfig();
+  if (!cfg.apiKey) {
+    return cleanError("missing_api_key", "ANTHROPIC_API_KEY is not configured on this function.", startTime, undefined, 500);
+  }
+  const { apiResponse, errorResponse } = await callMessages(cfg, {
+    model: cfg.model,
+    max_tokens: 8,
+    messages: [{ role: "user", content: "Reply with the single word OK." }],
+  }, startTime);
+  if (errorResponse) return errorResponse;
+  return jsonResponse(200, {
+    ok: true,
+    mode: "probe",
+    model: cfg.model,
+    endpoint: cfg.baseUrl,
+    latency_ms: Date.now() - startTime,
+    reply: firstTextBlock(apiResponse).slice(0, 20),
+  });
+}
+
+const AGENT_ROLE_NAMES = ["safetyIntelligence", "safetyMonitoring", "correctiveAction", "complianceIntelligence"];
+
+// Keep only the fields the agent needs, with strict size caps. Never forwards IDs, access codes or audit data.
+function sanitizeAgentContext(ctx) {
+  const str = (v, max = 200) => String(v == null ? "" : v).trim().slice(0, max);
+  const list = (arr, fn) => (Array.isArray(arr) ? arr.slice(0, 20).map(fn) : []);
+  const c = ctx && typeof ctx === "object" ? ctx : {};
+  return {
+    riskLevel: str(c.riskLevel, 20) || "Unknown",
+    activeHazards: list(c.activeHazards, (h) => ({
+      description: str(h.description), category: str(h.category, 80), priority: str(h.priority, 20), location: str(h.location, 120),
+    })),
+    overdueActions: list(c.overdueActions, (a) => ({
+      action: str(a.action), daysOverdue: Number(a.daysOverdue) || 0, responsibleRole: str(a.responsibleRole, 80),
+    })),
+    repeatZones: list(c.repeatZones, (z) => ({ category: str(z.category, 80), count: Number(z.count) || 0, locations: list(z.locations, (l) => str(l, 120)) })),
+    adoshGaps: list(c.adoshGaps, (g) => str(g)),
+    activeHeatAlerts: list(c.activeHeatAlerts, (a) => ({ zone: str(a.zone, 120), riskTier: str(a.riskTier, 20) })),
+  };
+}
+
+const AGENT_CYCLE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["riskReasoning", "riskLevel", "escalations", "preventiveInterventions", "handoffNotes"],
+  properties: {
+    riskReasoning: { type: "string" },
+    riskLevel: { type: "string", enum: ["Low", "Medium", "High", "Critical"] },
+    escalations: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["priority", "description", "rationale"],
+        properties: {
+          priority: { type: "string", enum: ["Low", "Medium", "High", "Critical"] },
+          description: { type: "string" },
+          rationale: { type: "string" },
+        },
+      },
+    },
+    preventiveInterventions: { type: "array", items: { type: "string" } },
+    handoffNotes: { type: "string" },
+  },
+};
+
+async function runAgentCycle(rawContext, startTime) {
+  const cfg = readConfig();
+  if (!cfg.apiKey) {
+    return cleanError("missing_api_key", "ANTHROPIC_API_KEY is not configured on this function.", startTime, undefined, 500);
+  }
+  const context = sanitizeAgentContext(rawContext);
+  const systemPrompt =
+    "You are the multi-step safety agent for a construction site. Four roles hand off in order: " +
+    "Safety Intelligence (hazard risk), Corrective Action (proposals), Safety Monitoring (overdue and repeat patterns), " +
+    "Compliance Intelligence (ADOSH-SF checklist gaps). Reason over the shared context packet. " +
+    "You only recommend. A qualified HSE officer approves or closes every action; never state that anything was approved or closed.";
+  const userPrompt =
+    "Shared site context packet (JSON):\n" + JSON.stringify(context) + "\n\n" +
+    "Return ONE JSON object ONLY with: riskReasoning (short contextual risk reasoning across roles), " +
+    "riskLevel (Low|Medium|High|Critical), escalations (prioritized list, max 5, each with priority, description, rationale), " +
+    "preventiveInterventions (max 5 concrete preventive steps), handoffNotes (one sentence for the next role).";
+
+  const { apiResponse, errorResponse } = await callMessages(cfg, {
+    model: cfg.model,
+    max_tokens: 1200,
+    system: systemPrompt,
+    messages: [{ role: "user", content: userPrompt }],
+    response_format: {
+      type: "json_schema",
+      json_schema: { name: "agent_cycle", description: "Multi-step agent reasoning for construction safety.", schema: AGENT_CYCLE_SCHEMA },
+    },
+  }, startTime);
+  if (errorResponse) return errorResponse;
+
+  let parsed = null;
+  try { parsed = JSON.parse(firstTextBlock(apiResponse)); } catch (_) {
+    return cleanError("invalid_response", "AI agent response was not valid JSON.", startTime, undefined, 502);
+  }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.escalations)) {
+    return cleanError("invalid_response", "AI agent response missing escalations.", startTime, undefined, 502);
+  }
+
+  const levels = ["Low", "Medium", "High", "Critical"];
+  const cycle = {
+    riskReasoning: String(parsed.riskReasoning || "").slice(0, 1000),
+    riskLevel: levels.includes(parsed.riskLevel) ? parsed.riskLevel : "Medium",
+    escalations: parsed.escalations.slice(0, 5).map((e) => ({
+      priority: levels.includes(e.priority) ? e.priority : "Medium",
+      description: String(e.description || "").slice(0, 300),
+      rationale: String(e.rationale || "").slice(0, 300),
+      requiresHseApproval: true, // server-enforced: every escalation waits for a human
+    })),
+    preventiveInterventions: Array.isArray(parsed.preventiveInterventions)
+      ? parsed.preventiveInterventions.slice(0, 5).map((s) => String(s).slice(0, 300))
+      : [],
+    handoffNotes: String(parsed.handoffNotes || "").slice(0, 300),
+    roles: AGENT_ROLE_NAMES,
+  };
+
+  return jsonResponse(200, {
+    ok: true,
+    mode: "agent_cycle",
+    agentCycle: cycle,
+    latency_ms: Date.now() - startTime,
+    model: cfg.model,
+    endpoint: cfg.baseUrl,
+  });
+}
 
 function cleanError(code, message, startTime, detail, statusCode = 500) {
   const latencyMs = Date.now() - startTime;

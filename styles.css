@@ -2977,3 +2977,14 @@ body.live-enterprise .demo-only { display: none !important; }
 .trace-reason {
   font-style: italic;
 }
+
+.agent-probe-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.agent-probe-row .field-help {
+  margin: 0;
+}
