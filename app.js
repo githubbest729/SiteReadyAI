@@ -447,6 +447,31 @@
     }
   }
 
+  // Update UI text based on current language and direction
+  function updateUILanguage() {
+    // Update direction
+    document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+    document.documentElement.lang = currentLanguage;
+    
+    // Update language toggle button label
+    const langToggleLabel = document.getElementById("languageToggleLabel");
+    if (langToggleLabel) {
+      langToggleLabel.textContent = currentLanguage === "ar" ? "EN / عربي" : "عربي / EN";
+    }
+    
+    // Update page title and subtitle if visible
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    if (pageTitle && VIEW_META[activeSection]) {
+      pageTitle.textContent = t(activeSection.toLowerCase().replace(/\s+/g, "_"));
+    }
+    
+    // Re-render all major UI sections with translated content
+    renderSummaryCards();
+    renderHazardsTable();
+    renderCorrectiveActions();
+  }
+
   // Records are keyed by (user_id, id) in Supabase, so two users who share a
   // local id (e.g. "hz-sample-1") never overwrite each other's rows.
   // Surfaces a failed write in the status indicator and a toast, while the
@@ -964,6 +989,8 @@
   let hazardPriorityFilterVal = "All";
   let hazardStatusFilterVal = "All";
   let inspectorSiteFilterVal = "All";
+  let currentLanguage = "en"; // "en" | "ar" for English / Arabic
+  let heatStressLogs = [];     // Track heat stress exposure: { id, site, zone, ambientTemp, wetBulbTemp, heatIndex, exposureWindow, riskTier, preventiveActions, timestamp, activeAlert }
 
   let lastAiAnalysis = null;
   let aiMode = "fallback"; // "live" | "fallback"
@@ -1303,6 +1330,157 @@
     return !visited;
   }
   let analyzeTimer = null;
+
+  // ── Internationalization (i18n) strings: English & Arabic ──
+  const i18n = {
+    en: {
+      // Navigation & UI
+      "overview": "Overview",
+      "hazard_reports": "Hazard Reports",
+      "corrective_actions": "Corrective Actions",
+      "safety_analytics": "Safety Analytics",
+      "agent_command_center": "Agent Command Center",
+      "settings": "Settings",
+      "workspace": "Workspace",
+      // Dashboard
+      "site_safety_overview": "Site Safety Overview",
+      "monitor_hazards": "Monitor hazards and corrective actions across your construction site.",
+      "open_hazards": "Open Hazards",
+      "in_progress": "In Progress",
+      "overdue_actions": "Overdue Actions",
+      "resolved": "Resolved",
+      // Heat Stress
+      "heat_stress_monitoring": "Heat Stress Monitoring",
+      "active_heat_alerts": "Active Heat Alerts",
+      "ambient_temp": "Ambient Temperature",
+      "wet_bulb_temp": "Wet-Bulb Temperature",
+      "heat_index": "Heat Index",
+      "exposure_window": "Exposure Window",
+      "risk_tier": "Risk Tier",
+      "preventive_actions": "Preventive Actions",
+      "no_active_alerts": "No active heat stress alerts.",
+      "critical_risk": "Critical",
+      "high_risk": "High",
+      "medium_risk": "Medium",
+      "low_risk": "Low",
+      // Buttons & Actions
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "close": "Close",
+      "save": "Save",
+      "export_csv": "Export CSV",
+      "language": "Language",
+      "english": "English",
+      "arabic": "العربية"
+    },
+    ar: {
+      // Navigation & UI
+      "overview": "نظرة عامة",
+      "hazard_reports": "تقارير المخاطر",
+      "corrective_actions": "الإجراءات التصحيحية",
+      "safety_analytics": "تحليلات السلامة",
+      "agent_command_center": "مركز قيادة الوكيل",
+      "settings": "الإعدادات",
+      "workspace": "منطقة العمل",
+      // Dashboard
+      "site_safety_overview": "نظرة عامة على سلامة الموقع",
+      "monitor_hazards": "مراقبة المخاطر والإجراءات التصحيحية عبر موقع البناء الخاص بك.",
+      "open_hazards": "المخاطر المفتوحة",
+      "in_progress": "قيد التنفيذ",
+      "overdue_actions": "الإجراءات المتأخرة",
+      "resolved": "تم حلها",
+      // Heat Stress
+      "heat_stress_monitoring": "مراقبة الإجهاد الحراري",
+      "active_heat_alerts": "تنبيهات الحرارة النشطة",
+      "ambient_temp": "درجة الحرارة المحيطة",
+      "wet_bulb_temp": "درجة حرارة المصباح الرطب",
+      "heat_index": "مؤشر الحرارة",
+      "exposure_window": "نافذة التعرض",
+      "risk_tier": "مستوى الخطر",
+      "preventive_actions": "الإجراءات الوقائية",
+      "no_active_alerts": "لا توجد تنبيهات إجهاد حراري نشطة.",
+      "critical_risk": "حرج",
+      "high_risk": "عالي",
+      "medium_risk": "متوسط",
+      "low_risk": "منخفض",
+      // Buttons & Actions
+      "submit": "إرسال",
+      "cancel": "إلغاء",
+      "close": "إغلاق",
+      "save": "حفظ",
+      "export_csv": "تصدير إلى CSV",
+      "language": "اللغة",
+      "english": "English",
+      "arabic": "العربية"
+    }
+  };
+
+  function t(key) {
+    return (i18n[currentLanguage] && i18n[currentLanguage][key]) || (i18n.en && i18n.en[key]) || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang === "ar" || lang === "en") {
+      currentLanguage = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      localStorage.setItem("siteready_language", lang);
+      return true;
+    }
+    return false;
+  }
+
+  function loadLanguagePreference() {
+    const saved = localStorage.getItem("siteready_language");
+    if (saved === "ar" || saved === "en") {
+      setLanguage(saved);
+    }
+  }
+
+  // ── Heat Stress Logging & Monitoring ──
+  function logHeatStressExposure(site, zone, ambientTemp, wetBulbTemp, heatIndex, exposureWindow, riskTier, preventiveActions) {
+    const entry = {
+      id: "heatlog-" + Date.now() + "-" + Math.random().toString(36).substr(2, 9),
+      site: String(site || ""),
+      zone: String(zone || ""),
+      ambientTemp: Number(ambientTemp) || null,
+      wetBulbTemp: Number(wetBulbTemp) || null,
+      heatIndex: Number(heatIndex) || null,
+      exposureWindow: String(exposureWindow || ""),
+      riskTier: ["Critical", "High", "Medium", "Low"].indexOf(String(riskTier)) !== -1 ? String(riskTier) : "Low",
+      preventiveActions: Array.isArray(preventiveActions) ? preventiveActions : [],
+      timestamp: new Date().toISOString(),
+      activeAlert: ["Critical", "High"].indexOf(String(riskTier)) !== -1,
+    };
+    heatStressLogs.push(entry);
+    saveHeatStressLogs();
+    return entry;
+  }
+
+  function saveHeatStressLogs() {
+    try {
+      localStorage.setItem(dataStorageKey("heat_stress_logs"), JSON.stringify(heatStressLogs));
+    } catch (error) {
+      // Ignore storage errors
+    }
+  }
+
+  function loadHeatStressLogs() {
+    try {
+      const saved = localStorage.getItem(dataStorageKey("heat_stress_logs"));
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch (error) {
+      // Fallback to empty
+    }
+    return [];
+  }
+
+  function getActiveHeatAlerts() {
+    return heatStressLogs.filter((log) => log.activeAlert === true);
+  }
 
   /* --------------------------------------------------------------------------
      4. DOM REFERENCES
@@ -1753,16 +1931,20 @@ function screenHazardInput(text) {
     const headers = [
       "Action Description",
       "Site Location",
+      "Contractor",
       "Priority",
       "Responsible Role",
       "Due Date",
       "Status",
       "HSE Verification Status",
+      "Closure Evidence",
+      "Status History",
     ];
 
     const rows = actions.map((item) => [
       item.suggestedAction || "",
       item.siteLocation || "",
+      item.contractor || "",
       item.priority || "",
       item.responsibleRole || "",
       item.dueDate || "Not set",
@@ -1770,6 +1952,8 @@ function screenHazardInput(text) {
       item.status === "Verified Closed" && item.verifiedByHse
         ? "Manually Verified (Simulated HSE Demo)"
         : "Pending HSE Verification",
+      (item.verification && item.verification.closureEvidence) ? item.verification.closureEvidence : "",
+      (item.statusHistory && Array.isArray(item.statusHistory)) ? item.statusHistory.map(s => s.status + " (" + s.actor + " at " + s.at + ")").join("; ") : "",
     ]);
 
     return [headers, ...rows]
@@ -1986,6 +2170,21 @@ function screenHazardInput(text) {
     inProgressDisplay.textContent = c.inProgress;
     overdueActionsDisplay.textContent = c.overdue;
     resolvedDisplay.textContent = c.closed;
+
+    // Heat stress alerts
+    const activeAlerts = getActiveHeatAlerts();
+    const heatAlertCountEl = document.getElementById("heatStressAlertCount");
+    const heatAlertMetaEl = document.getElementById("heatStressAlertMeta");
+    if (heatAlertCountEl) heatAlertCountEl.textContent = activeAlerts.length;
+    if (heatAlertMetaEl) {
+      if (activeAlerts.length === 0) {
+        heatAlertMetaEl.textContent = t("no_active_alerts");
+      } else {
+        const critical = activeAlerts.filter(a => a.riskTier === "Critical").length;
+        const high = activeAlerts.filter(a => a.riskTier === "High").length;
+        heatAlertMetaEl.textContent = critical + " critical, " + high + " high risk";
+      }
+    }
 
     const cardMeta = ["Open hazard reports", "Corrective actions in progress", "Past due date & not closed", "Verified closed by HSE"];
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
@@ -2395,6 +2594,7 @@ function screenHazardInput(text) {
                   <span>${escapeHtml(item.hazardDescription)}</span>
                   <span>&bull;</span>
                   <span>${escapeHtml(item.siteLocation)}</span>
+                  ${item.contractor ? '<span>&bull;</span><span>Contractor: ' + escapeHtml(item.contractor) + '</span>' : ''}
                 </div>
               </td>
               <td>
@@ -3822,6 +4022,17 @@ function screenHazardInput(text) {
   }
   renderDemoMode();
 
+  // Language toggle
+  const languageToggleBtn = document.getElementById("languageToggleBtn");
+  if (languageToggleBtn) {
+    languageToggleBtn.addEventListener("click", () => {
+      const newLang = currentLanguage === "en" ? "ar" : "en";
+      setLanguage(newLang);
+      updateUILanguage();
+      showToast(newLang === "ar" ? "تم تبديل اللغة إلى العربية" : "Language switched to English", "info");
+    });
+  }
+
   document.getElementById("closeHazardDetailBtn").addEventListener("click", closeHazardDetail);
   document.getElementById("hazardDetailBody").addEventListener("click", (event) => {
     const analyzeBtn = event.target.closest(".js-detail-analyze");
@@ -4594,6 +4805,10 @@ function screenHazardInput(text) {
     if (ws.aiMode === "live" || ws.aiMode === "fallback") aiMode = ws.aiMode;
     if (ws.activeSection && VIEW_META[ws.activeSection]) activeSection = ws.activeSection;
   })();
+
+  // Load language preference and heat stress logs
+  loadLanguagePreference();
+  heatStressLogs = loadHeatStressLogs();
 
   applySettingsToUi();
   populateSettingsForm();

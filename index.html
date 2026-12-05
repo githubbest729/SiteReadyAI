@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -181,6 +181,9 @@
           <div class="page-actions">
             <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide demo data banner">
               Demo Mode: On
+            </button>
+            <button type="button" id="languageToggleBtn" class="btn-outline-subtle language-toggle" title="Toggle between English and Arabic">
+              <span id="languageToggleLabel">عربي / EN</span>
             </button>
             <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Demo switch: pretend the AI is unreachable to show the manual safety workflow">Simulate AI Offline: Off</button>
             <details id="demoDevTools" class="demo-dev-drawer">
@@ -404,6 +407,18 @@
             </div>
             <div id="resolvedCount" class="stat-value">18</div>
             <div class="stat-meta stat-meta--positive"><span class="demo-only">Demo figure &bull; </span>Manually verified</div>
+          <article class=\"stat-card\">
+            <div class=\"stat-card-top\">
+              <span class=\"stat-label\">Heat Stress Alerts</span>
+              <span class=\"stat-icon stat-icon--red\" aria-hidden=\"true\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                  <path d=\"M12 2v20M2 12h20\" stroke-linecap=\"round\" />
+                  <path d=\"M4.22 4.22l14.24 14.24M19.78 4.22L5.54 18.46\" stroke-linecap=\"round\" />
+                </svg>
+              </span>
+            </div>
+            <div id="heatStressAlertCount" class="stat-value">0</div>
+            <div class="stat-meta"><span id="heatStressAlertMeta">No active heat stress alerts.</span></div>
           </article>
         </section>
 

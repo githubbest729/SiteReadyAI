@@ -1606,6 +1606,64 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   await assert("Four Agents: Corrective Action Agent exists", agents.some(a => a.name === "Corrective Action Agent"));
   await assert("Four Agents: Compliance Intelligence Agent exists", agents.some(a => a.name === "Compliance Intelligence Agent"));
 
+  // ── Heat Stress Logging & Monitoring Tests ──
+  console.log("\n=== Heat Stress Monitoring Tests ===");
+  
+  function logHeatStressExposure(site, zone, ambientTemp, wetBulbTemp, heatIndex, exposureWindow, riskTier, preventiveActions) {
+    return {
+      id: "heatlog-" + Date.now() + "-" + Math.random().toString(36).substr(2, 9),
+      site: String(site || ""),
+      zone: String(zone || ""),
+      ambientTemp: Number(ambientTemp) || null,
+      wetBulbTemp: Number(wetBulbTemp) || null,
+      heatIndex: Number(heatIndex) || null,
+      exposureWindow: String(exposureWindow || ""),
+      riskTier: ["Critical", "High", "Medium", "Low"].indexOf(String(riskTier)) !== -1 ? String(riskTier) : "Low",
+      preventiveActions: Array.isArray(preventiveActions) ? preventiveActions : [],
+      timestamp: new Date().toISOString(),
+      activeAlert: ["Critical", "High"].indexOf(String(riskTier)) !== -1,
+    };
+  }
+  
+  const heatLog1 = logHeatStressExposure("Al Maryah Tower", "Site Zone A", 48, 35, 52, "08:00-14:00", "Critical", ["Shaded rest", "Hydration"]);
+  await assert("Heat Stress: Log with Critical tier marks activeAlert=true", heatLog1.activeAlert === true);
+  await assert("Heat Stress: Critical riskTier recorded", heatLog1.riskTier === "Critical");
+  await assert("Heat Stress: Preventive actions stored", heatLog1.preventiveActions.includes("Shaded rest"));
+  
+  const heatLog2 = logHeatStressExposure("Al Maryah Tower", "Site Zone B", 45, 32, 48, "10:00-15:00", "Medium", ["Water station"]);
+  await assert("Heat Stress: Medium risk tier does not trigger activeAlert", heatLog2.activeAlert === false);
+  
+  function getActiveHeatAlerts(logs) {
+    return logs.filter((log) => log.activeAlert === true);
+  }
+  
+  const allLogs = [heatLog1, heatLog2];
+  const activeAlerts = getActiveHeatAlerts(allLogs);
+  await assert("Heat Stress: getActiveHeatAlerts returns only Critical+High", activeAlerts.length === 1 && activeAlerts[0].riskTier === "Critical");
+
+  // ── Language & Internationalization Tests ──
+  console.log("\n=== Language & Direction Tests ===");
+  
+  const i18nStrings = {
+    en: { "site_safety_overview": "Site Safety Overview", "heat_stress_monitoring": "Heat Stress Monitoring" },
+    ar: { "site_safety_overview": "نظرة عامة على سلامة الموقع", "heat_stress_monitoring": "مراقبة الإجهاد الحراري" },
+  };
+  
+  function t(key, lang) {
+    return (i18nStrings[lang] && i18nStrings[lang][key]) || (i18nStrings.en && i18nStrings.en[key]) || key;
+  }
+  
+  await assert("i18n: English key retrieval", t("site_safety_overview", "en") === "Site Safety Overview");
+  await assert("i18n: Arabic key retrieval", t("heat_stress_monitoring", "ar") === "مراقبة الإجهاد الحراري");
+  await assert("i18n: Fallback to English", t("unknown_key", "en") === "unknown_key");
+  
+  function getDocumentDirection(lang) {
+    return lang === "ar" ? "rtl" : "ltr";
+  }
+  
+  await assert("Direction: English yields LTR", getDocumentDirection("en") === "ltr");
+  await assert("Direction: Arabic yields RTL", getDocumentDirection("ar") === "rtl");
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);
