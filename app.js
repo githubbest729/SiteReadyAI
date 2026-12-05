@@ -2661,8 +2661,9 @@ function screenHazardInput(text) {
       return;
     }
 
+    const newHazardId = "hz-" + Date.now();
     hazards.unshift({
-          id: "hz-" + Date.now(),
+          id: newHazardId,
           reportedAt: new Date().toISOString(),
           hazard: description,
           location: location,
@@ -2676,7 +2677,7 @@ function screenHazardInput(text) {
         // Persist submitted hazard record with AI analysis + approval state
         const logEntry = {
           id: "log-" + Date.now(),
-          hazardId: "hz-" + Date.now(),
+          hazardId: newHazardId,
           description,
           location,
           priority,
