@@ -1719,7 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: SW cache bumped to shell-v14", swJs.includes('siteready-shell-v14'));
+  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v15'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1801,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v14", /SHELL_CACHE = "siteready-shell-v14"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v15", /SHELL_CACHE = "siteready-shell-v15"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1948,9 +1948,9 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v23", indexHtml.includes("styles.css?v=23"));
-  await assert("Versions: index.html loads app.js v26", indexHtml.includes("app.js?v=26"));
-  await assert("Versions: sw.js precaches styles v23 / app v26 and cache is shell-v14", swJs.includes("styles.css?v=23") && swJs.includes("app.js?v=26") && swJs.includes("siteready-shell-v14"));
+  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=24"));
+  await assert("Versions: index.html loads app.js v27", indexHtml.includes("app.js?v=27"));
+  await assert("Versions: sw.js precaches styles v24 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=24") && swJs.includes("app.js?v=27") && swJs.includes("siteready-shell-v15"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
@@ -1959,13 +1959,13 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   const mediumAi = (cat, extra = {}) => ({ hazardCategory: cat, severity: "Medium", confidence: 85, recommendedActions: ["Contain spill"], requiresEscalation: false, escalationReason: "", outOfScope: false, ...extra });
   const dieselMed = normalizeAnalysis(mediumAi("Chemical Exposure"), "Diesel spill on the garage floor");
   await assert("Escalation: Medium diesel spill is escalated even when the model says no", dieselMed.requiresEscalation === true);
-  await assert("Escalation: diesel spill reason is the plain spill/fuel reason", /Spill, leak, diesel, fuel/.test(dieselMed.escalationReason));
+  await assert("Escalation: diesel spill reason names the safety-critical scenario", /Safety-critical scenario/.test(dieselMed.escalationReason));
   const fuelLeak = normalizeAnalysis(mediumAi("Housekeeping"), "Fuel leak from the generator tank");
   await assert("Escalation: fuel leak at Medium severity escalates", fuelLeak.requiresEscalation === true);
   const chemHigh = normalizeAnalysis(mediumAi("Hazardous Materials", { severity: "High" }), "Chemical drum leaking near the loading dock");
   await assert("Escalation: High chemical leak escalates", chemHigh.requiresEscalation === true);
   const spillLow = normalizeAnalysis(mediumAi("Housekeeping", { severity: "Low" }), "Small oil spill near the bin");
-  await assert("Escalation: Low-severity spill does not force escalation (policy: Medium or higher)", spillLow.requiresEscalation === false);
+  await assert("Escalation: Low-severity spill still escalates (spills are safety-critical at any severity)", spillLow.requiresEscalation === true);
   const plainMed = normalizeAnalysis(mediumAi("PPE Compliance Issue"), "Crew missing their hard hats");
   await assert("Escalation: non-hazmat Medium report is not force-escalated", plainMed.requiresEscalation === false);
   await assert("Escalation: hazmat text is matched in the category even without report text", normalizeAnalysis(mediumAi("Diesel Spill Hazard")).requiresEscalation === true);
@@ -1987,6 +1987,63 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   // ── Privacy & audit wording ──
   await assert("Privacy: notice states local-by-default with optional Supabase sync", indexHtml.includes("Local by default:") && indexHtml.includes("optional Supabase cloud sync"));
   await assert("Privacy: audit log is described as append-only, not tamper-proof hardware", indexHtml.includes("append-only in-app record") && indexHtml.includes("not hardware- or server-enforced tamper-proof"));
+
+  // ── v26: 100% high-risk escalation coverage + full workflow (loads REAL app.js rule engine and REAL analyze.mjs normaliser) ──
+  console.log("\nv26: High-risk escalation coverage and end-to-end workflow");
+  {
+    const ruleBlock = appJs.slice(appJs.indexOf("// RULE_ENGINE_HELPERS_START"), appJs.indexOf("// RULE_ENGINE_HELPERS_END"));
+    assertEq("Rule engine: markers found exactly once in app.js", appJs.split("// RULE_ENGINE_HELPERS_START").length - 1 + appJs.split("// RULE_ENGINE_HELPERS_END").length - 1, 2);
+    const analyzeHazardRule = new Function(ruleBlock.replace(/^  /gm, "") + "\nreturn analyzeHazardDescription;")();
+    const analyzeMod = await import(new URL("./netlify/functions/analyze.mjs", import.meta.url).href);
+
+    // Scenario matrix: report -> expected category, expected severity, expected escalation (client rule engine)
+    const scenarios = [
+      { id: "diesel-spill", text: "Diesel spill near the fuel tank bund wall", category: "Hazardous Materials & Storage Hazard", severity: "High" },
+      { id: "fuel-leak", text: "Fuel leak from a drum at the storage yard", category: "Hazardous Materials & Storage Hazard", severity: "High" },
+      { id: "confined-space", text: "Worker entered a confined space manhole without a gas test", category: "Confined Space Hazard", severity: "Critical" },
+      { id: "electrical-contact", text: "Worker touched a live exposed cable with bare hands", category: "Electrical Hazard", severity: "Critical" },
+      { id: "working-at-height", text: "Worker on scaffold with no harness and an unprotected edge", category: "Working at Height / Fall Hazard", severity: "Critical" },
+      { id: "fire", text: "Fire started near the stored solvent drums", category: "Fire & Emergency Access Hazard", severity: "Critical" },
+      { id: "emergency-access", text: "Blocked emergency exit at the east wing", category: "Fire & Emergency Access Hazard", severity: "High" },
+    ];
+    for (const s of scenarios) {
+      const r = analyzeHazardRule(s.text);
+      assertEq("Scenario " + s.id + ": expected category '" + s.category + "', actual '" + r.category + "'", r.category, s.category);
+      assertEq("Scenario " + s.id + ": expected severity '" + s.severity + "', actual '" + r.priority + "'", r.priority, s.severity);
+      assertEq("Scenario " + s.id + ": expected requiresEscalation true, actual " + r.requiresEscalation, r.requiresEscalation === true, true);
+      assertEq("Scenario " + s.id + ": escalation reason is non-empty", String(r.escalationReason || "").length > 0, true);
+    }
+
+    // Server normaliser: every safety-critical report escalates at ANY model severity (even Low, model says no escalation)
+    const serverProbes = [
+      "Diesel spill near the fuel tank", "Fuel leak at storage", "Worker in confined space", "Live exposed cable",
+      "Worker on scaffold without harness", "Fire near solvent", "Blocked emergency exit", "Chemical splash on the deck",
+    ];
+    for (const text of serverProbes) {
+      const out = analyzeMod.normalizeAnalysis({ hazardCategory: "General Site Safety Hazard", severity: "Low", confidence: 90, recommendedActions: ["x"], requiresEscalation: false, escalationReason: "", outOfScope: false }, text);
+      assertEq("Server escalation (Low, model=no): '" + text + "' expected requiresEscalation true, actual " + out.requiresEscalation, out.requiresEscalation, true);
+    }
+    // Negative control: routine low-risk report with a confident Low result must NOT escalate
+    const routine = analyzeMod.normalizeAnalysis({ hazardCategory: "Housekeeping & Access Hazard", severity: "Low", confidence: 90, recommendedActions: ["x"], requiresEscalation: false, escalationReason: "", outOfScope: false }, "Loose gravel near the gate");
+    assertEq("Server negative control: routine Low report expected requiresEscalation false, actual " + routine.requiresEscalation, routine.requiresEscalation, false);
+
+    // Full workflow: report -> AI escalation -> HSE approval -> corrective action -> overdue -> manual HSE closure
+    const wfRule = analyzeHazardRule("Diesel spill near the fuel tank bund wall");
+    assertEq("Workflow 1 report->escalation: expected true, actual " + wfRule.requiresEscalation, wfRule.requiresEscalation === true, true);
+    assertEq("Workflow 2 pending HSE approval: Create expected false, actual " + canCreateActionT(true, "pending"), canCreateActionT(true, "pending"), false);
+    assertEq("Workflow 3 HSE approved: Create expected true, actual " + canCreateActionT(true, "approved"), canCreateActionT(true, "approved"), true);
+    const wfAction = { status: "Open", dueDate: "2026-12-01", verifiedByHse: false };
+    assertEq("Workflow 4 past due, not closed: overdue expected true, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), true);
+    assertEq("Workflow 5 Site Supervisor cannot close: expected false, actual " + canConfirmClosureT("Site Supervisor", "Drum sealed and bund cleaned", true), canConfirmClosureT("Site Supervisor", "Drum sealed and bund cleaned", true), false);
+    assertEq("Workflow 6 HSE closure needs checkbox: expected false, actual " + canConfirmClosureT("Lead HSE Officer", "Drum sealed and bund cleaned", false), canConfirmClosureT("Lead HSE Officer", "Drum sealed and bund cleaned", false), false);
+    assertEq("Workflow 7 HSE manual closure: expected true, actual " + canConfirmClosureT("Lead HSE Officer", "Drum sealed and bund cleaned", true), canConfirmClosureT("Lead HSE Officer", "Drum sealed and bund cleaned", true), true);
+    wfAction.status = "Verified Closed"; wfAction.verifiedByHse = true;
+    assertEq("Workflow 8 closed action no longer overdue: expected false, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), false);
+
+    // Versions pinned together (index.html, sw.js)
+    assertEq("Versions v26: index.html loads styles.css?v=24 and app.js?v=27", indexHtml.includes("styles.css?v=24") && indexHtml.includes("app.js?v=27"), true);
+    assertEq("Versions v26: sw.js shell is siteready-shell-v15 with styles v24 / app v27", swJs.includes('SHELL_CACHE = "siteready-shell-v15"') && swJs.includes("styles.css?v=24") && swJs.includes("app.js?v=27"), true);
+  }
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");

@@ -408,8 +408,10 @@ function cleanError(code, message, startTime, detail, statusCode = 500) {
   });
 }
 
-// Spill, leak, diesel, fuel, chemical and hazmat wording (in the report or the category).
-const HAZMAT_RE = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*)\b/i;
+// Safety-critical wording that always needs human HSE escalation, at any severity:
+// spill/leak/diesel/fuel/chemical/hazmat, electrical, work at height, fire and emergency access, confined space.
+// Exported so gate_test.js exercises the real rule instead of a copy.
+export const HIGH_RISK_RE = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b/i;
 
 export function normalizeAnalysis(raw, reportText = "") {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
@@ -423,10 +425,9 @@ export function normalizeAnalysis(raw, reportText = "") {
         : 0;
     // Deterministic escalation: force requiresEscalation when severity is High/Critical,
     // confidence drops below 75, or the report is out of scope.
-    // Environmental/spill hazards at Medium or higher always escalate, even if the model says otherwise.
+    // Safety-critical scenarios (HIGH_RISK_RE) always escalate, even if the model says otherwise.
     const hazmatEscalation =
-      (HAZMAT_RE.test(String(reportText || "")) || HAZMAT_RE.test(String(raw.hazardCategory || ""))) &&
-      severity !== "Low";
+      HIGH_RISK_RE.test(String(reportText || "")) || HIGH_RISK_RE.test(String(raw.hazardCategory || ""));
     const forcedEscalation =
       severity === "High" || severity === "Critical" || confidence < 75 || raw.outOfScope === true || hazmatEscalation;
     const requiresEscalation = Boolean(raw.requiresEscalation) || forcedEscalation;
@@ -439,7 +440,7 @@ export function normalizeAnalysis(raw, reportText = "") {
             : confidence < 75
               ? "Confidence below 75% threshold."
               : hazmatEscalation
-                ? "Spill, leak, diesel, fuel, chemical, or hazmat report requires manual HSE escalation."
+                ? "Safety-critical scenario (spill, fuel, chemical, electrical, height, fire, emergency access or confined space) requires manual HSE escalation."
                 : "Out-of-scope input routed for manual review."
           : "Escalation required per policy."
         : escalationReason;

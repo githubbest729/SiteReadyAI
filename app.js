@@ -1987,6 +1987,7 @@ function screenHazardInput(text) {
   /* --------------------------------------------------------------------------
      7. SIMULATED AI HAZARD ASSISTANT (LOCAL RULE-BASED PROTOTYPE)
      -------------------------------------------------------------------------- */
+  // RULE_ENGINE_HELPERS_START
   // Workplace / construction safety vocabulary. Text with none of these is out of scope.
   const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|accident\w*|incident\w*|near.?miss|site|worker\w*|crew|scaffold\w*|excavat\w*|crane\w*|cable\w*|electric\w*|wir(e|ing)|spill\w*|leak\w*|fire\w*|fall\w*|trip\w*|slip\w*|ppe|helmet\w*|harness\w*|guard\w*|barrier\w*|debris|machine\w*|machinery|vehicle\w*|ladder\w*|trench\w*|chemical\w*|fuel|diesel|generator\w*|roof\w*|edge\w*|lift\w*|noise|heat|dust|gas\w*|confined|scaff|tool\w*|equipment|floor\w*|walkway\w*|exposed|broken|damaged|missing|collapse\w*|formwork|rebar|concrete|weld\w*|paint\w*|solvent\w*|waste|construction|hse|safety|panel\w*|socket\w*|forklift\w*|hoist\w*|rigging|overhead|suspended|shock|smoke|burn\w*|hazmat|respirator\w*|goggle\w*|glove\w*|boot\w*|vest\w*|mask\w*|earplug\w*|dehydrat\w*|sunstroke|fumes|mud|nail\w*|trash|clutter\w*|lighting|dark|arc|power|voltage|emergency|exit|explosion|flammable|extinguisher\w*|evacuat\w*|flame\w*|hydrant\w*|gas|blocked|corridor|unprotected|opening|dehydrat\w*|earmuff\w*|excavat\w*|hard\s?hat\w*|heavy|oil|protective|reversing|storage|live|spark\w*|collapse\w*|electrocut\w*|water|wet|balcon\w*|plank\w*|substation|suspended|overhead|wire\w*|mud|dark|lighting)\b/i;
 
@@ -2012,6 +2013,8 @@ function screenHazardInput(text) {
       return {
         category: "Electrical Hazard",
         priority: isCritical ? "Critical" : "High",
+        requiresEscalation: true,
+        escalationReason: "Electrical hazard requires mandatory HSE escalation.",
         risk: isCritical
           ? "Immediate risk of severe electric shock, arc flash, or electrical fire."
           : "Possible electric shock or injury.",
@@ -2025,6 +2028,8 @@ function screenHazardInput(text) {
       return {
         category: "Fire & Emergency Access Hazard",
         priority: isCritical ? "Critical" : "High",
+        requiresEscalation: true,
+        escalationReason: "Fire or emergency access hazard requires mandatory HSE escalation.",
         risk: "Delayed evacuation or elevated fire spread risk during an emergency.",
         action: "Clear the obstruction immediately, verify access signage, and alert the site fire warden.",
         role: "HSE Officer",
@@ -2036,9 +2041,23 @@ function screenHazardInput(text) {
       return {
         category: "Working at Height / Fall Hazard",
         priority: isCritical ? "Critical" : "High",
+        requiresEscalation: true,
+        escalationReason: "Work-at-height fall risk requires mandatory HSE escalation.",
         risk: "Serious fall injury risk due to missing edge protection or an unstable work platform.",
         action: "Pause work in the exposed zone, install temporary barriers, and inspect with a competent scaffolder.",
         role: "Site Supervisor",
+      };
+    }
+
+    if (/\b(confined space\w*|manhole\w*|silo\w*|sewer\w*|tank entry|oxygen deficien\w*|no ventilation)\b/.test(text)) {
+      return {
+        category: "Confined Space Hazard",
+        priority: "Critical",
+        requiresEscalation: true,
+        escalationReason: "Confined space hazard requires mandatory HSE escalation.",
+        risk: "Risk of asphyxiation, toxic gas exposure, or entrapment in a confined space.",
+        action: "Stop entry, isolate the space, test the atmosphere, and do not re-enter without a permit issued by a competent HSE officer.",
+        role: "HSE Officer",
       };
     }
 
@@ -2105,6 +2124,8 @@ function screenHazardInput(text) {
       role: "HSE Officer",
     };
   }
+
+  // RULE_ENGINE_HELPERS_END
 
   /* --------------------------------------------------------------------------
      8. VIEW SWITCHING (ALL 5 SIDEBAR TABS FUNCTIONAL)
@@ -3011,7 +3032,7 @@ function screenHazardInput(text) {
         aiResult = apiData.analysis;
         const isHighSev = aiResult && (aiResult.severity === "High" || aiResult.severity === "Critical");
         const isLowConf = aiResult && typeof aiResult.confidence === "number" && aiResult.confidence < 75;
-        const isHazmat = /spill|leak|diesel|fuel|chemical|hazmat/i.test(description);
+        const isHazmat = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b/i.test(description);
         if (aiResult && (isHighSev || isLowConf || isHazmat || aiResult.outOfScope)) {
           aiResult.requiresEscalation = true;
           if (!aiResult.escalationReason) {
@@ -3020,7 +3041,7 @@ function screenHazardInput(text) {
               : isLowConf
                 ? "Confidence below 75% threshold."
                 : isHazmat
-                  ? "Spill, leak, diesel, fuel, chemical, or hazmat report requires manual HSE escalation."
+                  ? "Safety-critical scenario (spill, fuel, chemical, electrical, height, fire, emergency access or confined space) requires manual HSE escalation."
                   : "Out-of-scope input routed for manual review.";
           }
         }
