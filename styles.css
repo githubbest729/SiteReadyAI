@@ -2671,3 +2671,8 @@ body.live-enterprise .demo-only { display: none !important; }
   .detail-row { grid-template-columns: 1fr; gap: 2px; }
   .evidence-preview { max-width: 100%; }
 }
+
+/* AI resilience: manual safety mode banner (Report modal) and demo switch */
+.modal-ai-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #fff7ed; border: 1px solid #f59e0b; color: #92400e; font-size: 0.9rem; }
+.modal-ai-banner.hidden { display: none; }
+.simulate-ai-offline-toggle[aria-pressed="true"] { border-color: #d97706; color: #b45309; font-weight: 600; }

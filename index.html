@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -172,6 +172,7 @@
             <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide demo data banner">
               Demo Mode: On
             </button>
+            <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Demo switch: pretend the AI is unreachable to show the manual safety workflow">Simulate AI Offline: Off</button>
             <details id="demoDevTools" class="demo-dev-drawer">
               <summary class="btn-outline-subtle demo-dev-summary">Demo / Developer Tools ▾</summary>
               <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
@@ -263,8 +264,8 @@
             <circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/>
           </svg>
           <span>
-            <strong>AI safety check unavailable — Backup Rules On (Offline Mode).</strong>
-            Manual HSE escalation is active: a safety officer must approve this report before any fix-up work begins.
+            <strong>AI Unavailable — Manual Safety Mode Active.</strong>
+            The AI safety check did not respond, so reports go in manually. A safety officer must approve each report before any fix-up work begins.
             <span id="fallbackReason" class="fallback-reason"></span>
           </span>
         </div>
@@ -856,6 +857,12 @@
           </button>
         </div>
 
+        <!-- AI unavailable banner (inside the modal, so it shows while reporting) -->
+        <div id="modalAiBanner" class="modal-ai-banner hidden" role="status" aria-live="polite">
+          <span><strong>AI Unavailable — Manual Safety Mode Active.</strong> Choose Category, Severity and Assigned Role, then submit. Your typed text and photo stay saved on this device.</span>
+          <button type="button" id="retryAiDraftBtn" class="btn-outline-subtle hidden">Retry AI Draft</button>
+        </div>
+
         <!-- Prompt-Injection Refusal Notice -->
         <div id="promptInjectionNotice" class="prompt-injection-notice hidden" role="alert">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pi-icon">
@@ -989,7 +996,27 @@
         </div>
 
         <div class="form-group">
-          <label for="hazardPriority" class="form-label">Priority</label>
+          <label for="manualCategory" class="form-label">Category</label>
+          <select id="manualCategory" class="form-select">
+            <option value="">Choose a category</option>
+            <option value="Electrical Hazard">Electrical Hazard</option>
+            <option value="Working at Height / Fall Hazard">Working at Height / Fall Hazard</option>
+            <option value="PPE Compliance Issue">PPE Compliance Issue</option>
+            <option value="Fire &amp; Emergency Access Hazard">Fire &amp; Emergency Access Hazard</option>
+            <option value="Heavy Equipment &amp; Excavation Hazard">Heavy Equipment &amp; Excavation Hazard</option>
+            <option value="Housekeeping &amp; Access Hazard">Housekeeping &amp; Access Hazard</option>
+            <option value="Chemical or Spill Hazard">Chemical or Spill Hazard</option>
+            <option value="General Site Safety Hazard">General Site Safety Hazard</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="manualRole" class="form-label">Assigned Role</label>
+          <input type="text" id="manualRole" class="form-input" list="roleSuggestions" placeholder="e.g., Site Supervisor" />
+        </div>
+
+        <div class="form-group">
+          <label for="hazardPriority" class="form-label">Severity</label>
           <select id="hazardPriority" class="form-select" required>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
@@ -1242,7 +1269,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=13" defer></script>
+  <script src="app.js?v=14" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

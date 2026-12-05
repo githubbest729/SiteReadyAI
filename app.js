@@ -921,6 +921,8 @@
   let aiLatencyMs = 0;
   let auditEvents = [];
   let escalationAcknowledged = false;
+  let simulateAiOffline = false; // judge demo switch: pretend the AI is unreachable
+  let autoAiRetryCount = 0;      // automatic AI retries this session (capped)
   let accessGranted = false; // Site Supervisor Access Code gate: session-only, never persisted
   let analyzeModeForRecord = "live"; // "live" | "fallback"
 
@@ -1156,6 +1158,8 @@
   const descriptionInput = document.getElementById("hazardDescription");
   const locationInput = document.getElementById("siteLocation");
   const prioritySelect = document.getElementById("hazardPriority");
+  const manualCategoryEl = document.getElementById("manualCategory");
+  const manualRoleEl = document.getElementById("manualRole");
 
   const aiBarHint = document.getElementById("aiBarHint");
   const analyzeHazardBtn = document.getElementById("analyzeHazardBtn");
@@ -1842,6 +1846,9 @@ function screenHazardInput(text) {
       approvalState: ["pending", "approved", "rejected"].indexOf(f.approvalState) >= 0 ? f.approvalState : "pending",
       approvedActionText: String(f.approvedActionText || ""),
       escalationAcknowledged: f.escalationAcknowledged === true,
+      manualCategory: String(f.manualCategory || "").slice(0, 80),
+      manualRole: String(f.manualRole || "").slice(0, 80),
+      evidence: f.evidence && typeof f.evidence === "object" && typeof f.evidence.dataUrl === "string" ? f.evidence : null,
     };
   }
   // Pure: parses stored draft text; returns null for missing, corrupt or wrong-version data.
@@ -1896,6 +1903,9 @@ function screenHazardInput(text) {
       ["Assigned to", escapeHtml(hazard.assignedTo || "Not recorded")],
       ["Status", escapeHtml(hazard.status)],
     ];
+    if (hazard.reviewTag) rows.push(["HSE review", escapeHtml(hazard.reviewTag)], ["AI skipped because", escapeHtml(hazard.aiSkippedReason || "AI not run")]);
+    if (hazard.category) rows.push(["Category", escapeHtml(hazard.category)]);
+    if (hazard.assignedRole) rows.push(["Assigned role", escapeHtml(hazard.assignedRole)]);
     document.getElementById("hazardDetailBody").innerHTML =
       '<h3 class="hazard-detail-hazard">' + escapeHtml(hazard.hazard) + "</h3>" +
       '<dl class="detail-list">' +
@@ -2347,6 +2357,9 @@ function screenHazardInput(text) {
         approvalState: aiApprovalState,
         approvedActionText: approvedActionText,
         escalationAcknowledged: escalationAcknowledged,
+        manualCategory: manualCategoryEl ? manualCategoryEl.value : "",
+        manualRole: manualRoleEl ? manualRoleEl.value : "",
+        evidence: pendingEvidence,
       }, new Date().toISOString());
       if (!d) { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); return; }
       localStorage.setItem(dataStorageKey(HAZARD_DRAFT_LABEL), JSON.stringify(d));
@@ -2365,6 +2378,14 @@ function screenHazardInput(text) {
     descriptionInput.value = draft.description;
     locationInput.value = draft.location;
     if (draft.priority) prioritySelect.value = draft.priority;
+    if (manualCategoryEl) manualCategoryEl.value = draft.manualCategory || "";
+    if (manualRoleEl) manualRoleEl.value = draft.manualRole || "";
+    if (draft.evidence && isSafeImageDataUrl(draft.evidence.dataUrl)) {
+      pendingEvidence = draft.evidence;
+      hazardEvidenceStatus.textContent = "Attached: " + pendingEvidence.name + " (restored after refresh)";
+      hazardEvidencePreview.src = pendingEvidence.dataUrl;
+      hazardEvidencePreview.classList.remove("hidden");
+    }
     escalationAcknowledged = draft.escalationAcknowledged;
     aiMode = draft.aiMode;
     if (draft.aiResult) {
@@ -2400,6 +2421,7 @@ function screenHazardInput(text) {
     isDemoScenarioActive = false;
     modal.classList.add("open");
     updateWorkflowGuidance("report");
+    renderFallbackNotice();
     descriptionInput.focus();
   }
 
@@ -2453,6 +2475,8 @@ function screenHazardInput(text) {
   });
 
   descriptionInput.addEventListener("input", saveHazardDraft);
+  if (manualCategoryEl) manualCategoryEl.addEventListener("change", saveHazardDraft);
+  if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
   locationInput.addEventListener("input", saveHazardDraft);
   prioritySelect.addEventListener("change", saveHazardDraft);
 
@@ -2515,6 +2539,7 @@ function screenHazardInput(text) {
           }
         }
         aiLatencyMs = apiData.latency_ms;
+        autoAiRetryCount = 0;
         lastAiAnalysis = aiResult;
         analyzeModeForRecord = "live";
         recordAuditEvent("analyze");
@@ -2522,7 +2547,13 @@ function screenHazardInput(text) {
       } else {
         // AI request failed (HTTP error, timeout, or network error) → fall back with explicit message
         aiMode = "fallback";
-        aiResult = analyzeHazardDescription(description);
+        const ruleGuess = analyzeHazardDescription(description);
+        aiResult = buildManualAnalysis({
+          category: (manualCategoryEl && manualCategoryEl.value) || ruleGuess.category,
+          severity: (prioritySelect && prioritySelect.value) || ruleGuess.priority,
+          role: (manualRoleEl && manualRoleEl.value.trim()) || ruleGuess.role,
+          actionText: Array.isArray(ruleGuess.action) ? ruleGuess.action.join(" ") : ruleGuess.action,
+        });
         lastAiAnalysis = aiResult;
         analyzeModeForRecord = "fallback";
         recordAuditEvent("analyze");
@@ -2532,7 +2563,7 @@ function screenHazardInput(text) {
         const reasonEl = document.getElementById("fallbackReason");
         if (reasonEl) reasonEl.textContent = "Reason: " + (aiFailReason || "AI endpoint did not respond") + ". Escalate to the site HSE officer manually.";
         showToast(
-          "AI safety check unavailable — Backup Rules On (Offline Mode). " +
+          "AI Unavailable — Manual Safety Mode Active. " +
           "Manual HSE escalation active: an officer must first approve before fix-up work starts.",
           "warning"
         );
@@ -2760,6 +2791,7 @@ function screenHazardInput(text) {
         hazardEvidenceStatus.textContent = "Attached: " + pendingEvidence.name + " (" + Math.round(file.size / 1024) + " KB)";
         hazardEvidencePreview.src = reader.result;
         hazardEvidencePreview.classList.remove("hidden");
+        saveHazardDraft();
       };
       reader.onerror = () => {
         clearPendingEvidence();
@@ -2789,6 +2821,11 @@ function screenHazardInput(text) {
       return;
     }
 
+    const withoutAi = aiMode !== "live" || !lastAiAnalysis;
+    const reviewTag = manualEntryTag(withoutAi);
+    const aiSkippedReason = withoutAi ? (aiFailReason || "AI not run for this report") : "";
+    const manualCategory = (manualCategoryEl && manualCategoryEl.value) || "";
+    const manualRole = (manualRoleEl && manualRoleEl.value.trim()) || "";
     const newHazardId = "hz-" + Date.now();
     hazards.unshift({
           id: newHazardId,
@@ -2800,6 +2837,10 @@ function screenHazardInput(text) {
           status: "Open",
           isDemo: isDemoScenarioActive,
           evidence: pendingEvidence || null,
+          reviewTag: reviewTag,
+          aiSkippedReason: aiSkippedReason,
+          category: manualCategory,
+          assignedRole: manualRole,
         });
 
         // Persist submitted hazard record with AI analysis + approval state
@@ -2813,6 +2854,8 @@ function screenHazardInput(text) {
           analysis: lastAiAnalysis,
           approvalState: aiApprovalState,
           approvedActionText,
+          reviewTag: reviewTag,
+          aiSkippedReason: aiSkippedReason,
         };
         hazardLogs.unshift(logEntry);
         saveHazardLogs();
@@ -3543,7 +3586,83 @@ function screenHazardInput(text) {
      -------------------------------------------------------------------------- */
   const AI_ENDPOINT = "/.netlify/functions/analyze";
 
-  const AI_TIMEOUT_MS = 12000;
+  const AI_TIMEOUT_MS = 8000;
+  const MAX_AUTO_AI_RETRIES = 2; // automatic retries when back online; never loops
+  const SIM_AI_OFFLINE_KEY = "siteready_sim_ai_offline";
+
+  // AI_FAIL_HELPERS_START
+  // Pure: plain-English reason the live AI was skipped, or "" when the live result can be used.
+  function aiFailureReason(state) {
+    if (state.simulated) return "simulated AI offline (demo switch)";
+    if (state.online === false) return "browser is offline";
+    if (state.aborted) return "AI timed out after 8 s";
+    if (state.status === 429) return "AI rate limit or quota reached";
+    if (state.status === 404) return "AI endpoint not deployed (static page)";
+    if (state.status) return "AI endpoint returned HTTP " + state.status;
+    if (state.networkError) return "AI endpoint unreachable";
+    return "";
+  }
+  // Pure: a hazard submitted without a live AI result is tagged for HSE review.
+  function manualEntryTag(withoutAi) {
+    return withoutAi ? "Manual Entry \u2014 HSE Review Required" : null;
+  }
+  // Pure: automatic retries stop at MAX_AUTO_AI_RETRIES.
+  function canAutoRetryAi(count) {
+    return count < MAX_AUTO_AI_RETRIES;
+  }
+  // Pure: manual-mode analysis built from the user's Category / Severity / Assigned Role picks.
+  function buildManualAnalysis(f) {
+    const action = String(f.actionText || "").trim() || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
+    return {
+      category: f.category || "General Site Safety Hazard",
+      priority: f.severity || "High",
+      action: action,
+      role: f.role || "HSE Officer",
+      confidence: 0,
+      manualEntry: true,
+      requiresEscalation: true,
+      escalationReason: "Manual Entry \u2014 HSE Review Required (AI unavailable).",
+    };
+  }
+  // AI_FAIL_HELPERS_END
+
+  function loadSimulateAiOffline() {
+    try { simulateAiOffline = localStorage.getItem(SIM_AI_OFFLINE_KEY) === "on"; } catch (e) { simulateAiOffline = false; }
+  }
+  function renderSimulateAiOffline() {
+    const btn = document.getElementById("simulateAiOfflineBtn");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", simulateAiOffline ? "true" : "false");
+    btn.textContent = "Simulate AI Offline: " + (simulateAiOffline ? "On" : "Off");
+  }
+  function wireAiResilienceControls() {
+    const simBtn = document.getElementById("simulateAiOfflineBtn");
+    if (simBtn) simBtn.addEventListener("click", () => {
+      simulateAiOffline = !simulateAiOffline;
+      try { localStorage.setItem(SIM_AI_OFFLINE_KEY, simulateAiOffline ? "on" : "off"); } catch (e) {}
+      renderSimulateAiOffline();
+      renderAiModeBadge();
+      renderFallbackNotice();
+      showToast(simulateAiOffline ? "AI offline simulated. Manual Safety Mode is active." : "AI simulation off. Live AI is used when the browser is online.", "info");
+    });
+    const retryBtn = document.getElementById("retryAiDraftBtn");
+    if (retryBtn) retryBtn.addEventListener("click", () => {
+      if (simulateAiOffline || navigator.onLine === false) {
+        showToast("Still offline \u2014 manual safety mode stays active.", "warning");
+        return;
+      }
+      analyzeHazardBtn.click();
+    });
+    window.addEventListener("online", () => {
+      renderFallbackNotice();
+      if (!modal.classList.contains("open") || simulateAiOffline || aiMode !== "fallback") return;
+      if (aiApprovalState !== "pending" || !descriptionInput.value.trim()) return;
+      if (!canAutoRetryAi(autoAiRetryCount)) return;
+      autoAiRetryCount += 1;
+      analyzeHazardBtn.click();
+    });
+    window.addEventListener("offline", () => { renderFallbackNotice(); renderAiModeBadge(); });
+  }
 
   // Outbound whitelist: ONLY the hazard text, location and a display name leave the browser.
   // Site/inspector IDs, the access code, SLA settings, records and audit data are never sent.
@@ -3556,6 +3675,10 @@ function screenHazardInput(text) {
   }
 
   async function callAiAnalyze(reportText, location, reporter) {
+    if (simulateAiOffline || navigator.onLine === false) {
+      aiFailReason = aiFailureReason({ simulated: simulateAiOffline, online: navigator.onLine });
+      return null;
+    }
     if (!/^https?:$/.test(window.location.protocol)) {
       aiFailReason = "no AI server (file mode)";
       return null;
@@ -3576,11 +3699,12 @@ function screenHazardInput(text) {
         aiFailReason = "";
         return data;
       }
-      aiFailReason = res.status === 404 ? "AI endpoint not deployed (static page)" : "AI endpoint returned HTTP " + res.status;
+      aiFailReason = aiFailureReason({ status: res.status });
       return null;
     } catch (err) {
       clearTimeout(id);
-      aiFailReason = err && err.name === "AbortError" ? "AI timed out after 12 s" : "AI endpoint unreachable";
+      const aborted = !!(err && err.name === "AbortError");
+      aiFailReason = aiFailureReason({ aborted: aborted, networkError: !aborted });
       return null;
     }
   }
@@ -3708,7 +3832,13 @@ function screenHazardInput(text) {
       function renderFallbackNotice() {
         const el = document.getElementById("fallbackNotice");
         if (!el) return;
-        el.classList.toggle("hidden", aiMode !== "fallback");
+        const offlineNow = simulateAiOffline || navigator.onLine === false;
+        const show = offlineNow || (aiMode === "fallback" && (!!aiFailReason || !!lastAiAnalysis));
+        el.classList.toggle("hidden", !show);
+        const modalBanner = document.getElementById("modalAiBanner");
+        if (modalBanner) modalBanner.classList.toggle("hidden", !show);
+        const retryBtn = document.getElementById("retryAiDraftBtn");
+        if (retryBtn) retryBtn.classList.toggle("hidden", offlineNow || aiMode !== "fallback");
       }
 
       function showDataPrivacyNotice() {
@@ -3825,7 +3955,10 @@ function screenHazardInput(text) {
   switchSection(activeSection);
   renderAiModeBadge();
   updateWorkflowGuidance("report");
+  loadSimulateAiOffline();
+  renderSimulateAiOffline();
   restoreHazardDraftAfterRefresh();
+  wireAiResilienceControls();
 
   const liveFeedBtn = document.getElementById("liveFeedToggleBtn");
   if (liveFeedBtn) {

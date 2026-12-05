@@ -860,6 +860,9 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
       approvalState: ["pending", "approved", "rejected"].indexOf(f.approvalState) >= 0 ? f.approvalState : "pending",
       approvedActionText: String(f.approvedActionText || ""),
       escalationAcknowledged: f.escalationAcknowledged === true,
+      manualCategory: String(f.manualCategory || "").slice(0, 80),
+      manualRole: String(f.manualRole || "").slice(0, 80),
+      evidence: f.evidence && typeof f.evidence === "object" && typeof f.evidence.dataUrl === "string" ? f.evidence : null,
     };
   }
   // Pure: parses stored draft text; returns null for missing, corrupt or wrong-version data.
@@ -878,7 +881,41 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     const liveRule = draft.aiMode === "live" && (r.severity === "High" || r.severity === "Critical" || (typeof r.confidence === "number" && r.confidence < 75));
     return r.requiresEscalation === true || r.outOfScope === true || liveRule;
   }
-
+  // ── AI failure / manual entry helpers (copied from app.js by script) ──
+  const MAX_AUTO_AI_RETRIES = 2; // mirror of app.js constant
+  // Pure: plain-English reason the live AI was skipped, or "" when the live result can be used.
+  function aiFailureReason(state) {
+    if (state.simulated) return "simulated AI offline (demo switch)";
+    if (state.online === false) return "browser is offline";
+    if (state.aborted) return "AI timed out after 8 s";
+    if (state.status === 429) return "AI rate limit or quota reached";
+    if (state.status === 404) return "AI endpoint not deployed (static page)";
+    if (state.status) return "AI endpoint returned HTTP " + state.status;
+    if (state.networkError) return "AI endpoint unreachable";
+    return "";
+  }
+  // Pure: a hazard submitted without a live AI result is tagged for HSE review.
+  function manualEntryTag(withoutAi) {
+    return withoutAi ? "Manual Entry \u2014 HSE Review Required" : null;
+  }
+  // Pure: automatic retries stop at MAX_AUTO_AI_RETRIES.
+  function canAutoRetryAi(count) {
+    return count < MAX_AUTO_AI_RETRIES;
+  }
+  // Pure: manual-mode analysis built from the user's Category / Severity / Assigned Role picks.
+  function buildManualAnalysis(f) {
+    const action = String(f.actionText || "").trim() || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
+    return {
+      category: f.category || "General Site Safety Hazard",
+      priority: f.severity || "High",
+      action: action,
+      role: f.role || "HSE Officer",
+      confidence: 0,
+      manualEntry: true,
+      requiresEscalation: true,
+      escalationReason: "Manual Entry \u2014 HSE Review Required (AI unavailable).",
+    };
+  }
   // ── Hazard draft: mid-draft + unanswered clarification survive reload ──
   {
     const now = "2026-12-05T09:30:00Z";
@@ -956,8 +993,8 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     const scope = "https://githubbest729.github.io/SiteReadyAI/";
     const ok = (name, cond) => assert(name, cond);
     await ok("SW: app page is served from the shell cache", routeRequest("GET", scope + "index.html", scope) === "shell");
-    await ok("SW: app.js is served from the shell cache", routeRequest("GET", scope + "app.js?v=13", scope) === "shell");
-    await ok("SW: styles.css is served from the shell cache", routeRequest("GET", scope + "styles.css?v=10", scope) === "shell");
+    await ok("SW: app.js is served from the shell cache", routeRequest("GET", scope + "app.js?v=14", scope) === "shell");
+    await ok("SW: styles.css is served from the shell cache", routeRequest("GET", scope + "styles.css?v=11", scope) === "shell");
     await ok("SW: Supabase JS CDN is cached", routeRequest("GET", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", scope) === "cdn");
     await ok("SW: POST (AI/Supabase writes) is never cached", routeRequest("POST", scope + "index.html", scope) === "network");
     await ok("SW: Supabase API is never cached", routeRequest("GET", "https://pgqatkmuhaqjoysgnrvj.supabase.co/rest/v1/hazards", scope) === "network");
@@ -1092,6 +1129,45 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     const tampered = JSON.parse(JSON.stringify(auditReloaded));
     tampered[1].officer = "Someone Else";
     await assert("Tampered persisted audit entry fails hash check", tampered[1].hash !== auditEntryHash(tampered[1]));
+  }
+
+  // ── v12: AI timeout, offline submission, manual HSE closure ──
+  await assert("AI timeout: an 8 s abort is reported as a timeout", aiFailureReason({ aborted: true, networkError: false }) === "AI timed out after 8 s");
+  await assert("AI offline: browser offline is reported without sending a request", aiFailureReason({ online: false }) === "browser is offline");
+  await assert("AI demo switch: simulated offline wins while the browser is online", aiFailureReason({ simulated: true, online: true }) === "simulated AI offline (demo switch)");
+  await assert("AI quota: HTTP 429 is reported as rate limit or quota", aiFailureReason({ status: 429 }) === "AI rate limit or quota reached");
+  await assert("AI network error: unreachable endpoint is reported", aiFailureReason({ networkError: true }) === "AI endpoint unreachable");
+  await assert("AI success: a working live call gives no failure reason", aiFailureReason({ online: true }) === "");
+  {
+    let retries = 0; let fired = 0;
+    for (let i = 0; i < 10; i++) { if (canAutoRetryAi(retries)) { retries += 1; fired += 1; } }
+    await assert("Retry cap: 10 online events trigger at most 2 automatic AI retries", fired === 2 && canAutoRetryAi(retries) === false);
+  }
+  await assert("Manual tag: a hazard submitted without AI is tagged for HSE review", manualEntryTag(true) === "Manual Entry \u2014 HSE Review Required");
+  await assert("Manual tag: a live-AI hazard is not tagged", manualEntryTag(false) === null);
+  {
+    const m = buildManualAnalysis({ category: "Electrical Hazard", severity: "Critical", role: "Site Supervisor", actionText: "Cordon off the cable" });
+    await assert("Manual mode: Category, Severity and Assigned Role picks are used", m.category === "Electrical Hazard" && m.priority === "Critical" && m.role === "Site Supervisor");
+    await assert("Manual mode: the result still needs HSE escalation acknowledgement", m.manualEntry === true && m.requiresEscalation === true);
+    const blank = buildManualAnalysis({});
+    await assert("Manual mode: blank picks fall back to safe defaults, never an empty action", blank.action.length > 20 && blank.priority === "High" && blank.role === "HSE Officer");
+  }
+  {
+    const dataUrl = "data:image/png;base64,iVBORw0KGgo=";
+    const d = buildHazardDraft({ description: "Loose cable at gate", location: "Gate 2", priority: "Critical", aiMode: "fallback", manualCategory: "Electrical Hazard", manualRole: "HSE Officer", evidence: { name: "cable.png", dataUrl: dataUrl }, approvalState: "pending", approvedActionText: "", escalationAcknowledged: false }, "2026-12-05T10:00:00Z");
+    const back = parseHazardDraft(JSON.stringify(d));
+    await assert("Offline persistence: typed text, manual picks and photo survive a refresh", !!back && back.description === "Loose cable at gate" && back.manualRole === "HSE Officer" && back.manualCategory === "Electrical Hazard" && back.evidence.dataUrl === dataUrl);
+  }
+  {
+    const m = buildManualAnalysis({ category: "Fire & Emergency Access Hazard", severity: "High", role: "HSE Officer", actionText: "Clear the exit" });
+    const createBlocked = (ack, r) => !ack && (r.requiresEscalation === true || r.outOfScope === true);
+    await assert("Manual HSE: Create is blocked until HSE acknowledges the escalation", createBlocked(false, m) === true);
+    await assert("Manual HSE: Create opens after acknowledgement", createBlocked(true, m) === false);
+    const canConfirmVerify = (pendingId, checked) => !!pendingId && checked === true;
+    const action = { id: "ca-1", status: "Open", verifiedByHse: false };
+    await assert("Manual HSE: closure cannot be confirmed without the checkbox", canConfirmVerify(action.id, false) === false);
+    if (canConfirmVerify(action.id, true)) { action.status = "Verified Closed"; action.verifiedByHse = true; }
+    await assert("Manual HSE: confirmed closure is Verified Closed by HSE", action.status === "Verified Closed" && action.verifiedByHse === true);
   }
 
   // ── Summary ──
