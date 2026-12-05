@@ -1,0 +1,13 @@
+{
+  "name": "SiteReady AI",
+  "short_name": "SiteReady",
+  "description": "Construction site hazard reporting and HSE approval, with offline app shell.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f6feb",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

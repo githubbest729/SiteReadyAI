@@ -936,6 +936,36 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     await assert("Draft: AI mode and approval state are normalised", fallbackDraft.aiMode === "fallback" && buildHazardDraft({ description: "x", approvalState: "bogus" }, now).approvalState === "pending");
   }
 
+  // ── Service worker routing (copied from sw.js by script) ──
+  const CDN_ORIGINS = ["https://cdn.jsdelivr.net"];
+  // sw.js routeRequest mirror (script-copied)
+  // Pure routing decision, mirrored in gate_test.js. Returns "shell" | "cdn" | "network".
+  function routeRequest(method, url, scopeUrl) {
+    if (method !== "GET") return "network";
+    const u = new URL(url);
+    if (CDN_ORIGINS.indexOf(u.origin) >= 0) return "cdn";
+    if (!url.startsWith(scopeUrl)) return "network";
+    if (u.pathname.indexOf("/netlify/") >= 0 || u.pathname.indexOf("/.netlify/") >= 0) return "network";
+    if (/\.(supabase\.co)$/.test(u.hostname)) return "network";
+    return "shell";
+  }
+
+
+  // ── Service worker: offline routing decisions (sw.js routeRequest) ──
+  {
+    const scope = "https://githubbest729.github.io/SiteReadyAI/";
+    const ok = (name, cond) => assert(name, cond);
+    await ok("SW: app page is served from the shell cache", routeRequest("GET", scope + "index.html", scope) === "shell");
+    await ok("SW: app.js is served from the shell cache", routeRequest("GET", scope + "app.js?v=13", scope) === "shell");
+    await ok("SW: styles.css is served from the shell cache", routeRequest("GET", scope + "styles.css?v=10", scope) === "shell");
+    await ok("SW: Supabase JS CDN is cached", routeRequest("GET", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", scope) === "cdn");
+    await ok("SW: POST (AI/Supabase writes) is never cached", routeRequest("POST", scope + "index.html", scope) === "network");
+    await ok("SW: Supabase API is never cached", routeRequest("GET", "https://pgqatkmuhaqjoysgnrvj.supabase.co/rest/v1/hazards", scope) === "network");
+    await ok("SW: Netlify function is never cached", routeRequest("GET", scope + "netlify/functions/ai", scope) === "network");
+    await ok("SW: other origins are not cached by the shell", routeRequest("GET", "https://example.com/x.js", scope) === "network");
+    await ok("SW: URL outside the app scope is not cached", routeRequest("GET", "https://githubbest729.github.io/OtherApp/index.html", scope) === "network");
+  }
+
   // ── Review notes: add, persist, reload, gates unchanged ──
   {
     const nowIso = "2026-12-05T09:00:00Z";
