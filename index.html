@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=17" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -110,6 +110,16 @@
           </span>
         </button>
 
+        <button type="button" class="nav-link" data-section="Agent Command Center">
+          <span class="nav-link-main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5m0 4h.01" stroke-linecap="round" />
+            </svg>
+            Agent Command Center
+          </span>
+        </button>
+
         <button type="button" class="nav-link" data-section="Settings">
           <span class="nav-link-main">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -190,6 +200,9 @@
                 </button>
                 <button type="button" id="openLogBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="executionLogDrawer">
                   Execution Log
+                </button>
+                <button type="button" id="triggerAgentDemoBtn" class="btn-outline-subtle">
+                  Run Agent Demo (Escalation Trigger)
                 </button>
               </div>
             </details>
@@ -640,6 +653,19 @@
               </div>
               <div id="analyticsPriorityBars" class="bar-list"></div>
             </article>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             4B. AI AGENT COMMAND CENTER (Real Tool Execution & HSE Follow-ups)
+             =================================================================== -->
+        <section id="agentCommandCenterSection" class="hidden" aria-label="AI agent command center">
+          <div class="command-center-card">
+            <div class="command-center-header">
+              <h2 class="command-center-title">AI Agent Command Center</h2>
+              <p class="command-center-subtitle">Real tool execution, escalation queue, and HSE follow-ups. All decisions require manual human approval.</p>
+            </div>
+            <div id="agentCommandCenter" class="agent-command-center"></div>
           </div>
         </section>
 
@@ -1280,7 +1306,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=17" defer></script>
+  <script src="app.js?v=20" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

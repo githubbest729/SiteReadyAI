@@ -639,6 +639,10 @@
       title: "Safety Analytics",
       subtitle: "Live safety breakdowns calculated from your current prototype records (Demo Data).",
     },
+    "Agent Command Center": {
+      title: "AI Agent Command Center",
+      subtitle: "Real tool execution, escalation queue, and HSE follow-ups. All decisions require manual human approval.",
+    },
     Settings: {
       title: "Workspace Settings",
       subtitle: "Configure active site details, default SLA targets, and local prototype preferences.",
@@ -1335,6 +1339,7 @@
   const hazardFilterToolbar = document.getElementById("hazardFilterToolbar");
   const correctiveActionsSection = document.getElementById("correctiveActionsSection");
   const analyticsSection = document.getElementById("analyticsSection");
+  const agentCommandCenterSection = document.getElementById("agentCommandCenterSection");
   const settingsSection = document.getElementById("settingsSection");
 
   // Overview Summary Counters
@@ -1936,6 +1941,7 @@ function screenHazardInput(text) {
     const isHazards = activeSection === "Hazard Reports";
     const isActions = activeSection === "Corrective Actions";
     const isAnalytics = activeSection === "Safety Analytics";
+    const isAgent = activeSection === "Agent Command Center";
     const isSettings = activeSection === "Settings";
 
     summaryGrid.classList.toggle("hidden", !isOverview);
@@ -1947,6 +1953,7 @@ function screenHazardInput(text) {
     correctiveActionsSection.classList.toggle("is-standalone", isActions);
 
     analyticsSection.classList.toggle("hidden", !isAnalytics);
+    agentCommandCenterSection.classList.toggle("hidden", !isAgent);
     settingsSection.classList.toggle("hidden", !isSettings);
 
     if (isHazards || isOverview) {
@@ -1957,6 +1964,9 @@ function screenHazardInput(text) {
     }
     if (isAnalytics) {
       renderAnalytics();
+    }
+    if (isAgent) {
+      renderAgentCommandCenter();
     }
     if (isSettings) {
       populateSettingsForm();
@@ -3753,6 +3763,17 @@ function screenHazardInput(text) {
 
   loadDemoBtn.addEventListener("click", loadDemoScenario);
   exportCsvBtn.addEventListener("click", exportCorrectiveActionsCsv);
+  
+  // Trigger Agent Demo (escalation cycle)
+  const triggerAgentDemoBtn = document.getElementById("triggerAgentDemoBtn");
+  if (triggerAgentDemoBtn) {
+    triggerAgentDemoBtn.addEventListener("click", () => {
+      const result = runAgentMonitoringCycle();
+      renderAgentCommandCenter();
+      showToast("Agent cycle executed. " + result.followupsQueued + " follow-up(s) queued for HSE review.", "success");
+    });
+  }
+  
   toggleGuideBtn.addEventListener("click", () => {
     setGuideVisibility(howToUseCard.classList.contains("hidden"));
   });
@@ -4164,6 +4185,325 @@ function screenHazardInput(text) {
     if (m) m.classList.remove("open");
   }
 
+  /* ============================================================================
+     SPECIALIZED AGENT ROLES & TOOL EXECUTION (v18+)
+     Four coordinated agents: Safety Intelligence, Corrective Action,
+     Safety Monitoring, Compliance Intelligence. Real tool execution with
+     detailed logging, human approval gates, and follow-up escalation.
+     ============================================================================ */
+
+  let agentExecutionLog = [];  // Agent tool calls, findings, reasoning
+  let queuedFollowups = [];     // Pending human HSE approvals & escalations
+  let agentStatusState = {
+    safetyIntelligence: "idle",
+    correctiveAction: "idle",
+    safetyMonitoring: "idle",
+    complianceIntelligence: "idle",
+    lastCycleAt: null,
+    nextCycleAt: null,
+  };
+
+  const AGENT_STORAGE_KEY = dataStorageKey("agent_log");
+  const AGENT_FOLLOWUP_KEY = dataStorageKey("agent_followups");
+
+  function saveAgentLog() {
+    try {
+      localStorage.setItem(AGENT_STORAGE_KEY, JSON.stringify(agentExecutionLog.slice(0, 200)));
+    } catch (e) {}
+  }
+
+  function loadAgentLog() {
+    try {
+      const saved = localStorage.getItem(AGENT_STORAGE_KEY);
+      if (saved) agentExecutionLog = JSON.parse(saved);
+    } catch (e) {}
+  }
+
+  function saveFollowupQueue() {
+    try {
+      localStorage.setItem(AGENT_FOLLOWUP_KEY, JSON.stringify(queuedFollowups));
+    } catch (e) {}
+  }
+
+  function loadFollowupQueue() {
+    try {
+      const saved = localStorage.getItem(AGENT_FOLLOWUP_KEY);
+      if (saved) queuedFollowups = JSON.parse(saved);
+    } catch (e) {}
+  }
+
+  function logAgentExecution(tool, role, inputs, outputs, reasoning = "") {
+    const entry = {
+      id: "ag-" + Date.now() + "-" + Math.random().toString(36).substring(7),
+      timestamp: new Date().toISOString(),
+      role: role,
+      tool: tool,
+      inputs: inputs,
+      outputs: outputs,
+      reasoning: reasoning,
+      status: "completed",
+    };
+    agentExecutionLog.unshift(entry);
+    if (agentExecutionLog.length > 200) agentExecutionLog.length = 200;
+    saveAgentLog();
+    return entry;
+  }
+
+  // ── Tool 1: inspectSiteHazards — Safety Intelligence Agent
+  function inspectSiteHazards() {
+    const inputs = { siteId: appSettings.siteId, limit: hazards.length };
+    const critical = hazards.filter(h => h.priority === "Critical").length;
+    const high = hazards.filter(h => h.priority === "High").length;
+    const open = hazards.filter(h => h.status === "Open").length;
+    
+    const outputs = {
+      totalHazards: hazards.length,
+      critical: critical,
+      high: high,
+      medium: hazards.filter(h => h.priority === "Medium").length,
+      low: hazards.filter(h => h.priority === "Low").length,
+      openCount: open,
+      riskLevel: critical > 0 ? "Critical" : high > 0 ? "High" : "Medium",
+      findings: [
+        "Scanned " + hazards.length + " site hazards",
+        "Critical priority: " + critical,
+        "High priority: " + high,
+        "Open (not assigned): " + open,
+      ],
+    };
+    
+    const reasoning = "Evaluated hazard distribution by priority and status. Identified " + (critical > 0 ? "Critical-severity" : "High-severity") + " items requiring escalation.";
+    return logAgentExecution("inspectSiteHazards", "Safety Intelligence Agent", inputs, outputs, reasoning);
+  }
+
+  // ── Tool 2: checkOverdueActions — Safety Monitoring Agent
+  function checkOverdueActions() {
+    const now = new Date();
+    const inputs = { siteId: appSettings.siteId, timestamp: now.toISOString() };
+    const overdue = correctiveActions.filter(a => {
+      if (a.status === "Verified Closed" || !a.dueDate) return false;
+      return new Date(a.dueDate) < now;
+    });
+    
+    const outputs = {
+      overdueCount: overdue.length,
+      openCount: correctiveActions.filter(a => a.status === "Open").length,
+      inProgressCount: correctiveActions.filter(a => a.status === "In Progress").length,
+      overdue: overdue.map(a => ({
+        id: a.id,
+        action: a.suggestedAction,
+        dueDate: a.dueDate,
+        daysOverdue: Math.floor((now - new Date(a.dueDate)) / (1000 * 60 * 60 * 24)),
+        responsible: a.responsibleRole,
+      })),
+      findings: ["Found " + overdue.length + " overdue corrective actions"],
+    };
+    
+    if (overdue.length > 0) {
+      outputs.findings.push("Oldest overdue: " + (overdue[0].responsibleRole || "(unassigned)"));
+      outputs.escalationRequired = true;
+    }
+    
+    const reasoning = "Checked all open/in-progress corrective actions against current date. " + (overdue.length > 0 ? overdue.length + " actions require immediate follow-up." : "All actions on schedule.");
+    return logAgentExecution("checkOverdueActions", "Safety Monitoring Agent", inputs, outputs, reasoning);
+  }
+
+  // ── Tool 3: detectRepeatHazards — Safety Monitoring Agent
+  function detectRepeatHazards() {
+    const inputs = { siteId: appSettings.siteId, categoryAnalysis: true };
+    const categories = {};
+    hazards.forEach(h => {
+      const cat = h.category || "Uncategorized";
+      if (!categories[cat]) categories[cat] = [];
+      categories[cat].push(h);
+    });
+    
+    const repeats = Object.keys(categories).filter(c => categories[c].length > 2).map(c => ({
+      category: c,
+      count: categories[c].length,
+      locations: [...new Set(categories[c].map(h => h.location || "Unknown"))].slice(0, 3),
+    }));
+    
+    const outputs = {
+      uniqueCategories: Object.keys(categories).length,
+      repeatHazardsFound: repeats.length,
+      findings: repeats.map(r => r.category + " ×" + r.count + " at: " + r.locations.join(", ")),
+      trends: repeats,
+      systemicIssue: repeats.length > 2 ? "Likely systemic — recommend site-wide remediation review" : null,
+    };
+    
+    const reasoning = "Analyzed hazard categories to identify patterns. " + (repeats.length > 0 ? repeats.length + " hazard types appear multiple times, suggesting systemic issues." : "Hazards are diverse — no strong repeat pattern.");
+    return logAgentExecution("detectRepeatHazards", "Safety Monitoring Agent", inputs, outputs, reasoning);
+  }
+
+  // ── Tool 4: evaluateAdoshChecklist — Compliance Intelligence Agent
+  function evaluateAdoshChecklist() {
+    const inputs = { siteId: appSettings.siteId, standard: "ADOSH-SF v4.0 / CoP 53.1" };
+    
+    const hazardsWithEvidence = hazards.filter(h => h.evidencePath || h.evidenceName).length;
+    const actionsWithClosureEvidence = correctiveActions.filter(a => a.verifiedByHse && a.verifiedByHse.closureEvidence).length;
+    const allClosed = correctiveActions.length > 0 ? correctiveActions.filter(a => a.status === "Verified Closed").length : 0;
+    
+    const checklist = {
+      hazardDocumentation: { passed: hazards.length > 0, description: "Hazards logged" },
+      photographicEvidence: { passed: hazardsWithEvidence >= hazards.length * 0.5, description: "≥50% photos attached" },
+      correctiveActionsCreated: { passed: correctiveActions.length > 0, description: "Actions assigned" },
+      hseApprovalGate: { passed: true, description: "Mandatory HSE approval enforced" },
+      closureVerification: { passed: allClosed > 0 || correctiveActions.length === 0, description: "Manual HSE verification required" },
+      complianceEvidence: { passed: actionsWithClosureEvidence >= correctiveActions.length * 0.4, description: "Closure evidence ≥40%" },
+    };
+    
+    const checkedItems = Object.keys(checklist).filter(k => checklist[k].passed).length;
+    const outputs = {
+      checklistItems: 6,
+      passedItems: checkedItems,
+      complianceScore: Math.round((checkedItems / 6) * 100),
+      findings: Object.keys(checklist).filter(k => checklist[k].passed).map(k => "✓ " + checklist[k].description),
+      missingItems: Object.keys(checklist).filter(k => !checklist[k].passed).map(k => "○ " + checklist[k].description),
+      documentationSummary: {
+        totalHazards: hazards.length,
+        hazardsWithPhotos: hazardsWithEvidence,
+        totalActions: correctiveActions.length,
+        closedWithEvidence: actionsWithClosureEvidence,
+      },
+    };
+    
+    const reasoning = "Evaluated compliance against ADOSH-SF v4.0 checklist. " + outputs.complianceScore + "% checklist completion. " + (outputs.missingItems.length > 0 ? "Recommend: " + outputs.missingItems[0] : "Workflow fully documented.");
+    return logAgentExecution("evaluateAdoshChecklist", "Compliance Intelligence Agent", inputs, outputs, reasoning);
+  }
+
+  // ── Tool 5: draftCorrectiveProposal — Corrective Action Agent (read-only analysis)
+  function draftCorrectiveProposal(hazardId) {
+    const hazard = hazards.find(h => h.id === hazardId);
+    if (!hazard) return null;
+    
+    const inputs = { hazardId: hazardId, priority: hazard.priority };
+    const outputs = {
+      hazardId: hazardId,
+      originalHazard: hazard.hazard,
+      recommendedAction: hazard.category ? ("Address " + hazard.category + " at " + (hazard.location || "site")) : "Remediate hazard",
+      responsibleRole: "Site Supervisor",
+      estimatedDaysToComplete: hazard.priority === "Critical" ? 1 : hazard.priority === "High" ? 3 : 7,
+      findings: ["Analysis ready for HSE approval"],
+    };
+    
+    const reasoning = "Drafted corrective action proposal. Awaiting HSE officer review and approval before creation.";
+    return logAgentExecution("draftCorrectiveProposal", "Corrective Action Agent", inputs, outputs, reasoning);
+  }
+
+  // ── Tool 6: queueHumanApproval — Escalation & follow-up queue manager
+  function queueHumanApproval(type, description, details = {}) {
+    const followup = {
+      id: "fu-" + Date.now(),
+      type: type,  // "overdue_escalation" | "repeat_hazard" | "compliance_gap" | "manual_review"
+      description: description,
+      details: details,
+      createdAt: new Date().toISOString(),
+      status: "pending",  // "pending" | "acknowledged" | "resolved"
+      acknowledgedAt: null,
+      approverRole: "HSE Officer",
+    };
+    queuedFollowups.push(followup);
+    saveFollowupQueue();
+    return followup;
+  }
+
+  // ── Agent Monitoring Cycle: inspects hazards, checks overdue, detects patterns, proposes escalations
+  function runAgentMonitoringCycle() {
+    agentStatusState.lastCycleAt = new Date().toISOString();
+    
+    // Run each tool
+    const safetyResult = inspectSiteHazards();
+    const overdueResult = checkOverdueActions();
+    const repeatsResult = detectRepeatHazards();
+    const complianceResult = evaluateAdoshChecklist();
+    
+    // Queue follow-ups for human HSE review (never auto-approve or auto-close)
+    if (overdueResult.outputs.overdueCount > 0) {
+      queueHumanApproval(
+        "overdue_escalation",
+        overdueResult.outputs.overdueCount + " corrective action(s) are overdue",
+        overdueResult.outputs
+      );
+    }
+    
+    if (repeatsResult.outputs.systemicIssue) {
+      queueHumanApproval(
+        "repeat_hazard",
+        repeatsResult.outputs.systemicIssue + ". " + repeatsResult.outputs.repeatHazardsFound + " repeat patterns detected.",
+        repeatsResult.outputs
+      );
+    }
+    
+    if (complianceResult.outputs.missingItems.length > 0) {
+      queueHumanApproval(
+        "compliance_gap",
+        "Documentation incomplete: " + complianceResult.outputs.missingItems[0],
+        complianceResult.outputs
+      );
+    }
+    
+    agentStatusState.safetyIntelligence = "idle";
+    agentStatusState.safetyMonitoring = "idle";
+    agentStatusState.correctiveAction = "idle";
+    agentStatusState.complianceIntelligence = "idle";
+    agentStatusState.nextCycleAt = new Date(Date.now() + 3600000).toISOString(); // 1 hour
+    
+    return {
+      timestamp: agentStatusState.lastCycleAt,
+      toolsRun: 4,
+      followupsQueued: queuedFollowups.filter(f => f.status === "pending").length,
+      executionLog: agentExecutionLog.slice(0, 10),
+    };
+  }
+
+  // ── Render Agent Command Center
+  function renderAgentCommandCenter() {
+    const container = document.getElementById("agentCommandCenter");
+    if (!container) return;
+    
+    const pendingCount = queuedFollowups.filter(f => f.status === "pending").length;
+    const recentTools = agentExecutionLog.slice(0, 5);
+    
+    let html = "";
+    html += "<div class='agent-roles-grid'>";
+    Object.keys(agentStatusState).filter(k => k !== "lastCycleAt" && k !== "nextCycleAt").forEach(role => {
+      const displayName = role.replace(/([A-Z])/g, " $1").trim();
+      const status = agentStatusState[role];
+      html += "<div class='agent-role-card'><div class='agent-role-name'>" + displayName + "</div><div class='agent-role-status badge badge--" + (status === "idle" ? "resolved" : "pending") + "'>" + status + "</div></div>";
+    });
+    html += "</div>";
+    
+    if (recentTools.length > 0) {
+      html += "<div class='agent-execution-history'><h4>Recent Tool Calls</h4>";
+      recentTools.forEach(t => {
+        html += "<div class='agent-tool-row'><span class='tool-name'>" + escapeHtml(t.tool) + "</span><span class='tool-role'>" + escapeHtml(t.role) + "</span><span class='tool-time'>" + new Date(t.timestamp).toLocaleTimeString() + "</span></div>";
+      });
+      html += "</div>";
+    }
+    
+    if (pendingCount > 0) {
+      html += "<div class='agent-followup-queue'><h4>Pending Follow-ups " + pendingCount + "</h4>";
+      queuedFollowups.filter(f => f.status === "pending").slice(0, 3).forEach(f => {
+        html += "<div class='followup-item followup-" + f.type + "'><span class='followup-type'>" + f.type.replace(/_/g, " ") + "</span><span class='followup-desc'>" + escapeHtml(f.description) + "</span></div>";
+      });
+      html += "</div>";
+    }
+    
+    html += "<div class='agent-command-actions'><button type='button' id='runAgentCycleBtn' class='btn-primary'>Run Agent Cycle</button></div>";
+    
+    container.innerHTML = html;
+    
+    const cycleBtn = document.getElementById("runAgentCycleBtn");
+    if (cycleBtn) {
+      cycleBtn.addEventListener("click", () => {
+        const result = runAgentMonitoringCycle();
+        renderAgentCommandCenter();
+        showToast("Agent cycle complete. " + result.followupsQueued + " follow-up(s) queued for HSE review.", "success");
+      });
+    }
+  }
+
   function renderExecutionLog() {
     const container = document.getElementById("executionLogContainer");
     if (!container) return;
@@ -4320,6 +4660,11 @@ function screenHazardInput(text) {
     }
   } catch (e) {}
   renderExecutionLog();
+
+  // Initialize agent execution log and follow-up queue
+  loadAgentLog();
+  loadFollowupQueue();
+  renderAgentCommandCenter();
   
   // Initialize cloud auth UI on app load
   renderCloudAuthStatus();

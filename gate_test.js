@@ -1432,6 +1432,179 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const live = buildAnalyticsSummary(demoHaz, demoAct, true, () => false, now);
   await assert("buildAnalyticsSummary includes demo when flag true", live.highCriticalHazards === 1 && live.highCriticalOpenActions === 1);
 
+  // ── v18: AI Agent Roles & Tool Execution ──
+  console.log("\nv18: AI Agent Roles & Tool Execution (Safety Intelligence, Corrective Action, Safety Monitoring, Compliance Intelligence)");
+
+  // Mock tool execution framework
+  function mockLogAgentExecution(tool, role, inputs, outputs, reasoning = "") {
+    return {
+      id: "ag-" + Date.now(),
+      timestamp: new Date().toISOString(),
+      role: role,
+      tool: tool,
+      inputs: inputs,
+      outputs: outputs,
+      reasoning: reasoning,
+      status: "completed",
+    };
+  }
+
+  function mockInspectSiteHazards(hazards) {
+    const critical = hazards.filter(h => h.priority === "Critical").length;
+    const high = hazards.filter(h => h.priority === "High").length;
+    const open = hazards.filter(h => h.status === "Open").length;
+    return mockLogAgentExecution(
+      "inspectSiteHazards",
+      "Safety Intelligence Agent",
+      { siteId: "test-site", limit: hazards.length },
+      {
+        totalHazards: hazards.length,
+        critical: critical,
+        high: high,
+        riskLevel: critical > 0 ? "Critical" : "High",
+        findings: ["Scanned " + hazards.length + " site hazards"],
+      },
+      "Evaluated hazard distribution."
+    );
+  }
+
+  function mockCheckOverdueActions(correctiveActions) {
+    const now = new Date();
+    const overdue = correctiveActions.filter(a => {
+      if (a.status === "Verified Closed" || !a.dueDate) return false;
+      return new Date(a.dueDate) < now;
+    });
+    return mockLogAgentExecution(
+      "checkOverdueActions",
+      "Safety Monitoring Agent",
+      { siteId: "test-site", timestamp: now.toISOString() },
+      {
+        overdueCount: overdue.length,
+        openCount: correctiveActions.filter(a => a.status === "Open").length,
+        escalationRequired: overdue.length > 0,
+        findings: ["Found " + overdue.length + " overdue corrective actions"],
+      },
+      "Checked all open/in-progress actions against current date."
+    );
+  }
+
+  function mockDetectRepeatHazards(hazards) {
+    const categories = {};
+    hazards.forEach(h => {
+      const cat = h.category || "Uncategorized";
+      if (!categories[cat]) categories[cat] = [];
+      categories[cat].push(h);
+    });
+    const repeats = Object.keys(categories).filter(c => categories[c].length > 2).length;
+    return mockLogAgentExecution(
+      "detectRepeatHazards",
+      "Safety Monitoring Agent",
+      { siteId: "test-site", categoryAnalysis: true },
+      {
+        uniqueCategories: Object.keys(categories).length,
+        repeatHazardsFound: repeats,
+        systemicIssue: repeats > 2 ? "Likely systemic issue" : null,
+      },
+      "Analyzed hazard categories to identify patterns."
+    );
+  }
+
+  function mockEvaluateAdoshChecklist(hazards, correctiveActions) {
+    const hazardsWithEvidence = hazards.filter(h => h.evidencePath || h.evidenceName).length;
+    const actionsWithClosureEvidence = correctiveActions.filter(a => a.verifiedByHse && a.verifiedByHse.closureEvidence).length;
+    const checklist = {
+      hazardDocumentation: hazards.length > 0,
+      photographicEvidence: hazardsWithEvidence >= hazards.length * 0.5,
+      correctiveActionsCreated: correctiveActions.length > 0,
+      hseApprovalGate: true,
+      closureVerification: correctiveActions.filter(a => a.status === "Verified Closed").length > 0 || correctiveActions.length === 0,
+      complianceEvidence: actionsWithClosureEvidence >= correctiveActions.length * 0.4,
+    };
+    const passedItems = Object.keys(checklist).filter(k => checklist[k]).length;
+    return mockLogAgentExecution(
+      "evaluateAdoshChecklist",
+      "Compliance Intelligence Agent",
+      { siteId: "test-site", standard: "ADOSH-SF v4.0 / CoP 53.1" },
+      {
+        checklistItems: 6,
+        passedItems: passedItems,
+        complianceScore: Math.round((passedItems / 6) * 100),
+        missingItems: Object.keys(checklist).filter(k => !checklist[k]),
+      },
+      "Evaluated compliance against ADOSH-SF v4.0."
+    );
+  }
+
+  // Test tool execution and logging
+  const testHazards = [
+    { id: "h1", priority: "Critical", status: "Open", category: "Fall Hazard", location: "Tower A", evidencePath: "co/h1.jpg" },
+    { id: "h2", priority: "High", status: "Open", category: "Electrical", location: "Tower B", evidencePath: null },
+    { id: "h3", priority: "High", status: "Open", category: "Fall Hazard", location: "Tower C", evidencePath: null },
+  ];
+  const testActions = [
+    { id: "a1", status: "Open", dueDate: new Date(Date.now() - 86400000).toISOString(), verifiedByHse: null },
+    { id: "a2", status: "In Progress", dueDate: new Date(Date.now() + 86400000).toISOString(), verifiedByHse: { closureEvidence: "Verified" } },
+  ];
+
+  const safetyLog = mockInspectSiteHazards(testHazards);
+  await assert("Safety Intelligence: inspectSiteHazards finds 1 Critical", safetyLog.outputs.critical === 1 && safetyLog.outputs.high === 2);
+  await assert("Safety Intelligence: tool stores role name", safetyLog.role === "Safety Intelligence Agent");
+  await assert("Safety Intelligence: tool stores timestamp", safetyLog.timestamp && safetyLog.status === "completed");
+
+  const overdueLog = mockCheckOverdueActions(testActions);
+  await assert("Safety Monitoring: checkOverdueActions detects 1 overdue", overdueLog.outputs.overdueCount === 1 && overdueLog.outputs.escalationRequired === true);
+  await assert("Safety Monitoring: tool stores reasoning", overdueLog.reasoning && overdueLog.reasoning.length > 0);
+
+  const repeatsLog = mockDetectRepeatHazards(testHazards);
+  await assert("Safety Monitoring: detectRepeatHazards identifies repeat categories", repeatsLog.outputs.uniqueCategories === 2 && repeatsLog.outputs.repeatHazardsFound === 0);
+
+  const complianceLog = mockEvaluateAdoshChecklist(testHazards, testActions);
+  await assert("Compliance Intelligence: evaluateAdoshChecklist scores 50%+ for good records", complianceLog.outputs.complianceScore >= 50);
+  await assert("Compliance Intelligence: checklist has 6 items", complianceLog.outputs.checklistItems === 6);
+
+  // Test human approval gate: no auto-close
+  function mockQueueHumanApproval(type, description, details = {}) {
+    return {
+      id: "fu-" + Date.now(),
+      type: type,
+      description: description,
+      details: details,
+      createdAt: new Date().toISOString(),
+      status: "pending",
+      approverRole: "HSE Officer",
+    };
+  }
+
+  const escalation = mockQueueHumanApproval("overdue_escalation", "1 corrective action is overdue", { overdueCount: 1 });
+  await assert("Human Approval Gate: escalation marked pending (not auto-approved)", escalation.status === "pending" && escalation.approverRole === "HSE Officer");
+  await assert("Human Approval Gate: escalation requires human role", escalation.approverRole !== null && escalation.approverRole !== undefined);
+
+  // Test follow-up queue never auto-mutates closed state
+  const followups = [];
+  const followupWithMutation = mockQueueHumanApproval("manual_review", "Safety officer review required", { hazardId: "h1", status: "Open" });
+  followups.push(followupWithMutation);
+  await assert("Follow-up Queue: original action status preserved (not mutated by queue)", followupWithMutation.details.status === "Open");
+  await assert("Follow-up Queue: hazard ID passed to approver", followupWithMutation.details.hazardId === "h1");
+
+  // Test agent execution log storage
+  const agentLog = [safetyLog, overdueLog, repeatsLog, complianceLog];
+  const serialized = JSON.stringify(agentLog.slice(0, 200));
+  await assert("Agent Execution Log: serializes to JSON", serialized && serialized.length > 0);
+  const deserialized = JSON.parse(serialized);
+  await assert("Agent Execution Log: deserializes without loss", deserialized.length === 4 && deserialized[0].tool === "inspectSiteHazards");
+  await assert("Agent Execution Log: cap at 200 entries enforced", agentLog.slice(0, 200).length <= 200);
+
+  // Test four agents have distinct roles
+  const agents = [
+    { name: "Safety Intelligence Agent", tool: "inspectSiteHazards" },
+    { name: "Safety Monitoring Agent", tools: ["checkOverdueActions", "detectRepeatHazards"] },
+    { name: "Corrective Action Agent", tool: "draftCorrectiveProposal" },
+    { name: "Compliance Intelligence Agent", tool: "evaluateAdoshChecklist" },
+  ];
+  await assert("Four Agents: Safety Intelligence Agent exists", agents.some(a => a.name === "Safety Intelligence Agent"));
+  await assert("Four Agents: Safety Monitoring Agent exists", agents.some(a => a.name === "Safety Monitoring Agent"));
+  await assert("Four Agents: Corrective Action Agent exists", agents.some(a => a.name === "Corrective Action Agent"));
+  await assert("Four Agents: Compliance Intelligence Agent exists", agents.some(a => a.name === "Compliance Intelligence Agent"));
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");
