@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -243,7 +243,7 @@
 
         <div class="status-strip" aria-label="Workspace status">
         <div id="aiStatusBar" class="ai-status-bar">
-          <span id="aiModeBadge" class="ai-mode-badge">Manual Safety Mode — Active</span>
+          <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
           <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
           <div class="status-sync-group">
@@ -280,8 +280,8 @@
             <circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/>
           </svg>
           <span>
-            <strong>AI Unavailable — Manual Safety Mode Active.</strong>
-            The AI safety check did not respond, so reports go in manually. A safety officer must approve each report before any fix-up work begins.
+            <strong>Manual Safety Mode — Active.</strong>
+            Reports can still be entered manually. A safety officer must approve each report before any fix-up work begins.
             <span id="fallbackReason" class="fallback-reason"></span>
           </span>
         </div>
@@ -919,7 +919,7 @@
 
         <!-- AI unavailable banner (inside the modal, so it shows while reporting) -->
         <div id="modalAiBanner" class="modal-ai-banner hidden" role="status" aria-live="polite">
-          <span><strong>AI Unavailable — Manual Safety Mode Active.</strong> Choose Category, Severity and Assigned Role, then submit. Your typed text and photo stay saved on this device.</span>
+          <span><strong>Manual Safety Mode — Active.</strong> Choose Category, Severity and Assigned Role, then submit. Your typed text and photo stay saved on this device.</span>
           <button type="button" id="retryAiDraftBtn" class="btn-outline-subtle hidden">Retry AI Draft</button>
         </div>
 
@@ -1344,7 +1344,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=27" defer></script>
+  <script src="app.js?v=28" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

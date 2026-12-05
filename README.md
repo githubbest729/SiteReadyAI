@@ -4,11 +4,14 @@
 [![Status](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg)](README.md#agent-identity)
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-059669.svg)](https://githubbest729.github.io/SiteReadyAI/)
 
-> **Status:** the static GitHub Pages build is the canonical demo URL. The live Netlify
-> analysis endpoint (`https://sitereadyai.netlify.app/.netlify/functions/analyze`) is the default
-> for fresh browsers on GitHub Pages, so judges get live AI without entering a URL.
+> **Demo:** the static GitHub Pages build is the demo URL: https://githubbest729.github.io/SiteReadyAI/
+>
+> **Live AI endpoint (HTTPS, absolute URL):** `https://sitereadyai.netlify.app/.netlify/functions/analyze`
+> - Fresh browsers on GitHub Pages use this URL automatically and run a short probe on page load.
+> - Status as of 5 Dec 2026: the endpoint answers HTTPS POST requests, but the build currently deployed there does not yet support the `probe` action from this repo. Until the Netlify site is redeployed from this repository, the app shows **Manual Safety Mode — Active** with the reason. Judges should not rely on a "Live AI Connected" result until the badge shows it.
+> - Do not use a relative path such as `/.netlify/functions/analyze` as the judge instruction. It only resolves on the Netlify site itself, not on GitHub Pages.
 
-**Architecture v2 — Live AI + Automatic Fallback**: A single agent that runs a real AI loop (`Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`) using a Netlify serverless function that calls **Claude Haiku 4.5**, with an automatic rule-engine fallback so the demo is always live and never a static simulation.
+**Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Netlify serverless function that calls **Claude Haiku 4.5**. If the live call fails, a rule engine takes over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
 
 ---
 
@@ -36,10 +39,8 @@
 **3-step end-to-end test for judges (one real task):**
 
 1. Open **Hazard Reports** and tap **Analyze**.
-2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The agent calls `/.netlify/functions/analyze` (Claude Haiku) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
-3. Verify the **Live AI: Claude Haiku** badge is visible (or **Fallback: Rule Engine** with an explicit notice if the function is not yet deployed), and open the **Execution Log & Metrics** drawer — an audit entry for `analyze` is recorded in localStorage.
-
-> Judges testing against a non-deployed function will still see a **100%-transparent simulated fallback** with a badge, so the Live vs Simulated boundary is always visible.
+2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The app posts only the hazard text and location to `https://sitereadyai.netlify.app/.netlify/functions/analyze` (Claude Haiku) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
+3. Check the status badge. It shows **Live AI Connected** only after the page-load probe succeeds. Otherwise it shows **Manual Safety Mode — Active** with the exact reason (for example, "AI endpoint returned HTTP 400"). Manual mode is a supported path: the officer picks Category, Severity and Role and the report still needs HSE approval. Open the **Execution Log & Metrics** drawer to see the audit entry for the action.
 
 ---
 
@@ -52,7 +53,7 @@
 **Workflow:**
 
 1. **Report** — user submits a free-text hazard report and location.
-2. **Analyze** — agent posts `{reportText, location}` to `/.netlify/functions/analyze` (live Claude Haiku); on failure, automatically falls back to the rule engine. Mode badge updates (Live/Fallback).
+2. **Analyze** — agent posts `{reportText, location}` to `https://sitereadyai.netlify.app/.netlify/functions/analyze` (live Claude Haiku); on failure, automatically falls back to the rule engine. Mode badge updates (Live/Fallback).
 3. **Human Approval (Human Escalation)** — if confidence < 75% or `outOfScope`, an **ESCALATION** warning requires an explicit HSE Officer review/acknowledge before the action can be created.
 4. **Create** — an action record is created with a suggested corrective action.
 5. **Track** — corrective actions are tracked with status and due dates.
@@ -64,7 +65,7 @@
 
 | Tool / Integration | Role | Status |
 |---|---|---|
-| `/.netlify/functions/analyze` (Netlify function) | AI analysis endpoint | **Live** (deployed — see Known Limitations for deploy status) |
+| `https://sitereadyai.netlify.app/.netlify/functions/analyze` (Netlify function) | AI analysis endpoint | **Deployed, redeploy needed for the probe action** (see Known Limitations) |
 | **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`) | Inference for hazard analysis | **Live** via server-side env vars |
 | Rule-based engine (vanilla JS) | Fallback classifier when AI is unavailable | **Live** (always runs as fallback) |
 | `localStorage` (browser) | Audit trail + app data | Live |
@@ -114,9 +115,11 @@
 
 ## 9. Data Handling & Privacy Protections
 
-- **Local by default**: hazards, actions, settings, and the audit trail are persisted in `localStorage` on the user's device. Nothing is uploaded unless a user signs in to the optional Supabase cloud sync, which then stores records and audit events in that user's cloud account (protected by row-level security).
-- **Reduced data hop**: only the free-text hazard report and location are sent to the AI analysis endpoint. Names, access codes, and site/inspector IDs are not sent.
-- **Data & Privacy Notice** (modal + footer): clearly states in-browser-only operation, the one-way AI hop, and one-click **Export** / **Wipe** controls.
+- **Local by default**: hazards, actions, settings, and the audit trail are stored in `localStorage` on the user's device. This is the default for every visitor.
+- **Optional signed-in cloud sync**: a user can sign in to Supabase. Records and audit events are then also saved to that user's account, protected by row-level security (`supabase_rls.sql`). Signing in is never required.
+- **Live AI hop**: the hazard text and location are sent to the Netlify analysis function when live AI is connected. Names, access codes, and site/inspector IDs are not sent. This is a server call, so the app is not "browser-only" when live AI is on.
+- **Scheduled monitoring** (optional, see §10): a GitHub Actions job probes the AI endpoint every 6 hours. It can also post a notification webhook for Critical or overdue items. It does not read browser data and never closes an action.
+- **Data & Privacy Notice** (modal + footer): describes local storage, the optional cloud sync, the AI hop, and the one-click **Export** / **Wipe** controls.
 - **One-click controls:** Export workflow-log.json, Wipe audit log, Export all data (JSON), Wipe all data — all in the UI.
 - **Audit trail wording:** the execution log is an exportable, append-only in-app record. Entries are chained by hash so edits are detectable, and wiping is limited to Lead HSE Officer and HSE Inspector roles. It is not hardware- or server-enforced tamper-proof storage. Signed-in cloud sync keeps an additional copy.
 
@@ -186,7 +189,7 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 - ✅ Zero hardcoded API keys in public JS
 
 **Known limitations:**
-- ✅ Live AI is verified against the deployed Netlify function (72/75 runs, 2 Dec 2026). If the endpoint is unreachable, the app falls back to the rule engine with an explicit notice.
+- ⚠️ Live AI is not yet verified end to end. The Netlify endpoint responds to HTTPS POST, but the currently deployed build does not support the `probe` action in this repository. Redeploy the Netlify site from this repository, then confirm the badge reads **Live AI Connected** in a fresh browser. Earlier run statistics referred to a previous build and are not a claim about the current one.
 - ⚠️ Prototype sample data (Al Maryah Tower — Abu Dhabi) is demo records, not operator data.
 - ⚠️ The 3 diesel-spill escalation misses from the 2 December run are fixed in code but need a fresh live run to confirm.
 

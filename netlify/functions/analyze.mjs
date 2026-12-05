@@ -2,6 +2,7 @@
  * Netlify Function: /netlify/functions/analyze.mjs
  * Endpoint: POST /.netlify/functions/analyze
  */
+import { sendEscalationAlert } from "./escalation-alert.mjs";
 
 const CORS_HEADERS = {
   "Content-Type": "application/json",
@@ -38,6 +39,11 @@ export async function handler(event, context) {
   // "probe" = lightweight live connection check; "agent_cycle" = multi-step agent reasoning over a shared site context.
   const action = payload && typeof payload.action === "string" ? payload.action : "analyze";
   if (action === "probe") return runProbe(startTime);
+  // "escalation_check": notify-only webhook for Critical/overdue items. Never closes or edits anything.
+  if (action === "escalation_check") {
+    const result = await sendEscalationAlert(payload.items, process.env);
+    return jsonResponse(200, { ok: true, action: "escalation_check", notification: result, autoClosure: false });
+  }
   if (action === "agent_cycle") return runAgentCycle(payload.context, startTime);
   if (action !== "analyze") {
     return cleanError("invalid_payload", "Unknown action. Use analyze, probe or agent_cycle.", startTime, undefined, 400);

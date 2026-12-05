@@ -1,0 +1,30 @@
+name: Scheduled monitoring
+
+# Optional background monitoring. Runs a read-only probe of the live AI endpoint and,
+# if ESCALATION_WEBHOOK_URL is configured, a Critical/overdue alert. It never closes actions.
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Live AI probe (read-only)
+        env:
+          AI_ENDPOINT: ${{ vars.AI_ENDPOINT_URL || 'https://sitereadyai.netlify.app/.netlify/functions/analyze' }}
+        run: |
+          code=$(curl -s -m 15 -o /tmp/probe.json -w '%{http_code}' -X POST "$AI_ENDPOINT" -H 'Content-Type: application/json' -d '{"action":"probe"}' || echo 000)
+          echo "Probe HTTP status: $code"
+          cat /tmp/probe.json 2>/dev/null || true
+          echo
+          if [ "$code" != "200" ]; then echo "::warning::Live AI probe did not return 200 (Manual Safety Mode would apply to users)."; fi

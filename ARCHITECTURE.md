@@ -8,12 +8,22 @@
 
 ## 1. Architecture Overview
 
-SiteReady AI is a single-agent, human-in-the-loop safety system. A worker
-submitting a hazard report goes through a fixed 6-step workflow. The agent
-classifies the hazard using Claude Haiku 4.5 (via a Netlify serverless
-function), but if the AI is unavailable it transparently falls back to a
-deterministic rule engine. A human HSE officer must approve any action before
-it is created.
+SiteReady AI is a single-agent, human-supervised safety system. One agent
+handles each hazard report through a fixed workflow. It classifies the hazard
+with Claude Haiku 4.5 (via a Netlify serverless function). If the AI is
+unavailable, it falls back to a deterministic rule engine and says so.
+
+**Important: the four Command Center roles** (Safety Intelligence, Corrective
+Action, Safety Monitoring, Compliance Intelligence) are structured tools and
+stages inside this one supervised agent. They are **not** four autonomous
+agents. None of them can act alone. Each step's output goes to a human HSE
+officer, who approves, edits or rejects it. No role creates or closes an action
+without a human decision.
+
+**Live endpoint:** `https://sitereadyai.netlify.app/.netlify/functions/analyze`
+(absolute HTTPS URL, the only value the GitHub Pages build should use). Current
+status: the endpoint answers POST requests, but the deployed build does not yet
+support the `probe` action from this repository. Redeploy before relying on it.
 
 ```
                               ┌──────────────────────────────┐
@@ -92,8 +102,11 @@ rules:
   ```
 - **No worker PII** (name, email, phone, role, site name, etc.) is ever sent to
   the AI. The app deliberately does not collect or transmit these fields.
-- `localStorage` is used **only for operational data** (hazards, actions,
-  audit trail) on the user's own device. Nothing is uploaded to any server by default.
+- `localStorage` holds the operational data (hazards, actions, settings, audit
+  trail) on the user's device by default. Nothing leaves the browser unless the
+  user chooses one of these two paths:
+  1. **Live AI hop** (when connected): the hazard text and location go to the Netlify function.
+  2. **Optional signed-in Supabase sync**: records and audit events are stored in that user's cloud account, protected by RLS.
 - The user can **Export** the workflow log (JSON) or **Wipe** all data at any time.
 
 ---
@@ -283,7 +296,8 @@ An **Execution Log & Metrics** drawer shows the audit trail in real time.
 - **Model:** Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) called via `ANTHROPIC_BASE_URL` + `ANTHROPIC_API_KEY`.
 - **Env vars:** MUST stay server-side. No hardcoded keys in `app.js` or public assets.
 - **Demo:** https://githubbest729.github.io/SiteReadyAI/ (GitHub Pages) holds the latest build.
-- **Deploy:** `sitereadyai.netlify.app` is paused on operational credits.
+- **Deploy:** the Netlify site serves the analysis function. Redeploy it from this repository after changes; the app's probe needs the `probe` action to be present in the deployed build.
+- **Scheduled monitoring:** `.github/workflows/scheduled-monitoring.yml` runs a read-only probe every 6 hours. Optional `ESCALATION_WEBHOOK_URL` (Netlify env var) enables Critical/overdue notifications through `escalation_check`. Notify-only: it never closes or edits actions.
 
 ---
 

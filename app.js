@@ -674,6 +674,9 @@
     },
   };
 
+  function daysAgoIso(days) {
+    return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  }
   function getDefaultDueDate(daysAhead) {
     const date = new Date();
     date.setDate(date.getDate() + daysAhead);
@@ -708,6 +711,7 @@
     return [
       {
         id: "hz-sample-1",
+        reportedAt: daysAgoIso(0),
         hazard: "Exposed electrical cable",
         location: "Tower B — Level 4 Substation",
         priority: "High",
@@ -717,6 +721,7 @@
       },
       {
         id: "hz-sample-2",
+        reportedAt: daysAgoIso(2),
         hazard: "Blocked emergency exit",
         location: "East Wing — Ground Corridor",
         priority: "High",
@@ -726,6 +731,7 @@
       },
       {
         id: "hz-sample-3",
+        reportedAt: daysAgoIso(4),
         hazard: "Missing safety barrier",
         location: "Podium Deck — North Edge",
         priority: "High",
@@ -735,6 +741,7 @@
       },
       {
         id: "hz-sample-4",
+        reportedAt: daysAgoIso(9),
         hazard: "PPE compliance issue",
         location: "Excavation Zone C — Gate 2",
         priority: "Medium",
@@ -744,6 +751,7 @@
       },
       {
         id: "hz-sample-5",
+        reportedAt: daysAgoIso(12),
         hazard: "Unsecured scaffolding plank",
         location: "Tower A — Level 11 Facade",
         priority: "Medium",
@@ -753,6 +761,7 @@
       },
       {
         id: "hz-sample-6",
+        reportedAt: daysAgoIso(20),
         hazard: "Improper chemical storage",
         location: "Basement 1 — MEP Store",
         priority: "Low",
@@ -812,6 +821,23 @@
         createdAt: new Date().toISOString(),
         contractor: "Demo Contractor C",
         statusHistory: [{status: "Open", actor: "Fatima Al-Mansouri", role: "HSE Officer", at: new Date().toISOString(), note: "Demo action"}],
+      },
+      {
+        id: "ca-sample-4",
+        hazardDescription: "Improper chemical storage",
+        category: "Chemical / Hazmat Handling",
+        priority: "Low",
+        suggestedAction: "Relabel containers, reseal drums and clean the bund.",
+        responsibleRole: "HSE Officer",
+        siteLocation: "Basement 1 — MEP Store",
+        status: "Verified Closed",
+        dueDate: getDefaultDueDate(-5),
+        verifiedByHse: true,
+        verification: { timestamp: daysAgoIso(2), by: "Lead HSE Officer", closureEvidence: "Demo closure record" },
+        isDemo: true,
+        createdAt: daysAgoIso(9),
+        contractor: "Demo Contractor D",
+        statusHistory: [{status: "Open", actor: "Farah Al-Mazrouei", role: "HSE Officer", at: daysAgoIso(9), note: "Demo action"}, {status: "Verified Closed", actor: "Lead HSE Officer", role: "Lead HSE Officer", at: daysAgoIso(2), note: "Demo closure verified"}],
       },
     ];
   }
@@ -4414,7 +4440,14 @@ function screenHazardInput(text) {
   function renderAiModeBadge() {
     const el = document.getElementById("aiModeBadge");
     if (!el) return;
-    const badge = describeAiBadge({ live: aiMode === "live", simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason });
+    if (aiAutoProbePending && aiMode !== "live") {
+      el.textContent = "Checking live AI connection\u2026";
+      el.className = "ai-mode-badge";
+      return;
+    }
+    const probeOk = !!(aiProbeResult && aiProbeResult.ok);
+    const probeReason = aiProbeResult && !aiProbeResult.ok ? aiProbeResult.reason : "";
+    const badge = describeAiBadge({ live: aiMode === "live" || probeOk, simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason || probeReason });
     el.textContent = badge.label;
     el.className = "ai-mode-badge " + badge.cls;
   }
@@ -4891,6 +4924,7 @@ function screenHazardInput(text) {
 
   // Live-AI path shared by the probe and the agent cycle: same endpoint rules and the same 8 s timeout as analysis.
   let aiProbeResult = null;        // last "Test Live AI Connection" outcome (display only)
+  let aiAutoProbePending = false;  // true while the on-load auto-probe is in flight
   let agentCycleInFlight = false;  // one cycle at a time, so timers and clicks never overlap
   function currentAgentGate() {
     const endpoint = resolveAiEndpoint(getAiEndpointSetting());
@@ -5268,6 +5302,24 @@ function screenHazardInput(text) {
   renderSimulateAiOffline();
   restoreHazardDraftAfterRefresh();
   wireAiResilienceControls();
+
+  // Fresh-browser auto-probe: one tiny non-blocking live check on load (online, not simulated). Sends no site data.
+  function startAiAutoProbe() {
+    if (simulateAiOffline || navigator.onLine === false || !/^https?:$/.test(window.location.protocol)) {
+      renderAiModeBadge();
+      return;
+    }
+    aiAutoProbePending = true;
+    renderAiModeBadge();
+    runAiConnectionProbe()
+      .catch(() => {})
+      .finally(() => {
+        aiAutoProbePending = false;
+        renderAiModeBadge();
+        renderAgentProbeStatus();
+      });
+  }
+  startAiAutoProbe();
 
   const liveFeedBtn = document.getElementById("liveFeedToggleBtn");
   if (liveFeedBtn) {

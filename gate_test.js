@@ -1719,7 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v15'));
+  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v16'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1801,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v15", /SHELL_CACHE = "siteready-shell-v15"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v16", /SHELL_CACHE = "siteready-shell-v16"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1948,9 +1948,9 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=24"));
-  await assert("Versions: index.html loads app.js v27", indexHtml.includes("app.js?v=27"));
-  await assert("Versions: sw.js precaches styles v24 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=24") && swJs.includes("app.js?v=27") && swJs.includes("siteready-shell-v15"));
+  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=25"));
+  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=28"));
+  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=25") && swJs.includes("app.js?v=28") && swJs.includes("siteready-shell-v16"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
@@ -2041,8 +2041,40 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("Workflow 8 closed action no longer overdue: expected false, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), false);
 
     // Versions pinned together (index.html, sw.js)
-    assertEq("Versions v26: index.html loads styles.css?v=24 and app.js?v=27", indexHtml.includes("styles.css?v=24") && indexHtml.includes("app.js?v=27"), true);
-    assertEq("Versions v26: sw.js shell is siteready-shell-v15 with styles v24 / app v27", swJs.includes('SHELL_CACHE = "siteready-shell-v15"') && swJs.includes("styles.css?v=24") && swJs.includes("app.js?v=27"), true);
+    assertEq("Versions v27: index.html loads styles.css?v=25 and app.js?v=28", indexHtml.includes("styles.css?v=25") && indexHtml.includes("app.js?v=28"), true);
+    assertEq("Versions v27: sw.js shell is siteready-shell-v16 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v16"') && swJs.includes("styles.css?v=25") && swJs.includes("app.js?v=28"), true);
+
+    // Fresh-browser auto-probe and neutral initial AI copy
+    assertEq("AutoProbe: startAiAutoProbe runs on load", appJs.includes("startAiAutoProbe();") && appJs.includes("function startAiAutoProbe()"), true);
+    assertEq("AutoProbe: skipped when Simulate AI Offline is on or browser offline", appJs.includes("if (simulateAiOffline || navigator.onLine === false || !/^https?:$/.test(window.location.protocol))"), true);
+    assertEq("AutoProbe: badge shows neutral 'Checking live AI connection' while pending", appJs.includes("Checking live AI connection") && appJs.includes("aiAutoProbePending && aiMode !== \"live\""), true);
+    assertEq("AutoProbe: a successful probe marks the badge Live AI Connected", appJs.includes("live: aiMode === \"live\" || probeOk"), true);
+    assertEq("AutoProbe: AI_ENDPOINT_PRODUCTION is the absolute https Netlify URL", appJs.includes('const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.netlify.app/.netlify/functions/analyze"'), true);
+    assertEq("AutoProbe: index.html no longer ships 'AI Unavailable' or 'did not respond' copy", !indexHtml.includes("AI Unavailable") && !indexHtml.includes("did not respond"), true);
+    assertEq("AutoProbe: index.html initial badge is the neutral checking state", indexHtml.includes(">Checking live AI connection…</span>") && !indexHtml.includes('id="aiModeBadge" class="ai-mode-badge">Manual Safety Mode'), true);
+
+    // Zero-free analytics: one consistent demo dataset
+    assertEq("Analytics: sample hazards carry reportedAt so 7/30-day trend cards are not zero", (indexHtml.length > 0) && appJs.includes("reportedAt: daysAgoIso(0)") && appJs.includes("reportedAt: daysAgoIso(20)"), true);
+    assertEq("Analytics: a verified-closed demo action exists so closure rate is measured", appJs.includes('id: "ca-sample-4"') && appJs.includes('status: "Verified Closed"') && appJs.includes("verification: { timestamp: daysAgoIso(2)"), true);
+    assertEq("Analytics: renderAnalytics still reads the shared demo-aware scope", appJs.includes("correctiveActions.filter((a) => demoModeOn || !a.isDemo)"), true);
+
+    // Optional escalation hook: notify-only, never closes
+    const escSrc = (await import("node:fs")).readFileSync(new URL("./netlify/functions/escalation-alert.mjs", import.meta.url), "utf8");
+    const anaSrc = (await import("node:fs")).readFileSync(new URL("./netlify/functions/analyze.mjs", import.meta.url), "utf8");
+    const schedWf = (await import("node:fs")).readFileSync(new URL("./.github/workflows/scheduled-monitoring.yml", import.meta.url), "utf8");
+    assertEq("Escalation: alert hook is notify-only (autoClosure false, humanApprovalRequired true)", escSrc.includes("autoClosure: false") && escSrc.includes("humanApprovalRequired: true"), true);
+    assertEq("Escalation: alert hook never writes to or closes actions", !/status\s*[:=]\s*"Verified Closed"/.test(escSrc.replace(/\/\/.*$/gm, "")), true);
+    assertEq("Escalation: analyze.mjs routes escalation_check to the notify-only hook", anaSrc.includes('action === "escalation_check"') && anaSrc.includes("sendEscalationAlert") && anaSrc.includes("autoClosure: false"), true);
+    assertEq("Escalation: scheduled workflow is read-only (contents: read) and has a cron", schedWf.includes("contents: read") && schedWf.includes("cron:"), true);
+    assertEq("Escalation: webhook is optional (no-op without ESCALATION_WEBHOOK_URL)", escSrc.includes('if (!url) return { sent: false'), true);
+
+    // Docs: no contradictory claims
+    const readmeSrc = (await import("node:fs")).readFileSync(new URL("./README.md", import.meta.url), "utf8");
+    const archSrc = (await import("node:fs")).readFileSync(new URL("./ARCHITECTURE.md", import.meta.url), "utf8");
+    assertEq("Docs: no 'paused' Netlify claim remains", !/paused on operational credits|is paused/i.test(readmeSrc + archSrc), true);
+    assertEq("Docs: no 'never sent to a server' privacy claim remains", !/never sent to a server|nothing is uploaded to any server by default/i.test(readmeSrc + archSrc), true);
+    assertEq("Docs: judge instructions use the absolute HTTPS endpoint", readmeSrc.includes("https://sitereadyai.netlify.app/.netlify/functions/analyze") && !/\(`\/\.netlify\/functions\/analyze`\)/.test(readmeSrc), true);
+    assertEq("Docs: 4 Command Center roles are described as stages, not autonomous agents", archSrc.includes("**not** four autonomous") , true);
   }
 
   // ── Summary ──
