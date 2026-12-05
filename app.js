@@ -5036,12 +5036,12 @@ function screenHazardInput(text) {
     }
   }
 
-  // ── Optional scheduled monitoring: off by default, 60 s while this page is open, cleared cleanly.
+  // ── Scheduled monitoring: on by default, 60 s while this page is open, cleared cleanly.
   function agentScheduleKey() { return dataStorageKey("agent_schedule"); }
   const AGENT_SCHEDULE_INTERVAL_MS = 60000;
   let agentScheduleTimer = null;
   function isAgentScheduleOn() {
-    try { return localStorage.getItem(agentScheduleKey()) === "on"; } catch (e) { return false; }
+    try { return localStorage.getItem(agentScheduleKey()) !== "off"; } catch (e) { return true; }
   }
   function setAgentSchedule(on) {
     try { localStorage.setItem(agentScheduleKey(), on ? "on" : "off"); } catch (e) {}
