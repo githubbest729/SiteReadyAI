@@ -21,6 +21,8 @@
   
   let supabaseClient = null;
   let currentAuthUser = null;
+  let currentCompanyId = null;   // v10: tenant the signed-in user belongs to (company_members)
+  let currentCompanyRole = null;
   let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
   let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
   let lastCloudSyncAt = null; // Time of last successful cloud sync (display only)
@@ -111,6 +113,8 @@
     try {
       await signOutFromCloud();
       currentAuthUser = null;
+      currentCompanyId = null;
+      currentCompanyRole = null;
       cloudSyncStatus = "offline";
       renderCloudAuthStatus();
       showToast("Signed out from Supabase Cloud. Data remains in local browser storage.", "info");
@@ -124,10 +128,17 @@
     try {
       cloudSyncStatus = "syncing";
       renderCloudAuthStatus();
-      const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId);
-      const cloudActions = await loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId);
+      await loadCompanyMembership();
+      if (!currentCompanyId) {
+        cloudSyncStatus = "error";
+        renderCloudAuthStatus();
+        showToast("This account is not linked to a company yet. Cloud data was not loaded.", "error");
+        return;
+      }
+      const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
+      const cloudActions = await loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
       if (cloudHazards && cloudHazards.length > 0) {
-        hazards = cloudHazards.map(h => ({
+        hazards = mergeById(hazards, cloudHazards.map(h => ({
           id: h.id,
           hazard: h.hazard,
           location: h.location,
@@ -137,11 +148,11 @@
           isDemo: h.is_demo,
           evidencePath: h.evidence_path || null,
           evidenceName: h.evidence_name || null,
-        }));
+        })));
         saveHazards();
       }
       if (cloudActions && cloudActions.length > 0) {
-        correctiveActions = cloudActions.map(a => ({
+        correctiveActions = mergeById(correctiveActions, cloudActions.map(a => ({
           id: a.id,
           hazardDescription: a.hazard_description || a.hazardDescription || "",
           category: a.category || "",
@@ -153,7 +164,7 @@
           dueDate: a.due_date,
           verifiedByHse: a.verified_by_hse,
           isDemo: a.is_demo,
-        }));
+        })));
         saveCorrectiveActions();
       }
       cloudSyncStatus = markCloudSynced();
@@ -409,6 +420,8 @@
     try {
       await supabaseClient.auth.signOut();
       currentAuthUser = null;
+      currentCompanyId = null;
+      currentCompanyRole = null;
       cloudSyncStatus = "offline";
     } catch (e) {
       console.warn("Sign out error:", e);
@@ -468,6 +481,7 @@
           hazardsArray.map(h => ({
             id: h.id,
             user_id: currentAuthUser.id,
+            company_id: currentCompanyId,
             site_id: siteId,
             inspector_id: inspectorId,
             hazard: h.hazard,
@@ -498,6 +512,7 @@
           actionsArray.map(a => ({
             id: a.id,
             user_id: currentAuthUser.id,
+            company_id: currentCompanyId,
             site_id: siteId,
             inspector_id: inspectorId,
             hazard_description: a.hazardDescription || "",
@@ -530,6 +545,7 @@
           eventsArray.map(ev => ({
             id: auditRowId(ev),
             user_id: currentAuthUser.id,
+            company_id: currentCompanyId,
             site_id: siteId,
             inspector_id: inspectorId,
             event_type: ev.event,
@@ -551,31 +567,52 @@
     }
   }
 
-  // Load hazards from cloud (filtered by current user + siteId + inspectorId).
-  // Throws on failure so the caller can show the error instead of "Synced".
-  async function loadHazardsFromCloud(siteId, inspectorId) {
-    if (!supabaseClient || !currentAuthUser) return [];
+  // Load one page of hazards from cloud. Always filtered by company_id (tenant),
+  // then site and inspector. Throws on failure so the caller can show the error.
+  async function loadHazardsFromCloud(siteId, inspectorId, page) {
+    if (!supabaseClient || !currentAuthUser || !currentCompanyId) return [];
+    const r = pageRange(page || 0, PAGE_SIZE);
     const { data, error } = await supabaseClient
       .from("hazards")
       .select("*")
-      .eq("user_id", currentAuthUser.id)
+      .eq("company_id", currentCompanyId)
       .eq("site_id", siteId)
-      .eq("inspector_id", inspectorId);
+      .eq("inspector_id", inspectorId)
+      .order("created_at", { ascending: false })
+      .range(r.from, r.to);
     if (error) throw error;
     return data || [];
   }
 
-  // Load corrective actions from cloud (throws on failure, see above)
-  async function loadActionsFromCloud(siteId, inspectorId) {
-    if (!supabaseClient || !currentAuthUser) return [];
+  // Load one page of corrective actions from cloud (company-scoped, throws on failure)
+  async function loadActionsFromCloud(siteId, inspectorId, page) {
+    if (!supabaseClient || !currentAuthUser || !currentCompanyId) return [];
+    const r = pageRange(page || 0, PAGE_SIZE);
     const { data, error } = await supabaseClient
       .from("corrective_actions")
       .select("*")
-      .eq("user_id", currentAuthUser.id)
+      .eq("company_id", currentCompanyId)
       .eq("site_id", siteId)
-      .eq("inspector_id", inspectorId);
+      .eq("inspector_id", inspectorId)
+      .order("created_at", { ascending: false })
+      .range(r.from, r.to);
     if (error) throw error;
     return data || [];
+  }
+
+  // Resolve the signed-in user's company (first membership). Null if none.
+  async function loadCompanyMembership() {
+    if (!supabaseClient || !currentAuthUser) return null;
+    const { data, error } = await supabaseClient
+      .from("company_members")
+      .select("company_id, role")
+      .eq("user_id", currentAuthUser.id)
+      .limit(1);
+    if (error) throw error;
+    const row = data && data[0];
+    currentCompanyId = row ? row.company_id : null;
+    currentCompanyRole = row ? row.role : null;
+    return row || null;
   }
 
   const ACTION_STATUSES = [
@@ -973,12 +1010,117 @@
   }
 
   // v9: cloud evidence path, tamper-evident audit chain, live-mode rule (pure; mirrored in gate_test.js)
-  const EVIDENCE_BUCKET = "hazard-evidence";
+  const EVIDENCE_BUCKET = "hazard-photos";
   const EVIDENCE_SIGNED_URL_SECONDS = 300;
-  function buildEvidencePath(userId, hazardId, filename) {
-    if (!userId || !hazardId) return null;
+  // v10: <company_id>/<user_id>/<hazard_id>-<filename>. The company prefix is what Storage RLS checks.
+  function buildEvidencePath(companyId, userId, hazardId, filename) {
+    if (!companyId || !userId || !hazardId) return null;
     const safe = String(filename || "evidence").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 120) || "evidence";
-    return userId + "/" + hazardId + "-" + safe;
+    return companyId + "/" + userId + "/" + hazardId + "-" + safe;
+  }
+
+  /* v10: photo compression, company scoping and pagination (pure; mirrored in gate_test.js) */
+  const PHOTO_MAX_WIDTH = 1200;
+  const PHOTO_JPEG_QUALITY = 0.75;
+  const PHOTO_QUALITY_STEPS = [0.75, 0.6, 0.45];   // retried only if the first pass is still too big
+  const PHOTO_TARGET_BYTES = 250 * 1024;
+  const PHOTO_INPUT_MAX_BYTES = 15 * 1024 * 1024;  // raw camera files; output is always re-encoded
+  const PAGE_SIZE = 25;
+  function computeResizeDims(w, h, maxW) {
+    if (!w || !h) return null;
+    if (w <= maxW) return { width: w, height: h };
+    return { width: maxW, height: Math.max(1, Math.round(h * maxW / w)) };
+  }
+  function pickCompressedAttempt(attempts, targetBytes) {
+    for (const a of attempts) if (a.bytes <= targetBytes) return a;
+    return attempts.length ? attempts[attempts.length - 1] : null;
+  }
+  function formatBytesShort(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    return Math.round(bytes / 1024) + " KB";
+  }
+  function photoCompressionMessage(beforeBytes, afterBytes) {
+    return "Photo compressed: " + formatBytesShort(beforeBytes) + " -> " + formatBytesShort(afterBytes);
+  }
+  function validateRawPhoto(file) {
+    if (!file) return { ok: false, reason: "No file selected." };
+    if (EVIDENCE_ALLOWED_TYPES.indexOf(file.type) === -1) {
+      return { ok: false, reason: "Only PNG, JPEG, WEBP or GIF photos can be attached." };
+    }
+    if (file.size > PHOTO_INPUT_MAX_BYTES) return { ok: false, reason: "Photo is over 15 MB. Choose a smaller image." };
+    return { ok: true, reason: "" };
+  }
+  // Every cloud query must carry a company; without one, nothing is read or written.
+  function scopeFilters(companyId, siteId) {
+    if (!companyId) return null;
+    const f = { company_id: companyId };
+    if (siteId) f.site_id = siteId;
+    return f;
+  }
+  function pageRange(page, size) {
+    const p = Math.max(0, Math.floor(Number(page) || 0));
+    const s = Math.max(1, Math.floor(Number(size) || PAGE_SIZE));
+    return { from: p * s, to: p * s + s - 1 };
+  }
+  // Merge cloud rows into the local list by id. Cloud wins for ids it returns;
+  // local-only records are kept so a single page never drops data from the device.
+  function mergeById(localRows, cloudRows) {
+    const byId = new Map();
+    (localRows || []).forEach(r => byId.set(r.id, r));
+    (cloudRows || []).forEach(r => byId.set(r.id, r));
+    return Array.from(byId.values());
+  }
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+  // Re-encodes through a canvas: output is a fresh JPEG with no EXIF (GPS, device, timestamps).
+  async function compressPhotoFile(file) {
+    const beforeBytes = file.size;
+    let bitmap = null;
+    let imgEl = null;
+    if (typeof createImageBitmap === "function") {
+      bitmap = await createImageBitmap(file);
+    } else {
+      const url = URL.createObjectURL(file);
+      try {
+        imgEl = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = url;
+        });
+      } finally { URL.revokeObjectURL(url); }
+    }
+    const srcW = bitmap ? bitmap.width : imgEl.naturalWidth;
+    const srcH = bitmap ? bitmap.height : imgEl.naturalHeight;
+    const dims = computeResizeDims(srcW, srcH, PHOTO_MAX_WIDTH);
+    if (!dims) throw new Error("Photo has no readable size.");
+    const canvas = document.createElement("canvas");
+    canvas.width = dims.width;
+    canvas.height = dims.height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";                       // flatten transparent PNGs onto white
+    ctx.fillRect(0, 0, dims.width, dims.height);
+    ctx.drawImage(bitmap || imgEl, 0, 0, dims.width, dims.height);
+    if (bitmap && bitmap.close) bitmap.close();
+    const attempts = [];
+    for (const q of PHOTO_QUALITY_STEPS) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
+      if (!blob) throw new Error("Canvas could not encode the photo.");
+      attempts.push({ quality: q, bytes: blob.size, blob: blob });
+      if (blob.size <= PHOTO_TARGET_BYTES) break;
+    }
+    const chosen = pickCompressedAttempt(attempts, PHOTO_TARGET_BYTES);
+    const base = String(file.name || "photo").replace(/\.[A-Za-z0-9]+$/, "");
+    const out = new File([chosen.blob], base + ".jpg", { type: "image/jpeg" });
+    const message = photoCompressionMessage(beforeBytes, out.size);
+    console.log(message + " (quality " + chosen.quality + ", " + dims.width + "x" + dims.height + ")");
+    return { file: out, beforeBytes: beforeBytes, afterBytes: out.size, message: message };
   }
   function dataUrlToBlob(dataUrl) {
     const m = /^data:([^;,]+);base64,([A-Za-z0-9+\/=]+)$/.exec(String(dataUrl || ""));
@@ -2773,31 +2915,35 @@ function screenHazardInput(text) {
   if (hazardEvidenceInput) {
     hazardEvidenceInput.addEventListener("change", () => {
       const file = hazardEvidenceInput.files && hazardEvidenceInput.files[0];
-      const check = validateEvidenceFile(file);
+      const check = validateRawPhoto(file);
       if (!check.ok) {
         clearPendingEvidence();
         if (hazardEvidenceStatus) hazardEvidenceStatus.textContent = check.reason;
         showToast(check.reason, "error");
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (!isSafeImageDataUrl(reader.result)) {
+      // v10: compress first (1200px, JPEG 0.75, EXIF stripped), then store only the compressed copy.
+      if (hazardEvidenceStatus) hazardEvidenceStatus.textContent = "Compressing photo...";
+      compressPhotoFile(file)
+        .then((c) => readFileAsDataUrl(c.file).then((dataUrl) => ({ c: c, dataUrl: dataUrl })))
+        .then(({ c, dataUrl }) => {
+          if (!isSafeImageDataUrl(dataUrl)) {
+            clearPendingEvidence();
+            showToast("Photo could not be read safely. Nothing was attached.", "error");
+            return;
+          }
+          pendingEvidence = buildEvidenceRecord(c.file, dataUrl, appSettings.officerName, new Date().toISOString());
+          pendingEvidence.name = String(file.name || "evidence").replace(/\.[A-Za-z0-9]+$/, "").slice(0, 110) + ".jpg";
+          hazardEvidenceStatus.textContent = "Attached: " + pendingEvidence.name + " (" + c.message.replace("Photo compressed: ", "") + ")";
+          showToast(c.message, "success");
+          hazardEvidencePreview.src = dataUrl;
+          hazardEvidencePreview.classList.remove("hidden");
+          saveHazardDraft();
+        })
+        .catch(() => {
           clearPendingEvidence();
-          showToast("Photo could not be read safely. Nothing was attached.", "error");
-          return;
-        }
-        pendingEvidence = buildEvidenceRecord(file, reader.result, appSettings.officerName, new Date().toISOString());
-        hazardEvidenceStatus.textContent = "Attached: " + pendingEvidence.name + " (" + Math.round(file.size / 1024) + " KB)";
-        hazardEvidencePreview.src = reader.result;
-        hazardEvidencePreview.classList.remove("hidden");
-        saveHazardDraft();
-      };
-      reader.onerror = () => {
-        clearPendingEvidence();
-        showToast("Photo could not be read. Nothing was attached.", "error");
-      };
-      reader.readAsDataURL(file);
+          showToast("Photo could not be read. Nothing was attached.", "error");
+        });
     });
   }
 
@@ -3709,12 +3855,12 @@ function screenHazardInput(text) {
     }
   }
 
-  // v9: upload a validated photo to hazard-evidence/<user_id>/<hazard_id>-<filename>.
+  // v9: upload a validated photo to hazard-photos/<company_id>/<user_id>/<hazard_id>-<filename>.
   // The local base64 copy stays on the hazard, so offline or failed uploads keep the photo.
   async function attachCloudEvidence(hazard) {
     if (!supabaseClient || !currentAuthUser || !hazard || !hazard.evidence) return;
     const blob = dataUrlToBlob(hazard.evidence.dataUrl);
-    const path = buildEvidencePath(currentAuthUser.id, hazard.id, hazard.evidence.name);
+    const path = buildEvidencePath(currentCompanyId, currentAuthUser.id, hazard.id, hazard.evidence.name);
     if (!blob || !path) return;
     try {
       cloudSyncStatus = "syncing";

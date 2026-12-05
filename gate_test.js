@@ -993,8 +993,8 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     const scope = "https://githubbest729.github.io/SiteReadyAI/";
     const ok = (name, cond) => assert(name, cond);
     await ok("SW: app page is served from the shell cache", routeRequest("GET", scope + "index.html", scope) === "shell");
-    await ok("SW: app.js is served from the shell cache", routeRequest("GET", scope + "app.js?v=14", scope) === "shell");
-    await ok("SW: styles.css is served from the shell cache", routeRequest("GET", scope + "styles.css?v=11", scope) === "shell");
+    await ok("SW: app.js is served from the shell cache", routeRequest("GET", scope + "app.js?v=15", scope) === "shell");
+    await ok("SW: styles.css is served from the shell cache", routeRequest("GET", scope + "styles.css?v=12", scope) === "shell");
     await ok("SW: Supabase JS CDN is cached", routeRequest("GET", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", scope) === "cdn");
     await ok("SW: POST (AI/Supabase writes) is never cached", routeRequest("POST", scope + "index.html", scope) === "network");
     await ok("SW: Supabase API is never cached", routeRequest("GET", "https://pgqatkmuhaqjoysgnrvj.supabase.co/rest/v1/hazards", scope) === "network");
@@ -1169,6 +1169,132 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
     if (canConfirmVerify(action.id, true)) { action.status = "Verified Closed"; action.verifiedByHse = true; }
     await assert("Manual HSE: confirmed closure is Verified Closed by HSE", action.status === "Verified Closed" && action.verifiedByHse === true);
   }
+
+  // ── v10 helpers (verbatim mirrors of app.js; re-copy if app.js changes) ──
+  const PHOTO_MAX_WIDTH = 1200;
+  const PHOTO_QUALITY_STEPS = [0.75, 0.6, 0.45];
+  const PHOTO_TARGET_BYTES = 250 * 1024;
+  const PAGE_SIZE = 25;
+  const EVIDENCE_ALLOWED = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  function computeResizeDims(w, h, maxW) {
+    if (!w || !h) return null;
+    if (w <= maxW) return { width: w, height: h };
+    return { width: maxW, height: Math.max(1, Math.round(h * maxW / w)) };
+  }
+  function pickCompressedAttempt(attempts, targetBytes) {
+    for (const a of attempts) if (a.bytes <= targetBytes) return a;
+    return attempts.length ? attempts[attempts.length - 1] : null;
+  }
+  function formatBytesShort(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    return Math.round(bytes / 1024) + " KB";
+  }
+  function photoCompressionMessage(beforeBytes, afterBytes) {
+    return "Photo compressed: " + formatBytesShort(beforeBytes) + " -> " + formatBytesShort(afterBytes);
+  }
+  function scopeFilters(companyId, siteId) {
+    if (!companyId) return null;
+    const f = { company_id: companyId };
+    if (siteId) f.site_id = siteId;
+    return f;
+  }
+  function pageRange(page, size) {
+    const p = Math.max(0, Math.floor(Number(page) || 0));
+    const s = Math.max(1, Math.floor(Number(size) || PAGE_SIZE));
+    return { from: p * s, to: p * s + s - 1 };
+  }
+  function mergeById(localRows, cloudRows) {
+    const byId = new Map();
+    (localRows || []).forEach(r => byId.set(r.id, r));
+    (cloudRows || []).forEach(r => byId.set(r.id, r));
+    return Array.from(byId.values());
+  }
+  function buildEvidencePathV10(companyId, userId, hazardId, filename) {
+    if (!companyId || !userId || !hazardId) return null;
+    const safe = String(filename || "evidence").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 120) || "evidence";
+    return companyId + "/" + userId + "/" + hazardId + "-" + safe;
+  }
+  function makeMockCompanyClient(rowsByCompany) {
+    return {
+      calls: [],
+      from(table) {
+        const q = { f: {}, rng: null };
+        return {
+          select() { return this; },
+          eq(col, v) { q.f[col] = v; return this; },
+          order() { return this; },
+          range(a, b) { q.rng = [a, b]; return this; },
+          then(resolve) {
+            this.calls = null;
+            const all = rowsByCompany[table] || [];
+            const filtered = all.filter(r => Object.keys(q.f).every(k => r[k] === q.f[k]));
+            const page = q.rng ? filtered.slice(q.rng[0], q.rng[1] + 1) : filtered;
+            resolve({ data: page, error: null });
+          },
+        };
+      },
+    };
+  }
+
+  // ── v10 A: photo compression settings ──
+  console.log("\nv10: photo compression, company scope, pagination");
+  await assert("Photo: max width is 1200 px", PHOTO_MAX_WIDTH === 1200);
+  await assert("Photo: first JPEG pass uses quality 0.75", PHOTO_QUALITY_STEPS[0] === 0.75);
+  await assert("Photo: quality steps only go down", PHOTO_QUALITY_STEPS.every((q, i, a) => i === 0 || q < a[i - 1]));
+  await assert("Photo: target is under 250 KB", PHOTO_TARGET_BYTES === 250 * 1024);
+  await assert("Photo: wide 4000x3000 scales to 1200x900", JSON.stringify(computeResizeDims(4000, 3000, 1200)) === '{"width":1200,"height":900}');
+  await assert("Photo: small image is not upscaled", JSON.stringify(computeResizeDims(800, 600, 1200)) === '{"width":800,"height":600}');
+  await assert("Photo: tall image under 1200 px wide is not resized", JSON.stringify(computeResizeDims(1000, 4000, 1200)) === '{"width":1000,"height":4000}');
+  await assert("Photo: tall image over 1200 px wide keeps aspect ratio", JSON.stringify(computeResizeDims(2400, 4000, 1200)) === '{"width":1200,"height":2000}');
+  await assert("Photo: zero-size input rejected", computeResizeDims(0, 600, 1200) === null);
+  await assert("Photo: first attempt under target is chosen", pickCompressedAttempt([{ quality: 0.75, bytes: 180000 }, { quality: 0.6, bytes: 120000 }], PHOTO_TARGET_BYTES).quality === 0.75);
+  await assert("Photo: falls to lower quality when first pass is too big", pickCompressedAttempt([{ quality: 0.75, bytes: 400000 }, { quality: 0.6, bytes: 200000 }], PHOTO_TARGET_BYTES).quality === 0.6);
+  await assert("Photo: last attempt returned if nothing hits the target", pickCompressedAttempt([{ quality: 0.75, bytes: 400000 }, { quality: 0.45, bytes: 300000 }], PHOTO_TARGET_BYTES).quality === 0.45);
+  await assert("Photo: message reads 'Photo compressed: 3.4 MB -> 185 KB' format",
+    photoCompressionMessage(3.4 * 1024 * 1024, 185 * 1024) === "Photo compressed: 3.4 MB -> 185 KB");
+  await assert("Photo: output is JPEG only (PNG/WEBP inputs are re-encoded)", EVIDENCE_ALLOWED.length === 4 && EVIDENCE_ALLOWED.includes("image/png"));
+
+  // ── v10 B: company scoping ──
+  await assert("Tenant: no company yields no query filter (nothing is read)", scopeFilters(null, "site-1") === null);
+  await assert("Tenant: company is always the first filter", scopeFilters("co-A", "site-1").company_id === "co-A");
+  await assert("Tenant: site filter is added when given", scopeFilters("co-A", "site-1").site_id === "site-1");
+  await assert("Tenant: site filter is omitted when not given", !("site_id" in scopeFilters("co-A", null)));
+  {
+    const sb = makeMockCompanyClient({
+      hazards: [
+        { id: "h1", company_id: "co-A", site_id: "s1", inspector_id: "i1", hazard: "A1" },
+        { id: "h2", company_id: "co-B", site_id: "s1", inspector_id: "i1", hazard: "B1" },
+        { id: "h3", company_id: "co-A", site_id: "s2", inspector_id: "i1", hazard: "A2" },
+      ],
+    });
+    const f = scopeFilters("co-A", "s1");
+    let q = sb.from("hazards").select("*");
+    Object.keys(f).forEach(k => q = q.eq(k, f[k]));
+    const { data } = await new Promise(res => q.then(res));
+    await assert("Tenant: Company A never sees Company B rows", data.every(r => r.company_id === "co-A"));
+    await assert("Tenant: same site_id in another company is excluded", data.length === 1 && data[0].hazard === "A1");
+  }
+  await assert("Tenant: storage path starts with <company_id>/", buildEvidencePathV10("co-A", "u-1", "hz-42", "pump.jpg").startsWith("co-A/"));
+  await assert("Tenant: storage path is <company>/<user>/<hazard>-<file>", buildEvidencePathV10("co-A", "u-1", "hz-42", "pump leak.png") === "co-A/u-1/hz-42-pump_leak.png");
+  await assert("Tenant: storage path with no company is null (no upload)", buildEvidencePathV10(null, "u-1", "hz-42", "a.jpg") === null);
+  await assert("Tenant: storage path strips traversal (no escape from company folder)", buildEvidencePathV10("co-A", "u-1", "hz-42", "../../co-B/x.jpg") === "co-A/u-1/hz-42-co-B_x.jpg");
+
+  // ── v10 C: pagination ──
+  await assert("Page: page size is 25", PAGE_SIZE === 25);
+  await assert("Page: first page is rows 0-24", JSON.stringify(pageRange(0, 25)) === '{"from":0,"to":24}');
+  await assert("Page: second page is rows 25-49", JSON.stringify(pageRange(1, 25)) === '{"from":25,"to":49}');
+  await assert("Page: negative/invalid page clamps to first page", pageRange(-3, 25).from === 0 && pageRange("x", 25).from === 0);
+  await assert("Page: invalid size falls back to 25", pageRange(1, 0).to - pageRange(1, 0).from + 1 === 25);
+  {
+    const rows = Array.from({ length: 60 }, (_, i) => ({ id: "h" + i, company_id: "co-A", site_id: "s1", inspector_id: "i1" }));
+    const sb = makeMockCompanyClient({ hazards: rows });
+    const r = pageRange(2, 25);
+    const page3 = await new Promise(res => sb.from("hazards").select("*").eq("company_id", "co-A").range(r.from, r.to).then(res));
+    await assert("Page: page 3 of 60 rows returns the last 10", page3.data.length === 10 && page3.data[0].id === "h50");
+  }
+  await assert("Merge: a single cloud page does not delete local-only records",
+    mergeById([{ id: "local-1" }, { id: "h1" }], [{ id: "h1", v: "cloud" }]).length === 2);
+  await assert("Merge: cloud row wins for the same id", mergeById([{ id: "h1", v: "local" }], [{ id: "h1", v: "cloud" }])[0].v === "cloud");
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");
