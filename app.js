@@ -2671,7 +2671,7 @@ function screenHazardInput(text) {
   }
 
   function renderAnalytics() {
-    const correctiveActionsInScope = correctiveActionsInScope.filter((a) => demoModeOn || !a.isDemo);
+    const correctiveActionsInScope = correctiveActions.filter((a) => demoModeOn || !a.isDemo);
     const total = correctiveActionsInScope.length;
     const verifiedClosed = correctiveActionsInScope.filter(
       (a) => a.status === "Verified Closed" && a.verifiedByHse

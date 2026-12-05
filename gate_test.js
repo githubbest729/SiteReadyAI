@@ -1713,10 +1713,10 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: index.html loads styles.css v20", indexHtml.includes('styles.css?v=20'));
-  await assert("Versions: index.html loads app.js v23", indexHtml.includes('app.js?v=23'));
-  await assert("Versions: sw.js precaches styles v20 / app v23", swJs.includes('styles.css?v=20') && swJs.includes('app.js?v=23'));
-  await assert("Versions: SW cache bumped to shell-v11", swJs.includes('siteready-shell-v11'));
+  await assert("Versions: index.html loads styles.css v21", indexHtml.includes('styles.css?v=21'));
+  await assert("Versions: index.html loads app.js v24", indexHtml.includes('app.js?v=24'));
+  await assert("Versions: sw.js precaches styles v21 / app v24", swJs.includes('styles.css?v=21') && swJs.includes('app.js?v=24'));
+  await assert("Versions: SW cache bumped to shell-v12", swJs.includes('siteready-shell-v12'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(AGENT_SCHEDULE_KEY) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1798,7 +1798,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v11", /SHELL_CACHE = "siteready-shell-v11"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v12", /SHELL_CACHE = "siteready-shell-v12"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
