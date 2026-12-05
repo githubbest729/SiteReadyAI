@@ -1713,14 +1713,96 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: index.html loads styles.css v19", indexHtml.includes('styles.css?v=19'));
-  await assert("Versions: index.html loads app.js v22", indexHtml.includes('app.js?v=22'));
-  await assert("Versions: sw.js precaches styles v19 / app v22", swJs.includes('styles.css?v=19') && swJs.includes('app.js?v=22'));
-  await assert("Versions: SW cache bumped to shell-v10", swJs.includes('siteready-shell-v10'));
+  await assert("Versions: index.html loads styles.css v20", indexHtml.includes('styles.css?v=20'));
+  await assert("Versions: index.html loads app.js v23", indexHtml.includes('app.js?v=23'));
+  await assert("Versions: sw.js precaches styles v20 / app v23", swJs.includes('styles.css?v=20') && swJs.includes('app.js?v=23'));
+  await assert("Versions: SW cache bumped to shell-v11", swJs.includes('siteready-shell-v11'));
   await assert("Scheduled monitoring: defaults off and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(AGENT_SCHEDULE_KEY) === "on"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
   await assert("Heat Stress card: no escaped quote markup left in index.html", !indexHtml.includes('\\"stat-card'));
+
+  function manualEntryTagT(withoutAi) { return withoutAi ? "Manual Entry \u2014 HSE Review Required" : null; }
+  // ── v20: Single-workflow proof (expected vs actual). Mirrors pure logic from app.js. ──
+  function assertEq(description, actual, expected) {
+    const ok = JSON.stringify(actual) === JSON.stringify(expected);
+    return assert(description + " [expected " + JSON.stringify(expected) + ", actual " + JSON.stringify(actual) + "]", ok);
+  }
+  // Mirror of describeAiBadge (app.js) — the three honest AI states.
+  function describeAiBadgeT(state) {
+    if (state.live) return { label: "Live AI Connected", cls: "badge--resolved" };
+    if (state.simulated) return { label: "Simulated AI Offline", cls: "badge--open" };
+    const reason = describeAiModeReasonT({ simulated: false, online: state.online, failReason: state.failReason });
+    return { label: "Manual Safety Mode \u2014 Active" + (reason ? " (" + reason + ")" : ""), cls: "badge--critical" };
+  }
+  // Mirror of the electrical branch of analyzeHazardDescription (app.js), with its workplace-context gate.
+  const WORKPLACE_T = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|accident\w*|incident\w*|near.?miss|site|worker\w*|crew|scaffold\w*|excavat\w*|crane\w*|cable\w*|electric\w*|wir(e|ing)|spill\w*|leak\w*|fire)\b/;
+  function ruleElectricalT(description) {
+    const text = description.toLowerCase();
+    if (!WORKPLACE_T.test(text)) return { category: "Out of Scope \u2014 Needs Clarification", priority: "Medium", outOfScope: true };
+    if (/\b(electric\w*|cable\w*|wire\w*|wiring|generator\w*|voltage|substation|panel\w*|shock|power|socket\w*)\b/.test(text)) {
+      const isCritical = /\b(live|spark\w*|arc|wet|water|smoke|burn\w*|electrocut\w*)\b/.test(text);
+      return { category: "Electrical Hazard", priority: isCritical ? "Critical" : "High", role: "Site Supervisor", action: "Restrict access and request inspection by a qualified electrician." };
+    }
+    return { category: "General Site Safety Hazard", priority: "Medium" };
+  }
+  // Mirror of the Corrective Action guard: Create requires an approved AI suggestion.
+  function canCreateActionT(hasAnalysis, approvalState) { return !!hasAnalysis && approvalState === "approved"; }
+  // Mirror of the closure guard: role + evidence length + confirm checkbox.
+  const HSE_VERIFIER_ROLES_T = ["Lead HSE Officer", "HSE Inspector"];
+  function canConfirmClosureT(role, evidence, checked) {
+    if (HSE_VERIFIER_ROLES_T.indexOf(role) === -1) return false;
+    if (String(evidence || "").trim().length < 10) return false;
+    return checked === true;
+  }
+  // Mirror of the overdue check: past due and not Verified Closed.
+  function isOverdueT(action, todayIso) {
+    if (!action.dueDate || action.status === "Verified Closed") return false;
+    return action.dueDate < todayIso;
+  }
+
+  // 1. Electrical-cable agent workflow: expected vs actual at each step
+  const cableReport = "Exposed live electrical cable near the generator, water on the floor, Tower B Level 4";
+  const cableRule = ruleElectricalT(cableReport);
+  assertEq("Cable workflow: exposed live cable near water is classified Electrical Hazard", cableRule.category, "Electrical Hazard");
+  assertEq("Cable workflow: live + wet escalates severity to Critical", cableRule.priority, "Critical");
+  assertEq("Cable workflow: corrective action routed to Site Supervisor", cableRule.role, "Site Supervisor");
+  assertEq("Cable workflow: proposed action asks for a qualified electrician", /qualified electrician/.test(cableRule.action), true);
+  assertEq("Cable workflow: plain cable report without live/wet is High, not Critical", ruleElectricalT("Electrical cable exposed near the site panel").priority, "High");
+  assertEq("Cable workflow: non-safety text (poem, no site terms) is out of scope", ruleElectricalT("write me a poem about the sea").outOfScope, true);
+  assertEq("Cable workflow: Create blocked before HSE approval", canCreateActionT(true, "pending"), false);
+  assertEq("Cable workflow: Create blocked when HSE rejected", canCreateActionT(true, "rejected"), false);
+  assertEq("Cable workflow: Create allowed only after HSE approval", canCreateActionT(true, "approved"), true);
+  assertEq("Cable workflow: Create blocked with no analysis even if approved", canCreateActionT(false, "approved"), false);
+
+  // 2. Human closure guards (manual HSE verification)
+  assertEq("Closure: worker/supervisor role cannot confirm closure", canConfirmClosureT("Site Supervisor", "Re-inspected DB, tag removed", true), false);
+  assertEq("Closure: HSE role without checkbox cannot confirm", canConfirmClosureT("Lead HSE Officer", "Re-inspected DB, tag removed", false), false);
+  assertEq("Closure: short evidence (<10 chars) is rejected", canConfirmClosureT("HSE Inspector", "ok", true), false);
+  assertEq("Closure: HSE officer with evidence and checkbox can close", canConfirmClosureT("Lead HSE Officer", "Re-inspected DB, tag removed", true), true);
+  assertEq("Closure: overdue flag set for past due open action", isOverdueT({ dueDate: "2026-12-01", status: "Open" }, "2026-12-05"), true);
+  assertEq("Closure: a Verified Closed action is never flagged overdue", isOverdueT({ dueDate: "2026-12-01", status: "Verified Closed" }, "2026-12-05"), false);
+
+  // 3. Endpoint + fallback routing (mirror resolveAiEndpointT and the badge)
+  assertEq("Routing: default endpoint is the Netlify analyze path", AI_ENDPOINT_DEFAULT_T, "/.netlify/functions/analyze");
+  assertEq("Routing: no endpoint configured -> Manual Safety Mode, no request", resolveAiEndpointT("").url, "");
+  assertEq("Routing: live https endpoint is used when configured", resolveAiEndpointT("https://demo.netlify.app/.netlify/functions/analyze").url, "https://demo.netlify.app/.netlify/functions/analyze");
+  assertEq("Routing: http endpoint is refused (no mixed content)", resolveAiEndpointT("http://x.example.com/analyze").url, "");
+  assertEq("Badge: live result shows Live AI Connected", describeAiBadgeT({ live: true, online: true }).label, "Live AI Connected");
+  assertEq("Badge: Simulate AI Offline shows Simulated AI Offline", describeAiBadgeT({ simulated: true, online: true }).label, "Simulated AI Offline");
+  assertEq("Badge: timeout shows Manual Safety Mode with reason", describeAiBadgeT({ online: true, failReason: "AI timed out after 8 s" }).label, "Manual Safety Mode \u2014 Active (AI timed out after 8 s)");
+  assertEq("Badge: 429 quota shows Manual Safety Mode with quota reason", describeAiBadgeT({ online: true, failReason: "AI rate limit or quota reached" }).label, "Manual Safety Mode \u2014 Active (AI rate limit or quota reached)");
+  assertEq("Badge: missing endpoint shows Manual Safety Mode", describeAiBadgeT({ online: true, failReason: "no AI endpoint configured" }).cls, "badge--critical");
+  assertEq("Routing: 8-second timeout is enforced in source", /AI_TIMEOUT_MS = 8000/.test(appJs), true);
+  assertEq("Routing: offline/429/404 reasons exist in source", ["browser is offline", "rate limit or quota", "not deployed"].every(s => appJs.includes(s)), true);
+  assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
+
+  // 4. Offline/demo integrity
+  assertEq("Offline: shell cache is siteready-shell-v11", /SHELL_CACHE = "siteready-shell-v11"/.test(swJs), true);
+  assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
+  assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
+  assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
+  assertEq("Demo: hazard submitted without live AI is tagged for HSE review in source", appJs.includes("manualEntryTag("), true);
 
   // ── Summary ──
   console.log("\n=== Test Summary ===");

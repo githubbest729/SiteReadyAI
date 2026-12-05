@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -243,7 +243,7 @@
 
         <div class="status-strip" aria-label="Workspace status">
         <div id="aiStatusBar" class="ai-status-bar">
-          <span id="aiModeBadge" class="ai-mode-badge">Backup Rules On — Manual Safety Mode</span>
+          <span id="aiModeBadge" class="ai-mode-badge">Manual Safety Mode — Active</span>
           <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
         </div>
           <div class="status-sync-group">
@@ -1335,7 +1335,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=22" defer></script>
+  <script src="app.js?v=23" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

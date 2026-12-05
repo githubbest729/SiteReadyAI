@@ -4154,6 +4154,13 @@ function screenHazardInput(text) {
     if (state.online === false) return "browser is offline";
     return state.failReason || "";
   }
+  // Pure: the three honest AI states shown in the status badge (label + badge tone class).
+  function describeAiBadge(state) {
+    if (state.live) return { label: "Live AI Connected", cls: "badge--resolved" };
+    if (state.simulated) return { label: "Simulated AI Offline", cls: "badge--open" };
+    const reason = describeAiModeReason({ simulated: false, online: state.online, failReason: state.failReason });
+    return { label: "Manual Safety Mode \u2014 Active" + (reason ? " (" + reason + ")" : ""), cls: "badge--critical" };
+  }
   // Pure: plain-English reason the live AI was skipped, or "" when the live result can be used.
   function aiFailureReason(state) {
     if (state.simulated) return "simulated AI offline (demo switch)";
@@ -4377,10 +4384,9 @@ function screenHazardInput(text) {
   function renderAiModeBadge() {
     const el = document.getElementById("aiModeBadge");
     if (!el) return;
-    el.textContent = aiMode === "live"
-      ? "Live AI: Claude Haiku"
-      : "Backup Rules On — Manual Safety Mode" + (describeAiModeReason({ simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason }) ? " (" + describeAiModeReason({ simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason }) + ")" : "");
-    el.className = aiMode === "live" ? "ai-mode-badge badge--resolved" : "ai-mode-badge badge--critical";
+    const badge = describeAiBadge({ live: aiMode === "live", simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason });
+    el.textContent = badge.label;
+    el.className = "ai-mode-badge " + badge.cls;
   }
 
   function renderEscalationWarning() {
