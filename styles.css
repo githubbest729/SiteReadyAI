@@ -3462,3 +3462,100 @@ textarea,
 .detail-note-form button {
   align-self: flex-start;
 }
+
+/* ============================================================================
+   v13: Top CTA Hierarchy, Reduced Banner Noise & Crisp KPI/Table Scanability
+   ============================================================================ */
+
+/* 1. Unmistakable primary CTA vs subdued secondary/developer controls */
+.topbar-actions .btn-primary,
+#reportHazardBtn {
+  background-color: var(--accent-green);
+  color: #ffffff;
+  border: 1px solid var(--accent-green);
+  font-weight: 600;
+  padding: 8px 16px;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.24);
+}
+
+.topbar-actions .btn-primary:hover,
+#reportHazardBtn:hover {
+  background-color: var(--accent-green-hover);
+  border-color: var(--accent-green-hover);
+  box-shadow: 0 3px 8px rgba(21, 128, 61, 0.3);
+}
+
+.topbar-actions .btn-outline-subtle,
+.topbar-actions .demo-toggle-btn,
+.topbar-actions details > summary {
+  background-color: #f8fafc;
+  color: #475569;
+  border-color: #e2e8f0;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.topbar-actions .btn-outline-subtle:hover,
+.topbar-actions .demo-toggle-btn:hover,
+.topbar-actions details > summary:hover {
+  background-color: #f1f5f9;
+  color: var(--text-navy);
+  border-color: #cbd5e1;
+}
+
+/* 2. Tighter top banners & system/auth strip */
+.topbar {
+  padding: 8px 24px;
+}
+
+.status-strip {
+  padding: 5px 24px;
+  font-size: 0.78rem;
+}
+
+.advanced-sysinfo-summary {
+  font-size: 0.78rem;
+  color: #64748b;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.demo-banner,
+.safety-reminder {
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* 3. Balanced KPI cards & compact table scanability */
+.summary-grid {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  padding: 14px 16px;
+  gap: 8px;
+}
+
+.stat-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.stat-label {
+  color: #334155;
+}
+
+.table-card-header {
+  padding: 12px 16px;
+}
+
+.data-table thead th {
+  padding: 10px 14px;
+}
+
+.data-table tbody td {
+  padding: 10px 14px;
+}
