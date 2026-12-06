@@ -3559,3 +3559,129 @@ textarea,
 .data-table tbody td {
   padding: 10px 14px;
 }
+
+/* ============================================================================
+   v14: 25-Point Visual Hierarchy, Badge Harmony & Progressive Disclosure Polish
+   ============================================================================ */
+
+/* Header-to-content flow & balanced outer padding */
+.main-content {
+  padding: 16px 24px 28px;
+}
+
+/* Quiet onboarding/step banner & advanced system info density */
+.workflow-guide,
+.next-step-banner,
+.advanced-sysinfo {
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.advanced-sysinfo-body {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 6px;
+  padding-top: 8px;
+}
+
+/* Harmonized cloud auth & read-only/supervisor notices */
+#cloudAuthBar,
+#accessBar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+#accessStatusBadge {
+  color: #334155;
+  font-weight: 500;
+}
+
+/* Uniform icon sizing & stroke weight across nav and KPI cards */
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.85;
+}
+
+.stat-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+/* Quiet nav count pills so active nav state stays dominant */
+.nav-count {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.nav-item.active .nav-count {
+  background: var(--text-navy);
+  color: #ffffff;
+}
+
+/* Compact summary chips & toned-down DEMO / Live feed tags */
+.demo-data-pill,
+.live-facts-item,
+.count-pill {
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+/* Harmonized severity & status badges */
+.badge--critical {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.badge--high {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+.badge--medium {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.badge--low {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+/* Clean language toggle styling */
+#langToggleBtn {
+  background: #ffffff;
+  color: var(--text-navy);
+  border: 1px solid #cbd5e1;
+  font-weight: 600;
+}
+
+#langToggleBtn:hover {
+  background: #f8fafc;
+  border-color: var(--text-navy);
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 12px 12px 24px;
+  }
+}
