@@ -5254,3 +5254,194 @@ img {
   margin: 6px 0 8px;
   border-radius: 4px;
 }
+
+/* ============================================================================
+   v38: Industrial Enterprise HSE Command Center Design System
+   Deep Navy (#101C2C) Sidebar | Slate Blue (#16283A) Active/Hover |
+   Safety Teal (#087E8B) Brand Accent | Cloud Gray (#F1F4F7) Canvas
+   ============================================================================ */
+
+:root {
+  --bg-page: #f1f4f7;
+  --brand-teal: #087e8b;
+  --brand-teal-hover: #066773;
+  --sidebar-navy: #101c2c;
+  --sidebar-slate: #16283a;
+  --sidebar-border: #1e3248;
+}
+
+body {
+  background-color: var(--bg-page);
+}
+
+/* Deep Navy Sidebar & Slate Blue Active/Hover States */
+.sidebar {
+  background-color: var(--sidebar-navy);
+  border-right: 1px solid var(--sidebar-border);
+  color: #e2e8f0;
+}
+
+.sidebar-brand,
+.sidebar-footer {
+  border-color: var(--sidebar-border);
+}
+
+.sidebar-brand-title,
+.site-badge-name,
+.sidebar-footer .officer-name {
+  color: #ffffff;
+}
+
+.sidebar-brand-sub,
+.site-badge-label,
+.sidebar-footer .officer-role {
+  color: #cbd5e1;
+}
+
+.site-badge {
+  background: var(--sidebar-slate);
+  border: 1px solid var(--sidebar-border);
+}
+
+.sidebar .nav-item {
+  color: #cbd5e1;
+}
+
+.sidebar .nav-item svg {
+  stroke: #94a3b8;
+}
+
+.sidebar .nav-item:hover {
+  background: var(--sidebar-slate);
+  color: #ffffff;
+}
+
+.sidebar .nav-item:hover svg {
+  stroke: #ffffff;
+}
+
+.sidebar .nav-item.active {
+  background: var(--sidebar-slate);
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--brand-teal);
+}
+
+[dir="rtl"] .sidebar .nav-item.active {
+  box-shadow: inset -3px 0 0 var(--brand-teal);
+}
+
+.sidebar .nav-item.active svg {
+  stroke: #38bdf8;
+}
+
+.sidebar .nav-count {
+  background: #1e3248;
+  color: #e2e8f0;
+}
+
+.sidebar .nav-item.active .nav-count {
+  background: var(--brand-teal);
+  color: #ffffff;
+}
+
+.sidebar-footer .profile-badge {
+  background: var(--sidebar-slate);
+  color: #e2e8f0;
+  border: 1px solid var(--sidebar-border);
+}
+
+.sidebar-footer .profile-select {
+  background: var(--sidebar-slate);
+  color: #ffffff;
+  border-color: #2b435e;
+}
+
+.sidebar .sidebar-auth-btn {
+  background: var(--sidebar-slate);
+  color: #ffffff;
+  border-color: #2b435e;
+}
+
+.sidebar .sidebar-auth-btn:hover {
+  background: var(--brand-teal);
+  border-color: var(--brand-teal);
+  color: #ffffff;
+}
+
+.sidebar a:focus-visible,
+.sidebar button:focus-visible,
+.sidebar select:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Safety Teal Brand Accent on Hero & Primary CTA */
+.page-header {
+  border-left: 4px solid var(--brand-teal);
+}
+
+[dir="rtl"] .page-header {
+  border-left: 1px solid var(--border-color);
+  border-right: 4px solid var(--brand-teal);
+}
+
+#openModalBtn.btn-primary {
+  background: var(--brand-teal);
+  border-color: var(--brand-teal);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(8, 126, 139, 0.28);
+}
+
+#openModalBtn.btn-primary:hover {
+  background: var(--brand-teal-hover);
+  border-color: var(--brand-teal-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-color: var(--brand-teal);
+}
+
+/* 4 Unified Overview KPI Cards */
+.summary-grid--4col {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .summary-grid--4col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .summary-grid--4col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* WCAG Risk Indicators: Color + Icon/Symbol + Text (never color alone) */
+.badge--critical::before {
+  content: "\25B2\00A0";
+  font-size: 0.7em;
+}
+
+.badge--high::before {
+  content: "\25CF\00A0";
+  font-size: 0.75em;
+}
+
+.badge--medium::before {
+  content: "\25C6\00A0";
+  font-size: 0.7em;
+}
+
+.badge--low::before,
+.badge--resolved::before {
+  content: "\2713\00A0";
+  font-weight: 700;
+}

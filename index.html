@@ -190,7 +190,7 @@
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false">
                 <path d="M12 5v14M5 12h14" stroke-linecap="round" />
               </svg>
-              Report Hazard
+              Report New Hazard
             </button>
           </div>
         </div>
@@ -292,9 +292,8 @@
               </div>
             </details>
             <div class="admin-secondary-stats" aria-label="Secondary site counters">
-              <span>Open Hazards: <strong id="openHazardsCount">12</strong></span>
-              <span>In Progress: <strong id="inProgressCount">5</strong></span>
-              <span>Verified Closed: <strong id="resolvedCount">18</strong></span>
+              <span>Open Critical/High: <strong id="openCriticalCount">0</strong></span>
+              <span>Awaiting HSE Approval: <strong id="awaitingHseCount">1</strong></span>
               <span>Heat Stress Alerts: <strong id="heatStressAlertCount">0</strong> (<span id="heatStressAlertMeta">No active heat stress alerts.</span>)</span>
             </div>
           </div>
@@ -387,11 +386,11 @@
         <div class="dataset-badge-row">
           <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span>
         </div>
-        <section id="summaryGrid" class="summary-grid summary-grid--3col" aria-label="Safety summary metrics">
+        <section id="summaryGrid" class="summary-grid summary-grid--4col" aria-label="Safety summary metrics">
           <article class="stat-card">
             <div class="stat-card-top">
-              <span class="stat-label">Open Critical</span>
-              <span class="stat-icon stat-icon--red" aria-hidden="true">
+              <span class="stat-label">Open Hazards</span>
+              <span class="stat-icon stat-icon--amber" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 9v4m0 4h.01" stroke-linecap="round" />
                   <path
@@ -401,37 +400,50 @@
                 </svg>
               </span>
             </div>
-            <div id="openCriticalCount" class="stat-value">0</div>
-            <div class="stat-meta">Critical &amp; high-priority open hazards</div>
+            <div id="openHazardsCount" class="stat-value">6</div>
+            <div class="stat-meta">Open hazard reports</div>
           </article>
 
           <article class="stat-card">
             <div class="stat-card-top">
-              <span class="stat-label">Overdue</span>
-              <span class="stat-icon stat-icon--amber" aria-hidden="true">
+              <span class="stat-label">In Progress</span>
+              <span class="stat-icon stat-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <div id="inProgressCount" class="stat-value">1</div>
+            <div class="stat-meta">Corrective actions in progress</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Overdue Actions</span>
+              <span class="stat-icon stat-icon--red" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 8v5m0 3.5h.01" stroke-linecap="round" />
                 </svg>
               </span>
             </div>
-            <div id="overdueActionsCount" class="stat-value">3</div>
-            <div class="stat-meta stat-meta--alert">Past due date &amp; requires follow-up</div>
+            <div id="overdueActionsCount" class="stat-value">1</div>
+            <div class="stat-meta stat-meta--alert">Past due date &amp; not closed</div>
           </article>
 
-          <article class="stat-card stat-card--interactive">
+          <article class="stat-card">
             <div class="stat-card-top">
-              <span class="stat-label">Awaiting HSE Approval</span>
-              <span class="stat-icon stat-icon--blue" aria-hidden="true">
+              <span class="stat-label">Verified Closed</span>
+              <span class="stat-icon stat-icon--green" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
                   <circle cx="12" cy="12" r="9" />
+                  <path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </span>
             </div>
-            <div id="awaitingHseCount" class="stat-value">1</div>
-            <div class="stat-meta">Pending HSE officer sign-off</div>
-            <button type="button" id="filterAwaitingHseBtn" class="btn-outline-subtle kpi-filter-btn">Filter Awaiting HSE →</button>
+            <div id="resolvedCount" class="stat-value">1</div>
+            <div class="stat-meta stat-meta--positive">Verified closed by HSE</div>
           </article>
         </section>
 
