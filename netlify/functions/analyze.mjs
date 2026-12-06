@@ -65,11 +65,12 @@ export async function handler(event, context) {
   const reporterName = (reporter && typeof reporter === "string" ? reporter.trim() : "") || "HSE Officer";
 
   // ---- 2. Configuration ----------------------------------------------------
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
+  const apiKey = process.env.ANTHROPIC_API_KEY || "";
+  const geminiKey = process.env.GEMINI_API_KEY || "";
+  if (!apiKey && !geminiKey) {
     return cleanError(
       "missing_api_key",
-      "ANTHROPIC_API_KEY is not configured on this function.",
+      "ANTHROPIC_API_KEY (or GEMINI_API_KEY) is not configured on this function.",
       startTime,
       undefined,
       500
@@ -153,6 +154,10 @@ export async function handler(event, context) {
     },
   };
 
+  if (!apiKey && geminiKey) {
+    return callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText, startTime);
+  }
+
   let apiResponse = null;
   try {
     const apiUrl = `${baseUrl}/v1/messages`;
@@ -166,6 +171,9 @@ export async function handler(event, context) {
     });
 
     if (!res.ok) {
+      if ((res.status === 402 || res.status === 403 || res.status === 429) && geminiKey) {
+        return callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText, startTime);
+      }
       let errBody = null;
       try {
         errBody = await res.json();
@@ -289,25 +297,85 @@ function firstTextBlock(apiResponse) {
   return block ? block.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "") : "";
 }
 
-// Probe: a tiny real call that proves the endpoint, key and model respond. No site data is sent.
+const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com";
+
+async function callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText, startTime) {
+  let geminiResponse = null;
+  try {
+    const url = `${GEMINI_BASE_URL}/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.1,
+        },
+      }),
+    });
+    if (!res.ok) {
+      let errBody = null;
+      try { errBody = await res.json(); } catch (_) { errBody = null; }
+      return cleanError("api_error", `Gemini API responded HTTP ${res.status}`, startTime, errBody, 502);
+    }
+    geminiResponse = await res.json();
+  } catch (err) {
+    if (err.name === "AbortError" || (err.message && err.message.includes("timeout"))) {
+      return cleanError("timeout", "AI analysis request timed out.", startTime, undefined, 504);
+    }
+    return cleanError("api_error", "Gemini analysis request failed.", startTime, err?.message, 502);
+  }
+
+  const rawText = geminiResponse?.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === "string")?.text || "";
+  if (!rawText) {
+    return cleanError("invalid_response", "Gemini response missing content.", startTime, geminiResponse, 502);
+  }
+  let analysis = null;
+  try {
+    const cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+    analysis = normalizeAnalysis(JSON.parse(cleaned), hazardText);
+  } catch (_) {
+    return cleanError("invalid_response", "Gemini response was not valid JSON.", startTime, { raw: rawText }, 502);
+  }
+
+  const inputTokens = geminiResponse?.usageMetadata?.promptTokenCount ?? 0;
+  const outputTokens = geminiResponse?.usageMetadata?.candidatesTokenCount ?? 0;
+  return jsonResponse(200, {
+    ok: true,
+    analysis,
+    latency_ms: Date.now() - startTime,
+    tokenUsage: {
+      input_tokens: inputTokens,
+      output_tokens: outputTokens,
+      total_tokens: inputTokens + outputTokens,
+    },
+    estimated_cost_usd: 0,
+    model: GEMINI_MODEL,
+    provider: "gemini",
+    endpoint: GEMINI_BASE_URL,
+  });
+}
+
+// Zero-cost probe: verifies at least one provider key is configured without calling any upstream paid API.
 async function runProbe(startTime) {
   const cfg = readConfig();
-  if (!cfg.apiKey) {
-    return cleanError("missing_api_key", "ANTHROPIC_API_KEY is not configured on this function.", startTime, undefined, 500);
+  const geminiKey = process.env.GEMINI_API_KEY || "";
+  if (!cfg.apiKey && !geminiKey) {
+    return cleanError("missing_api_key", "ANTHROPIC_API_KEY (or GEMINI_API_KEY) is not configured on this function.", startTime, undefined, 500);
   }
-  const { apiResponse, errorResponse } = await callMessages(cfg, {
-    model: cfg.model,
-    max_tokens: 8,
-    messages: [{ role: "user", content: "Reply with the single word OK." }],
-  }, startTime);
-  if (errorResponse) return errorResponse;
+  const provider = cfg.apiKey ? "anthropic" : "gemini";
   return jsonResponse(200, {
     ok: true,
     mode: "probe",
-    model: cfg.model,
-    endpoint: cfg.baseUrl,
+    provider,
+    model: provider === "anthropic" ? cfg.model : GEMINI_MODEL,
+    commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
+    deploymentEnv: process.env.VERCEL_ENV || "local",
     latency_ms: Date.now() - startTime,
-    reply: firstTextBlock(apiResponse).slice(0, 20),
+    reply: "OK",
   });
 }
 

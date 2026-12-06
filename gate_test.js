@@ -2367,6 +2367,63 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v36 Analyze probe: attaches commitSha and deploymentEnv from Vercel env", analyzeAdapterSrc.includes('process.env.VERCEL_GIT_COMMIT_SHA || "local"') && analyzeAdapterSrc.includes('process.env.VERCEL_ENV || "local"'));
   }
 
+  // ── v37: zero-cost probe & automatic Gemini 2.5 Flash fallback ──
+  console.log("\nv37: zero-cost probe & automatic Gemini 2.5 Flash fallback");
+  {
+    const { default: vercelAnalyzeV37 } = await import(new URL("./api/analyze.mjs", import.meta.url).href);
+    const makeResV37 = () => ({ statusCode: 200, headers: {}, body: "", setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, end(b) { this.body = b === undefined ? "" : String(b); } });
+    const origFetch = globalThis.fetch;
+    const savedAnthropic = process.env.ANTHROPIC_API_KEY;
+    const savedGemini = process.env.GEMINI_API_KEY;
+
+    // 1. Zero-cost probe never calls fetch()
+    let fetchCalls = 0;
+    globalThis.fetch = async () => { fetchCalls++; throw new Error("fetch should not be called on probe"); };
+    process.env.ANTHROPIC_API_KEY = "test-ant-key";
+    delete process.env.GEMINI_API_KEY;
+    const probeAntRes = makeResV37();
+    await vercelAnalyzeV37({ method: "POST", headers: {}, body: JSON.stringify({ action: "probe" }) }, probeAntRes);
+    const probeAntBody = JSON.parse(probeAntRes.body);
+    await assert("v37 Probe: returns 200 with zero upstream fetch calls", probeAntRes.statusCode === 200 && fetchCalls === 0 && probeAntBody.ok === true && probeAntBody.provider === "anthropic" && typeof probeAntBody.commitSha === "string" && typeof probeAntBody.deploymentEnv === "string");
+
+    delete process.env.ANTHROPIC_API_KEY;
+    process.env.GEMINI_API_KEY = "test-gem-key";
+    const probeGemRes = makeResV37();
+    await vercelAnalyzeV37({ method: "POST", headers: {}, body: JSON.stringify({ action: "probe" }) }, probeGemRes);
+    const probeGemBody = JSON.parse(probeGemRes.body);
+    await assert("v37 Probe: falls back to provider='gemini' when only GEMINI_API_KEY is set", probeGemRes.statusCode === 200 && fetchCalls === 0 && probeGemBody.provider === "gemini" && probeGemBody.model === "gemini-2.5-flash");
+
+    // 2. Automatic Gemini fallback on Anthropic HTTP 403 (INSUFFICIENT_BALANCE)
+    const calledUrls = [];
+    globalThis.fetch = async (url) => {
+      calledUrls.push(String(url));
+      if (String(url).includes("/v1/messages")) {
+        return { ok: false, status: 403, json: async () => ({ code: "INSUFFICIENT_BALANCE" }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: JSON.stringify({ hazardCategory: "Electrical Hazard", severity: "High", confidence: 92, recommendedActions: ["Isolate cable"], requiresEscalation: true, escalationReason: "Shock hazard", outOfScope: false }) }] } }],
+          usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 45 },
+        }),
+      };
+    };
+    process.env.ANTHROPIC_API_KEY = "test-ant-key";
+    process.env.GEMINI_API_KEY = "test-gem-key";
+    const fbRes = makeResV37();
+    await vercelAnalyzeV37({ method: "POST", headers: {}, body: JSON.stringify({ reportText: "Exposed electrical cable near generator" }) }, fbRes);
+    const fbBody = JSON.parse(fbRes.body);
+    await assert("v37 Fallback: HTTP 403 from Anthropic falls back to Gemini 2.5 Flash", fbRes.statusCode === 200 && fbBody.ok === true && fbBody.model === "gemini-2.5-flash" && fbBody.provider === "gemini" && fbBody.analysis.hazardCategory === "Electrical Hazard" && calledUrls.some((u) => u.includes("gemini-2.5-flash:generateContent")));
+
+    // Restore globals/env
+    globalThis.fetch = origFetch;
+    if (savedAnthropic === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = savedAnthropic;
+    if (savedGemini === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = savedGemini;
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);
