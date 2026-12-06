@@ -81,6 +81,7 @@
   const cloudPasswordInput = document.getElementById("cloudPasswordInput");
   const cloudSignInBtn = document.getElementById("cloudSignInBtn");
   const cloudSignOutBtn = document.getElementById("cloudSignOutBtn");
+  const sidebarAuthBtn = document.getElementById("sidebarAuthBtn");
   const cloudSyncIndicator = document.getElementById("cloudSyncIndicator");
 
   async function handleCloudSignIn() {
@@ -204,6 +205,7 @@
       cloudAuthStatus.textContent = "Cloud: Signed in (" + (currentAuthUser && currentAuthUser.email ? currentAuthUser.email : "user") + ")";
       if (cloudSignInBtn) cloudSignInBtn.style.display = "none";
       if (cloudSignOutBtn) cloudSignOutBtn.style.display = "inline-block";
+      if (sidebarAuthBtn) { sidebarAuthBtn.textContent = "Sign Out"; sidebarAuthBtn.dataset.authState = "signed-in"; }
       if (cloudEmailInput) cloudEmailInput.style.display = "none";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "none";
       if (cloudSyncIndicator) {
@@ -223,6 +225,7 @@
       cloudAuthStatus.textContent = "Cloud: Signed out";
       if (cloudSignInBtn) cloudSignInBtn.style.display = "inline-block";
       if (cloudSignOutBtn) cloudSignOutBtn.style.display = "none";
+      if (sidebarAuthBtn) { sidebarAuthBtn.textContent = "Sign In"; sidebarAuthBtn.dataset.authState = "signed-out"; }
       if (cloudEmailInput) cloudEmailInput.style.display = "";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "";
       if (cloudSyncIndicator) {
@@ -240,6 +243,21 @@
   }
   if (cloudSignOutBtn) {
     cloudSignOutBtn.addEventListener("click", handleCloudSignOut);
+  }
+  if (sidebarAuthBtn) {
+    sidebarAuthBtn.addEventListener("click", () => {
+      if (sidebarAuthBtn.dataset.authState === "signed-in") {
+        handleCloudSignOut();
+      } else {
+        const emailInput = document.getElementById("cloudEmailInput");
+        if (emailInput) {
+          emailInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          emailInput.focus();
+        } else if (typeof switchSection === "function") {
+          switchSection("settings");
+        }
+      }
+    });
   }
   if (cloudPasswordInput) {
     cloudPasswordInput.addEventListener("keydown", (event) => {
@@ -5140,9 +5158,13 @@ function screenHazardInput(text) {
     }
     
     if (lastCycleTrace && lastCycleTrace.trace.length > 0) {
-      const ctx = lastCycleTrace.context;
+      const ctx = lastCycleTrace.context || {};
+      const hazardCount = Number.isFinite(ctx.hazardCount) ? ctx.hazardCount : (Array.isArray(ctx.activeHazards) ? ctx.activeHazards.length : 0);
+      const overdueCount = Number.isFinite(ctx.overdueCount) ? ctx.overdueCount : (Array.isArray(ctx.overdueActions) ? ctx.overdueActions.length : 0);
+      const repeatPatterns = Number.isFinite(ctx.repeatPatterns) ? ctx.repeatPatterns : (Array.isArray(ctx.repeatZones) ? ctx.repeatZones.length : 0);
+      const complianceScore = Number.isFinite(ctx.complianceScore) ? ctx.complianceScore : 0;
       html += "<div class='agent-trace'><h4>Reasoning trace (last cycle)</h4>";
-      html += "<p class='field-help'>Shared context: site " + escapeHtml(ctx.siteId || "—") + ", " + ctx.hazardCount + " hazard(s), risk " + escapeHtml(ctx.riskLevel) + ", " + ctx.overdueCount + " overdue, " + ctx.repeatPatterns + " repeat pattern(s), compliance " + ctx.complianceScore + "%.</p>";
+      html += "<p class='field-help'>Shared context: site " + escapeHtml(ctx.siteId || appSettings.siteName || "—") + ", " + hazardCount + " hazard(s), risk " + escapeHtml(ctx.riskLevel || "Low") + ", " + overdueCount + " overdue, " + repeatPatterns + " repeat pattern(s), compliance " + complianceScore + "%.</p>";
       lastCycleTrace.trace.forEach(s => {
         const received = Object.keys(s.received).map(k => k.replace(/([A-Z])/g, " $1").toLowerCase() + ": " + s.received[k]).join(", ");
         html += "<div class='agent-trace-step'><span class='trace-step-num'>" + s.step + "</span><div>" +
