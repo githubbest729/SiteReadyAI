@@ -219,14 +219,34 @@
           </div>
         </div>
 
-        <div class="status-strip" role="region" aria-label="Workspace status">
-          <div id="aiStatusBar" class="ai-status-bar">
-            <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
+        <div class="status-strip status-strip--4col" role="region" aria-label="Workspace status">
+          <div class="status-item">
+            <span class="status-item-label">Environment</span>
+            <span class="status-item-val">
+              <span id="envStatusDot" class="status-dot status-dot--amber" aria-hidden="true"></span>
+              <span id="envStatusText">Demo Mode</span>
+            </span>
+          </div>
+          <div id="aiStatusBar" class="status-item ai-status-bar">
+            <span class="status-item-label">AI Service</span>
+            <span class="status-item-val">
+              <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
+            </span>
             <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
           </div>
-          <div class="status-sync-group">
-            <span id="cloudSyncIndicator" class="status-strip-sync">Local storage only</span>
-            <span id="lastSyncText" class="status-strip-sync">Last sync: local only</span>
+          <div class="status-item">
+            <span class="status-item-label">Storage</span>
+            <span class="status-item-val">
+              <span id="storageStatusDot" class="status-dot status-dot--slate" aria-hidden="true"></span>
+              <span id="cloudSyncIndicator" class="status-strip-sync">Local storage only</span>
+            </span>
+          </div>
+          <div class="status-item">
+            <span class="status-item-label">Sync</span>
+            <span class="status-item-val">
+              <span id="syncStatusDot" class="status-dot status-dot--slate" aria-hidden="true"></span>
+              <span id="lastSyncText" class="status-strip-sync">Last sync: local only</span>
+            </span>
           </div>
         </div>
 
@@ -400,7 +420,7 @@
                 </svg>
               </span>
             </div>
-            <div id="openHazardsCount" class="stat-value">6</div>
+            <div id="openHazardsCount" class="stat-value">—</div>
             <div class="stat-meta">Open hazard reports</div>
           </article>
 
@@ -414,7 +434,7 @@
                 </svg>
               </span>
             </div>
-            <div id="inProgressCount" class="stat-value">1</div>
+            <div id="inProgressCount" class="stat-value">—</div>
             <div class="stat-meta">Corrective actions in progress</div>
           </article>
 
@@ -428,8 +448,8 @@
                 </svg>
               </span>
             </div>
-            <div id="overdueActionsCount" class="stat-value">1</div>
-            <div class="stat-meta stat-meta--alert">Past due date &amp; not closed</div>
+            <div id="overdueActionsCount" class="stat-value">—</div>
+            <div class="stat-meta stat-meta--alert">Corrective actions past due</div>
           </article>
 
           <article class="stat-card">
@@ -442,8 +462,8 @@
                 </svg>
               </span>
             </div>
-            <div id="resolvedCount" class="stat-value">1</div>
-            <div class="stat-meta stat-meta--positive">Verified closed by HSE</div>
+            <div id="resolvedCount" class="stat-value">—</div>
+            <div class="stat-meta stat-meta--positive">Corrective actions verified closed</div>
           </article>
         </section>
 

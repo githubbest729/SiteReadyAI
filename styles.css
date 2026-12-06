@@ -5740,3 +5740,234 @@ textarea:focus-visible {
     max-width: 230px;
   }
 }
+
+/* ============================================================================
+   v42: Pre-Freeze Visual Polish (4-Item Status Bar, Density & Sidebar Footer)
+   ============================================================================ */
+
+/* Compact rectangular 4-item system-status bar matching KPI card geometry */
+.status-strip.status-strip--4col {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  align-items: center;
+}
+
+.status-strip--4col .status-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 8px 0 0;
+  border-right: 1px solid #eef2f6;
+}
+
+.status-strip--4col .status-item:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+[dir="rtl"] .status-strip--4col .status-item {
+  padding: 0 0 0 8px;
+  border-right: none;
+  border-left: 1px solid #eef2f6;
+}
+
+[dir="rtl"] .status-strip--4col .status-item:last-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.status-strip--4col .status-item-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.status-strip--4col .status-item-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f172a;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-strip--4col .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.status-strip--4col .status-dot--amber {
+  background: #d97706;
+}
+
+.status-strip--4col .status-dot--teal {
+  background: #087e8b;
+}
+
+.status-strip--4col .status-dot--slate {
+  background: #64748b;
+}
+
+.status-strip--4col .ai-status-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.status-strip--4col .ai-mode-badge {
+  padding: 1px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  line-height: 1.35;
+}
+
+.status-strip--4col .status-strip-hint {
+  display: none;
+}
+
+.status-strip--4col .status-strip-sync {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 900px) {
+  .status-strip.status-strip--4col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 8px 12px;
+  }
+
+  .status-strip--4col .status-item {
+    border-right: none;
+    border-left: none;
+    padding: 0;
+  }
+}
+
+/* Tighten above-the-fold vertical density (~10-15%) without crowding */
+.main-content {
+  padding-top: 12px;
+}
+
+.page-header {
+  padding: 10px 16px;
+  margin-bottom: 6px;
+}
+
+.demo-banner,
+.readonly-guidance-banner {
+  padding: 5px 12px;
+  margin-bottom: 6px;
+}
+
+.summary-grid.summary-grid--4col {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.summary-grid.summary-grid--4col .stat-card {
+  padding: 12px 14px;
+}
+
+#hazardReportsSection .table-card-header {
+  padding: 12px 16px 8px;
+}
+
+/* Give bottom-left Deep Navy sidebar account block comfortable breathing room & strict dark-navy surface */
+.sidebar,
+.sidebar .sidebar-footer,
+.sidebar-footer {
+  background: #101c2c !important;
+  color: #e2e8f0;
+}
+
+.sidebar .nav-item,
+.sidebar .nav-item span,
+.sidebar .nav-link,
+.sidebar .nav-link span {
+  color: #e2e8f0 !important;
+}
+
+.sidebar .nav-item.active,
+.sidebar .nav-item.active span,
+.sidebar .nav-item:hover,
+.sidebar .nav-item:hover span,
+.sidebar .nav-link.active,
+.sidebar .nav-link.active span,
+.sidebar .nav-link:hover,
+.sidebar .nav-link:hover span {
+  background: #16283a !important;
+  color: #ffffff !important;
+}
+
+.sidebar .nav-item svg {
+  stroke: #cbd5e1 !important;
+}
+
+.sidebar .nav-item.active svg,
+.sidebar .nav-item:hover svg {
+  stroke: #ffffff !important;
+}
+
+.sidebar-footer {
+  padding: 16px 16px 20px;
+  gap: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.sidebar-footer .profile-switcher {
+  margin-bottom: 2px;
+}
+
+.sidebar-footer .officer-name {
+  color: #f8fafc !important;
+}
+
+.sidebar-footer .officer-role {
+  color: #cbd5e1 !important;
+}
+
+.sidebar-footer .sidebar-auth-btn {
+  margin-top: 2px;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.sidebar-footer .sidebar-auth-btn:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Prevent main content wrapper from exceeding viewport at 950px */
+.main-wrapper,
+.main-content {
+  min-width: 0;
+  max-width: 100%;
+}
