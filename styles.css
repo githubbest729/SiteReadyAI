@@ -3958,3 +3958,29 @@ textarea::placeholder {
   color: #475569;
   line-height: 1.4;
 }
+
+/* 4. Lock sidebar to 100vh (zero footer clipping), balanced 2x2/4-col role grid, left-aligned mobile topbar */
+.sidebar {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+.agent-roles-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1280px) {
+  .agent-roles-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar-actions {
+    justify-content: flex-start;
+  }
+  .agent-roles-grid {
+    grid-template-columns: 1fr;
+  }
+}
