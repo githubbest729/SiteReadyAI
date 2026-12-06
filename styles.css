@@ -3685,3 +3685,91 @@ textarea,
     padding: 12px 12px 24px;
   }
 }
+
+/* ============================================================================
+   v15: Table Cell Scannability, Reduced Surface Noise & Icon Consistency
+   ============================================================================ */
+
+/* 1. Concise, scannable primary table cells & crisp row hover/focus */
+.data-table tbody td:first-child {
+  max-width: 340px;
+}
+
+.hazard-desc-text,
+.action-desc-text,
+.table-primary-text {
+  font-weight: 600;
+  color: var(--text-navy);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cell-meta,
+.cell-sub,
+.hazard-meta-line {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.data-table tbody tr {
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.data-table tbody tr:hover,
+.data-table tbody tr:focus-within {
+  background-color: #f8fafc;
+  box-shadow: inset 3px 0 0 var(--text-navy);
+}
+
+/* Strengthen due-date / overdue clarity */
+.overdue-flag,
+.due-overdue,
+.badge--overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 2. Quieter helper copy & tighter technical agent trace density */
+.field-help,
+.table-card-footer,
+.command-center-subtitle,
+.analytics-card-sub {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.agent-trace-step {
+  padding: 6px 0;
+  gap: 8px;
+}
+
+.followup-item {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+}
+
+/* 3. Uniform inline icon sizing & vertical alignment */
+.table-card-footer svg,
+.ai-disclaimer svg,
+.btn-primary svg,
+.btn-outline-subtle svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
