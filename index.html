@@ -315,10 +315,19 @@
         <div id="executionLogDrawer" class="execution-log-drawer hidden">
           <div class="log-shell">
             <div class="log-toolbar">
-              <span id="logCount" style="font-size:12px;color:#9ca3af;">0 entries</span>
+              <span id="logCount" style="font-size:12px;color:#475569;">0 entries</span>
+              <input type="search" id="logSearchInput" class="form-input log-filter-input" placeholder="Search actor, action, status…" aria-label="Search audit log" />
+              <select id="logTypeFilter" class="form-select log-filter-select" aria-label="Filter audit log by type">
+                <option value="all">All events</option>
+                <option value="analyze">Analyze</option>
+                <option value="approve">Approve</option>
+                <option value="close">Verified Closed</option>
+                <option value="escalation">Escalation</option>
+              </select>
               <button type="button" id="exportWorkflowLogBtn" class="btn-outline-subtle">Export workflow-log.json</button>
               <button type="button" id="wipeLogBtn" class="btn-outline-subtle">Wipe log</button>
             </div>
+            <p class="log-honesty-note">Browser-local audit logs are prototype-scoped to this device/session; centralized append-only WORM storage is planned for production.</p>
             <div id="executionLogContainer" class="log-scroll" style="max-height:60vh;overflow:auto;"></div>
           </div>
         </div>
@@ -375,6 +384,9 @@
         <!-- ===================================================================
              1. OVERVIEW COMMAND-CENTER KPIs (3 High-Signal Inbox Metrics)
              =================================================================== -->
+        <div class="dataset-badge-row">
+          <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span>
+        </div>
         <section id="summaryGrid" class="summary-grid summary-grid--3col" aria-label="Safety summary metrics">
           <article class="stat-card">
             <div class="stat-card-top">
@@ -576,6 +588,9 @@
              4. SAFETY ANALYTICS VIEW (Live Breakdown from Current Demo Records)
              =================================================================== -->
         <section id="analyticsSection" class="hidden" aria-label="Safety analytics">
+          <div class="dataset-badge-row">
+            <span id="analyticsDatasetBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span>
+          </div>
           <div id="analyticsDecisionSupport" class="analytics-grid analytics-decision-grid"></div>
           <div class="summary-grid">
             <article class="stat-card">

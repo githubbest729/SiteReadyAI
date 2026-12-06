@@ -2370,6 +2370,12 @@ function screenHazardInput(text) {
     if (summaryEl) summaryEl.setAttribute("aria-label", "Safety summary metrics. " + summaryScopeText(c.demoRecords, demoModeOn));
 
     // Same demo-aware scope as the summary cards, so nav badges never disagree with them
+    const dsLabel = demoModeOn ? "DEMO DATA" : "LIVE";
+    const dsCls = "dataset-mode-badge " + (demoModeOn ? "dataset-mode-badge--demo" : "dataset-mode-badge--live");
+    ["datasetModeBadge", "analyticsDatasetBadge"].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) { b.textContent = dsLabel; b.className = dsCls; }
+    });
     const openCriticalEl = document.getElementById("openCriticalCount");
     const awaitingHseEl = document.getElementById("awaitingHseCount");
     if (openCriticalEl) {
@@ -4235,6 +4241,22 @@ function screenHazardInput(text) {
   const restoreDemoDataBtn = document.getElementById("restoreDemoDataBtn");
   if (startCleanPilotBtn) startCleanPilotBtn.addEventListener("click", triggerStartCleanPilot);
   if (startCleanPilotDrawerBtn) startCleanPilotDrawerBtn.addEventListener("click", triggerStartCleanPilot);
+  const logSearchInput = document.getElementById("logSearchInput");
+  const logTypeFilter = document.getElementById("logTypeFilter");
+  function applyExecutionLogFilter() {
+    const container = document.getElementById("executionLogContainer");
+    if (!container) return;
+    const q = (logSearchInput && logSearchInput.value || "").trim().toLowerCase();
+    const t = (logTypeFilter && logTypeFilter.value || "all").toLowerCase();
+    Array.from(container.children).forEach((row) => {
+      const txt = (row.textContent || "").toLowerCase();
+      const matchQ = !q || txt.includes(q);
+      const matchT = t === "all" || txt.includes(t);
+      row.style.display = matchQ && matchT ? "" : "none";
+    });
+  }
+  if (logSearchInput) logSearchInput.addEventListener("input", applyExecutionLogFilter);
+  if (logTypeFilter) logTypeFilter.addEventListener("change", applyExecutionLogFilter);
   if (restoreDemoDataBtn) {
     restoreDemoDataBtn.addEventListener("click", () => {
       if (!demoModeOn && typeof demoModeToggleBtn !== "undefined" && demoModeToggleBtn) {
@@ -4669,16 +4691,30 @@ function screenHazardInput(text) {
   function renderAiModeBadge() {
     const el = document.getElementById("aiModeBadge");
     if (!el) return;
+    const fbNotice = document.getElementById("fallbackNotice");
+    const modalBanner = document.getElementById("modalAiBanner");
+    const aiTag = document.querySelector("#aiResultCard .ai-demo-tag");
+    // Strict 3-state mutually exclusive AI connection machine: Checking | Live AI Connected | Fallback Active
     if (aiAutoProbePending && aiMode !== "live") {
       el.textContent = "Checking live AI connection\u2026";
       el.className = "ai-mode-badge";
+      if (fbNotice) fbNotice.classList.add("hidden");
+      if (modalBanner) modalBanner.classList.add("hidden");
       return;
     }
     const probeOk = !!(aiProbeResult && aiProbeResult.ok);
     const probeReason = aiProbeResult && !aiProbeResult.ok ? aiProbeResult.reason : "";
     const badge = describeAiBadge({ live: aiMode === "live" || probeOk, simulated: simulateAiOffline, online: navigator.onLine, failReason: aiFailReason || probeReason });
+    const isLive = (aiMode === "live" || probeOk) && !simulateAiOffline && navigator.onLine;
     el.textContent = badge.label;
     el.className = "ai-mode-badge " + badge.cls;
+    if (isLive) {
+      if (fbNotice) fbNotice.classList.add("hidden");
+      if (modalBanner) modalBanner.classList.add("hidden");
+      if (aiTag) aiTag.textContent = "AI Suggestion \u2014 Pending HSE Review";
+    } else {
+      if (aiTag) aiTag.textContent = "Rule Engine Fallback \u2014 Pending HSE Review";
+    }
   }
 
   function renderEscalationWarning() {

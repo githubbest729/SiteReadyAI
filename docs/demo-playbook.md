@@ -136,9 +136,7 @@ worker never sees a broken screen."
 
 ## 5. Switch the Demo Mode (Live AI vs Fallback)
 
-On the live site, the demo mode is **Live AI: Claude Haiku** (deployed Netlify
-function). During the demo, you can switch to **Backup Rules On (Offline Mode)**
-by:
+On the live site, the primary deployment runs on **Vercel** (`https://sitereadyai.vercel.app/`, serving `/api/analyze` and `/api/monitor`) alongside the static GitHub Pages mirror (`https://githubbest729.github.io/SiteReadyAI/`). During the demo, you can switch to **Manual Safety Mode** by:
 
 1. Opening the execution log.
 2. Reloading the page with the AI function unreachable (the fallback rule
@@ -150,7 +148,7 @@ by:
 
 ---
 
-## 6. Why GitHub Pages + Netlify (and not the reverse)
+## 6. Why Vercel + GitHub Pages Mirror
 
 **GitHub Pages** hosts the latest build for judges because it's a static, read-only
 landing that always shows the current commit. **Netlify** deploys the live AI
@@ -191,7 +189,7 @@ function is unreachable or the site is offline. The badge shows
 'Backup Rules On (Offline Mode)', the same reporting and approval flow runs,
 and the audit trail is still recorded. The user never sees a broken screen."
 
-### Q: "Why GitHub Pages instead of Netlify?"
+### Q: "Why Vercel + GitHub Pages?"
 **A:** "GitHub Pages serves the latest static build for judges — it's the read-only
 landing that always shows the current commit. Netlify hosts the live AI function,
 but its deploy is paused for this entry. The `netlify.toml` config (with
@@ -216,7 +214,7 @@ No redirect blocks or BOM conflicts to troubleshoot."
 
 | Issue | Fix |
 |---|---|
-| Badge shows "Backup Rules On (Offline Mode)" always | The Netlify function is paused. This is expected — show it as the fallback path. |
+| Badge shows "Manual Safety Mode — Active" | Live AI endpoint is offline or Simulate AI Offline is toggled On — show it as the resilient fallback path. |
 | No data in tables | Click "Load Demo Scenario" in the demo banner. |
 | Execution log empty | The log saves to localStorage and populates as you run actions. |
 | Closure % doesn't update | Complete an action: approve → add closure note → set Resolved. |
@@ -224,4 +222,4 @@ No redirect blocks or BOM conflicts to troubleshoot."
 ---
 
 *Demo playbook for judges. No local setup required. Uses the live GitHub Pages
-build and the deployed Netlify AI function (or fallback rule engine).*
+build and the deployed Vercel AI function (or fallback rule engine).*
