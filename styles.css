@@ -3901,3 +3901,60 @@ textarea,
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+   v17: HumanCraft UI & UX/UI Principles Refinements
+   - Tactile click physics (DEAD_INTERACTION fix)
+   - Overloaded Screen hierarchy in Command Center (elevate HSE follow-ups,
+     quiet & bound technical tool/trace logs)
+   - Contrast Blindness fix (legible placeholders & clear disabled states)
+   ============================================================================ */
+
+/* 1. Tactile click physics across interactive buttons (HumanCraft lint fix) */
+button,
+.btn-primary,
+.btn-outline-subtle,
+.sidebar-auth-btn,
+.nav-item {
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.1s ease-out;
+}
+
+button:not(:disabled):active,
+.btn-primary:not(:disabled):active,
+.btn-outline-subtle:not(:disabled):active,
+.sidebar-auth-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 2. Accessible placeholder contrast (UX/UI Principles contrast-blindness fix) */
+input::placeholder,
+textarea::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+/* 3. Command Center hierarchy (UX/UI Principles overloaded-screen fix) */
+.agent-followup-queue {
+  border-left: 3px solid #d97706;
+  background: #fffdf7;
+}
+
+.agent-execution-history,
+.agent-trace {
+  background: #f8fafc;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.agent-trace .trace-line {
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.4;
+}
