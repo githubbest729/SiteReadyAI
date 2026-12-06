@@ -2464,20 +2464,22 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v39 SignOut: #sidebarAuthBtn clears local accessGranted and restores read-only mode", appV39.includes('accessGranted = false;') && appV39.includes('Workspace is now in read-only mode.'));
   }
 
-  // ── v40: Sign In white modal card & GitHub Pages concurrency ──
-  console.log("\nv40: Sign In white modal card & GitHub Pages concurrency");
+  // ── v40: Sign In white modal card, Google OAuth & GitHub Pages concurrency ──
+  console.log("\nv40: Sign In white modal card, Google OAuth & GitHub Pages concurrency");
   {
     const fsV40 = await import("node:fs");
     const idxV40 = fsV40.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appV40 = fsV40.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     const pagesV40 = fsV40.readFileSync(new URL("./.github/workflows/pages.yml", import.meta.url), "utf8");
     const cardMatch = idxV40.match(/<div class="modal-card signin-modal-card auth-modal-card">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/);
     const cardHtml = cardMatch ? cardMatch[0] : "";
-    await assert("v40 Card: header, Email form & Supervisor toggle all inside .signin-modal-card (no Google OAuth button)",
+    await assert("v40 Card: header, Google button, Email form & Supervisor toggle all inside .signin-modal-card",
       cardHtml.includes('id="signInModalTitle"') &&
-      !cardHtml.includes('id="googleSignInBtn"') &&
+      cardHtml.includes('id="googleSignInBtn"') &&
       cardHtml.includes('id="cloudEmailInput"') &&
       cardHtml.includes('id="toggleSupervisorCodeBtn"')
     );
+    await assert("v40 OAuth: app.js wires signInWithOAuth for google provider", appV40.includes('signInWithOAuth') && appV40.includes('provider: "google"'));
     await assert("v40 Pages: workflow has workflow_dispatch and cancel-in-progress: false", pagesV40.includes("workflow_dispatch:") && pagesV40.includes("cancel-in-progress: false"));
   }
 
