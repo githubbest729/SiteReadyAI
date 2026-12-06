@@ -6116,3 +6116,121 @@ table.actions-table td:nth-child(5) {
     max-width: 100%;
   }
 }
+
+/* ============================================================================
+   v44: Crisp White Sign In Modal Card, Google OAuth & Safety Teal CTA
+   ============================================================================ */
+
+#signInModal .signin-modal-card,
+#signInModal .auth-modal-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 14px;
+  padding: 24px;
+  max-width: 420px;
+  width: calc(100% - 32px);
+  box-shadow: 0 20px 40px rgba(16, 28, 44, 0.25);
+  border: 1px solid #e2e8f0;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+#signInModal .signin-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+#signInModal .signin-modal-header .modal-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+#signInModal .signin-modal-body {
+  padding: 0;
+  gap: 12px;
+}
+
+.signin-google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.signin-google-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.signin-google-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.signin-divider::before,
+.signin-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+#signInModal #cloudSignInBtn.signin-primary-btn {
+  background: #087e8b;
+  color: #ffffff;
+  border: 1px solid #087e8b;
+  border-radius: 8px;
+}
+
+#signInModal #cloudSignInBtn.signin-primary-btn:hover {
+  background: #066772;
+  border-color: #066772;
+}
+
+#signInModal .signin-tertiary-row {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+#signInModal .signin-tertiary-link {
+  background: none;
+  border: 0;
+  color: #64748b;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+#signInModal .signin-tertiary-link:hover {
+  color: #0f172a;
+  text-decoration: underline;
+}

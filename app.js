@@ -156,6 +156,46 @@
     }
   }
 
+  async function handleGoogleSignIn() {
+    const googleBtn = document.getElementById("googleSignInBtn");
+    showSignInError("");
+    if (!supabaseClient || !supabaseClient.auth) {
+      const msg = "Google sign-in is unavailable because Supabase Cloud is not configured or offline. Use Site Supervisor access code (1234) or continue in local-only mode.";
+      showSignInError(msg);
+      showToast(msg, "error");
+      return;
+    }
+    const prevHtml = googleBtn ? googleBtn.innerHTML : "";
+    if (googleBtn) {
+      googleBtn.disabled = true;
+      googleBtn.textContent = "Redirecting to Google…";
+    }
+    try {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo },
+      });
+      if (error) {
+        const msg = "Google sign-in failed: " + (error.message || "Please try again or use email sign-in.");
+        showSignInError(msg);
+        showToast(msg, "error");
+        if (googleBtn) {
+          googleBtn.disabled = false;
+          googleBtn.innerHTML = prevHtml;
+        }
+      }
+    } catch (err) {
+      const msg = "Google sign-in failed: " + (err && err.message ? err.message : "Network error.");
+      showSignInError(msg);
+      showToast(msg, "error");
+      if (googleBtn) {
+        googleBtn.disabled = false;
+        googleBtn.innerHTML = prevHtml;
+      }
+    }
+  }
+
   async function handleCloudSignIn() {
     const email = (cloudEmailInput && cloudEmailInput.value.trim()) || "";
     const password = (cloudPasswordInput && cloudPasswordInput.value.trim()) || "";
@@ -332,6 +372,10 @@
 
   if (cloudSignInBtn) {
     cloudSignInBtn.addEventListener("click", handleCloudSignIn);
+  }
+  const googleSignInBtn = document.getElementById("googleSignInBtn");
+  if (googleSignInBtn) {
+    googleSignInBtn.addEventListener("click", handleGoogleSignIn);
   }
   if (cloudSignOutBtn) {
     cloudSignOutBtn.addEventListener("click", handleCloudSignOut);
