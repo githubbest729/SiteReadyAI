@@ -297,7 +297,7 @@ function firstTextBlock(apiResponse) {
   return block ? block.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "") : "";
 }
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com";
 
 async function callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText, startTime) {

@@ -2391,7 +2391,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const probeGemRes = makeResV37();
     await vercelAnalyzeV37({ method: "POST", headers: {}, body: JSON.stringify({ action: "probe" }) }, probeGemRes);
     const probeGemBody = JSON.parse(probeGemRes.body);
-    await assert("v37 Probe: falls back to provider='gemini' when only GEMINI_API_KEY is set", probeGemRes.statusCode === 200 && fetchCalls === 0 && probeGemBody.provider === "gemini" && probeGemBody.model === "gemini-2.5-flash");
+    await assert("v37 Probe: falls back to provider='gemini' when only GEMINI_API_KEY is set", probeGemRes.statusCode === 200 && fetchCalls === 0 && probeGemBody.provider === "gemini" && probeGemBody.model === "gemini-3.5-flash-lite");
 
     // 2. Automatic Gemini fallback on Anthropic HTTP 403 (INSUFFICIENT_BALANCE)
     const calledUrls = [];
@@ -2414,7 +2414,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const fbRes = makeResV37();
     await vercelAnalyzeV37({ method: "POST", headers: {}, body: JSON.stringify({ reportText: "Exposed electrical cable near generator" }) }, fbRes);
     const fbBody = JSON.parse(fbRes.body);
-    await assert("v37 Fallback: HTTP 403 from Anthropic falls back to Gemini 2.5 Flash", fbRes.statusCode === 200 && fbBody.ok === true && fbBody.model === "gemini-2.5-flash" && fbBody.provider === "gemini" && fbBody.analysis.hazardCategory === "Electrical Hazard" && calledUrls.some((u) => u.includes("gemini-2.5-flash:generateContent")));
+    await assert("v37 Fallback: HTTP 403 from Anthropic falls back to Gemini 2.5 Flash", fbRes.statusCode === 200 && fbBody.ok === true && fbBody.model === "gemini-3.5-flash-lite" && fbBody.provider === "gemini" && fbBody.analysis.hazardCategory === "Electrical Hazard" && calledUrls.some((u) => u.includes("gemini-3.5-flash-lite:generateContent")));
 
     // Restore globals/env
     globalThis.fetch = origFetch;
