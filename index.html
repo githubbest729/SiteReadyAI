@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -684,7 +684,7 @@
             </div>
             <div class="agent-options" aria-label="Agent monitoring options">
               <button type="button" id="agentScheduleToggleBtn" class="btn-outline-subtle" aria-pressed="true">Scheduled monitoring: On (every 60 s)</button>
-              <p class="field-help">Runs every 60 seconds while this page is open, backed by daily Vercel Cron server-side monitoring (/api/monitor). It only queues items for HSE review and never approves or closes anything.</p>
+              <p class="field-help">Server-side monitoring runs independently via Vercel Cron (/api/monitor, daily schedule) alongside optional 60-second live checks when the dashboard is open. It only queues items for HSE review and never approves or closes anything.</p>
               <div class="agent-endpoint-row">
                 <label for="agentEndpointInput" class="form-label">Live AI endpoint (optional https:// URL, leave blank for Manual Safety Mode)</label>
                 <div class="agent-endpoint-inputs">
@@ -1344,7 +1344,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=38" defer></script>
+  <script src="app.js?v=39" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

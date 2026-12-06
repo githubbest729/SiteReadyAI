@@ -5036,7 +5036,7 @@ function screenHazardInput(text) {
     }
   }
 
-  // ── Scheduled monitoring: on by default, 60 s while this page is open, cleared cleanly.
+  // ── Scheduled monitoring: server-side Vercel Cron (/api/monitor, daily) + optional 60 s live checks when dashboard is open.
   function agentScheduleKey() { return dataStorageKey("agent_schedule"); }
   const AGENT_SCHEDULE_INTERVAL_MS = 60000;
   let agentScheduleTimer = null;

@@ -64,3 +64,40 @@
 - **Access & Mandatory HSE Approval Gate:** Clicking **Acknowledge & Continue** enforced the **Site Supervisor Access Code** unlock dialog. After unlock, clicking **Acknowledge & Continue** + **Approve** transitioned status to **`Approved (HSE Review)`** (`Approved by Tariq Al-Mansoori at 12/6/2026, 1:36:30 AM. Audit record written.`) and unlocked corrective action creation.
 - **Corrective Action Created:** Created and visible at the top of Corrective Actions (`Electrical Hazard`, `High` priority, Responsible Role: `HSE Officer`, Due Date: `2026-12-07`, initial status: `Open`).
 - **Mandatory HSE Closure Verification:** Selecting `Verified Closed` opened the **HSE Officer Verification Required** modal; after entering closure evidence and confirming qualified HSE officer sign-off, status updated to **`Verified Closed`** (`Manually confirmed for HSE closure`) with audit record written.
+
+---
+
+## 6. Automated One-Command Live E2E Proof (`node scripts/verify-live-e2e.mjs`, commit `bf083d8`)
+
+Reproducible in one command against live Vercel production (`https://sitereadyai.vercel.app/api/analyze` + `https://sitereadyai.vercel.app/api/monitor`):
+
+```json
+{
+  "ok": true,
+  "startedAt": "2026-12-06T03:25:27.251Z",
+  "completedAt": "2026-12-06T03:25:30.577Z",
+  "analyze": {
+    "url": "https://sitereadyai.vercel.app/api/analyze",
+    "httpStatus": 200,
+    "xVercelId": "sin1::iad1::4grkt-1796527530278-9788ab958f8b",
+    "passed": true,
+    "model": "claude-haiku-4-5-20251001",
+    "latencyMs": 2575,
+    "hazardCategory": "Electrical Hazard",
+    "severity": "High",
+    "confidence": 90,
+    "requiresEscalation": true
+  },
+  "monitor": {
+    "url": "https://sitereadyai.vercel.app/api/monitor",
+    "httpStatus": 200,
+    "xVercelId": "sin1::iad1::kkv5c-1796527533147-98df269ec3c2",
+    "passed": true,
+    "mode": "monitor",
+    "schedule": "0 6 * * *",
+    "timestamp": "2026-12-06T03:25:33.292Z",
+    "autoClosure": false,
+    "humanApprovalRequired": true
+  }
+}
+```
