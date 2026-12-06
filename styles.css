@@ -4602,3 +4602,64 @@ img {
   color: var(--text-navy);
   border-color: #94a3b8;
 }
+
+/* ============================================================================
+   v31: 5-Step AI Agent Execution Pipeline Strip & Simulated/Live Badges
+   ============================================================================ */
+
+.agent-pipeline-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin: 0 0 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+.agent-pipeline-step {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: var(--text-navy);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.agent-pipeline-step--gate {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.agent-pipeline-arrow {
+  color: #475569;
+  font-weight: 600;
+}
+
+.agent-mode-pill,
+.agent-sim-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.agent-mode-pill--live {
+  background: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
+}
+
+.agent-mode-pill--sim,
+.agent-sim-badge {
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #fcd34d;
+}

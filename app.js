@@ -5154,6 +5154,17 @@ function screenHazardInput(text) {
     const recentTools = agentExecutionLog.slice(0, 5);
     
     let html = "";
+    const isLiveMode = aiMode === "live" && !simulateAiOffline;
+    const modeLabel = isLiveMode ? "Live AI (/api/analyze)" : "Simulated / Manual Safety Fallback";
+    html += "<div class='agent-pipeline-strip' role='region' aria-label='5-step AI agent execution pipeline'>" +
+      "<span class='agent-pipeline-step'>1. Goal Received</span><span class='agent-pipeline-arrow' aria-hidden='true'>&rarr;</span>" +
+      "<span class='agent-pipeline-step'>2. Steps &amp; Policy Check</span><span class='agent-pipeline-arrow' aria-hidden='true'>&rarr;</span>" +
+      "<span class='agent-pipeline-step'>3. Tools &amp; Site Data</span><span class='agent-pipeline-arrow' aria-hidden='true'>&rarr;</span>" +
+      "<span class='agent-pipeline-step agent-pipeline-step--gate'>4. HSE Approval Gate</span><span class='agent-pipeline-arrow' aria-hidden='true'>&rarr;</span>" +
+      "<span class='agent-pipeline-step'>5. Action &amp; Log Result</span>" +
+      "<span class='agent-mode-pill " + (isLiveMode ? "agent-mode-pill--live" : "agent-mode-pill--sim") + "'>" + modeLabel + "</span>" +
+      (demoModeOn ? "<span class='agent-sim-badge'>Simulated Demo Data</span>" : "") +
+      "</div>";
     html += "<div class='agent-roles-grid'>";
     Object.keys(agentStatusState).filter(k => k !== "lastCycleAt" && k !== "nextCycleAt").forEach(role => {
       const displayName = AGENT_ROLE_TITLES[role] || role;

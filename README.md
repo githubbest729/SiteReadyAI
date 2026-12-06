@@ -15,6 +15,16 @@
 
 **Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Vercel serverless function that calls **Claude Haiku 4.5**. If the live call fails, a rule engine takes over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
 
+### Why SiteReady AI Qualifies as an AI Agent
+
+| Agent Step | SiteReady AI Implementation | Live vs. Simulated Disclosure |
+|---|---|---|
+| **1. Receive a goal** | Supervisor submits a plain-English hazard report (or scheduled monitoring triggers a site-risk cycle). | Sample records are explicitly badged **Demo Data / Simulated** when Demo Mode is On. |
+| **2. Determine steps** | Classifies into 9 canonical HSE categories, scores severity & confidence, and evaluates deterministic safety/escalation policies (`HIGH_RISK_RE`, `isPpeMissingReport`, `isVagueSiteReport`). | Runs live via `/api/analyze` (Claude Haiku 4.5 primary, Gemini 3.5 Flash Lite fallback) or transparently switches to **Manual Safety Mode** after 8 s / offline. |
+| **3. Use tools or data** | Redacts outbound PII (`[PHONE]`/`[EMAIL]`), calls `/api/analyze` & `/api/monitor` (Vercel Cron `0 6 * * *`), reads site hazard/SLA ledger & ADOSH-SF state (localStorage / Supabase RLS). | Tool execution log and 5-step pipeline strip label **`Live AI (/api/analyze)`** vs **`Simulated / Manual Safety Fallback`**. |
+| **4. Take action** | Drafts corrective action & queues HSE escalations; **mandatory human HSE Officer gate** approves/edits/rejects before creation and verifies before `Verified Closed`. | AI never auto-approves or auto-closes (`autoClosure: false`, `humanApprovalRequired: true`). |
+| **5. Return a result** | Persists verified corrective action, updates KPI/analytics dashboards, and writes a tamper-evident audit trail entry. | Reproducible live via `node scripts/verify-live-e2e.mjs` and `75/75` benchmark in `docs/metrics.json`. |
+
 ---
 
 ## 1. Agent Identity
