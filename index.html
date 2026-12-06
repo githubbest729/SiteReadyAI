@@ -180,38 +180,13 @@
           </div>
 
           <div class="page-actions">
-            <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide demo data banner">
-              Demo Mode: On
-            </button>
             <button type="button" id="languageToggleBtn" class="btn-outline-subtle language-toggle" title="Toggle between English and Arabic">
               <span id="languageToggleLabel">عربي / EN</span>
             </button>
-            <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Demo switch: pretend the AI is unreachable to show the manual safety workflow">Simulate AI Offline: Off</button>
-            <details id="demoDevTools" class="demo-dev-drawer">
-              <summary class="btn-outline-subtle demo-dev-summary">Demo / Developer Tools ▾</summary>
-              <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
-                <button type="button" id="loadDemoBtn" class="btn-demo">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                      <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
-                    </svg>
-                  Load Demo Scenario
-                </button>
-                <button type="button" id="resetDemoBtn" class="btn-outline-subtle">
-                  Reset Demo
-                </button>
-                <button type="button" id="toggleGuideBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard">
-                  How to Use
-                </button>
-                <button type="button" id="openLogBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="executionLogDrawer">
-                  Execution Log
-                </button>
-                <button type="button" id="triggerAgentDemoBtn" class="btn-outline-subtle">
-                  Run Agent Demo (Escalation Trigger)
-                </button>
-              </div>
-            </details>
+            <button type="button" id="openHelpDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard" title="Open SiteReady AI quick guide">? Help</button>
+            <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Admin, Demo &amp; Diagnostics drawer">Admin / Demo</button>
             <button type="button" id="openModalBtn" class="btn-primary">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false">
                 <path d="M12 5v14M5 12h14" stroke-linecap="round" />
               </svg>
               Report Hazard
@@ -232,8 +207,8 @@
           </div>
         </section>
 
-        <!-- Compact Live Next Recommended Step Guidance Bar -->
-        <div id="nextStepBar" class="next-step-bar" aria-live="polite">
+        <!-- Workflow-Scoped Progress Bar (shown only while a hazard workflow is actively running) -->
+        <div id="nextStepBar" class="next-step-bar hidden" aria-live="polite">
           <div class="next-step-bar-left">
             <span id="nextStepChip" class="step-chip">Step 1 of 6</span>
             <span id="nextStepText">
@@ -243,37 +218,79 @@
         </div>
 
         <div class="status-strip" role="region" aria-label="Workspace status">
-        <div id="aiStatusBar" class="ai-status-bar">
-          <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
-          <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
-        </div>
+          <div id="aiStatusBar" class="ai-status-bar">
+            <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
+            <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
+          </div>
           <div class="status-sync-group">
             <span id="cloudSyncIndicator" class="status-strip-sync">Local storage only</span>
             <span id="lastSyncText" class="status-strip-sync">Last sync: local only</span>
           </div>
-        <details id="advancedSystemInfo" class="advanced-sysinfo">
-          <summary class="advanced-sysinfo-summary">Advanced system information</summary>
-          <div class="advanced-sysinfo-body">
-        <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
-          <span id="liveClock" class="live-facts-item">Today: —</span>
-          <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
-          <span id="liveDataSplit" class="live-facts-item live-facts-demo">DEMO records: —</span>
-          <button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Live feed: On</button>
         </div>
-        <div id="cloudAuthBar" class="access-bar" style="display: none;">
-          <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
-          <input type="email" id="cloudEmailInput" class="form-input status-strip-input" placeholder="Email" aria-label="Cloud account email" autocomplete="email" />
-          <input type="password" id="cloudPasswordInput" class="form-input status-strip-input" placeholder="Password" aria-label="Cloud account password" autocomplete="current-password" />
-          <button type="button" id="cloudSignInBtn" class="btn-outline-subtle status-strip-btn">Cloud Sign In</button>
-          <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle status-strip-btn" style="display: none;">Cloud Sign Out</button>
-        </div>
-        <div id="accessBar" class="access-bar">
-          <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records</span>
-          <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Unlock with Access Code</button>
-        </div>
+
+        <!-- Slide-over Admin / Demo Drawer (houses secondary developer/admin controls) -->
+        <div id="adminDemoBackdrop" class="admin-drawer-backdrop hidden" aria-hidden="true"></div>
+        <aside id="adminDemoDrawer" class="admin-demo-drawer" aria-label="Admin and Demo Controls" aria-hidden="true">
+          <div class="admin-drawer-header">
+            <h2 class="admin-drawer-title">Admin / Demo Controls</h2>
+            <button type="button" id="closeAdminDrawerBtn" class="modal-close-btn" aria-label="Close Admin and Demo drawer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+              </svg>
+            </button>
           </div>
-        </details>
-        </div>
+          <div class="admin-drawer-body">
+            <div class="admin-drawer-group">
+              <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide demo data banner">
+                Demo Mode: On
+              </button>
+              <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Demo switch: pretend the AI is unreachable to show the manual safety workflow">Simulate AI Offline: Off</button>
+            </div>
+            <details id="demoDevTools" class="demo-dev-drawer" open>
+              <summary class="btn-outline-subtle demo-dev-summary">Demo / Developer Tools ▾</summary>
+              <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
+                <button type="button" id="loadDemoBtn" class="btn-demo">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false">
+                    <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
+                  </svg>
+                  Load Demo Scenario
+                </button>
+                <button type="button" id="resetDemoBtn" class="btn-outline-subtle">Reset Demo</button>
+                <button type="button" id="toggleGuideBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard">How to Use</button>
+                <button type="button" id="openLogBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="executionLogDrawer">Execution Log</button>
+                <button type="button" id="triggerAgentDemoBtn" class="btn-outline-subtle">Run Agent Demo (Escalation Trigger)</button>
+              </div>
+            </details>
+            <details id="advancedSystemInfo" class="advanced-sysinfo" open>
+              <summary class="advanced-sysinfo-summary">Advanced system information</summary>
+              <div class="advanced-sysinfo-body">
+                <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
+                  <span id="liveClock" class="live-facts-item">Today: —</span>
+                  <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
+                  <span id="liveDataSplit" class="live-facts-item live-facts-demo">DEMO records: —</span>
+                  <button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Live feed: On</button>
+                </div>
+                <div id="cloudAuthBar" class="access-bar" style="display: none;">
+                  <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
+                  <input type="email" id="cloudEmailInput" class="form-input status-strip-input" placeholder="Email" aria-label="Cloud account email" autocomplete="email" />
+                  <input type="password" id="cloudPasswordInput" class="form-input status-strip-input" placeholder="Password" aria-label="Cloud account password" autocomplete="current-password" />
+                  <button type="button" id="cloudSignInBtn" class="btn-outline-subtle status-strip-btn">Cloud Sign In</button>
+                  <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle status-strip-btn" style="display: none;">Cloud Sign Out</button>
+                </div>
+                <div id="accessBar" class="access-bar">
+                  <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records</span>
+                  <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Unlock with Access Code</button>
+                </div>
+              </div>
+            </details>
+            <div class="admin-secondary-stats" aria-label="Secondary site counters">
+              <span>Open Hazards: <strong id="openHazardsCount">12</strong></span>
+              <span>In Progress: <strong id="inProgressCount">5</strong></span>
+              <span>Verified Closed: <strong id="resolvedCount">18</strong></span>
+              <span>Heat Stress Alerts: <strong id="heatStressAlertCount">0</strong> (<span id="heatStressAlertMeta">No active heat stress alerts.</span>)</span>
+            </div>
+          </div>
+        </aside>
 
         <!-- Fallback/timeout notice: shown when AI request fails or times out -->
         <div id="fallbackNotice" class="fallback-notice hidden" aria-live="polite">
@@ -348,13 +365,13 @@
         </section>
 
         <!-- ===================================================================
-             1. OVERVIEW SUMMARY METRIC CARDS (Demo Data)
+             1. OVERVIEW COMMAND-CENTER KPIs (3 High-Signal Inbox Metrics)
              =================================================================== -->
-        <section id="summaryGrid" class="summary-grid" aria-label="Safety summary metrics">
+        <section id="summaryGrid" class="summary-grid summary-grid--3col" aria-label="Safety summary metrics">
           <article class="stat-card">
             <div class="stat-card-top">
-              <span class="stat-label">Open Hazards</span>
-              <span class="stat-icon stat-icon--amber" aria-hidden="true">
+              <span class="stat-label">Open Critical</span>
+              <span class="stat-icon stat-icon--red" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 9v4m0 4h.01" stroke-linecap="round" />
                   <path
@@ -364,28 +381,14 @@
                 </svg>
               </span>
             </div>
-            <div id="openHazardsCount" class="stat-value">12</div>
-            <div class="stat-meta"><span class="demo-only">Demo figure &bull; </span>Awaiting corrective action</div>
+            <div id="openCriticalCount" class="stat-value">0</div>
+            <div class="stat-meta">Critical &amp; high-priority open hazards</div>
           </article>
 
           <article class="stat-card">
             <div class="stat-card-top">
-              <span class="stat-label">In Progress</span>
-              <span class="stat-icon stat-icon--blue" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-            <div id="inProgressCount" class="stat-value">5</div>
-            <div class="stat-meta"><span class="demo-only">Demo figure &bull; </span>Assigned to field teams</div>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Overdue Actions</span>
-              <span class="stat-icon stat-icon--red" aria-hidden="true">
+              <span class="stat-label">Overdue</span>
+              <span class="stat-icon stat-icon--amber" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 8v5m0 3.5h.01" stroke-linecap="round" />
@@ -393,35 +396,22 @@
               </span>
             </div>
             <div id="overdueActionsCount" class="stat-value">3</div>
-            <div class="stat-meta stat-meta--alert"><span class="demo-only">Demo figure &bull; </span>Requires follow-up</div>
+            <div class="stat-meta stat-meta--alert">Past due date &amp; requires follow-up</div>
           </article>
 
-          <article class="stat-card">
+          <article class="stat-card stat-card--interactive">
             <div class="stat-card-top">
-              <span class="stat-label">Verified Closed</span>
-              <span class="stat-icon stat-icon--green" aria-hidden="true">
+              <span class="stat-label">Awaiting HSE Approval</span>
+              <span class="stat-icon stat-icon--blue" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
                   <circle cx="12" cy="12" r="9" />
-                  <path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </span>
             </div>
-            <div id="resolvedCount" class="stat-value">18</div>
-            <div class="stat-meta stat-meta--positive"><span class="demo-only">Demo figure &bull; </span>Manually verified</div>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Heat Stress Alerts</span>
-              <span class="stat-icon stat-icon--red" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2v20M2 12h20" stroke-linecap="round" />
-                  <path d="M4.22 4.22l14.24 14.24M19.78 4.22L5.54 18.46" stroke-linecap="round" />
-                </svg>
-              </span>
-            </div>
-            <div id="heatStressAlertCount" class="stat-value">0</div>
-            <div class="stat-meta"><span id="heatStressAlertMeta">No active heat stress alerts.</span></div>
+            <div id="awaitingHseCount" class="stat-value">1</div>
+            <div class="stat-meta">Pending HSE officer sign-off</div>
+            <button type="button" id="filterAwaitingHseBtn" class="btn-outline-subtle kpi-filter-btn">Filter Awaiting HSE →</button>
           </article>
         </section>
 

@@ -4681,3 +4681,96 @@ img {
   margin: 0 0 14px;
   line-height: 1.45;
 }
+
+/* ============================================================================
+   v32: Focused Hazard + Action Inbox (3 KPIs, Help Modal & Admin/Demo Drawer)
+   ============================================================================ */
+
+.summary-grid--3col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .summary-grid--3col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-filter-btn {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 30px;
+}
+
+/* Slide-over Admin / Demo Drawer */
+.admin-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 80;
+}
+
+.admin-demo-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 92vw);
+  background: #ffffff;
+  border-left: 1px solid var(--border-color);
+  box-shadow: -8px 0 32px rgba(15, 30, 54, 0.14);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0.2s ease;
+}
+
+.admin-demo-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.admin-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.admin-drawer-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-navy);
+  margin: 0;
+}
+
+.admin-drawer-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-drawer-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-secondary-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #334155;
+}

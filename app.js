@@ -253,6 +253,13 @@
         const backdropEl = document.getElementById("sidebarBackdrop");
         if (sidebarEl) sidebarEl.classList.remove("open");
         if (backdropEl) backdropEl.classList.remove("open");
+        const adminDrawer = document.getElementById("adminDemoDrawer");
+        const adminBackdrop = document.getElementById("adminDemoBackdrop");
+        if (adminDrawer) {
+          adminDrawer.classList.add("open");
+          adminDrawer.setAttribute("aria-hidden", "false");
+        }
+        if (adminBackdrop) adminBackdrop.classList.remove("hidden");
         const authBar = document.getElementById("cloudAuthBar");
         const emailInput = document.getElementById("cloudEmailInput");
         if (authBar) {
@@ -2264,14 +2271,22 @@ function screenHazardInput(text) {
       }
     }
 
-    const cardMeta = ["Open hazard reports", "Corrective actions in progress", "Past due date & not closed", "Verified closed by HSE"];
+    const cardMeta = ["Critical & high-priority open hazards", "Past due date & requires follow-up", "Pending HSE officer sign-off"];
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
-      el.textContent = cardMeta[i] || "";
+      if (cardMeta[i]) el.textContent = cardMeta[i];
     });
     const summaryEl = document.getElementById("summaryGrid");
     if (summaryEl) summaryEl.setAttribute("aria-label", "Safety summary metrics. " + summaryScopeText(c.demoRecords, demoModeOn));
 
     // Same demo-aware scope as the summary cards, so nav badges never disagree with them
+    const openCriticalEl = document.getElementById("openCriticalCount");
+    const awaitingHseEl = document.getElementById("awaitingHseCount");
+    if (openCriticalEl) {
+      openCriticalEl.textContent = hazards.filter((h) => (demoModeOn || !h.isDemo) && String(h.status || "Open").toLowerCase() !== "closed" && /^(critical|high)$/i.test(String(h.priority || ""))).length;
+    }
+    if (awaitingHseEl) {
+      awaitingHseEl.textContent = correctiveActions.filter((a) => (demoModeOn || !a.isDemo) && String(a.status || "") === "Awaiting HSE Review").length;
+    }
     navHazardCount.textContent = hazards.filter((h) => demoModeOn || !h.isDemo).length;
     navActionCount.textContent = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
     renderLiveFacts();
@@ -4058,6 +4073,46 @@ function screenHazardInput(text) {
   toggleGuideBtn.addEventListener("click", () => {
     setGuideVisibility(howToUseCard.classList.contains("hidden"));
   });
+  const openHelpDrawerBtn = document.getElementById("openHelpDrawerBtn");
+  if (openHelpDrawerBtn) {
+    openHelpDrawerBtn.addEventListener("click", () => {
+      const willShow = howToUseCard.classList.contains("hidden");
+      setGuideVisibility(willShow);
+      openHelpDrawerBtn.setAttribute("aria-expanded", String(willShow));
+    });
+  }
+  const openAdminDrawerBtn = document.getElementById("openAdminDrawerBtn");
+  const closeAdminDrawerBtn = document.getElementById("closeAdminDrawerBtn");
+  const adminDemoDrawer = document.getElementById("adminDemoDrawer");
+  const adminDemoBackdrop = document.getElementById("adminDemoBackdrop");
+  function setAdminDrawerOpen(open) {
+    if (!adminDemoDrawer) return;
+    adminDemoDrawer.classList.toggle("open", open);
+    adminDemoDrawer.setAttribute("aria-hidden", String(!open));
+    if (adminDemoBackdrop) adminDemoBackdrop.classList.toggle("hidden", !open);
+    if (openAdminDrawerBtn) openAdminDrawerBtn.setAttribute("aria-expanded", String(open));
+  }
+  if (openAdminDrawerBtn) openAdminDrawerBtn.addEventListener("click", () => setAdminDrawerOpen(!adminDemoDrawer.classList.contains("open")));
+  if (closeAdminDrawerBtn) closeAdminDrawerBtn.addEventListener("click", () => setAdminDrawerOpen(false));
+  if (adminDemoBackdrop) adminDemoBackdrop.addEventListener("click", () => setAdminDrawerOpen(false));
+  const filterAwaitingHseBtn = document.getElementById("filterAwaitingHseBtn");
+  if (filterAwaitingHseBtn) {
+    filterAwaitingHseBtn.addEventListener("click", () => {
+      const active = filterAwaitingHseBtn.getAttribute("aria-pressed") !== "true";
+      filterAwaitingHseBtn.setAttribute("aria-pressed", String(active));
+      filterAwaitingHseBtn.textContent = active ? "Showing Awaiting HSE (Clear)" : "Filter Awaiting HSE \u2192";
+      const tbody = document.getElementById("correctiveActionsBody");
+      if (tbody) {
+        tbody.querySelectorAll("tr").forEach((tr) => {
+          const sel = tr.querySelector("select");
+          const isAwaiting = sel ? sel.value === "Awaiting HSE Review" : /Awaiting HSE Review/i.test(tr.textContent || "");
+          tr.style.display = active && !isAwaiting ? "none" : "";
+        });
+      }
+      const actionsSec = document.getElementById("correctiveActionsSection");
+      if (actionsSec) actionsSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
   closeGuideBtn.addEventListener("click", () => setGuideVisibility(false));
   // Restore guide state: expanded on first visit (unset), otherwise as last left
   let storedGuideState = null;
