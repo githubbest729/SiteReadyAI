@@ -42,6 +42,7 @@
             if (currentAuthUser) {
               console.log("Supabase auth:", event, currentAuthUser.id);
               cloudSyncStatus = "syncing";
+              closeSignInModal();
               renderCloudAuthStatus();
               // Restores cloud records on page reload / reopen, and on a fresh sign-in
               if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
