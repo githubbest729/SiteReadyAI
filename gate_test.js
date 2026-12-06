@@ -2479,7 +2479,12 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
       cardHtml.includes('id="cloudEmailInput"') &&
       cardHtml.includes('id="toggleSupervisorCodeBtn"')
     );
-    await assert("v40 OAuth: app.js wires signInWithOAuth for google provider", appV40.includes('signInWithOAuth') && appV40.includes('provider: "google"'));
+    await assert("v40 OAuth: app.js wires signInWithOAuth for google provider with dynamic redirectTo and hash cleanup",
+      appV40.includes('signInWithOAuth') &&
+      appV40.includes('provider: "google"') &&
+      appV40.includes('window.location.origin + window.location.pathname') &&
+      appV40.includes('window.history.replaceState')
+    );
     await assert("v40 Pages: workflow has workflow_dispatch and cancel-in-progress: false", pagesV40.includes("workflow_dispatch:") && pagesV40.includes("cancel-in-progress: false"));
   }
 

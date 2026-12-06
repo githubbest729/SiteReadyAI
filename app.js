@@ -42,7 +42,11 @@
             if (currentAuthUser) {
               console.log("Supabase auth:", event, currentAuthUser.id);
               cloudSyncStatus = "syncing";
+              resetGoogleSignInBtn();
               closeSignInModal();
+              if (window.location.hash && (window.location.hash.includes("access_token=") || window.location.hash.includes("refresh_token="))) {
+                window.history.replaceState(null, "", window.location.pathname + window.location.search);
+              }
               renderCloudAuthStatus();
               // Restores cloud records on page reload / reopen, and on a fresh sign-in
               if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
@@ -139,9 +143,23 @@
     }
   }
 
+  let defaultGoogleBtnHtml = "";
+  function resetGoogleSignInBtn() {
+    const googleBtn = document.getElementById("googleSignInBtn");
+    if (!googleBtn) return;
+    if (!defaultGoogleBtnHtml && googleBtn.querySelector("svg")) {
+      defaultGoogleBtnHtml = googleBtn.innerHTML;
+    }
+    googleBtn.disabled = false;
+    if (defaultGoogleBtnHtml) {
+      googleBtn.innerHTML = defaultGoogleBtnHtml;
+    }
+  }
+
   function openSignInModal() {
     const modal = document.getElementById("signInModal");
     if (!modal) return;
+    resetGoogleSignInBtn();
     showSignInError("");
     modal.classList.remove("hidden");
     modal.classList.add("open");
