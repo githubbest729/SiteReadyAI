@@ -4493,7 +4493,7 @@ function screenHazardInput(text) {
   // Pure: the three honest AI states shown in the status badge (label + badge tone class).
   function describeAiBadge(state) {
     if (state.live) return { label: "Live AI Connected", cls: "badge--resolved" };
-    if (state.simulated) return { label: "Simulated AI Offline", cls: "badge--open" };
+    if (state.simulated) return { label: "Offline AI: Rule-Based Mode", cls: "badge--open" };
     const reason = describeAiModeReason({ simulated: false, online: state.online, failReason: state.failReason });
     return { label: "Manual Safety Mode \u2014 Active" + (reason ? " (" + reason + ")" : ""), cls: "badge--critical" };
   }

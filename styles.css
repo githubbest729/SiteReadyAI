@@ -6318,3 +6318,80 @@ table.actions-table td:nth-child(5) {
   padding-left: 0 !important;
   background: transparent !important;
 }
+
+/* ============================================================================
+   v46: Toast Bottom-Right Placement, Field Contrast, Analyze & Demo Badges
+   ============================================================================ */
+
+/* Never overlap left sidebar or auth controls */
+.toast {
+  left: auto !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  transform: translateY(12px) !important;
+  z-index: 1300 !important;
+}
+
+.toast.show {
+  transform: translateY(0) !important;
+}
+
+@media (max-width: 768px) {
+  .toast {
+    right: 14px !important;
+    left: 14px !important;
+    bottom: 14px !important;
+    max-width: calc(100vw - 28px);
+  }
+}
+
+/* Outdoor/field legibility: darken pale muted grays */
+.stat-meta,
+.field-help,
+.status-strip--4col .status-item-label,
+.action-meta .action-meta-item {
+  color: #475569;
+}
+
+/* Unified Demo Data badge visual language */
+.demo-record-tag,
+.demo-data-pill {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #fcd34d !important;
+  font-weight: 600;
+}
+
+/* Strong-contrast Analyze button & clean AI Assist status chips */
+.btn-analyze,
+.js-analyze-btn,
+button[data-action="analyze"] {
+  background: #ffffff;
+  color: #087e8b;
+  border: 1.5px solid #087e8b;
+  border-radius: 7px;
+  font-weight: 600;
+  padding: 5px 11px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-analyze:hover,
+.js-analyze-btn:hover,
+button[data-action="analyze"]:hover {
+  background: #087e8b;
+  color: #ffffff;
+}
+
+.ai-assist-status,
+.ai-status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+}
