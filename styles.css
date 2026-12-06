@@ -4411,3 +4411,50 @@ textarea:focus-visible,
   min-width: 0;
   box-sizing: border-box;
 }
+
+/* ============================================================================
+   v28: 53-Point UX Audit Polish (45-75ch Measure, Media Scaling, Reduced Motion, 320px & 44px Mobile Targets)
+   ============================================================================ */
+
+/* Readable 45-75ch line length on prose & explanatory copy */
+.page-subtitle,
+.command-center-subtitle,
+.guide-safety-note,
+.hse-approval-sub,
+.ai-disclaimer span,
+.agent-options .field-help {
+  max-width: 72ch;
+}
+
+/* Media scales cleanly without distortion */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Respect prefers-reduced-motion for jank-free accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Exact 44x44px mobile touch targets & 320px ultra-narrow adaptation */
+@media (max-width: 768px) {
+  .modal-close-btn,
+  .mobile-menu-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .topbar-actions {
+    grid-template-columns: 1fr;
+  }
+}
