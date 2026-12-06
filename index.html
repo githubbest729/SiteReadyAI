@@ -905,6 +905,15 @@
       </div>
 
       <form id="hazardForm" class="modal-form">
+        <div id="reportFlowSteps" class="report-flow-steps" role="region" aria-label="4-step hazard reporting workflow">
+          <span class="report-step report-step--active">1. Describe Hazard</span>
+          <span class="report-step-sep" aria-hidden="true">→</span>
+          <span class="report-step">2. AI / Rule Analysis</span>
+          <span class="report-step-sep" aria-hidden="true">→</span>
+          <span class="report-step">3. HSE Approval Gate</span>
+          <span class="report-step-sep" aria-hidden="true">→</span>
+          <span class="report-step">4. Tracked Action</span>
+        </div>
         <div id="modalNextStep" class="modal-next-step" aria-live="polite">
           <span id="modalStepChip" class="step-chip">Step 1 of 6</span>
           <span id="modalStepText">
@@ -1018,9 +1027,8 @@
               <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
             </svg>
             <span>
-              <strong>AI Suggestion — Pending HSE Review:</strong> This AI-generated
-              suggestion does not confirm that the area is
-              safe or that any corrective action has been completed.
+              <strong>AI Recommendation ≠ Verified Site Condition:</strong> This suggestion does not confirm that the area is
+              safe or that any hazard is resolved until physically verified closed by a qualified HSE Officer.
             </span>
           </div>
 

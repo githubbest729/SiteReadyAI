@@ -5445,3 +5445,152 @@ textarea:focus-visible {
   content: "\2713\00A0";
   font-weight: 700;
 }
+
+/* ============================================================================
+   v39: Visual 5-Step AI Command Center Workflow & Guided 4-Step Hazard Modal
+   ============================================================================ */
+
+.agent-spec-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  color: #334155;
+}
+
+.spec-chip {
+  padding: 3px 9px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.agent-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1100px) {
+  .agent-workflow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .agent-workflow-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agent-workflow-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-workflow-card--gate {
+  border-color: #f59e0b;
+  background: #fffdf7;
+}
+
+.wf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wf-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-navy);
+}
+
+.wf-desc {
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.workflow-status-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.workflow-status-pill--done {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.workflow-status-pill--review {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.workflow-status-pill--pending {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.agent-decision-explain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-left: 3px solid var(--brand-teal);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #0c4a6e;
+}
+
+.report-flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.74rem;
+}
+
+.report-step {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-weight: 600;
+}
+
+.report-step--active {
+  background: var(--brand-teal);
+  border-color: var(--brand-teal);
+  color: #ffffff;
+}
+
+.report-step-sep {
+  color: #64748b;
+}
