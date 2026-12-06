@@ -344,7 +344,7 @@
             </div>
             <div class="guide-step">
               <span class="guide-step-num">Step 4 — Create</span>
-              <div class="guide-step-title">Create Fix-up Task</div>
+              <div class="guide-step-title">Create Corrective Action</div>
               <span class="guide-step-desc">Only after approval, click <strong>Create Corrective Action</strong> to add it as Open.</span>
             </div>
             <div class="guide-step">
@@ -505,7 +505,7 @@
         >
           <div class="table-card-header">
             <div>
-              <div class="table-card-title">Fix-up tasks to make the site safe</div>
+              <div class="table-card-title">Corrective Actions</div>
               <p class="table-card-subtitle">
                 Track corrective actions, spot overdue dates, and require manual HSE closure verification
               </p>
@@ -523,7 +523,7 @@
                   <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
                   <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" />
                 </svg>
-                Export Fix-up tasks to make the site safe CSV
+                Export Corrective Actions CSV
               </button>
               <span id="actionCountBadge" class="count-pill">4 actions</span>
             </div>
@@ -834,7 +834,7 @@
 
               <div class="settings-actions">
                 <button type="button" id="settingsExportCsvBtn" class="btn-outline-subtle">
-                  Export Fix-up tasks to make the site safe CSV
+                  Export Corrective Actions CSV
                 </button>
               </div>
             </article>
@@ -995,7 +995,7 @@
             <div class="hse-approval-header">
               <span class="hse-approval-title">HSE Review Required</span>
               <span id="hseApprovalBadge" class="approval-pill approval-pill--pending">
-                Pending HSE Approval
+                Requires HSE Approval
               </span>
             </div>
 
@@ -1003,6 +1003,11 @@
               <strong>Mandatory HSE Review:</strong> An HSE officer must approve, edit, or
               reject the AI-suggested corrective action before it can be created and assigned.
             </p>
+
+            <div class="hse-rationale-group">
+              <label for="hseRationaleInput" class="ai-field-label">Optional HSE Rationale (recorded in audit log)</label>
+              <input type="text" id="hseRationaleInput" class="form-input" placeholder="e.g., Verified on-site at Level 4, electrician dispatched" autocomplete="off" />
+            </div>
 
             <div id="hseEditBox" class="hse-edit-box hidden">
               <label for="hseEditTextarea" class="ai-field-label">
@@ -1018,10 +1023,10 @@
 
             <div class="hse-approval-buttons">
               <button type="button" id="approveSuggestionBtn" class="btn-hse-approve">
-                Approve
+                Approve &amp; Create Corrective Action
               </button>
               <button type="button" id="editSuggestionBtn" class="btn-hse-edit">
-                Edit Action
+                Edit Draft
               </button>
               <button type="button" id="rejectSuggestionBtn" class="btn-hse-reject">
                 Reject
@@ -1331,7 +1336,26 @@
 
   <footer>
     <button type="button" id="openPrivacyBtn" class="btn-outline-subtle" style="font-size:13px;padding:6px 14px;">Data &amp; Privacy Notice</button>
+    <button type="button" id="openGovernanceModalBtn" class="btn-outline-subtle footer-gov-btn">Safety &amp; Governance</button>
   </footer>
+
+  <div id="governanceModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="governanceModalTitle">
+    <div class="modal-card governance-modal-card">
+      <div class="modal-header">
+        <h2 id="governanceModalTitle" class="modal-title">Safety &amp; Governance</h2>
+        <button type="button" id="closeGovernanceModalBtn" class="modal-close-btn" aria-label="Close Safety and Governance">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body governance-modal-body">
+        <p><strong>Human-in-the-Loop Guarantee:</strong> AI drafts hazard classifications and recommended corrective actions, but never auto-approves or auto-closes any record. Every corrective action requires explicit HSE Officer approval before creation and manual verification before closure.</p>
+        <p><strong>Privacy &amp; PII Redaction:</strong> Phone numbers (<code>[PHONE]</code>) and email addresses (<code>[EMAIL]</code>) are stripped from outbound AI payloads before leaving the browser. Operational site data stays in local browser storage by default, with optional Row-Level Security (RLS) Supabase cloud sync.</p>
+        <p><strong>Field-Ready Manual Safety Mode:</strong> If site connectivity drops or the live AI endpoint times out after 8 seconds, Manual Safety Mode activates automatically so field reporting and HSE approvals continue without interruption.</p>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast feedback banner -->
   <div id="hazardDetailOverlay" class="hazard-detail-overlay hidden"></div>

@@ -4113,6 +4113,20 @@ function screenHazardInput(text) {
       if (actionsSec) actionsSec.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
+  const openGovernanceModalBtn = document.getElementById("openGovernanceModalBtn");
+  const closeGovernanceModalBtn = document.getElementById("closeGovernanceModalBtn");
+  const governanceModal = document.getElementById("governanceModal");
+  if (openGovernanceModalBtn && governanceModal) {
+    openGovernanceModalBtn.addEventListener("click", () => governanceModal.classList.remove("hidden"));
+  }
+  if (closeGovernanceModalBtn && governanceModal) {
+    closeGovernanceModalBtn.addEventListener("click", () => governanceModal.classList.add("hidden"));
+  }
+  if (governanceModal) {
+    governanceModal.addEventListener("click", (e) => {
+      if (e.target === governanceModal) governanceModal.classList.add("hidden");
+    });
+  }
   closeGuideBtn.addEventListener("click", () => setGuideVisibility(false));
   // Restore guide state: expanded on first visit (unset), otherwise as last left
   let storedGuideState = null;
