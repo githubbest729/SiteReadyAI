@@ -5971,3 +5971,17 @@ textarea:focus-visible {
   min-width: 0;
   max-width: 100%;
 }
+
+/* Guarantee Sign In & Access Code modals stay above all drawers and never blocked in read-only mode */
+#signInModal.modal-overlay.open,
+#accessCodeModal.modal-overlay.open {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 1200 !important;
+}
+
+#accessCodeModal.modal-overlay.open {
+  z-index: 1250 !important;
+}

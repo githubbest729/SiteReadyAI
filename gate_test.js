@@ -1719,7 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v27'));
+  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v28'));
   await assert("Scheduled monitoring: defaults on and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) !== "off"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1801,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v27", /SHELL_CACHE = "siteready-shell-v27"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v28", /SHELL_CACHE = "siteready-shell-v28"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1950,7 +1950,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   // Versions and cache
   await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=36"));
   await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=39"));
-  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=36") && swJs.includes("app.js?v=39") && swJs.includes("siteready-shell-v27"));
+  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=36") && swJs.includes("app.js?v=39") && swJs.includes("siteready-shell-v28"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
@@ -2060,7 +2060,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
 
     // Versions pinned together (index.html, sw.js)
     assertEq("Versions v29: index.html loads styles.css?v=36 and app.js?v=39", indexHtml.includes("styles.css?v=36") && indexHtml.includes("app.js?v=39"), true);
-    assertEq("Versions v27: sw.js shell is siteready-shell-v27 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v27"') && swJs.includes("styles.css?v=36") && swJs.includes("app.js?v=39"), true);
+    assertEq("Versions v27: sw.js shell is siteready-shell-v28 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v28"') && swJs.includes("styles.css?v=36") && swJs.includes("app.js?v=39"), true);
 
     // Fresh-browser auto-probe and neutral initial AI copy
     assertEq("AutoProbe: startAiAutoProbe runs on load", appJs.includes("startAiAutoProbe();") && appJs.includes("function startAiAutoProbe()"), true);
@@ -2162,7 +2162,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     // Version pins: styles v26, app v29, shell-v17 everywhere.
     const swSrcV29 = fsMod.readFileSync(new URL("./sw.js", import.meta.url), "utf8");
     await assert("Versions v29: index.html loads styles.css?v=36 and app.js?v=39", idxSrc.includes("styles.css?v=36") && idxSrc.includes("app.js?v=39"));
-    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v27", swSrcV29.includes("styles.css?v=36") && swSrcV29.includes("app.js?v=39") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v27"'));
+    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v28", swSrcV29.includes("styles.css?v=36") && swSrcV29.includes("app.js?v=39") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v28"'));
   }
 
   // ── v30: Vercel endpoint, origin allowlist, eval default ──
@@ -2448,6 +2448,20 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v38 Validation: malformed email returns inline error", badEmail.ok === false && badEmail.error.length > 0);
     await assert("v38 Validation: empty password returns inline error", emptyPass.ok === false && emptyPass.error.length > 0);
     await assert("v38 Validation: valid email and password passes", validCreds.ok === true);
+  }
+
+  // ── v39: Sign In modal .open toggle, Supervisor unlock (1234) & unified Sign Out ──
+  console.log("\nv39: Sign In modal .open toggle, Supervisor unlock & unified Sign Out");
+  {
+    const fsV39 = await import("node:fs");
+    const appV39 = fsV39.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+    const cssV39 = fsV39.readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+    await assert("v39 Modal: openSignInModal adds .open and removes .hidden", appV39.includes('modal.classList.remove("hidden");') && appV39.includes('modal.classList.add("open");'));
+    await assert("v39 Modal: closeSignInModal removes .open and adds .hidden", appV39.includes('modal.classList.remove("open");') && appV39.includes('modal.classList.add("hidden");'));
+    await assert("v39 Modal: CSS forces #signInModal.modal-overlay.open visible above drawers", cssV39.includes('#signInModal.modal-overlay.open') && cssV39.includes('z-index: 1200'));
+    await assert("v39 Supervisor: updateAuthChrome flips #sidebarAuthBtn to Sign Out when supervisor unlocked", appV39.includes('sidebarAuthBtn.dataset.authState = "signed-in"') && appV39.includes('Signed in as Site Supervisor'));
+    await assert("v39 Supervisor: accessCodeConfirmBtn closes #signInModal and refreshes cloud/auth chrome", appV39.includes('closeAccessCodeModal();\n        closeSignInModal();'));
+    await assert("v39 SignOut: #sidebarAuthBtn clears local accessGranted and restores read-only mode", appV39.includes('accessGranted = false;') && appV39.includes('Workspace is now in read-only mode.'));
   }
 
   // ── Summary ──

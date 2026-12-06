@@ -111,18 +111,30 @@
         statusEl.classList.remove("hidden");
       }
       if (roBanner) roBanner.classList.add("hidden");
+      if (sidebarAuthBtn) {
+        sidebarAuthBtn.textContent = isAr ? "تسجيل الخروج" : "Sign Out";
+        sidebarAuthBtn.dataset.authState = "signed-in";
+      }
     } else if (isSupervisorUnlocked) {
       if (statusEl) {
         statusEl.textContent = isAr ? "تم تسجيل الدخول كمشرف موقع" : "Signed in as Site Supervisor";
         statusEl.classList.remove("hidden");
       }
       if (roBanner) roBanner.classList.add("hidden");
+      if (sidebarAuthBtn) {
+        sidebarAuthBtn.textContent = isAr ? "تسجيل الخروج" : "Sign Out";
+        sidebarAuthBtn.dataset.authState = "signed-in";
+      }
     } else {
       if (statusEl) {
         statusEl.textContent = "";
         statusEl.classList.add("hidden");
       }
       if (roBanner) roBanner.classList.remove("hidden");
+      if (sidebarAuthBtn) {
+        sidebarAuthBtn.textContent = isAr ? "تسجيل الدخول" : "Sign In";
+        sidebarAuthBtn.dataset.authState = "signed-out";
+      }
     }
   }
 
@@ -131,13 +143,17 @@
     if (!modal) return;
     showSignInError("");
     modal.classList.remove("hidden");
+    modal.classList.add("open");
     const emailInput = document.getElementById("cloudEmailInput");
     if (emailInput) setTimeout(() => emailInput.focus(), 60);
   }
 
   function closeSignInModal() {
     const modal = document.getElementById("signInModal");
-    if (modal) modal.classList.add("hidden");
+    if (modal) {
+      modal.classList.remove("open");
+      modal.classList.add("hidden");
+    }
   }
 
   async function handleCloudSignIn() {
@@ -323,7 +339,22 @@
   if (sidebarAuthBtn) {
     sidebarAuthBtn.addEventListener("click", () => {
       if (sidebarAuthBtn.dataset.authState === "signed-in") {
-        handleCloudSignOut();
+        if (isCloudAuthenticated()) {
+          handleCloudSignOut();
+        }
+        if (typeof accessGranted !== "undefined" && accessGranted) {
+          accessGranted = false;
+          if (typeof loadCredentialsForProfile === "function" && typeof appSettings !== "undefined") {
+            const cred = loadCredentialsForProfile(appSettings.siteId, appSettings.inspectorId);
+            if (cred) {
+              cred.sessionExpiresAt = null;
+              saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
+            }
+          }
+          renderAccessStatus();
+          renderCloudAuthStatus();
+          showToast("Signed out. Workspace is now in read-only mode.", "info");
+        }
       } else {
         const sidebarEl = document.getElementById("sidebar");
         const backdropEl = document.getElementById("sidebarBackdrop");
@@ -4075,7 +4106,9 @@ function screenHazardInput(text) {
         });
         accessGranted = true;
         closeAccessCodeModal();
+        closeSignInModal();
         renderAccessStatus();
+        renderCloudAuthStatus();
         showToast("Access unlocked. Code saved for this site/inspector profile. Session expires after 10 minutes of inactivity.", "success");
         return;
       }
@@ -4099,7 +4132,9 @@ function screenHazardInput(text) {
         saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
         accessGranted = true;
         closeAccessCodeModal();
+        closeSignInModal();
         renderAccessStatus();
+        renderCloudAuthStatus();
         recordAuditEvent("session_unlocked", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
         showToast("Access unlocked. Session expires after 10 minutes of inactivity or when you click 'Lock Session'.", "success");
       } else {
