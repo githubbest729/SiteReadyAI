@@ -2988,3 +2988,344 @@ body.live-enterprise .demo-only { display: none !important; }
 .agent-probe-row .field-help {
   margin: 0;
 }
+
+/* ============================================================================
+   ENTERPRISE SAAS VISUAL POLISH (Siemens / AVEVA / Power BI inspired)
+   Strict 8px spacing scale, uniform toolbar controls, edge-to-edge grids,
+   calm unified banners, accessible typography, and zero horizontal overflow.
+   ============================================================================ */
+
+/* 1. Top Toolbar — uniform 36px height, balanced 8px gaps, clean wrapping */
+.main-content {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.topbar {
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-actions button,
+.topbar-actions .btn-primary,
+.topbar-actions .btn-outline-subtle,
+.topbar-actions .demo-toggle-btn,
+.status-strip button,
+.status-strip .ai-mode-badge,
+.status-strip .access-status,
+.status-strip .profile-badge {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.topbar-actions button:focus-visible,
+.status-strip button:focus-visible,
+.nav-item:focus-visible,
+.btn-primary:focus-visible,
+.btn-outline-subtle:focus-visible {
+  outline: 2px solid var(--text-navy);
+  outline-offset: 2px;
+}
+
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* 2. Grid & Whitespace Balance — equal-height edge-to-edge cards */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.analytics-grid,
+.analytics-decision-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.stat-card,
+.analytics-card,
+.command-center-card,
+.table-card,
+.settings-card {
+  min-width: 0;
+  height: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 30, 54, 0.04), 0 4px 12px rgba(15, 30, 54, 0.03);
+}
+
+/* 3. Calm, Unified Status Banners — cohesive left-accent borders & muted tints */
+.demo-banner,
+.safety-reminder,
+.fallback-notice,
+.modal-ai-banner,
+.escalation-warning,
+.ai-disclaimer {
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-color);
+  border-left-width: 3px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  box-shadow: none;
+}
+
+.demo-banner {
+  background: #f8fafc;
+  border-left-color: #2563eb;
+  color: #1e293b;
+}
+
+.safety-reminder {
+  background: #f8fafc;
+  border-left-color: var(--accent-green);
+  color: #334155;
+}
+
+.fallback-notice,
+.modal-ai-banner {
+  background: #fffbeb;
+  border-color: #fde68a;
+  border-left-color: #d97706;
+  color: #78350f;
+}
+
+.escalation-warning {
+  background: #fef2f2;
+  border-color: #fecaca;
+  border-left-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.ai-disclaimer {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  border-left-color: var(--text-navy);
+  color: #334155;
+}
+
+/* 4. Typography & Readability — crisp enterprise hierarchy & tabular KPI numerals */
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-navy);
+  line-height: 1.25;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.table-card-title,
+.analytics-card-title,
+.command-center-title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-navy);
+}
+
+.analytics-card-sub,
+.command-center-subtitle,
+.field-help,
+.stat-meta,
+.table-card-footer {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* 5. KPI Cards & Section Separation */
+.stat-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.stat-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 14px rgba(15, 30, 54, 0.08);
+  transform: translateY(-1px);
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.table-card,
+.command-center-card {
+  margin-bottom: 24px;
+}
+
+/* 6. Charts, Tables, Sidebar & Responsive Polish */
+.sidebar-nav {
+  padding: 12px;
+  gap: 4px;
+}
+
+.nav-item {
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-navy);
+}
+
+.nav-item.active {
+  background: #edf2f7;
+  color: var(--text-navy);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--text-navy);
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table thead th {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef2f6;
+  font-size: 0.875rem;
+  color: var(--text-navy);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.analytics-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 1024px) {
+  .topbar {
+    padding: 16px;
+  }
+  .status-strip {
+    padding: 12px 16px;
+  }
+  .analytics-grid,
+  .analytics-decision-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .summary-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .analytics-grid,
+  .analytics-decision-grid {
+    grid-template-columns: 1fr;
+  }
+  .stat-value {
+    font-size: 1.65rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .topbar-actions {
+    width: 100%;
+  }
+}
