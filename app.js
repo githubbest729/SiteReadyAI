@@ -249,12 +249,25 @@
       if (sidebarAuthBtn.dataset.authState === "signed-in") {
         handleCloudSignOut();
       } else {
+        const sidebarEl = document.getElementById("sidebar");
+        const backdropEl = document.getElementById("sidebarBackdrop");
+        if (sidebarEl) sidebarEl.classList.remove("open");
+        if (backdropEl) backdropEl.classList.remove("open");
+        const authBar = document.getElementById("cloudAuthBar");
         const emailInput = document.getElementById("cloudEmailInput");
+        if (authBar) {
+          const parentDetails = authBar.closest("details");
+          if (parentDetails) parentDetails.open = true;
+          if (getComputedStyle(authBar).display === "none") {
+            authBar.style.display = "flex";
+          }
+          authBar.scrollIntoView({ behavior: "smooth", block: "center" });
+          const prevShadow = authBar.style.boxShadow;
+          authBar.style.boxShadow = "0 0 0 3px rgba(15, 30, 54, 0.2)";
+          setTimeout(() => { authBar.style.boxShadow = prevShadow; }, 1500);
+        }
         if (emailInput) {
-          emailInput.scrollIntoView({ behavior: "smooth", block: "center" });
-          emailInput.focus();
-        } else if (typeof switchSection === "function") {
-          switchSection("settings");
+          setTimeout(() => emailInput.focus(), 120);
         }
       }
     });
