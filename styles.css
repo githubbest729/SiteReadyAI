@@ -4543,3 +4543,62 @@ img {
     margin-left: 0;
   }
 }
+
+/* ============================================================================
+   v30: HeatGrid Attention Hierarchy — Dominant Primary CTA & Active Nav,
+   Quiet Ghost Utility Controls (>= 4.5:1 Contrast Preserved)
+   ============================================================================ */
+
+/* Dominant primary CTA */
+#openModalBtn.btn-primary {
+  background: #15803d;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 14px rgba(21, 128, 61, 0.32);
+}
+
+/* High-clarity active workflow nav item */
+.nav-item.active {
+  background: var(--text-navy);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.nav-item.active svg {
+  stroke: #ffffff;
+}
+
+.nav-item.active .nav-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Quiet ghost styling for secondary/utility buttons (maintaining >= 4.5:1 contrast) */
+#liveFeedToggleBtn,
+#cloudSignInBtn,
+#cloudSignOutBtn,
+#accessUnlockBtn,
+#agentScheduleToggleBtn,
+#agentEndpointSaveBtn,
+#testAiConnectionBtn,
+.demo-dev-body .btn-outline-subtle,
+.sidebar-auth-btn {
+  background: transparent;
+  border-color: #cbd5e1;
+  color: #334155;
+  box-shadow: none;
+}
+
+#liveFeedToggleBtn:hover,
+#cloudSignInBtn:hover,
+#cloudSignOutBtn:hover,
+#accessUnlockBtn:hover,
+#agentScheduleToggleBtn:hover,
+#agentEndpointSaveBtn:hover,
+#testAiConnectionBtn:hover,
+.demo-dev-body .btn-outline-subtle:hover,
+.sidebar-auth-btn:hover {
+  background: #f1f5f9;
+  color: var(--text-navy);
+  border-color: #94a3b8;
+}
