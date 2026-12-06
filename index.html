@@ -161,7 +161,7 @@
           class="mobile-menu-btn"
           aria-label="Open navigation menu"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
             <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
           </svg>
         </button>
@@ -262,8 +262,8 @@
         </div>
         <div id="cloudAuthBar" class="access-bar" style="display: none;">
           <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
-          <input type="email" id="cloudEmailInput" class="form-input status-strip-input" placeholder="Email" autocomplete="off" />
-          <input type="password" id="cloudPasswordInput" class="form-input status-strip-input" placeholder="Password" autocomplete="off" />
+          <input type="email" id="cloudEmailInput" class="form-input status-strip-input" placeholder="Email" aria-label="Cloud account email" autocomplete="email" />
+          <input type="password" id="cloudPasswordInput" class="form-input status-strip-input" placeholder="Password" aria-label="Cloud account password" autocomplete="current-password" />
           <button type="button" id="cloudSignInBtn" class="btn-outline-subtle status-strip-btn">Cloud Sign In</button>
           <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle status-strip-btn" style="display: none;">Cloud Sign Out</button>
         </div>
@@ -303,7 +303,7 @@
           <div class="guide-card-header">
             <h2 class="guide-card-title">How to use SiteReady AI</h2>
             <button type="button" id="closeGuideBtn" class="modal-close-btn" aria-label="Hide guide">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                 <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
               </svg>
             </button>
@@ -564,7 +564,7 @@
           </datalist>
 
           <div class="table-card-footer">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="9" />
               <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
             </svg>

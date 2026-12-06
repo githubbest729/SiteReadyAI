@@ -4197,3 +4197,38 @@ textarea::placeholder {
     gap: 6px;
   }
 }
+
+/* ============================================================================
+   v22: Accessibility — Universal :focus-visible & Safe Mobile Touch Targets
+   ============================================================================ */
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--text-navy);
+  outline-offset: 2px;
+}
+
+.modal-close-btn,
+.mobile-menu-btn {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .nav-item {
+    min-height: 44px;
+  }
+
+  .topbar-actions button,
+  .topbar-actions details > summary {
+    min-height: 40px;
+  }
+}
