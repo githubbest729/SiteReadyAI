@@ -75,6 +75,8 @@ export default async function vercelMonitor(req, res) {
         mode: "health",
         schedule: CRON_SCHEDULE,
         timestamp: new Date().toISOString(),
+        commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
+        deploymentEnv: process.env.VERCEL_ENV || "local",
         cronSecretProtected: true,
         autoClosure: false,
         humanApprovalRequired: true,
@@ -106,6 +108,8 @@ export default async function vercelMonitor(req, res) {
     mode: "monitor",
     schedule: CRON_SCHEDULE,
     timestamp: new Date(nowMs).toISOString(),
+    commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
+    deploymentEnv: process.env.VERCEL_ENV || "local",
     checkedCount: items.length,
     overdueHighSeverityCount: escalations.length,
     escalations: escalations.map((e) => ({

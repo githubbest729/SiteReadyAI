@@ -49,7 +49,18 @@ export default async function vercelAnalyze(req, res) {
   }
 
   const result = await handler({ httpMethod: "POST", body }, {});
+  let responseBody = result.body || "";
+  if (result.statusCode === 200 && responseBody) {
+    try {
+      const parsed = JSON.parse(responseBody);
+      if (parsed && parsed.mode === "probe") {
+        parsed.commitSha = process.env.VERCEL_GIT_COMMIT_SHA || "local";
+        parsed.deploymentEnv = process.env.VERCEL_ENV || "local";
+        responseBody = JSON.stringify(parsed);
+      }
+    } catch (_) {}
+  }
   res.statusCode = result.statusCode;
   res.setHeader("Content-Type", "application/json");
-  res.end(result.body || "");
+  res.end(responseBody);
 }

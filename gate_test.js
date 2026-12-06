@@ -2362,6 +2362,9 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     else process.env.CRON_SECRET = savedCronSecret;
 
     await assert("v36 E2E script: targets /api/analyze and /api/monitor", e2eSrc.includes("https://sitereadyai.vercel.app/api/analyze") && e2eSrc.includes("https://sitereadyai.vercel.app/api/monitor"));
+    await assert("v36 Monitor: includes commitSha and deploymentEnv", typeof getBody.commitSha === "string" && typeof getBody.deploymentEnv === "string" && typeof healthBody.commitSha === "string" && typeof healthBody.deploymentEnv === "string");
+    const analyzeAdapterSrc = fsV36.readFileSync(new URL("./api/analyze.mjs", import.meta.url), "utf8");
+    await assert("v36 Analyze probe: attaches commitSha and deploymentEnv from Vercel env", analyzeAdapterSrc.includes('process.env.VERCEL_GIT_COMMIT_SHA || "local"') && analyzeAdapterSrc.includes('process.env.VERCEL_ENV || "local"'));
   }
 
   // ── Summary ──
