@@ -5985,3 +5985,134 @@ textarea:focus-visible {
 #accessCodeModal.modal-overlay.open {
   z-index: 1250 !important;
 }
+
+/* ============================================================================
+   v43: Corrective Actions Table Column Locks, Meta Flex & <= 900px Cards
+   ============================================================================ */
+
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+table.actions-table {
+  width: 100%;
+  min-width: 880px;
+  table-layout: auto;
+}
+
+table.actions-table th:nth-child(1),
+table.actions-table td.action-cell {
+  min-width: 280px;
+  width: 38%;
+  white-space: normal;
+}
+
+table.actions-table th:nth-child(2),
+table.actions-table td:nth-child(2) {
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+table.actions-table th:nth-child(3),
+table.actions-table td:nth-child(3) {
+  min-width: 155px;
+}
+
+table.actions-table td:nth-child(3) .inline-input,
+table.actions-table td:nth-child(3) select {
+  width: 100%;
+  max-width: 170px;
+}
+
+table.actions-table th:nth-child(4),
+table.actions-table td:nth-child(4) {
+  min-width: 145px;
+  white-space: nowrap;
+}
+
+table.actions-table th:nth-child(5),
+table.actions-table td:nth-child(5) {
+  min-width: 135px;
+  white-space: nowrap;
+}
+
+.action-primary-text {
+  line-height: 1.4;
+  max-width: 44ch;
+}
+
+.action-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.action-meta .demo-record-tag,
+.action-meta .action-category-pill {
+  white-space: nowrap;
+}
+
+.action-meta .action-meta-item {
+  color: #475569;
+  line-height: 1.35;
+}
+
+.action-meta .action-meta-loc {
+  color: #334155;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  table.actions-table {
+    min-width: 0;
+    width: 100%;
+    display: block;
+  }
+
+  table.actions-table thead {
+    display: none;
+  }
+
+  table.actions-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  table.actions-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+
+  table.actions-table tbody td {
+    display: block;
+    padding: 0 !important;
+    border: none !important;
+    min-width: 0 !important;
+    width: auto !important;
+    white-space: normal !important;
+  }
+
+  table.actions-table tbody td.action-cell {
+    grid-column: 1 / -1;
+    width: 100% !important;
+    min-width: 280px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid #eef2f6 !important;
+  }
+
+  table.actions-table tbody td:nth-child(3) .inline-input,
+  table.actions-table tbody td:nth-child(3) select {
+    max-width: 100%;
+  }
+}

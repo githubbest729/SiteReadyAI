@@ -2823,10 +2823,9 @@ function screenHazardInput(text) {
                 <div class="action-meta">
                   ${demoTag}
                   <span class="action-category-pill">${escapeHtml(item.category)}</span>
-                  <span>${escapeHtml(item.hazardDescription)}</span>
-                  <span>&bull;</span>
-                  <span>${escapeHtml(item.siteLocation)}</span>
-                  ${item.contractor ? '<span>&bull;</span><span>Contractor: ' + escapeHtml(item.contractor) + '</span>' : ''}
+                  <span class="action-meta-item">${escapeHtml(item.hazardDescription)}</span>
+                  <span class="action-meta-item action-meta-loc">${escapeHtml(item.siteLocation)}</span>
+                  ${item.contractor ? '<span class="action-meta-item">Contractor: ' + escapeHtml(item.contractor) + '</span>' : ''}
                 </div>
               </td>
               <td>
