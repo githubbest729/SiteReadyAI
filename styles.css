@@ -3991,3 +3991,56 @@ textarea::placeholder {
     margin-left: 8px;
   }
 }
+
+/* ============================================================================
+   v18: Cross-Tab Consistency Polish (Empty States, Filters, Analytics & Settings)
+   Addresses uxuiprinciples dead-end-states & inconsistent-actions across all tabs.
+   ============================================================================ */
+
+/* Helpful, calm empty states across Hazard Reports & Corrective Actions */
+.empty-state {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Uniform 36px filter/search controls across Hazard Reports & Corrective Actions */
+.filter-bar input,
+.filter-bar select,
+.filter-bar button {
+  min-height: 36px;
+}
+
+/* Crisp Analytics bar tracks & tabular counts */
+.bar-track {
+  border-radius: 6px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.bar-count,
+.pipeline-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Consistent Settings card headers & governance policy rows */
+.settings-card-header {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.policy-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.policy-item:last-child {
+  border-bottom: 0;
+}
