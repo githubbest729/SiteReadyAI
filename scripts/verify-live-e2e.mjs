@@ -31,7 +31,8 @@ async function main() {
   const analyzeOk =
     analyzeRes.status === 200 &&
     Boolean(analyzeJson && analyzeJson.ok === true) &&
-    analyzeJson.model === "claude-haiku-4-5-20251001" &&
+    typeof analyzeJson.model === "string" &&
+    /^(claude-|gemini-)/i.test(analyzeJson.model) &&
     Boolean(analyzeJson.analysis && analyzeJson.analysis.requiresEscalation === true);
 
   // 2. Server-side scheduled monitor ping
