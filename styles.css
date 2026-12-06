@@ -3118,6 +3118,10 @@ body.live-enterprise .demo-only { display: none !important; }
 }
 
 .escalation-warning {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
   background: #fef2f2;
   border-color: #fecaca;
   border-left-color: #dc2626;
