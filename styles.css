@@ -6395,3 +6395,30 @@ button[data-action="analyze"]:hover {
   border: 1px solid #cbd5e1;
   white-space: nowrap;
 }
+
+/* ============================================================================
+   v47: Minor Sign In Modal Spacing & Google Button Hover Polish
+   ============================================================================ */
+
+#signInModal .signin-divider {
+  margin: 4px 0 6px;
+}
+
+#signInModal .signin-cloud-form {
+  gap: 12px;
+}
+
+#signInModal #googleSignInBtn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+#signInModal .signin-secondary-section {
+  margin-top: 4px;
+  padding-top: 14px;
+}
+
+#signInModal .signin-tertiary-row {
+  margin-top: 4px;
+}
