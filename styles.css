@@ -4370,3 +4370,44 @@ textarea:focus-visible,
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* ============================================================================
+   v27: Final Plerdy Scan-Pattern & Tap-Target Polish
+   ============================================================================ */
+
+/* 1. Tighter vertical rhythm on top banners so search/filter & table sit higher */
+.demo-banner,
+.workflow-guide,
+.next-step-banner,
+.advanced-sysinfo {
+  padding: 5px 12px;
+  margin-bottom: 6px;
+}
+
+.status-strip {
+  padding: 5px 20px;
+}
+
+/* 2. Breathing room & tap padding for AI Assist Analyze buttons */
+.btn-table-action {
+  margin-top: 6px;
+  padding: 6px 12px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+
+/* 3. Quieter secondary topbar toggles & unclipped #profileSwitcher in sidebar */
+.topbar-actions .btn-outline-subtle,
+.topbar-actions .demo-toggle-btn,
+.topbar-actions details > summary {
+  font-size: 0.8rem;
+  opacity: 0.92;
+}
+
+#profileSwitcher,
+.sidebar-footer .profile-select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
