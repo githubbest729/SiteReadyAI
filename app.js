@@ -276,9 +276,9 @@
       renderCloudAuthStatus();
       await loadCompanyMembership();
       if (!currentCompanyId) {
-        cloudSyncStatus = "error";
+        cloudSyncStatus = "unlinked";
         renderCloudAuthStatus();
-        showToast("This account is not linked to a company yet. Cloud data was not loaded.", "error");
+        showToast("Signed in — working in local mode until this account is linked to a company.", "info");
         return;
       }
       const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
@@ -365,6 +365,9 @@
         } else if (cloudSyncStatus === "syncing") {
           cloudSyncIndicator.textContent = "☁️ Syncing...";
           cloudSyncIndicator.style.color = "#2563eb";
+        } else if (cloudSyncStatus === "unlinked") {
+          cloudSyncIndicator.textContent = "Local mode (company not linked)";
+          cloudSyncIndicator.style.color = "#92400e";
         } else if (cloudSyncStatus === "error") {
           cloudSyncIndicator.textContent = "☁️ Sync error";
           cloudSyncIndicator.style.color = "#dc2626";
