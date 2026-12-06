@@ -5,7 +5,7 @@
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-059669.svg)](https://githubbest729.github.io/SiteReadyAI/)
 
 > **Demo:** the static GitHub Pages build is the demo URL: https://githubbest729.github.io/SiteReadyAI/
-> **Vercel Production Verification:** live headers, `x-vercel-id` proofs, 75/75 benchmark, and Demo-Mode-OFF E2E check in [`docs/vercel-verification.md`](docs/vercel-verification.md) — reproduce live in one command with `node scripts/verify-live-e2e.mjs`.
+> **Vercel Production Verification:** live headers, `x-vercel-id` proofs, 75/75 benchmark, commit `1d55cc9` (`deploymentEnv: "production"`) proof, and Demo-Mode-OFF E2E check in [`docs/vercel-verification.md`](docs/vercel-verification.md) — reproduce live in one command with `node scripts/verify-live-e2e.mjs`.
 >
 > **Live AI endpoint (HTTPS, absolute URL):** `https://sitereadyai.vercel.app/api/analyze`
 > - Fresh browsers on GitHub Pages use this URL automatically and run a short probe on page load.

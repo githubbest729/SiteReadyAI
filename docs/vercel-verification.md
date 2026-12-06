@@ -101,3 +101,24 @@ Reproducible in one command against live Vercel production (`https://sitereadyai
   }
 }
 ```
+
+---
+
+## 7. Verified Vercel Production Deployment Proof (commit `1d55cc9`, includes `9f7e7e8`)
+
+- **Vercel Project ID:** `prj_wjYA7k0u4c7YuccgGZuR6bsbQfrg`
+- **Production Dashboard Status:** Commit `1d55cc9` on `main` confirmed **Ready** in Production, with live production runtime logs executing `POST /api/analyze` and `GET /api/monitor` on `sitereadyai.vercel.app`.
+- **Live `GET https://sitereadyai.vercel.app/api/monitor` (HTTP 200):**
+  - `commitSha`: `"1d55cc93d5d63bbac1d62578c9fbed34e6ceef9b"`
+  - `deploymentEnv`: `"production"`
+  - `schedule`: `"0 6 * * *"`
+  - `timestamp`: `"2026-12-06T03:46:44.559Z"`
+  - `autoClosure`: `false`
+  - `humanApprovalRequired`: `true`
+
+---
+
+## 8. Pending Submission Artifacts
+
+- **First automatic 06:00 UTC Vercel Cron execution log:** *(Pending first scheduled 06:00 UTC run — paste Vercel Cron execution log/timestamp here)*
+- **90-second Demo-Mode-OFF + two-account Supabase sync walkthrough video:** *(Pending upload — paste walkthrough video URL here)*
