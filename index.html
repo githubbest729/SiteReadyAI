@@ -145,6 +145,7 @@
           <div id="sidebarOfficerName" class="officer-name">Tariq Al-Mansoori</div>
           <div class="officer-role">Lead HSE Officer</div>
         </div>
+        <div id="sidebarAuthStatus" class="sidebar-auth-status hidden"></div>
         <button type="button" id="sidebarAuthBtn" class="btn-outline-subtle sidebar-auth-btn" aria-label="Sign in or sign out of cloud account">Sign In</button>
       </div>
     </aside>
@@ -229,6 +230,21 @@
           </div>
         </div>
 
+        <!-- Calm Read-Only Guidance Banner (hidden once signed in or supervisor unlocked) -->
+        <div id="readOnlyGuidanceBanner" class="readonly-guidance-banner" role="region" aria-label="Read-only workspace guidance">
+          <span id="readOnlyGuidanceText">Local read-only view — sign in or unlock with a supervisor code to edit and sync.</span>
+          <button type="button" id="readOnlySignInBtn" class="btn-outline-subtle readonly-signin-btn">Sign In</button>
+        </div>
+
+        <!-- Non-intrusive Local Unsynced Hazards Prompt (shown after cloud sign-in if local records exist) -->
+        <div id="syncLocalPrompt" class="sync-local-prompt hidden" role="region" aria-label="Sync local records">
+          <span id="syncLocalPromptText">You have local hazard records on this device. Sync them to your cloud account?</span>
+          <div class="sync-local-actions">
+            <button type="button" id="syncLocalNowBtn" class="btn-primary sync-local-btn">Sync Local Hazards</button>
+            <button type="button" id="dismissSyncPromptBtn" class="btn-outline-subtle sync-local-btn">Dismiss</button>
+          </div>
+        </div>
+
         <!-- Slide-over Admin / Demo Drawer (houses secondary developer/admin controls) -->
         <div id="adminDemoBackdrop" class="admin-drawer-backdrop hidden" aria-hidden="true"></div>
         <aside id="adminDemoDrawer" class="admin-demo-drawer" aria-label="Admin and Demo Controls" aria-hidden="true">
@@ -272,17 +288,6 @@
                   <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
                   <span id="liveDataSplit" class="live-facts-item live-facts-demo">DEMO records: —</span>
                   <button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Live feed: On</button>
-                </div>
-                <div id="cloudAuthBar" class="access-bar" style="display: none;">
-                  <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
-                  <input type="email" id="cloudEmailInput" class="form-input status-strip-input" placeholder="Email" aria-label="Cloud account email" autocomplete="email" />
-                  <input type="password" id="cloudPasswordInput" class="form-input status-strip-input" placeholder="Password" aria-label="Cloud account password" autocomplete="current-password" />
-                  <button type="button" id="cloudSignInBtn" class="btn-outline-subtle status-strip-btn">Cloud Sign In</button>
-                  <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle status-strip-btn" style="display: none;">Cloud Sign Out</button>
-                </div>
-                <div id="accessBar" class="access-bar">
-                  <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records</span>
-                  <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Unlock with Access Code</button>
                 </div>
               </div>
             </details>
@@ -1343,6 +1348,51 @@
     <button type="button" id="openPrivacyBtn" class="btn-outline-subtle" style="font-size:13px;padding:6px 14px;">Data &amp; Privacy Notice</button>
     <button type="button" id="openGovernanceModalBtn" class="btn-outline-subtle footer-gov-btn">Safety &amp; Governance</button>
   </footer>
+
+  <div id="signInModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="signInModalTitle">
+    <div class="modal-card signin-modal-card">
+      <div class="modal-header">
+        <h2 id="signInModalTitle" class="modal-title">Sign in to sync your site data</h2>
+        <button type="button" id="closeSignInModalBtn" class="modal-close-btn" aria-label="Close Sign In">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body signin-modal-body">
+        <div id="cloudAuthBar" class="signin-cloud-form">
+          <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
+          <div class="form-group">
+            <label for="cloudEmailInput" class="form-label">Email</label>
+            <input type="email" id="cloudEmailInput" class="form-input" placeholder="officer@company.ae" aria-label="Cloud account email" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="cloudPasswordInput" class="form-label">Password</label>
+            <input type="password" id="cloudPasswordInput" class="form-input" placeholder="Enter your password" aria-label="Cloud account password" autocomplete="current-password" />
+          </div>
+          <div id="signInErrorMsg" class="signin-error-msg hidden" role="alert" aria-live="assertive"></div>
+          <button type="button" id="cloudSignInBtn" class="btn-primary signin-primary-btn">Sign In</button>
+          <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle signin-primary-btn" style="display: none;">Sign Out</button>
+        </div>
+
+        <div class="signin-secondary-section">
+          <button type="button" id="toggleSupervisorCodeBtn" class="signin-secondary-toggle" aria-expanded="false" aria-controls="supervisorCodePanel">
+            Use Site Supervisor access code instead
+          </button>
+          <div id="supervisorCodePanel" class="supervisor-code-panel hidden">
+            <div id="accessBar" class="access-bar">
+              <span id="accessStatusBadge" class="access-status access-status--locked">Locked — enter access code to modify site records (demo code: 1234)</span>
+              <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Unlock with Access Code</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="signin-tertiary-row">
+          <button type="button" id="continueLocalOnlyBtn" class="signin-tertiary-link">Continue in local-only mode</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="governanceModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="governanceModalTitle">
     <div class="modal-card governance-modal-card">

@@ -2424,6 +2424,32 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     else process.env.GEMINI_API_KEY = savedGemini;
   }
 
+  // ── v38: Dedicated Sign In modal, empty-field validation & Admin/Demo separation ──
+  console.log("\nv38: Dedicated Sign In modal, empty-field validation & Admin/Demo separation");
+  {
+    const fsV38 = await import("node:fs");
+    const idxV38 = fsV38.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appV38 = fsV38.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+
+    const adminDrawerMatch = idxV38.match(/<aside id="adminDemoDrawer"[\s\S]*?<\/aside>/);
+    const adminDrawerHtml = adminDrawerMatch ? adminDrawerMatch[0] : "";
+    await assert("v38 Separation: #signInModal exists in index.html", idxV38.includes('id="signInModal"') && idxV38.includes("Sign in to sync your site data"));
+    await assert("v38 Separation: #adminDemoDrawer does not contain #cloudEmailInput or #cloudPasswordInput", !adminDrawerHtml.includes('id="cloudEmailInput"') && !adminDrawerHtml.includes('id="cloudPasswordInput"'));
+    await assert("v38 Separation: #sidebarAuthBtn opens #signInModal", appV38.includes("openSignInModal();"));
+
+    const valMatch = appV38.match(/function validateSignInCredentials\([\s\S]*?\n  \}/);
+    const makeValidator = new Function("document", (valMatch ? valMatch[0] : "") + "; return validateSignInCredentials;");
+    const validateFn = makeValidator({ documentElement: { lang: "en" } });
+    const emptyEmail = validateFn("", "secret");
+    const badEmail = validateFn("not-an-email", "secret");
+    const emptyPass = validateFn("officer@site.ae", "");
+    const validCreds = validateFn("officer@site.ae", "secret");
+    await assert("v38 Validation: empty email returns inline error", emptyEmail.ok === false && emptyEmail.error.length > 0);
+    await assert("v38 Validation: malformed email returns inline error", badEmail.ok === false && badEmail.error.length > 0);
+    await assert("v38 Validation: empty password returns inline error", emptyPass.ok === false && emptyPass.error.length > 0);
+    await assert("v38 Validation: valid email and password passes", validCreds.ok === true);
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

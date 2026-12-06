@@ -84,17 +84,83 @@
   const sidebarAuthBtn = document.getElementById("sidebarAuthBtn");
   const cloudSyncIndicator = document.getElementById("cloudSyncIndicator");
 
+  function validateSignInCredentials(email, password) {
+    const e = String(email || "").trim();
+    const p = String(password || "");
+    const isAr = document.documentElement.lang === "ar";
+    if (!e) return { ok: false, field: "email", error: isAr ? "يرجى إدخال البريد الإلكتروني." : "Please enter your email address." };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { ok: false, field: "email", error: isAr ? "يرجى إدخال بريد إلكتروني صحيح." : "Please enter a valid email address." };
+    if (!p) return { ok: false, field: "password", error: isAr ? "يرجى إدخال كلمة المرور." : "Please enter your password." };
+    return { ok: true, error: "" };
+  }
+
+  function showSignInError(msg) {
+    const el = document.getElementById("signInErrorMsg");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("hidden", !msg);
+  }
+
+  function updateAuthChrome(signedInEmail, isSupervisorUnlocked) {
+    const statusEl = document.getElementById("sidebarAuthStatus");
+    const roBanner = document.getElementById("readOnlyGuidanceBanner");
+    const isAr = document.documentElement.lang === "ar";
+    if (signedInEmail) {
+      if (statusEl) {
+        statusEl.textContent = (isAr ? "تم تسجيل الدخول باسم " : "Signed in as ") + signedInEmail;
+        statusEl.classList.remove("hidden");
+      }
+      if (roBanner) roBanner.classList.add("hidden");
+    } else if (isSupervisorUnlocked) {
+      if (statusEl) {
+        statusEl.textContent = isAr ? "تم تسجيل الدخول كمشرف موقع" : "Signed in as Site Supervisor";
+        statusEl.classList.remove("hidden");
+      }
+      if (roBanner) roBanner.classList.add("hidden");
+    } else {
+      if (statusEl) {
+        statusEl.textContent = "";
+        statusEl.classList.add("hidden");
+      }
+      if (roBanner) roBanner.classList.remove("hidden");
+    }
+  }
+
+  function openSignInModal() {
+    const modal = document.getElementById("signInModal");
+    if (!modal) return;
+    showSignInError("");
+    modal.classList.remove("hidden");
+    const emailInput = document.getElementById("cloudEmailInput");
+    if (emailInput) setTimeout(() => emailInput.focus(), 60);
+  }
+
+  function closeSignInModal() {
+    const modal = document.getElementById("signInModal");
+    if (modal) modal.classList.add("hidden");
+  }
+
   async function handleCloudSignIn() {
     const email = (cloudEmailInput && cloudEmailInput.value.trim()) || "";
     const password = (cloudPasswordInput && cloudPasswordInput.value.trim()) || "";
-    if (!email || !password) {
-      showToast("Please enter both email and password.", "error");
+    const check = validateSignInCredentials(email, password);
+    if (!check.ok) {
+      showSignInError(check.error);
+      if (check.field === "email" && cloudEmailInput) cloudEmailInput.focus();
+      if (check.field === "password" && cloudPasswordInput) cloudPasswordInput.focus();
+      showToast(check.error, "error");
       return;
     }
-    cloudSignInBtn.disabled = true;
+    showSignInError("");
+    const prevBtnText = cloudSignInBtn ? cloudSignInBtn.textContent : "Sign In";
+    if (cloudSignInBtn) {
+      cloudSignInBtn.disabled = true;
+      cloudSignInBtn.textContent = "Signing in…";
+    }
     try {
       const result = await signInWithEmail(email, password);
       if (result.error) {
+        showSignInError("Sign-in failed: " + result.error);
         showToast("Cloud sign-in failed: " + result.error, "error");
       } else {
         currentAuthUser = result.user;
@@ -102,10 +168,14 @@
         renderCloudAuthStatus();
         if (cloudEmailInput) cloudEmailInput.value = "";
         if (cloudPasswordInput) cloudPasswordInput.value = "";
+        closeSignInModal();
         showToast("Signed in to Supabase Cloud. Loading your data...", "success");
       }
     } finally {
-      cloudSignInBtn.disabled = false;
+      if (cloudSignInBtn) {
+        cloudSignInBtn.disabled = false;
+        cloudSignInBtn.textContent = prevBtnText;
+      }
     }
   }
 
@@ -206,6 +276,11 @@
       if (cloudSignInBtn) cloudSignInBtn.style.display = "none";
       if (cloudSignOutBtn) cloudSignOutBtn.style.display = "inline-block";
       if (sidebarAuthBtn) { sidebarAuthBtn.textContent = "Sign Out"; sidebarAuthBtn.dataset.authState = "signed-in"; }
+      updateAuthChrome(currentAuthUser && currentAuthUser.email ? currentAuthUser.email : "Cloud User", false);
+      const syncPrompt = document.getElementById("syncLocalPrompt");
+      if (syncPrompt && typeof hazards !== "undefined" && Array.isArray(hazards) && hazards.some((h) => !h.isDemo)) {
+        syncPrompt.classList.remove("hidden");
+      }
       if (cloudEmailInput) cloudEmailInput.style.display = "none";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "none";
       if (cloudSyncIndicator) {
@@ -226,6 +301,7 @@
       if (cloudSignInBtn) cloudSignInBtn.style.display = "inline-block";
       if (cloudSignOutBtn) cloudSignOutBtn.style.display = "none";
       if (sidebarAuthBtn) { sidebarAuthBtn.textContent = "Sign In"; sidebarAuthBtn.dataset.authState = "signed-out"; }
+      updateAuthChrome(null, typeof accessGranted !== "undefined" && Boolean(accessGranted));
       if (cloudEmailInput) cloudEmailInput.style.display = "";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "";
       if (cloudSyncIndicator) {
@@ -253,30 +329,45 @@
         const backdropEl = document.getElementById("sidebarBackdrop");
         if (sidebarEl) sidebarEl.classList.remove("open");
         if (backdropEl) backdropEl.classList.remove("open");
-        const adminDrawer = document.getElementById("adminDemoDrawer");
-        const adminBackdrop = document.getElementById("adminDemoBackdrop");
-        if (adminDrawer) {
-          adminDrawer.classList.add("open");
-          adminDrawer.setAttribute("aria-hidden", "false");
-        }
-        if (adminBackdrop) adminBackdrop.classList.remove("hidden");
-        const authBar = document.getElementById("cloudAuthBar");
-        const emailInput = document.getElementById("cloudEmailInput");
-        if (authBar) {
-          const parentDetails = authBar.closest("details");
-          if (parentDetails) parentDetails.open = true;
-          if (getComputedStyle(authBar).display === "none") {
-            authBar.style.display = "flex";
-          }
-          authBar.scrollIntoView({ behavior: "smooth", block: "center" });
-          const prevShadow = authBar.style.boxShadow;
-          authBar.style.boxShadow = "0 0 0 3px rgba(15, 30, 54, 0.2)";
-          setTimeout(() => { authBar.style.boxShadow = prevShadow; }, 1500);
-        }
-        if (emailInput) {
-          setTimeout(() => emailInput.focus(), 120);
-        }
+        openSignInModal();
       }
+    });
+  }
+  const readOnlySignInBtn = document.getElementById("readOnlySignInBtn");
+  if (readOnlySignInBtn) readOnlySignInBtn.addEventListener("click", openSignInModal);
+  const closeSignInModalBtn = document.getElementById("closeSignInModalBtn");
+  if (closeSignInModalBtn) closeSignInModalBtn.addEventListener("click", closeSignInModal);
+  const continueLocalOnlyBtn = document.getElementById("continueLocalOnlyBtn");
+  if (continueLocalOnlyBtn) continueLocalOnlyBtn.addEventListener("click", closeSignInModal);
+  const signInModalEl = document.getElementById("signInModal");
+  if (signInModalEl) {
+    signInModalEl.addEventListener("click", (e) => {
+      if (e.target === signInModalEl) closeSignInModal();
+    });
+  }
+  const toggleSupervisorCodeBtn = document.getElementById("toggleSupervisorCodeBtn");
+  const supervisorCodePanel = document.getElementById("supervisorCodePanel");
+  if (toggleSupervisorCodeBtn && supervisorCodePanel) {
+    toggleSupervisorCodeBtn.addEventListener("click", () => {
+      const willShow = supervisorCodePanel.classList.contains("hidden");
+      supervisorCodePanel.classList.toggle("hidden", !willShow);
+      toggleSupervisorCodeBtn.setAttribute("aria-expanded", String(willShow));
+    });
+  }
+  const dismissSyncPromptBtn = document.getElementById("dismissSyncPromptBtn");
+  const syncLocalNowBtn = document.getElementById("syncLocalNowBtn");
+  if (dismissSyncPromptBtn) {
+    dismissSyncPromptBtn.addEventListener("click", () => {
+      const p = document.getElementById("syncLocalPrompt");
+      if (p) p.classList.add("hidden");
+    });
+  }
+  if (syncLocalNowBtn) {
+    syncLocalNowBtn.addEventListener("click", () => {
+      const p = document.getElementById("syncLocalPrompt");
+      if (p) p.classList.add("hidden");
+      if (typeof syncAllToCloud === "function") syncAllToCloud();
+      if (typeof showToast === "function") showToast("Syncing local hazard records to your cloud account…", "info");
     });
   }
   if (cloudPasswordInput) {

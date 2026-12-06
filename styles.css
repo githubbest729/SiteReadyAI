@@ -5087,3 +5087,119 @@ img {
     justify-content: center;
   }
 }
+
+/* ============================================================================
+   v36: Dedicated Sign In Modal, Calm Read-Only Guidance & Sidebar Auth Status
+   ============================================================================ */
+
+.sidebar-auth-status {
+  width: 100%;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #14532d;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.readonly-guidance-banner,
+.sync-local-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #0284c7;
+  font-size: 0.8125rem;
+  color: #334155;
+}
+
+.readonly-signin-btn,
+.sync-local-btn {
+  padding: 4px 12px;
+  min-height: 30px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sync-local-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.signin-modal-card {
+  max-width: 440px;
+}
+
+.signin-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.signin-cloud-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.signin-primary-btn {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.signin-error-msg {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.signin-secondary-section {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.signin-secondary-toggle {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: #334155;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.signin-tertiary-row {
+  text-align: center;
+  padding-top: 4px;
+}
+
+.signin-tertiary-link {
+  background: none;
+  border: 0;
+  color: #475569;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
