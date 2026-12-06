@@ -4044,3 +4044,51 @@ textarea::placeholder {
 .policy-item:last-child {
   border-bottom: 0;
 }
+
+/* ============================================================================
+   v19: Clean Table Header Row & Column Alignment (Action | Priority | Role | Due Date)
+   ============================================================================ */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.data-table thead th {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  background: #f8fafc;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.data-table tbody td {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+#actionsTable th:nth-child(2),
+#actionsTable td:nth-child(2) {
+  min-width: 104px;
+  white-space: nowrap;
+}
+
+#actionsTable th:nth-child(3),
+#actionsTable td:nth-child(3) {
+  min-width: 150px;
+}
+
+#actionsTable th:nth-child(4),
+#actionsTable td:nth-child(4) {
+  min-width: 130px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
