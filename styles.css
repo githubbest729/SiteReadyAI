@@ -4126,3 +4126,74 @@ textarea::placeholder {
     font-size: 0.8125rem;
   }
 }
+
+/* ============================================================================
+   v21: All-Table Narrow-Width Protection, WCAG AA Contrast & Split-View Spacing
+   ============================================================================ */
+
+/* 1. Protect primary column in both Hazard Reports & Corrective Actions tables */
+.data-table th:first-child,
+.data-table td:first-child {
+  min-width: 240px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.table-wrap,
+.table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 2. Strengthen WCAG AA contrast on secondary text, helpers, placeholders & pills */
+.field-help,
+.table-card-footer,
+.command-center-subtitle,
+.analytics-card-sub,
+.cell-meta,
+.cell-sub,
+.hazard-meta-line,
+.advanced-sysinfo-summary,
+.tool-time,
+input::placeholder,
+textarea::placeholder {
+  color: #475569;
+}
+
+.demo-data-pill,
+.live-facts-item,
+.count-pill {
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.topbar-actions .btn-outline-subtle,
+.topbar-actions .demo-toggle-btn,
+.topbar-actions details > summary {
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+/* 3. Clean split-viewport spacing for header, status strip & sidebar footer */
+@media (max-width: 1200px) {
+  .topbar {
+    gap: 10px;
+    padding: 10px 16px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .status-strip {
+    padding: 6px 16px;
+    gap: 6px 10px;
+  }
+
+  .sidebar-footer {
+    padding: 10px 12px 16px;
+    gap: 6px;
+  }
+}
