@@ -4092,3 +4092,37 @@ textarea::placeholder {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* ============================================================================
+   v20: Half-Screen / Split-View Corrective Actions Table Readability
+   Prevents Action column from collapsing into narrow vertical word strips.
+   ============================================================================ */
+
+#actionsTable th:first-child,
+#actionsTable td:first-child {
+  min-width: 240px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.data-table .badge,
+.data-table .demo-data-pill,
+.data-table .count-pill {
+  white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+  .data-table thead th,
+  .data-table tbody td {
+    padding: 10px 12px;
+  }
+
+  #actionsTable select,
+  #actionsTable input[type="date"],
+  #actionsTable input[type="text"] {
+    max-width: 150px;
+    padding: 6px 8px;
+    font-size: 0.8125rem;
+  }
+}
