@@ -881,7 +881,7 @@ textarea {
   background-color: var(--amber-bg);
   border: 1px solid #fde68a;
   color: #92400e;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -2486,7 +2486,7 @@ textarea {
 .status-strip #accessUnlockBtn { padding: 3px 9px; font-size: 11.5px; height: 26px; }
 .status-strip-hint { display: none; }
 .status-strip .ai-status-bar { background: transparent; border: 0; padding: 0; }
-.status-strip .ai-mode-badge { font-size: 10.5px; padding: 2px 8px; }
+.status-strip .ai-mode-badge { font-size: 11px; padding: 2px 8px; }
 .status-strip .access-status { font-size: 12px; }
 .status-strip-cloud { font-size: 12px; color: #4b5563; }
 .status-strip-input { width: 130px; height: 26px; padding: 3px 8px; font-size: 11.5px; }
@@ -2498,7 +2498,7 @@ textarea {
 .demo-banner { padding: 4px 10px; margin-bottom: 6px; background-color: #f8fafc; box-shadow: none; }
 .demo-banner.hidden { display: none; }
 .demo-banner .demo-banner-note { display: none; }
-.demo-banner .demo-data-pill { font-size: 10.5px; padding: 2px 8px; }
+.demo-banner .demo-data-pill { font-size: 11px; padding: 2px 8px; }
 
 /* Multi-user profile switcher (sidebar footer) */
 .profile-switcher { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-bottom: 8px; }
@@ -2706,7 +2706,7 @@ body.live-enterprise .demo-only { display: none !important; }
   background: #fff7ed; border-color: #fed7aa; border-left-color: #d97706; color: #9a3412;
 }
 .status-strip .ai-mode-badge::before {
-  content: "\25CF"; margin-right: 6px; font-size: 9px; vertical-align: 1px;
+  content: "\25CF"; margin-right: 6px; font-size: 11px; vertical-align: 0;
 }
 .status-strip .ai-status-bar:has(.badge--critical) .ai-mode-badge::before { content: "\26A0"; font-size: 11px; }
 .status-sync-group {

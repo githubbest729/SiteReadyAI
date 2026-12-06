@@ -242,7 +242,7 @@
           </div>
         </div>
 
-        <div class="status-strip" aria-label="Workspace status">
+        <div class="status-strip" role="region" aria-label="Workspace status">
         <div id="aiStatusBar" class="ai-status-bar">
           <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
           <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
@@ -683,7 +683,7 @@
               <h2 class="command-center-title">Monitoring &amp; HSE Escalation Controls</h2>
               <p class="command-center-subtitle">Scheduled checks, live AI endpoint status, and pending HSE follow-ups. Every escalation requires manual human approval.</p>
             </div>
-            <div class="agent-options" aria-label="Agent monitoring options">
+            <div class="agent-options" role="region" aria-label="Agent monitoring options">
               <button type="button" id="agentScheduleToggleBtn" class="btn-outline-subtle" aria-pressed="true">Scheduled monitoring: On (every 60 s)</button>
               <p class="field-help">Server-side monitoring runs independently via Vercel Cron (/api/monitor, daily schedule) alongside optional 60-second live checks when the dashboard is open. It only queues items for HSE review and never approves or closes anything.</p>
               <div class="agent-endpoint-row">
@@ -1095,7 +1095,7 @@
           <label for="hazardEvidence" class="form-label">Photo evidence (optional)</label>
           <input type="file" id="hazardEvidence" class="form-input" accept="image/png,image/jpeg,image/webp,image/gif" />
           <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Images only, max 250 KB.</span>
-          <img id="hazardEvidencePreview" class="evidence-preview hidden" alt="Preview of attached hazard photo" />
+          <img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
         </div>
 
         <div class="modal-actions">
