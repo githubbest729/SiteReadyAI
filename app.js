@@ -4127,6 +4127,32 @@ function screenHazardInput(text) {
       if (e.target === governanceModal) governanceModal.classList.add("hidden");
     });
   }
+  function triggerStartCleanPilot() {
+    if (!window.confirm("Start Clean Pilot Mode? Sample demo records will be hidden so you can log real site hazards. You can restore demo data anytime in Admin / Demo.")) return;
+    if (demoModeOn && typeof demoModeToggleBtn !== "undefined" && demoModeToggleBtn) {
+      demoModeToggleBtn.click();
+    } else {
+      demoModeOn = false;
+      try { localStorage.setItem(DEMO_MODE_KEY, "off"); } catch (e) {}
+      if (typeof renderAll === "function") renderAll();
+    }
+    setAdminDrawerOpen(false);
+    showToast("Clean Pilot Mode active — ready for live site hazards.", "success");
+  }
+  const startCleanPilotBtn = document.getElementById("startCleanPilotBtn");
+  const startCleanPilotDrawerBtn = document.getElementById("startCleanPilotDrawerBtn");
+  const restoreDemoDataBtn = document.getElementById("restoreDemoDataBtn");
+  if (startCleanPilotBtn) startCleanPilotBtn.addEventListener("click", triggerStartCleanPilot);
+  if (startCleanPilotDrawerBtn) startCleanPilotDrawerBtn.addEventListener("click", triggerStartCleanPilot);
+  if (restoreDemoDataBtn) {
+    restoreDemoDataBtn.addEventListener("click", () => {
+      if (!demoModeOn && typeof demoModeToggleBtn !== "undefined" && demoModeToggleBtn) {
+        demoModeToggleBtn.click();
+      }
+      setAdminDrawerOpen(false);
+      showToast("Demo data restored for evaluation.", "info");
+    });
+  }
   closeGuideBtn.addEventListener("click", () => setGuideVisibility(false));
   // Restore guide state: expanded on first visit (unset), otherwise as last left
   let storedGuideState = null;
