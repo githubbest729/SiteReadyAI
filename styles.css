@@ -4326,3 +4326,47 @@ textarea:focus-visible,
     margin-left: 0;
   }
 }
+
+/* ============================================================================
+   v26: Corrective Actions (#correctiveActionsSection) First-Column Readability
+   Prevents td.action-cell from collapsing into narrow vertical strips.
+   ============================================================================ */
+
+#correctiveActionsSection table {
+  min-width: 780px;
+}
+
+#correctiveActionsSection th:first-child,
+#correctiveActionsBody td.action-cell {
+  min-width: 280px;
+  width: 34%;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+
+.action-primary-text {
+  display: block;
+  font-weight: 600;
+  color: var(--text-navy);
+  line-height: 1.4;
+  margin-bottom: 6px;
+  white-space: normal;
+}
+
+.action-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.action-meta .demo-record-tag,
+.action-meta .action-category-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
