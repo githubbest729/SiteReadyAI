@@ -4260,3 +4260,41 @@ textarea:focus-visible,
   overflow-wrap: break-word;
   line-height: 1.25;
 }
+
+/* ============================================================================
+   v24: Clean Sidebar Label Truncation & Wrapping in Narrow/Split Viewports
+   ============================================================================ */
+
+.sidebar-brand,
+.site-badge,
+.sidebar-footer .officer-info {
+  min-width: 0;
+}
+
+.site-badge-name,
+.sidebar-footer .officer-name,
+.sidebar-footer .officer-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.nav-item {
+  gap: 8px;
+  padding-right: 12px;
+}
+
+.nav-item > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-count {
+  flex-shrink: 0;
+}
