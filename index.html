@@ -1102,9 +1102,11 @@
         </div>
 
         <div class="form-group">
-          <label for="hazardEvidence" class="form-label">Photo evidence (optional)</label>
-          <input type="file" id="hazardEvidence" class="form-input" accept="image/png,image/jpeg,image/webp,image/gif" />
-          <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Images only, max 250 KB.</span>
+          <label for="hazardEvidence" class="form-label">Add Site Photo / Camera (optional)</label>
+          <div class="photo-dropzone">
+            <input type="file" id="hazardEvidence" class="form-input photo-dropzone-input" accept="image/*" capture="environment" />
+            <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Stored locally on device for HSE reference — typed hazard text drives AI triage (max 250 KB).</span>
+          </div>
           <img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
         </div>
 
