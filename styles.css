@@ -5594,3 +5594,68 @@ textarea:focus-visible {
 .report-step-sep {
   color: #64748b;
 }
+
+/* ============================================================================
+   v40: Unified Deep Navy Sidebar, Single-Baseline KPIs, Single-Dot Pills & Unclipped DUE
+   ============================================================================ */
+
+/* 1. Unified Deep Navy sidebar & footer (zero white-on-white bleed) */
+.sidebar,
+.sidebar-brand,
+.sidebar-nav,
+.sidebar-footer {
+  background-color: #101c2c !important;
+}
+
+.sidebar-footer .profile-badge {
+  display: none;
+}
+
+.sidebar-footer .officer-name {
+  color: #ffffff !important;
+}
+
+.sidebar-footer .officer-role {
+  color: #cbd5e1 !important;
+}
+
+/* 2. Single horizontal baseline for all 4 KPI numbers */
+.stat-card-top {
+  min-height: 40px;
+  align-items: center;
+}
+
+/* 3. Deduplicate Overview summary strip & amber/slate offline badge */
+.ops-summary-grid,
+.ops-summary {
+  display: none;
+}
+
+.ai-mode-badge.badge--open {
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #d97706;
+}
+
+/* 4. Remove duplicate ::before bullet inside Priority pills (keep single .badge-dot) */
+.badge--critical::before,
+.badge--high::before,
+.badge--medium::before,
+.badge--low::before {
+  content: none !important;
+}
+
+/* 5. Prevent DUE column clipping at 1280px-1440px */
+@media (min-width: 769px) {
+  #hazardReportsSection table th,
+  #hazardReportsSection table td {
+    padding: 10px 10px;
+    font-size: 0.84rem;
+  }
+
+  #hazardReportsSection table th:first-child,
+  #hazardReportsSection table td:first-child {
+    min-width: 190px;
+    max-width: 260px;
+  }
+}

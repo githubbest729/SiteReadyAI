@@ -2362,7 +2362,12 @@ function screenHazardInput(text) {
       }
     }
 
-    const cardMeta = ["Critical & high-priority open hazards", "Past due date & requires follow-up", "Pending HSE officer sign-off"];
+    const cardMeta = [
+      "Critical & high-priority open hazards",
+      "Assigned corrective actions underway",
+      "Past due date & requires follow-up",
+      "Verified closed by HSE",
+    ];
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
       if (cardMeta[i]) el.textContent = cardMeta[i];
     });
