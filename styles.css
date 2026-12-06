@@ -2990,15 +2990,15 @@ body.live-enterprise .demo-only { display: none !important; }
 }
 
 /* ============================================================================
-   ENTERPRISE SAAS VISUAL POLISH (Siemens / AVEVA / Power BI inspired)
-   Strict 8px spacing scale, uniform toolbar controls, edge-to-edge grids,
-   calm unified banners, accessible typography, and zero horizontal overflow.
+   ENTERPRISE SAAS VISUAL POLISH (v11 — Audited & Consolidated)
+   Fixes: 5-card single-row KPI grid, zero table-card void height, natural
+   settings-card height, 2-col analytics fill, crisp toolbar & calm banners,
+   no double vertical scrollbars, and clean responsive breakpoints.
    ============================================================================ */
 
-/* 1. Top Toolbar — uniform 36px height, balanced 8px gaps, clean wrapping */
+/* 1. Top Toolbar — uniform 36px action controls, balanced 8px gaps */
 .main-content {
   min-width: 0;
-  overflow-x: clip;
 }
 
 .topbar {
@@ -3018,11 +3018,7 @@ body.live-enterprise .demo-only { display: none !important; }
 .topbar-actions button,
 .topbar-actions .btn-primary,
 .topbar-actions .btn-outline-subtle,
-.topbar-actions .demo-toggle-btn,
-.status-strip button,
-.status-strip .ai-mode-badge,
-.status-strip .access-status,
-.status-strip .profile-badge {
+.topbar-actions .demo-toggle-btn {
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 8px;
@@ -3043,21 +3039,11 @@ body.live-enterprise .demo-only { display: none !important; }
   outline-offset: 2px;
 }
 
-.status-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--border-color);
-}
-
-/* 2. Grid & Whitespace Balance — equal-height edge-to-edge cards */
+/* 2. Grid & Whitespace Balance — 5 KPIs in 1 row on desktop, 2-col analytics, natural card heights */
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
   align-items: stretch;
   margin-bottom: 24px;
 }
@@ -3065,17 +3051,18 @@ body.live-enterprise .demo-only { display: none !important; }
 .analytics-grid,
 .analytics-decision-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
   margin-bottom: 24px;
 }
 
+.settings-grid {
+  align-items: start;
+}
+
 .stat-card,
-.analytics-card,
-.command-center-card,
-.table-card,
-.settings-card {
+.analytics-card {
   min-width: 0;
   height: 100%;
   background: var(--bg-surface);
@@ -3084,8 +3071,23 @@ body.live-enterprise .demo-only { display: none !important; }
   box-shadow: 0 1px 2px rgba(15, 30, 54, 0.04), 0 4px 12px rgba(15, 30, 54, 0.03);
 }
 
-/* 3. Calm, Unified Status Banners — cohesive left-accent borders & muted tints */
-.demo-banner,
+.table-card,
+.command-center-card,
+.settings-card {
+  min-width: 0;
+  height: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 30, 54, 0.04), 0 4px 12px rgba(15, 30, 54, 0.03);
+}
+
+#agentScheduleToggleBtn {
+  align-self: flex-start;
+  width: auto;
+}
+
+/* 3. Calm, Unified Status Banners */
 .safety-reminder,
 .fallback-notice,
 .modal-ai-banner,
@@ -3099,12 +3101,6 @@ body.live-enterprise .demo-only { display: none !important; }
   font-size: 0.84rem;
   line-height: 1.5;
   box-shadow: none;
-}
-
-.demo-banner {
-  background: #f8fafc;
-  border-left-color: #2563eb;
-  color: #1e293b;
 }
 
 .safety-reminder {
@@ -3135,7 +3131,7 @@ body.live-enterprise .demo-only { display: none !important; }
   color: #334155;
 }
 
-/* 4. Typography & Readability — crisp enterprise hierarchy & tabular KPI numerals */
+/* 4. Typography & Readability */
 .page-title {
   font-size: 1.5rem;
   font-weight: 700;
@@ -3172,11 +3168,11 @@ body.live-enterprise .demo-only { display: none !important; }
 
 /* 5. KPI Cards & Section Separation */
 .stat-card {
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
@@ -3187,8 +3183,8 @@ body.live-enterprise .demo-only { display: none !important; }
 }
 
 .stat-icon {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
@@ -3197,7 +3193,7 @@ body.live-enterprise .demo-only { display: none !important; }
 }
 
 .stat-value {
-  font-size: 2rem;
+  font-size: 1.85rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -3206,7 +3202,7 @@ body.live-enterprise .demo-only { display: none !important; }
 }
 
 .stat-label {
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -3218,24 +3214,10 @@ body.live-enterprise .demo-only { display: none !important; }
   margin-bottom: 24px;
 }
 
-/* 6. Charts, Tables, Sidebar & Responsive Polish */
-.sidebar-nav {
-  padding: 12px;
-  gap: 4px;
-}
-
+/* 6. Sidebar, Tables & Responsive Breakpoints */
 .nav-item {
   border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-secondary);
   transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.nav-item:hover {
-  background: var(--bg-hover);
-  color: var(--text-navy);
 }
 
 .nav-item.active {
@@ -3243,17 +3225,6 @@ body.live-enterprise .demo-only { display: none !important; }
   color: var(--text-navy);
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--text-navy);
-}
-
-.table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
 }
 
 .data-table thead th {
@@ -3280,30 +3251,18 @@ body.live-enterprise .demo-only { display: none !important; }
   background: #f8fafc;
 }
 
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.analytics-card {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+@media (max-width: 1180px) {
+  .summary-grid {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
 }
 
 @media (max-width: 1024px) {
   .topbar {
-    padding: 16px;
+    padding: 14px 16px;
   }
-  .status-strip {
-    padding: 12px 16px;
-  }
-  .analytics-grid,
-  .analytics-decision-grid {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  .topbar-actions {
+    justify-content: flex-start;
   }
 }
 
@@ -3327,5 +3286,6 @@ body.live-enterprise .demo-only { display: none !important; }
   }
   .topbar-actions {
     width: 100%;
+    justify-content: flex-start;
   }
 }
