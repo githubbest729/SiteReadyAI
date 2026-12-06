@@ -4298,3 +4298,31 @@ textarea:focus-visible,
 .nav-count {
   flex-shrink: 0;
 }
+
+/* ============================================================================
+   v25: Clean 2-Column Mobile Topbar Controls (360px-480px)
+   ============================================================================ */
+
+@media (max-width: 480px) {
+  .topbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .topbar-actions > *,
+  .topbar-actions button,
+  .topbar-actions details,
+  .topbar-actions details > summary {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    margin-left: 0;
+  }
+
+  #reportHazardBtn {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+}
