@@ -6,6 +6,7 @@
 
 > **Demo:** the static GitHub Pages build is the demo URL: https://githubbest729.github.io/SiteReadyAI/
 > **Vercel Production Verification:** live headers, `x-vercel-id` proofs, 75/75 benchmark, commit `1d55cc9` (`deploymentEnv: "production"`) proof, and Demo-Mode-OFF E2E check in [`docs/vercel-verification.md`](docs/vercel-verification.md) — reproduce live in one command with `node scripts/verify-live-e2e.mjs`.
+> **Jury Pack:** [12-Section AI Agent Business Canvas & Agent Card](docs/agent-card-and-canvas.md) · [Judge 60-Second Test & Verification Guide](docs/demo-playbook.md#judge-60-second-test--verification-guide)
 >
 > **Live AI endpoint (HTTPS, absolute URL):** `https://sitereadyai.vercel.app/api/analyze`
 > - Fresh browsers on GitHub Pages use this URL automatically and run a short probe on page load.
