@@ -4232,3 +4232,31 @@ textarea:focus-visible,
     min-height: 40px;
   }
 }
+
+/* ============================================================================
+   v23: WCAG AA (>= 4.5:1) Contrast on Command Center, Sync Labels & Narrow Wrapping
+   ============================================================================ */
+
+.status-strip-sync,
+.status-strip-cloud,
+.site-badge-label,
+.sidebar-footer .officer-role,
+.command-center-subtitle,
+.agent-options .field-help,
+.agent-options .form-label {
+  color: #334155;
+}
+
+.status-strip .ai-mode-badge.badge--resolved,
+.ai-mode-badge.badge--resolved {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.page-title,
+.command-center-title {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
