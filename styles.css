@@ -5659,3 +5659,84 @@ textarea:focus-visible {
     max-width: 260px;
   }
 }
+
+/* ============================================================================
+   v41: Enterprise Overview Density, Operational Type Scale & 950px Table Fit
+   ============================================================================ */
+
+/* Tighten top chrome so 4 KPIs + first Hazard rows appear above the fold at 950x950 */
+.page-header {
+  padding: 12px 18px;
+  margin-bottom: 8px;
+}
+
+.demo-banner,
+.status-strip,
+.readonly-guidance-banner {
+  padding: 5px 12px;
+  margin-bottom: 6px;
+}
+
+.main-content > .dataset-badge-row {
+  display: none;
+}
+
+/* Operational typography scale */
+.page-title {
+  font-size: 1.625rem; /* 26px */
+}
+
+.table-card-title,
+.analytics-card-title {
+  font-size: 1.0625rem; /* 17px */
+}
+
+.stat-value {
+  font-size: 1.5rem; /* 24px */
+}
+
+.data-table tbody td,
+.sidebar .nav-item {
+  font-size: 0.84375rem; /* 13.5px */
+}
+
+.data-table thead th,
+.stat-meta,
+.field-help {
+  font-size: 0.78125rem; /* 12.5px */
+}
+
+/* Bright WCAG AA/AAA inactive sidebar nav labels & clean account block */
+.sidebar .nav-item {
+  color: #e2e8f0;
+}
+
+.sidebar .nav-item svg {
+  stroke: #cbd5e1;
+}
+
+.sidebar-footer {
+  padding: 12px 14px 16px;
+  gap: 10px;
+}
+
+/* Guarantee Due column stays unclipped at 950px-1440px */
+@media (min-width: 769px) {
+  #hazardReportsSection .table-wrap,
+  #hazardReportsSection .table-wrapper {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  #hazardReportsSection table th,
+  #hazardReportsSection table td {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  #hazardReportsSection table th:first-child,
+  #hazardReportsSection table td:first-child {
+    min-width: 170px;
+    max-width: 230px;
+  }
+}

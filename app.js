@@ -2363,11 +2363,16 @@ function screenHazardInput(text) {
     }
 
     const cardMeta = [
-      "Critical & high-priority open hazards",
-      "Assigned corrective actions underway",
-      "Past due date & requires follow-up",
-      "Verified closed by HSE",
+      "Open hazard reports",
+      "Corrective actions in progress",
+      "Corrective actions past due",
+      "Corrective actions verified closed",
     ];
+    const scopedH = hazards.filter((h) => demoModeOn || !h.isDemo).length;
+    const scopedA = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
+    if (reportCountBadge) {
+      reportCountBadge.textContent = scopedH + " Hazards · " + scopedA + " Corrective Actions (" + (scopedH + scopedA) + (demoModeOn ? " Demo Records)" : " Live Records)");
+    }
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
       if (cardMeta[i]) el.textContent = cardMeta[i];
     });
