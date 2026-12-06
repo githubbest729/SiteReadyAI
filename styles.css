@@ -4458,3 +4458,88 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+   v29: High-Clarity First-Impression Hero & Primary CTA Conversion Hierarchy
+   ============================================================================ */
+
+.page-header {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent-green);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(15, 30, 54, 0.05);
+  align-items: center;
+  gap: 16px;
+}
+
+.page-header .page-subtitle {
+  color: #334155;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Visually subdue secondary developer/demo controls */
+.page-actions #demoModeToggleBtn,
+.page-actions #simulateAiOfflineBtn,
+.page-actions #demoDevTools > summary,
+.page-actions #languageToggleBtn {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+}
+
+.page-actions #demoModeToggleBtn:hover,
+.page-actions #simulateAiOfflineBtn:hover,
+.page-actions #demoDevTools > summary:hover,
+.page-actions #languageToggleBtn:hover {
+  background: #f1f5f9;
+  color: var(--text-navy);
+  border-color: #cbd5e1;
+}
+
+/* Unmistakably prominent primary CTA */
+#openModalBtn.btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  background: var(--accent-green);
+  color: #ffffff;
+  border: 1px solid var(--accent-green);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+  margin-left: 6px;
+}
+
+#openModalBtn.btn-primary:hover {
+  background: var(--accent-green-hover);
+  border-color: var(--accent-green-hover);
+  box-shadow: 0 6px 16px rgba(21, 128, 61, 0.34);
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    padding: 12px 14px;
+  }
+
+  #openModalBtn.btn-primary {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+}
