@@ -4663,3 +4663,21 @@ img {
   color: #78350f;
   border: 1px solid #fcd34d;
 }
+
+.agent-pipeline-step--done {
+  background: #ecfdf5;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.agent-oversight-note {
+  font-size: 0.78rem;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid var(--text-navy);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0 0 14px;
+  line-height: 1.45;
+}
