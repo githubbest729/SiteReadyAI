@@ -6856,3 +6856,45 @@ footer .footer-meta {
   word-break: normal !important;
   overflow-wrap: normal !important;
 }
+
+/* ============================================================================
+   v62: Corrective Actions Zoom (80%-110%) Stability & Unclipped Role/Due/Status
+   ============================================================================ */
+
+#correctiveActionsSection,
+#correctiveActionsSection .table-responsive {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+@media (min-width: 901px) {
+  table.actions-table {
+    width: 100%;
+    min-width: 940px;
+    table-layout: auto;
+  }
+
+  table.actions-table th:nth-child(3),
+  table.actions-table td:nth-child(3) {
+    min-width: 185px;
+  }
+
+  table.actions-table td:nth-child(3) .inline-input,
+  table.actions-table td:nth-child(3) select {
+    width: 100%;
+    min-width: 165px;
+    max-width: 210px;
+  }
+
+  table.actions-table th:nth-child(4),
+  table.actions-table td:nth-child(4) {
+    min-width: 155px;
+  }
+
+  table.actions-table th:nth-child(5),
+  table.actions-table td:nth-child(5) {
+    min-width: 150px;
+  }
+}
