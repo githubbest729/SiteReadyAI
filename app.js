@@ -4640,7 +4640,8 @@ function screenHazardInput(text) {
         "<h3 class='info-subhead'>2. Mandatory Human Verification</h3>" +
         "<p>Every corrective action and Verified Closed status requires explicit human HSE officer review and on-site verification.</p>" +
         "<h3 class='info-subhead'>3. Data Ownership &amp; Acceptable Use</h3>" +
-        "<p>Operational records remain in local browser storage unless you opt into Supabase cloud sync. Do not submit unlawful content or attempt to bypass access controls.</p>",
+        "<p>Operational records remain in local browser storage unless you opt into Supabase cloud sync. Do not submit unlawful content or attempt to bypass access controls.</p>" +
+        "<div style='margin-top:14px;'><button type='button' id='acceptTermsBtn' class='btn-primary' style='min-height:40px;width:100%;justify-content:center;'>I Understand and Accept</button></div>",
     },
   };
   function openInfoTab(key) {
@@ -4651,6 +4652,13 @@ function screenHazardInput(text) {
     const pricingCta = document.getElementById("pricingToPilotBtn");
     if (pricingCta) {
       pricingCta.addEventListener("click", () => openInfoTab("contact"));
+    }
+    const acceptTermsBtn = document.getElementById("acceptTermsBtn");
+    if (acceptTermsBtn) {
+      acceptTermsBtn.addEventListener("click", () => {
+        infoModal.classList.remove("open");
+        infoModal.classList.add("hidden");
+      });
     }
     const form = document.getElementById("pilotInquiryForm");
     if (form) {

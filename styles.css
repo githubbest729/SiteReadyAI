@@ -6943,3 +6943,39 @@ footer .footer-meta {
   padding-top: 12px;
   border-top: 1px solid #dde2e8;
 }
+
+/* v66: 40px footer bottom breathing room & Privacy modal bottom destructive action styling */
+@media (min-width: 769px) {
+  body > footer {
+    margin-left: 260px !important;
+    width: calc(100% - 260px) !important;
+    padding: 20px 24px 40px !important;
+  }
+}
+
+#privacyModal .verify-modal-body {
+  display: flex;
+  flex-direction: column;
+}
+
+#privacyModal .settings-actions {
+  order: 99;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#privacyModal .settings-actions button[id*="Wipe"],
+#privacyModal .settings-actions button[id*="Clear"],
+#privacyModal .settings-actions .btn-danger {
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fca5a5 !important;
+}
+
+#privacyModal .settings-actions button[id*="Wipe"]:hover,
+#privacyModal .settings-actions button[id*="Clear"]:hover,
+#privacyModal .settings-actions .btn-danger:hover {
+  background: #fee2e2 !important;
+  border-color: #b91c1c !important;
+}
