@@ -7240,3 +7240,38 @@ footer .footer-meta {
     justify-content: center !important;
   }
 }
+
+/* v75: Zero horizontal overflow & stacked Cancel/Unlock buttons in #accessCodeModal <= 480px */
+@media (max-width: 480px) {
+  #accessCodeModal .modal-dialog,
+  #accessCodeModal .modal-card,
+  #accessCodeModal .verify-modal-body,
+  #accessCodeModal .form-group,
+  #accessCodeModal input,
+  #accessCodeModal .modal-actions {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  #accessCodeModal .modal-dialog,
+  #accessCodeModal .modal-card {
+    width: calc(100% - 20px) !important;
+  }
+
+  #accessCodeModal .modal-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  #accessCodeModal .modal-actions button {
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+}
