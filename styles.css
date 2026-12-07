@@ -6767,3 +6767,60 @@ footer .footer-meta {
 .table-card-subtitle .demo-only {
   display: none !important;
 }
+
+/* ============================================================================
+   v60: Single Slim ~40px Top Status Strip & Strict Hidden Guide Card
+   ============================================================================ */
+
+/* Keep #howToUseCard strictly out of document flow on initial load until ? Help opens it */
+#howToUseCard.hidden {
+  display: none !important;
+}
+
+/* Collapse .status-strip--4col into a single slim ~40px horizontal bar on desktop */
+.status-strip.status-strip--4col {
+  min-height: 40px !important;
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid #dde2e8 !important;
+  margin-bottom: 12px !important;
+}
+
+@media (min-width: 901px) {
+  .status-strip--4col .status-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-strip--4col .ai-status-bar {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-strip--4col .status-item-label::after {
+    content: ":";
+  }
+}
+
+/* Keep .demo-banner-note compact so demo + read-only banners stay ultra-slim */
+.demo-banner-note {
+  display: none !important;
+}
+
+.demo-banner {
+  border-radius: 8px !important;
+  border: 1px solid #dde2e8 !important;
+  margin-bottom: 6px !important;
+  padding: 4px 12px !important;
+  min-height: 32px !important;
+}
+
+.readonly-guidance-banner {
+  border-radius: 8px !important;
+  border: 1px solid #dde2e8 !important;
+  margin-bottom: 10px !important;
+  padding: 4px 12px !important;
+  min-height: 32px !important;
+}
