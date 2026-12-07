@@ -7394,3 +7394,48 @@ footer .footer-meta {
     overflow-wrap: break-word !important;
   }
 }
+
+/* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
+.footer-cta-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.footer-links-grid {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 16px;
+  justify-items: center;
+}
+
+.footer-text-link {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 8px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.footer-text-link:hover {
+  color: #06646f;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .footer-links-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+  }
+}
