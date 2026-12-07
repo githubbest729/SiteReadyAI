@@ -6688,3 +6688,59 @@ footer .footer-meta {
 .sidebar small {
   color: #d6dde6 !important;
 }
+
+/* ============================================================================
+   v58: Unified Low-Profile Top Status Strip & Deliberate 8px/16px Rhythm
+   ============================================================================ */
+
+/* Fuse stacked demo/status/read-only bars into one clean, low-profile strip */
+.page-header {
+  margin-bottom: 12px;
+}
+
+.demo-banner {
+  margin-bottom: 0 !important;
+  border-radius: 10px 10px 0 0 !important;
+  border-bottom: 1px solid #eef2f6 !important;
+  background: #ffffff !important;
+  padding: 6px 14px !important;
+  min-height: 40px;
+}
+
+.status-strip.status-strip--4col {
+  margin-bottom: 0 !important;
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-bottom: 1px solid #eef2f6 !important;
+  box-shadow: none !important;
+  padding: 8px 14px !important;
+  min-height: 58px;
+}
+
+.readonly-guidance-banner {
+  margin-bottom: 14px !important;
+  border-radius: 0 0 10px 10px !important;
+  border-top: none !important;
+  background: #f6f7f9 !important;
+  padding: 6px 14px !important;
+  min-height: 40px;
+}
+
+/* Deliberate spacing & typography rhythm across KPIs and primary table */
+.summary-grid.summary-grid--4col {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary-grid.summary-grid--4col .stat-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+}
+
+.table-card {
+  border-radius: 12px;
+}
+
+.table-card-header {
+  padding: 14px 18px 10px;
+}
