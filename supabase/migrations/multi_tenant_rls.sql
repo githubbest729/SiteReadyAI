@@ -235,6 +235,42 @@ revoke all on public.companies, public.company_members from anon;
 revoke insert, update, delete on public.companies, public.company_members from authenticated;
 grant select on public.companies, public.company_members to authenticated;
 
+-- 6b. SELF-SERVICE TENANT ONBOARDING RPC (SECURITY DEFINER) ------------------
+-- Allows a newly authenticated user with no company membership to create their
+-- own isolated company workspace and become its 'owner' without loosening direct
+-- INSERT privileges on public.companies or public.company_members.
+create or replace function public.create_company_workspace(p_company_name text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+  v_name text := nullif(btrim(coalesce(p_company_name, '')), '');
+  v_company_id uuid;
+begin
+  if v_uid is null then
+    raise exception 'Authentication required to create a company workspace.';
+  end if;
+  if v_name is null or char_length(v_name) < 2 then
+    raise exception 'Company or project name must be at least 2 characters.';
+  end if;
+  insert into public.companies (name)
+  values (left(v_name, 120))
+  returning id into v_company_id;
+
+  insert into public.company_members (user_id, company_id, role)
+  values (v_uid, v_company_id, 'owner')
+  on conflict (user_id, company_id) do nothing;
+
+  return v_company_id;
+end;
+$$;
+
+revoke all on function public.create_company_workspace(text) from public, anon;
+grant execute on function public.create_company_workspace(text) to authenticated;
+
 -- 7. STORAGE: private "hazard-photos" bucket, company-prefixed paths --------
 -- Object path: <company_id>/<user_id>/<hazard_id>-<filename>.
 -- Access requires the first folder to be a company the caller belongs to.

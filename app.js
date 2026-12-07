@@ -277,10 +277,14 @@
       await loadCompanyMembership();
       if (!currentCompanyId) {
         cloudSyncStatus = "unlinked";
+        const obBox = document.getElementById("companyOnboardingBox");
+        if (obBox) obBox.classList.remove("hidden");
         renderCloudAuthStatus();
-        showToast("Signed in · working in local mode until this account is linked to a company.", "info");
+        showToast("Signed in · create your isolated company workspace in Settings to enable cloud sync.", "info");
         return;
       }
+      const obBoxDone = document.getElementById("companyOnboardingBox");
+      if (obBoxDone) obBoxDone.classList.add("hidden");
       const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
       const cloudActions = await loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
       if (cloudHazards && cloudHazards.length > 0) {
@@ -5249,6 +5253,54 @@ function screenHazardInput(text) {
       settingAccessCodeEl.type = show ? "text" : "password";
       toggleAccessCodeVisBtn.textContent = show ? "Hide" : "Show";
       toggleAccessCodeVisBtn.setAttribute("aria-pressed", String(show));
+    });
+  }
+
+  const createCompanyWorkspaceBtn = document.getElementById("createCompanyWorkspaceBtn");
+  const newCompanyNameInput = document.getElementById("newCompanyNameInput");
+  const companyOnboardingStatus = document.getElementById("companyOnboardingStatus");
+  if (createCompanyWorkspaceBtn && newCompanyNameInput) {
+    createCompanyWorkspaceBtn.addEventListener("click", async () => {
+      const name = newCompanyNameInput.value.trim();
+      if (name.length < 2) {
+        if (companyOnboardingStatus) {
+          companyOnboardingStatus.textContent = "Please enter a company or project name (at least 2 characters).";
+          companyOnboardingStatus.classList.remove("hidden");
+        }
+        return;
+      }
+      if (!supabaseClient || !isCloudAuthenticated()) {
+        if (companyOnboardingStatus) {
+          companyOnboardingStatus.textContent = "Sign in to Supabase Cloud first to create a tenant workspace.";
+          companyOnboardingStatus.classList.remove("hidden");
+        }
+        return;
+      }
+      createCompanyWorkspaceBtn.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.rpc("create_company_workspace", { p_company_name: name });
+        if (error) {
+          if (companyOnboardingStatus) {
+            companyOnboardingStatus.textContent = "Could not create workspace: " + (error.message || "Unknown error");
+            companyOnboardingStatus.classList.remove("hidden");
+          }
+        } else if (data) {
+          currentCompanyId = data;
+          currentCompanyRole = "owner";
+          newCompanyNameInput.value = "";
+          const obBox = document.getElementById("companyOnboardingBox");
+          if (obBox) obBox.classList.add("hidden");
+          showToast(`Workspace "${name}" created! Cloud sync enabled.`, "success");
+          await loadAndSyncCloudData();
+        }
+      } catch (err) {
+        if (companyOnboardingStatus) {
+          companyOnboardingStatus.textContent = "Error: " + (err && err.message ? err.message : "Network error");
+          companyOnboardingStatus.classList.remove("hidden");
+        }
+      } finally {
+        createCompanyWorkspaceBtn.disabled = false;
+      }
     });
   }
   if (closeGovernanceModalBtn && governanceModal) {
