@@ -6744,3 +6744,26 @@ footer .footer-meta {
 .table-card-header {
   padding: 14px 18px 10px;
 }
+
+/* ============================================================================
+   v59: Ultra-Compact Above-the-Fold Strip & Deduplicated Table Demo Tags
+   ============================================================================ */
+
+.demo-banner,
+.readonly-guidance-banner {
+  padding: 4px 12px !important;
+  min-height: 34px;
+  font-size: 12.5px;
+}
+
+.status-strip.status-strip--4col {
+  padding: 6px 12px !important;
+  min-height: 50px;
+}
+
+/* Keep the single authoritative top Demo Data banner; hide redundant per-row pills */
+#hazardReportsSection .demo-record-tag,
+#correctiveActionsSection .demo-record-tag,
+.table-card-subtitle .demo-only {
+  display: none !important;
+}
