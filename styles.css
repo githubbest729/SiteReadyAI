@@ -6606,3 +6606,18 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   border-color: #087e8b;
   color: #06646f;
 }
+
+/* v55: Voice Engine v2 Controls (40px+ accessible targets) & Inline Cleanup Review Box */
+.voice-ctrl-btn {
+  min-height: 40px !important;
+  padding: 6px 12px !important;
+}
+
+.cleanup-review-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #f6f7f9;
+  border: 1px solid #087e8b;
+  border-radius: 6px;
+  color: #0d1526;
+}

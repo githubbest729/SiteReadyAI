@@ -38,7 +38,7 @@
         "operatingSystem": "Web",
         "url": "https://sitereadyai.vercel.app/",
         "image": "https://sitereadyai.vercel.app/docs/overview.png",
-        "description": "Construction site safety management and UAE ADOSH-SF corrective action tracking across a 6-stage human-verified HSE workflow with 617 automated safety gate tests.",
+        "description": "Construction site safety management and UAE ADOSH-SF corrective action tracking across a 6-stage human-verified HSE workflow with 639 automated safety gate tests.",
         "author": {
           "@type": "Person",
           "name": "Christian Tosita Espinosa"
@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <link rel="stylesheet" href="styles.css?v=40" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -1023,12 +1023,24 @@
                 <option value="en-US">English (en-US)</option>
                 <option value="ar-AE">العربية (ar-AE)</option>
               </select>
-              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
-              <button type="button" id="cleanTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Clean up voice transcript">✨ Clean Up Text</button>
-              <button type="button" id="undoTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Undo transcript cleanup">↩ Undo Cleanup</button>
+              <select id="voiceSilenceTimeoutSelect" class="form-input capture-lang-select" aria-label="Voice silence timeout">
+                <option value="10">10s pause</option>
+                <option value="15">15s pause</option>
+                <option value="20" selected>20s pause</option>
+              </select>
+              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
+              <button type="button" id="voicePauseBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Pause or resume voice dictation">⏸ Pause</button>
+              <button type="button" id="voiceStopBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Stop voice dictation">⏹ Stop</button>
+              <button type="button" id="cleanTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Review cleaned transcript suggestion">✨ Clean Up Text</button>
+              <button type="button" id="undoSegmentBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Undo last voice segment">↩ Undo Segment</button>
+              <button type="button" id="undoTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Restore original transcript">↩ Restore Original</button>
+              <button type="button" id="clearHazardDescBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Clear hazard description">Clear</button>
             </div>
           </div>
-          <span id="voiceInputStatus" class="field-help" aria-live="polite">Patient Mode — pauses allowed, tap Stop when finished.</span>
+          <span id="voiceInputStatus" class="field-help" aria-live="polite">READY — Patient Mode (20s pauses allowed).</span>
+          <span class="field-help" style="display:block;margin-bottom:4px;font-size:11.5px;">
+            Browser voice dictation may process audio via your browser's speech service; SiteReady AI does not store audio and only uses the text you review and submit.
+          </span>
           <textarea
             id="hazardDescription"
             class="form-input hazard-desc-textarea"
@@ -1037,6 +1049,22 @@
             placeholder="e.g., An electrical cable is exposed near the generator. Describe what you see in 1–4 sentences."
             required
           ></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:11.5px;color:#374151;">
+            <span id="hazardCharCount">0 characters</span>
+            <span id="clearDescConfirmBox" class="hidden">
+              Clear description?
+              <button type="button" id="confirmClearDescBtn" class="btn-outline-subtle" style="padding:2px 8px;font-size:11.5px;">Yes, Clear</button>
+              <button type="button" id="cancelClearDescBtn" class="btn-outline-subtle" style="padding:2px 8px;font-size:11.5px;">Cancel</button>
+            </span>
+          </div>
+          <div id="cleanupReviewBox" class="cleanup-review-box hidden" role="region" aria-label="Transcript cleanup suggestion">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Suggested Cleanup (review before accepting):</div>
+            <div id="cleanupSuggestionText" style="font-size:13px;margin-bottom:8px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="acceptCleanupBtn" class="btn-primary" style="padding:5px 12px;font-size:12px;">Accept Suggestion</button>
+              <button type="button" id="keepOriginalCleanupBtn" class="btn-outline-subtle" style="padding:5px 12px;font-size:12px;">Keep Original</button>
+            </div>
+          </div>
           <div id="quickHazardChips" class="quick-hazard-chips" role="group" aria-label="Quick-insert common site hazards">
             <button type="button" class="quick-hazard-chip" data-hazard-chip="Exposed electrical cable">Exposed electrical cable</button>
             <button type="button" class="quick-hazard-chip" data-hazard-chip="Missing guardrail / fall risk">Missing guardrail / fall risk</button>
@@ -1537,7 +1565,7 @@
     <button type="button" id="openPrivacyBtn" class="btn-outline-subtle" style="font-size:13px;padding:6px 14px;">Data &amp; Privacy Notice</button>
     <button type="button" id="openGovernanceModalBtn" class="btn-outline-subtle footer-gov-btn">Safety &amp; Governance</button>
     <p class="footer-meta" style="width:100%;text-align:center;font-size:12px;color:#414b59;margin:8px 0 0;">
-      By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-07">December 7, 2026</time> · 6-stage HSE workflow · 617 passing gate tests ·
+      By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-07">December 7, 2026</time> · 6-stage HSE workflow · 639 passing gate tests ·
       <a href="./docs/submission-evidence-pack.md" style="color:#06646f;text-decoration:underline;">Evidence Pack</a> ·
       <a href="./llms.txt" style="color:#06646f;text-decoration:underline;">llms.txt</a>
     </p>
@@ -1634,7 +1662,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=42" defer></script>
+  <script src="app.js?v=43" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {
