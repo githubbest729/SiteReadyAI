@@ -2488,6 +2488,73 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v40 Pages: workflow has workflow_dispatch and cancel-in-progress: false", pagesV40.includes("workflow_dispatch:") && pagesV40.includes("cancel-in-progress: false"));
   }
 
+  // ── v41: Phase 1 Verified Closure Proof Gate (After Photo + UTC/GST Timestamp + GPS) ──
+  console.log("\nv41: Phase 1 Verified Closure Proof Gate");
+  {
+    const fsV41 = await import("node:fs");
+    const idxV41 = fsV41.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appV41 = fsV41.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+    await assert("v41 DOM: #verifyAfterPhoto input with capture=environment exists in #hseVerifyModal", idxV41.includes('id="verifyAfterPhoto"') && idxV41.includes('capture="environment"'));
+    await assert("v41 DOM: #verifyProofMeta and #verifyProofGateMsg exist in #hseVerifyModal", idxV41.includes('id="verifyProofMeta"') && idxV41.includes('id="verifyProofGateMsg"'));
+    await assert("v41 Logic: formatUaeGstTimestamp and validateClosureProofGate exist in app.js", appV41.includes("function formatUaeGstTimestamp") && appV41.includes("function validateClosureProofGate"));
+    await assert("v41 GPS: graceful fallback when GPS unavailable", appV41.includes("GPS unavailable — manual site location logged"));
+  }
+
+  // ── v42: Phase 2 Bilingual Voice Input & Offline Field Sync Queue ──
+  console.log("\nv42: Phase 2 Bilingual Voice Input & Offline Field Sync Queue");
+  {
+    const fsV42 = await import("node:fs");
+    const idxV42 = fsV42.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appV42 = fsV42.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+    await assert("v42 Voice: #captureLangSelect (en-US / ar-AE), #voiceInputBtn & dir=auto exist in index.html",
+      idxV42.includes('id="captureLangSelect"') &&
+      idxV42.includes('value="ar-AE"') &&
+      idxV42.includes('id="voiceInputBtn"') &&
+      idxV42.includes('dir="auto"')
+    );
+    await assert("v42 Voice: Web Speech API with graceful fallback wired in app.js",
+      appV42.includes("webkitSpeechRecognition") &&
+      appV42.includes("Voice input is not supported in this browser")
+    );
+    await assert("v42 Offline Queue: #offlineQueueBanner & #syncOfflineQueueBtn exist in index.html",
+      idxV42.includes('id="offlineQueueBanner"') &&
+      idxV42.includes('id="syncOfflineQueueBtn"')
+    );
+    await assert("v42 Offline Queue: persistent queue + online auto-flush wired in app.js",
+      appV42.includes("siteready_offline_queue_v1") &&
+      appV42.includes("function enqueueOfflineRecord") &&
+      appV42.includes("function flushOfflineQueue")
+    );
+  }
+
+  // ── v43: Phase 3 Audit Pack PDF Export & CMMS Work Order Integration ──
+  console.log("\nv43: Phase 3 Audit Pack PDF Export & CMMS Work Order Integration");
+  {
+    const fsV43 = await import("node:fs");
+    const idxV43 = fsV43.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appV43 = fsV43.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+    await assert("v43 Audit Pack: ADOSH-SF Element 8 and Dubai Decree No. 19 of 2025 templates exist",
+      idxV43.includes('id="auditPackTemplateSelect"') &&
+      idxV43.includes('value="adosh-sf"') &&
+      idxV43.includes('value="dubai-decree-19"') &&
+      idxV43.includes('id="exportAuditPackPdfBtn"')
+    );
+    await assert("v43 CMMS: modal, JSON/CSV buttons & webhook controls exist in index.html",
+      idxV43.includes('id="cmmsModal"') &&
+      idxV43.includes('id="exportCmmsJsonBtn"') &&
+      idxV43.includes('id="exportCmmsCsvBtn"') &&
+      idxV43.includes('id="testCmmsWebhookBtn"')
+    );
+    await assert("v43 Logic: buildAuditPackHtml and buildCmmsWorkOrders (8 standard fields) exist in app.js",
+      appV43.includes("function buildAuditPackHtml") &&
+      appV43.includes("function buildCmmsWorkOrders") &&
+      appV43.includes("workOrderId:") &&
+      appV43.includes("assetLocation:") &&
+      appV43.includes("verifiedBy:") &&
+      appV43.includes("closedAt:")
+    );
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

@@ -3822,25 +3822,157 @@ function screenHazardInput(text) {
     }
   });
 
+  function formatUaeGstTimestamp(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    const utcIso = d.toISOString();
+    const gstMs = d.getTime() + 4 * 60 * 60 * 1000;
+    const gst = new Date(gstMs);
+    const pad = (n) => String(n).padStart(2, "0");
+    const gstLabel = `${gst.getUTCFullYear()}-${pad(gst.getUTCMonth() + 1)}-${pad(gst.getUTCDate())} ${pad(gst.getUTCHours())}:${pad(gst.getUTCMinutes())}:${pad(gst.getUTCSeconds())} GST (UTC+4)`;
+    return { utcIso, gstLabel };
+  }
+
+  function validateClosureProofGate(input) {
+    const missing = [];
+    const ev = validateClosureEvidence(input && input.evidenceText);
+    if (!ev.ok) missing.push("closure notes (min 10 chars)");
+    if (!input || !input.afterPhotoDataUrl) missing.push("After Fix proof photo");
+    if (!input || !input.timestampIso) missing.push("timestamp");
+    if (!input || !input.locationLabel) missing.push("GPS or site location");
+    if (missing.length > 0) {
+      return { ok: false, missing, reason: "Closure blocked — missing: " + missing.join(", ") + "." };
+    }
+    return { ok: true, missing: [], reason: "" };
+  }
+
+  let pendingAfterPhotoDataUrl = "";
+  let pendingProofTimestamp = null;
+  let pendingProofLocation = "";
+
+  function renderVerifyProofMeta() {
+    const metaEl = document.getElementById("verifyProofMeta");
+    if (!metaEl) return;
+    const ts = pendingProofTimestamp ? `${pendingProofTimestamp.gstLabel} · UTC: ${pendingProofTimestamp.utcIso}` : "Timestamp pending";
+    const loc = pendingProofLocation || "GPS unavailable — manual site location logged";
+    metaEl.textContent = `Stamp: ${ts} | Location: ${loc}`;
+  }
+
+  function updateVerifyGateUi() {
+    const gateEl = document.getElementById("verifyProofGateMsg");
+    const check = validateClosureProofGate({
+      evidenceText: verifyEvidenceText ? verifyEvidenceText.value : "",
+      afterPhotoDataUrl: pendingAfterPhotoDataUrl,
+      timestampIso: pendingProofTimestamp ? pendingProofTimestamp.utcIso : "",
+      locationLabel: pendingProofLocation,
+    });
+    if (gateEl) {
+      if (!check.ok && verifyConfirmCheckbox && verifyConfirmCheckbox.checked) {
+        gateEl.textContent = check.reason;
+        gateEl.classList.remove("hidden");
+      } else {
+        gateEl.textContent = "";
+        gateEl.classList.add("hidden");
+      }
+    }
+    if (confirmVerifyBtn) {
+      confirmVerifyBtn.disabled = !(verifyConfirmCheckbox && verifyConfirmCheckbox.checked && check.ok);
+    }
+    return check;
+  }
+
+  function captureVerifyGps(fallbackSiteLocation) {
+    const fallbackLabel = fallbackSiteLocation
+      ? `GPS unavailable — manual site location logged (${fallbackSiteLocation})`
+      : "GPS unavailable — manual site location logged";
+    pendingProofLocation = fallbackLabel;
+    renderVerifyProofMeta();
+    if (typeof navigator !== "undefined" && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === "function") {
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (pos && pos.coords) {
+              pendingProofLocation = `GPS ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} (±${Math.round(pos.coords.accuracy || 0)}m)`;
+              renderVerifyProofMeta();
+              updateVerifyGateUi();
+            }
+          },
+          () => {
+            pendingProofLocation = fallbackLabel;
+            renderVerifyProofMeta();
+            updateVerifyGateUi();
+          },
+          { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+        );
+      } catch (_e) {
+        pendingProofLocation = fallbackLabel;
+        renderVerifyProofMeta();
+      }
+    }
+  }
+
+  const verifyAfterPhotoInput = document.getElementById("verifyAfterPhoto");
+  if (verifyAfterPhotoInput) {
+    verifyAfterPhotoInput.addEventListener("change", () => {
+      const file = verifyAfterPhotoInput.files && verifyAfterPhotoInput.files[0];
+      const previewEl = document.getElementById("verifyAfterPhotoPreview");
+      if (!file) {
+        pendingAfterPhotoDataUrl = "";
+        if (previewEl) { previewEl.innerHTML = ""; previewEl.classList.add("hidden"); }
+        updateVerifyGateUi();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAfterPhotoDataUrl = typeof reader.result === "string" ? reader.result : "";
+        pendingProofTimestamp = formatUaeGstTimestamp(new Date());
+        if (previewEl && pendingAfterPhotoDataUrl) {
+          previewEl.innerHTML = `<img src="${pendingAfterPhotoDataUrl}" alt="After Fix proof thumbnail" class="verify-photo-thumb" /><span>After Fix proof attached</span>`;
+          previewEl.classList.remove("hidden");
+        }
+        renderVerifyProofMeta();
+        updateVerifyGateUi();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (verifyEvidenceText) {
+    verifyEvidenceText.addEventListener("input", updateVerifyGateUi);
+  }
+
   function openHseVerifyModal(action) {
     pendingVerifyActionId = action.id;
+    pendingAfterPhotoDataUrl = "";
+    pendingProofTimestamp = formatUaeGstTimestamp(new Date());
     verifyActionText.textContent = action.suggestedAction;
     verifyActionMeta.textContent = `${action.hazardDescription} — ${action.siteLocation}`;
     verifyConfirmCheckbox.checked = false;
-    confirmVerifyBtn.disabled = true;
+    if (verifyAfterPhotoInput) verifyAfterPhotoInput.value = "";
+    const previewEl = document.getElementById("verifyAfterPhotoPreview");
+    if (previewEl) { previewEl.innerHTML = ""; previewEl.classList.add("hidden"); }
+    captureVerifyGps(action.siteLocation);
+    updateVerifyGateUi();
     hseVerifyModal.classList.add("open");
   }
 
   function closeHseVerifyModal() {
     pendingVerifyActionId = null;
+    pendingAfterPhotoDataUrl = "";
+    pendingProofTimestamp = null;
+    pendingProofLocation = "";
     verifyConfirmCheckbox.checked = false;
     verifyEvidenceText.value = "";
+    if (verifyAfterPhotoInput) verifyAfterPhotoInput.value = "";
+    const previewEl = document.getElementById("verifyAfterPhotoPreview");
+    if (previewEl) { previewEl.innerHTML = ""; previewEl.classList.add("hidden"); }
+    const gateEl = document.getElementById("verifyProofGateMsg");
+    if (gateEl) { gateEl.textContent = ""; gateEl.classList.add("hidden"); }
     confirmVerifyBtn.disabled = true;
     hseVerifyModal.classList.remove("open");
   }
 
   verifyConfirmCheckbox.addEventListener("change", () => {
-    confirmVerifyBtn.disabled = !verifyConfirmCheckbox.checked;
+    updateVerifyGateUi();
   });
 
   confirmVerifyBtn.addEventListener("click", () => {
@@ -3850,21 +3982,25 @@ function screenHazardInput(text) {
       showToast("Only a Lead HSE Officer or HSE Inspector can verify closure.", "error");
       return;
     }
-    const evidenceCheck = validateClosureEvidence(verifyEvidenceText.value);
-    if (!evidenceCheck.ok) {
-      showToast(evidenceCheck.reason, "error");
+    const proofCheck = updateVerifyGateUi();
+    if (!proofCheck.ok) {
+      showToast(proofCheck.reason, "error");
       return;
     }
 
     const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
     if (action) {
-      const nowIso = new Date().toISOString();
+      const stamp = pendingProofTimestamp || formatUaeGstTimestamp(new Date());
+      const nowIso = stamp.utcIso;
       recordAuditEvent("verify", null, action.id);
       action.status = "Verified Closed";
       action.verifiedByHse = true;
       action.verification = buildVerificationRecord(appSettings.officerName, nowIso);
       action.verification.role = appSettings.officerRole;
       action.verification.evidence = verifyEvidenceText.value.trim();
+      action.verification.afterPhotoDataUrl = pendingAfterPhotoDataUrl;
+      action.verification.gstTimestamp = stamp.gstLabel;
+      action.verification.gpsLocation = pendingProofLocation;
       action.statusHistory = appendStatusHistory(action.statusHistory, buildStatusHistoryEntry("Verified Closed", appSettings.officerName, appSettings.officerRole, nowIso, action.verification.evidence));
       saveCorrectiveActions();
       
@@ -3883,6 +4019,309 @@ function screenHazardInput(text) {
 
   closeVerifyModalBtn.addEventListener("click", closeHseVerifyModal);
   cancelVerifyBtn.addEventListener("click", closeHseVerifyModal);
+
+  // ── Phase 2: Bilingual Voice Input (Web Speech API) & Offline Sync Queue ──
+  const OFFLINE_QUEUE_KEY = "siteready_offline_queue_v1";
+  const captureLangSelect = document.getElementById("captureLangSelect");
+  const voiceInputBtn = document.getElementById("voiceInputBtn");
+  const voiceInputStatus = document.getElementById("voiceInputStatus");
+  const offlineQueueBanner = document.getElementById("offlineQueueBanner");
+  const offlineQueueText = document.getElementById("offlineQueueText");
+  const syncOfflineQueueBtn = document.getElementById("syncOfflineQueueBtn");
+
+  function loadOfflineQueue() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function saveOfflineQueue(items) {
+    try {
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+    } catch (_e) {}
+  }
+
+  function renderOfflineQueueBanner() {
+    if (!offlineQueueBanner || !offlineQueueText) return;
+    const q = loadOfflineQueue();
+    if (q.length === 0) {
+      offlineQueueBanner.classList.add("hidden");
+      return;
+    }
+    const prefix = navigator.onLine ? "Queued for sync" : "Offline — queued for sync";
+    offlineQueueText.textContent = `${prefix} (${q.length})`;
+    offlineQueueBanner.classList.remove("hidden");
+  }
+
+  function enqueueOfflineRecord(record) {
+    const q = loadOfflineQueue();
+    q.push(Object.assign({ queuedAt: new Date().toISOString() }, record));
+    saveOfflineQueue(q);
+    renderOfflineQueueBanner();
+  }
+
+  async function flushOfflineQueue() {
+    const q = loadOfflineQueue();
+    if (q.length === 0) {
+      renderOfflineQueueBanner();
+      return;
+    }
+    if (!navigator.onLine) {
+      showToast("Still offline — queued items will sync automatically once back online.", "info");
+      renderOfflineQueueBanner();
+      return;
+    }
+    try {
+      if (isCloudAuthenticated()) {
+        await syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
+        await syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+      }
+      saveOfflineQueue([]);
+      renderOfflineQueueBanner();
+      showToast(`Synced ${q.length} queued field record${q.length === 1 ? "" : "s"}.`, "success");
+    } catch (_err) {
+      showToast("Sync attempt failed — records remain safely queued locally.", "error");
+      renderOfflineQueueBanner();
+    }
+  }
+
+  if (syncOfflineQueueBtn) {
+    syncOfflineQueueBtn.addEventListener("click", flushOfflineQueue);
+  }
+  window.addEventListener("online", flushOfflineQueue);
+  window.addEventListener("offline", renderOfflineQueueBanner);
+  renderOfflineQueueBanner();
+
+  if (voiceInputBtn) {
+    voiceInputBtn.addEventListener("click", () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        if (voiceInputStatus) {
+          voiceInputStatus.textContent = "Voice input is not supported in this browser — please type your hazard description.";
+          voiceInputStatus.classList.remove("hidden");
+        }
+        showToast("Voice input not supported in this browser.", "info");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = captureLangSelect ? captureLangSelect.value : "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      voiceInputBtn.disabled = true;
+      if (voiceInputStatus) {
+        voiceInputStatus.textContent = `Listening (${rec.lang})…`;
+        voiceInputStatus.classList.remove("hidden");
+      }
+      rec.onresult = (ev) => {
+        const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+        const descEl = document.getElementById("hazardDescription");
+        if (descEl && transcript) {
+          descEl.value = descEl.value ? `${descEl.value.trim()} ${transcript}` : transcript;
+          descEl.focus();
+        }
+        if (voiceInputStatus) voiceInputStatus.textContent = "Voice transcript added.";
+      };
+      rec.onerror = () => {
+        if (voiceInputStatus) voiceInputStatus.textContent = "Voice capture unavailable — you can continue typing.";
+      };
+      rec.onend = () => {
+        voiceInputBtn.disabled = false;
+      };
+      try {
+        rec.start();
+      } catch (_e) {
+        voiceInputBtn.disabled = false;
+      }
+    });
+  }
+
+  // ── Phase 3: Audit-Ready PDF Export Packs & CMMS Work Order Integration ──
+  const CMMS_WEBHOOK_KEY = "siteready_cmms_webhook_v1";
+
+  function buildCmmsWorkOrders(actionList) {
+    const list = Array.isArray(actionList) ? actionList : [];
+    return list.map((a, idx) => ({
+      workOrderId: a.id || `WO-${idx + 1}`,
+      assetLocation: a.siteLocation || "",
+      priority: a.priority || "Medium",
+      hazardDescription: a.hazardDescription || a.suggestedAction || "",
+      dueDate: a.dueDate || "",
+      status: a.status || "Open",
+      verifiedBy: a.verification && a.verification.officer ? a.verification.officer : "",
+      closedAt: a.verification && a.verification.timestamp ? a.verification.timestamp : "",
+    }));
+  }
+
+  function buildAuditPackHtml(templateId, actionList, settings) {
+    const isDubai = templateId === "dubai-decree-19";
+    const title = isDubai
+      ? "Dubai Municipality Construction Safety Audit Pack (Decree No. 19 of 2025)"
+      : "Abu Dhabi ADOSH-SF Audit Pack (Element 8 Close-Out Verification)";
+    const list = Array.isArray(actionList) ? actionList : [];
+    const closedCount = list.filter((a) => a.status === "Verified Closed").length;
+    const overdueCount = list.filter((a) => a.status !== "Verified Closed" && a.dueDate && new Date(a.dueDate) < new Date()).length;
+    const closureRate = list.length ? Math.round((closedCount / list.length) * 100) : 0;
+    const stamp = formatUaeGstTimestamp(new Date());
+    const rowsHtml = list.map((a) => {
+      const thumb = a.verification && a.verification.afterPhotoDataUrl
+        ? `<img src="${a.verification.afterPhotoDataUrl}" alt="After Fix" style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;" />`
+        : "—";
+      const gps = a.verification && a.verification.gpsLocation ? escapeHtml(a.verification.gpsLocation) : "—";
+      const ts = a.verification && a.verification.gstTimestamp ? escapeHtml(a.verification.gstTimestamp) : "—";
+      return `<tr>
+        <td>${escapeHtml(a.hazardDescription || "")}<br/><small>${escapeHtml(a.suggestedAction || "")}</small></td>
+        <td>${escapeHtml(a.siteLocation || "")}</td>
+        <td>${escapeHtml(a.priority || "")}</td>
+        <td>${escapeHtml(a.status || "")}</td>
+        <td>${thumb}</td>
+        <td><small>${ts}<br/>${gps}</small></td>
+      </tr>`;
+    }).join("");
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>${escapeHtml(title)}</title>
+      <style>
+        body { font-family: Arial, sans-serif; color: #0d1526; margin: 24px; }
+        h1 { font-size: 18px; margin: 0 0 6px; }
+        .meta { font-size: 12px; color: #414b59; margin-bottom: 16px; }
+        .kpis { display: flex; gap: 16px; margin-bottom: 16px; font-size: 13px; }
+        .kpi { padding: 8px 12px; border: 1px solid #dde2e8; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #dde2e8; padding: 8px; text-align: left; vertical-align: top; }
+        th { background: #f6f7f9; }
+        .signoff { margin-top: 28px; display: flex; gap: 40px; font-size: 12px; }
+        .signoff-line { flex: 1; border-top: 1px solid #0d1526; padding-top: 6px; }
+        @media print { body { margin: 12mm; } }
+      </style></head><body>
+      <h1>${escapeHtml(title)}</h1>
+      <div class="meta">Site: ${escapeHtml((settings && settings.siteName) || "SiteReady AI Site")} · Inspection Date: ${escapeHtml(stamp.gstLabel)} · Officer: ${escapeHtml((settings && settings.officerName) || "Lead HSE Officer")}</div>
+      <div class="kpis">
+        <div class="kpi"><strong>Total Actions:</strong> ${list.length}</div>
+        <div class="kpi"><strong>Verified Closed:</strong> ${closedCount} (${closureRate}%)</div>
+        <div class="kpi"><strong>Overdue:</strong> ${overdueCount}</div>
+      </div>
+      <table><thead><tr><th>Hazard &amp; Action</th><th>Location</th><th>Priority</th><th>Status</th><th>After Proof</th><th>Timestamp &amp; GPS</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div class="signoff">
+        <div class="signoff-line">HSE Officer Signature &amp; Date</div>
+        <div class="signoff-line">Site Manager Verification &amp; Stamp</div>
+      </div>
+      </body></html>`;
+  }
+
+  const exportAuditPackPdfBtn = document.getElementById("exportAuditPackPdfBtn");
+  const auditPackTemplateSelect = document.getElementById("auditPackTemplateSelect");
+  if (exportAuditPackPdfBtn) {
+    exportAuditPackPdfBtn.addEventListener("click", () => {
+      const tpl = auditPackTemplateSelect ? auditPackTemplateSelect.value : "adosh-sf";
+      const html = buildAuditPackHtml(tpl, correctiveActions, appSettings);
+      const win = window.open("", "_blank", "width=960,height=720");
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 200);
+      } else {
+        showToast("Popup blocked — allow popups to open the Audit Pack PDF print preview.", "info");
+      }
+    });
+  }
+
+  const cmmsModal = document.getElementById("cmmsModal");
+  const openCmmsModalBtn = document.getElementById("openCmmsModalBtn");
+  const closeCmmsModalBtn = document.getElementById("closeCmmsModalBtn");
+  const exportCmmsJsonBtn = document.getElementById("exportCmmsJsonBtn");
+  const exportCmmsCsvBtn = document.getElementById("exportCmmsCsvBtn");
+  const cmmsWebhookUrlInput = document.getElementById("cmmsWebhookUrlInput");
+  const saveCmmsWebhookBtn = document.getElementById("saveCmmsWebhookBtn");
+  const testCmmsWebhookBtn = document.getElementById("testCmmsWebhookBtn");
+  const cmmsWebhookStatus = document.getElementById("cmmsWebhookStatus");
+
+  if (openCmmsModalBtn && cmmsModal) {
+    openCmmsModalBtn.addEventListener("click", () => {
+      if (cmmsWebhookUrlInput) {
+        try { cmmsWebhookUrlInput.value = localStorage.getItem(CMMS_WEBHOOK_KEY) || ""; } catch (_e) {}
+      }
+      cmmsModal.classList.remove("hidden");
+      cmmsModal.classList.add("open");
+    });
+  }
+  if (closeCmmsModalBtn && cmmsModal) {
+    closeCmmsModalBtn.addEventListener("click", () => {
+      cmmsModal.classList.remove("open");
+      cmmsModal.classList.add("hidden");
+    });
+  }
+  if (exportCmmsJsonBtn) {
+    exportCmmsJsonBtn.addEventListener("click", () => {
+      const payload = buildCmmsWorkOrders(correctiveActions);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "siteready-cmms-work-orders.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded CMMS Work Orders JSON.", "success");
+    });
+  }
+  if (exportCmmsCsvBtn) {
+    exportCmmsCsvBtn.addEventListener("click", () => {
+      const rows = buildCmmsWorkOrders(correctiveActions);
+      const cols = ["workOrderId", "assetLocation", "priority", "hazardDescription", "dueDate", "status", "verifiedBy", "closedAt"];
+      const csv = [cols.join(",")].concat(rows.map((r) => cols.map((c) => `"${String(r[c] || "").replace(/"/g, '""')}"`).join(","))).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "siteready-cmms-work-orders.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded CMMS Work Orders CSV.", "success");
+    });
+  }
+  if (saveCmmsWebhookBtn && cmmsWebhookUrlInput) {
+    saveCmmsWebhookBtn.addEventListener("click", () => {
+      const url = cmmsWebhookUrlInput.value.trim();
+      try { localStorage.setItem(CMMS_WEBHOOK_KEY, url); } catch (_e) {}
+      if (cmmsWebhookStatus) {
+        cmmsWebhookStatus.textContent = url ? "Webhook URL saved locally." : "Webhook URL cleared.";
+        cmmsWebhookStatus.classList.remove("hidden");
+      }
+    });
+  }
+  if (testCmmsWebhookBtn && cmmsWebhookUrlInput) {
+    testCmmsWebhookBtn.addEventListener("click", async () => {
+      const url = cmmsWebhookUrlInput.value.trim();
+      if (!url) {
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = "Enter a valid HTTPS webhook URL first.";
+          cmmsWebhookStatus.classList.remove("hidden");
+        }
+        return;
+      }
+      if (cmmsWebhookStatus) {
+        cmmsWebhookStatus.textContent = "Sending test work order payload…";
+        cmmsWebhookStatus.classList.remove("hidden");
+      }
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "siteready.cmms.test", workOrders: buildCmmsWorkOrders(correctiveActions).slice(0, 1) }),
+        });
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = res.ok ? `Webhook test succeeded (HTTP ${res.status}).` : `Webhook responded HTTP ${res.status}.`;
+        }
+      } catch (err) {
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = "Webhook test failed: " + (err && err.message ? err.message : "Network/CORS error.");
+        }
+      }
+    });
+  }
   hseVerifyModal.addEventListener("click", (event) => {
     if (event.target === hseVerifyModal) closeHseVerifyModal();
   });

@@ -317,6 +317,12 @@
           <button type="button" id="readOnlySignInBtn" class="btn-outline-subtle readonly-signin-btn">Sign In</button>
         </div>
 
+        <!-- Non-intrusive Offline Field Sync Queue Banner -->
+        <div id="offlineQueueBanner" class="offline-queue-banner hidden" role="status" aria-live="polite">
+          <span id="offlineQueueText">Offline — queued for sync (0)</span>
+          <button type="button" id="syncOfflineQueueBtn" class="btn-outline-subtle">Sync Now</button>
+        </div>
+
         <!-- Non-intrusive Local Unsynced Hazards Prompt (shown after cloud sign-in if local records exist) -->
         <div id="syncLocalPrompt" class="sync-local-prompt hidden" role="region" aria-label="Sync local records">
           <span id="syncLocalPromptText">You have local hazard records on this device. Sync them to your cloud account?</span>
@@ -638,6 +644,12 @@
                 </svg>
                 Export Corrective Actions CSV
               </button>
+              <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Audit Pack PDF template">
+                <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification)</option>
+                <option value="dubai-decree-19">Dubai Municipality Construction Safety (Decree No. 19 of 2025)</option>
+              </select>
+              <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Export Audit Pack (PDF)</button>
+              <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">CMMS Export &amp; Webhook</button>
               <span id="actionCountBadge" class="count-pill">4 actions</span>
             </div>
           </div>
@@ -1003,11 +1015,22 @@
         </div>
 
         <div class="form-group">
-          <label for="hazardDescription" class="form-label">Hazard description</label>
+          <div class="capture-voice-bar">
+            <label for="hazardDescription" class="form-label" style="margin:0;">Hazard description</label>
+            <div class="capture-voice-controls">
+              <select id="captureLangSelect" class="form-input capture-lang-select" aria-label="Hazard capture language">
+                <option value="en-US">English (en-US)</option>
+                <option value="ar-AE">العربية (ar-AE)</option>
+              </select>
+              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
+            </div>
+          </div>
+          <span id="voiceInputStatus" class="field-help hidden" aria-live="polite"></span>
           <input
             type="text"
             id="hazardDescription"
             class="form-input"
+            dir="auto"
             placeholder="e.g., An electrical cable is exposed near the generator."
             required
           />
@@ -1294,6 +1317,15 @@
           <textarea id="verifyEvidenceText" class="form-input" rows="3" maxlength="500" placeholder="e.g., Re-inspected Level 4 DB: cover refitted, isolation tag removed, photo attached."></textarea>
         </div>
 
+        <div class="form-group">
+          <label for="verifyAfterPhoto" class="form-label">After Fix Proof Photo <span style="color:#b91c1c;">*</span></label>
+          <input type="file" id="verifyAfterPhoto" class="form-input" accept="image/*" capture="environment" aria-label="Capture or upload After Fix proof photo" />
+          <div id="verifyAfterPhotoPreview" class="verify-photo-preview hidden"></div>
+          <div id="verifyProofMeta" class="verify-proof-meta">Timestamp &amp; GPS stamp will be recorded automatically.</div>
+        </div>
+
+        <div id="verifyProofGateMsg" class="signin-error-msg hidden" role="alert" aria-live="polite"></div>
+
         <label class="verify-checkbox-row">
           <input type="checkbox" id="verifyConfirmCheckbox" />
           <span>
@@ -1456,6 +1488,37 @@
           HSE officer verification; AI suggestions must be reviewed before any action
           is created.
         </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="cmmsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cmmsModalTitle">
+    <div class="modal-card signin-modal-card" style="max-width:520px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;">
+      <div class="modal-header signin-modal-header">
+        <h2 id="cmmsModalTitle" class="modal-title">CMMS Export &amp; Webhook</h2>
+        <button type="button" id="closeCmmsModalBtn" class="modal-close-btn" aria-label="Close CMMS modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body signin-modal-body">
+        <p class="field-help" style="margin:0;">
+          Export standardized Work Orders (SAP PM, IBM Maximo, UpKeep, Fiix fields: <code>workOrderId</code>, <code>assetLocation</code>, <code>priority</code>, <code>hazardDescription</code>, <code>dueDate</code>, <code>status</code>, <code>verifiedBy</code>, <code>closedAt</code>).
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="exportCmmsJsonBtn" class="btn-primary">Download Work Orders (JSON)</button>
+          <button type="button" id="exportCmmsCsvBtn" class="btn-outline-subtle">Download CMMS CSV</button>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <label for="cmmsWebhookUrlInput" class="form-label">Optional CMMS / Automation Webhook URL (Zapier, Make, n8n)</label>
+          <input type="url" id="cmmsWebhookUrlInput" class="form-input" placeholder="https://hooks.example.com/cmms-work-order" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="saveCmmsWebhookBtn" class="btn-outline-subtle">Save Webhook URL</button>
+          <button type="button" id="testCmmsWebhookBtn" class="btn-outline-subtle">Send Test Payload</button>
+        </div>
+        <div id="cmmsWebhookStatus" class="field-help hidden" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
