@@ -31,7 +31,7 @@
 
   /* Borders & Shadows */
   --border-color: #dde2e8;
-  --border-strong: #cbd5e1;
+  --border-strong: #c4cedb;
   --shadow-card: 0 1px 2px rgba(15, 30, 54, 0.04), 0 4px 12px rgba(15, 30, 54, 0.03);
   --shadow-modal: 0 20px 50px rgba(15, 30, 54, 0.18), 0 4px 16px rgba(15, 30, 54, 0.08);
   --shadow-button: 0 1px 2px rgba(21, 128, 61, 0.2), 0 2px 6px rgba(21, 128, 61, 0.15);
@@ -2684,14 +2684,14 @@ body.live-enterprise .demo-only { display: none !important; }
 .sidebar-footer { background: linear-gradient(180deg, #ffffff 0%, #f6f7f9 100%); border-top: 1px solid #dbe3ee; }
 .profile-badge {
   white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
-  color: #0f1e36; background: #dde2e8; border: 1px solid #cbd5e1; font-weight: 600;
+  color: #0f1e36; background: #dde2e8; border: 1px solid #c4cedb; font-weight: 600;
 }
 .officer-name { font-weight: 700; letter-spacing: -0.01em; }
 .officer-role { font-size: 11.5px; font-weight: 500; }
 .officer-info { flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .officer-name { text-overflow: ellipsis; }
 
-.demo-data-pill { font-weight: 800; background-color: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.demo-data-pill { font-weight: 800; background-color: #fffbeb; border-color: #b45309; color: #92400e; }
 .demo-data-pill-dot { background-color: #d97706; }
 
 .status-strip #aiStatusBar,
@@ -3403,11 +3403,11 @@ select,
 .form-textarea,
 .hse-edit-textarea {
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   background-color: #ffffff;
   padding: 10px 12px;
   font-size: 0.875rem;
-  color: #0f172a;
+  color: #0d1526;
   box-sizing: border-box;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -3500,7 +3500,7 @@ textarea,
 .topbar-actions details > summary:hover {
   background-color: #f1f5f9;
   color: var(--text-navy);
-  border-color: #cbd5e1;
+  border-color: #c4cedb;
 }
 
 /* 2. Tighter top banners & system/auth strip */
@@ -3671,7 +3671,7 @@ textarea,
 #langToggleBtn {
   background: #ffffff;
   color: var(--text-navy);
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   font-weight: 600;
 }
 
@@ -4166,14 +4166,14 @@ textarea::placeholder {
 .live-facts-item,
 .count-pill {
   color: #2d3644;
-  border-color: #cbd5e1;
+  border-color: #c4cedb;
 }
 
 .topbar-actions .btn-outline-subtle,
 .topbar-actions .demo-toggle-btn,
 .topbar-actions details > summary {
   color: #2d3644;
-  border-color: #cbd5e1;
+  border-color: #c4cedb;
 }
 
 /* 3. Clean split-viewport spacing for header, status strip & sidebar footer */
@@ -4509,7 +4509,7 @@ img {
 .page-actions #languageToggleBtn:hover {
   background: #f1f5f9;
   color: var(--text-navy);
-  border-color: #cbd5e1;
+  border-color: #c4cedb;
 }
 
 /* Unmistakably prominent primary CTA */
@@ -4584,7 +4584,7 @@ img {
 .demo-dev-body .btn-outline-subtle,
 .sidebar-auth-btn {
   background: transparent;
-  border-color: #cbd5e1;
+  border-color: #c4cedb;
   color: #2d3644;
   box-shadow: none;
 }
@@ -4624,7 +4624,7 @@ img {
   padding: 2px 8px;
   border-radius: 6px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   color: var(--text-navy);
   font-weight: 600;
   white-space: nowrap;
@@ -4661,7 +4661,7 @@ img {
 .agent-sim-badge {
   background: #fef3c7;
   color: #78350f;
-  border: 1px solid #fcd34d;
+  border: 1px solid #b45309;
 }
 
 .agent-pipeline-step--done {
@@ -4790,14 +4790,14 @@ img {
 
 /* Elevated HSE Decision Gate Card */
 .ai-result-card {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   border-top: 3px solid var(--text-navy);
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(15, 30, 54, 0.06);
 }
 
 .hse-approval-box {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   border-left: 4px solid #d97706;
   border-radius: 10px;
   background: #fffdf7;
@@ -4891,7 +4891,7 @@ img {
   align-items: center;
   gap: 8px 12px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   border-radius: 4px;
   padding: 5px 14px;
   margin-bottom: 10px;
@@ -5228,7 +5228,7 @@ img {
 .dataset-mode-badge--demo {
   background: #fef3c7;
   color: #78350f;
-  border: 1px solid #fcd34d;
+  border: 1px solid #b45309;
 }
 
 .dataset-mode-badge--live {
@@ -5295,7 +5295,7 @@ body {
 .sidebar-brand-sub,
 .site-badge-label,
 .sidebar-footer .officer-role {
-  color: #cbd5e1;
+  color: #c4cedb;
 }
 
 .site-badge {
@@ -5304,7 +5304,7 @@ body {
 }
 
 .sidebar .nav-item {
-  color: #cbd5e1;
+  color: #c4cedb;
 }
 
 .sidebar .nav-item svg {
@@ -5467,7 +5467,7 @@ textarea:focus-visible {
 .spec-chip {
   padding: 3px 9px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   border-radius: 6px;
 }
 
@@ -5580,7 +5580,7 @@ textarea:focus-visible {
   padding: 2px 8px;
   border-radius: 6px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   color: #414b59;
   font-weight: 600;
 }
@@ -5616,7 +5616,7 @@ textarea:focus-visible {
 }
 
 .sidebar-footer .officer-role {
-  color: #cbd5e1 !important;
+  color: #c4cedb !important;
 }
 
 /* 2. Single horizontal baseline for all 4 KPI numbers */
@@ -5712,7 +5712,7 @@ textarea:focus-visible {
 }
 
 .sidebar .nav-item svg {
-  stroke: #cbd5e1;
+  stroke: #c4cedb;
 }
 
 .sidebar-footer {
@@ -5799,7 +5799,7 @@ textarea:focus-visible {
   gap: 6px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #0f172a;
+  color: #0d1526;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -5928,7 +5928,7 @@ textarea:focus-visible {
 }
 
 .sidebar .nav-item svg {
-  stroke: #cbd5e1 !important;
+  stroke: #c4cedb !important;
 }
 
 .sidebar .nav-item.active svg,
@@ -5951,7 +5951,7 @@ textarea:focus-visible {
 }
 
 .sidebar-footer .officer-role {
-  color: #cbd5e1 !important;
+  color: #c4cedb !important;
 }
 
 .sidebar-footer .sidebar-auth-btn {
@@ -6124,7 +6124,7 @@ table.actions-table td:nth-child(5) {
 #signInModal .signin-modal-card,
 #signInModal .auth-modal-card {
   background: #ffffff;
-  color: #0f172a;
+  color: #0d1526;
   border-radius: 14px;
   padding: 24px;
   max-width: 420px;
@@ -6148,7 +6148,7 @@ table.actions-table td:nth-child(5) {
 #signInModal .signin-modal-header .modal-title {
   font-size: 1.0625rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #0d1526;
   margin: 0;
 }
 
@@ -6166,8 +6166,8 @@ table.actions-table td:nth-child(5) {
   min-height: 44px;
   padding: 10px 14px;
   background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  color: #0d1526;
+  border: 1px solid #c4cedb;
   border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -6231,7 +6231,7 @@ table.actions-table td:nth-child(5) {
 }
 
 #signInModal .signin-tertiary-link:hover {
-  color: #0f172a;
+  color: #0d1526;
   text-decoration: underline;
 }
 
@@ -6254,11 +6254,11 @@ table.actions-table td:nth-child(5) {
 }
 
 #signInModal .signin-cloud-form .form-input {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 0.875rem;
-  color: #0f172a;
+  color: #0d1526;
   background: #ffffff;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -6275,7 +6275,7 @@ table.actions-table td:nth-child(5) {
 
 /* Crisp Read-Only Guidance Banner */
 #readOnlyGuidanceBanner.readonly-guidance-banner {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   border-radius: 10px;
   background: #f6f7f9;
   color: #2d3644;
@@ -6358,7 +6358,7 @@ table.actions-table td:nth-child(5) {
 .demo-data-pill {
   background: #fef3c7 !important;
   color: #92400e !important;
-  border: 1px solid #fcd34d !important;
+  border: 1px solid #b45309 !important;
   font-weight: 600;
 }
 
@@ -6392,7 +6392,7 @@ button[data-action="analyze"]:hover {
   font-weight: 600;
   background: #f1f5f9;
   color: #2d3644;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c4cedb;
   white-space: nowrap;
 }
 
