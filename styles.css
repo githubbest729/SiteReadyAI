@@ -7076,3 +7076,34 @@ footer .footer-meta {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* v71: iPhone / narrow-mobile (<= 520px) single-column card stacking & zero overflow */
+@media (max-width: 768px) {
+  table.actions-table tbody td,
+  table.actions-table tbody td input,
+  table.actions-table tbody td select,
+  table.actions-table tbody .inline-input,
+  table.actions-table tbody .status-select,
+  table.actions-table tbody .hse-verified-note,
+  table.hazard-table tbody td {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  table.actions-table tbody td input,
+  table.actions-table tbody td select {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 520px) {
+  table.actions-table tbody tr {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  table.actions-table tbody td.action-cell {
+    min-width: 0 !important;
+  }
+}
