@@ -7171,3 +7171,44 @@ footer .footer-meta {
     box-sizing: border-box;
   }
 }
+
+/* v73: Zero horizontal overflow inside #hazardModal at 320px & full-width stacked actions <= 480px */
+#hazardModal .modal-dialog,
+#hazardModal form,
+#hazardModal .modal-actions,
+#hazardModal .form-group,
+#hazardModal .photo-dropzone,
+#hazardModal input,
+#hazardModal select,
+#hazardModal textarea {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#hazardModal .modal-dialog,
+#hazardModal form,
+#hazardModal .modal-actions {
+  overflow-x: hidden !important;
+}
+
+#hazardModal .field-help,
+#hazardModal .photo-dropzone-hint {
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  #hazardModal .modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #hazardModal .modal-actions button {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    white-space: normal !important;
+  }
+}
