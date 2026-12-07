@@ -5212,17 +5212,40 @@ function screenHazardInput(text) {
   const openGovernanceModalBtn = document.getElementById("openGovernanceModalBtn");
   const closeGovernanceModalBtn = document.getElementById("closeGovernanceModalBtn");
   const governanceModal = document.getElementById("governanceModal");
+  function openGovernanceModal() {
+    if (!governanceModal) return;
+    governanceModal.classList.remove("hidden");
+    governanceModal.classList.add("open");
+  }
+  function closeGovernanceModal() {
+    if (!governanceModal) return;
+    governanceModal.classList.remove("open");
+    governanceModal.classList.add("hidden");
+  }
   if (openGovernanceModalBtn && governanceModal) {
-    openGovernanceModalBtn.addEventListener("click", () => governanceModal.classList.remove("hidden"));
+    openGovernanceModalBtn.addEventListener("click", openGovernanceModal);
   }
   if (closeGovernanceModalBtn && governanceModal) {
-    closeGovernanceModalBtn.addEventListener("click", () => governanceModal.classList.add("hidden"));
+    closeGovernanceModalBtn.addEventListener("click", closeGovernanceModal);
   }
   if (governanceModal) {
     governanceModal.addEventListener("click", (e) => {
-      if (e.target === governanceModal) governanceModal.classList.add("hidden");
+      if (e.target === governanceModal) closeGovernanceModal();
     });
   }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (governanceModal && governanceModal.classList.contains("open")) closeGovernanceModal();
+      if (infoModal && infoModal.classList.contains("open")) {
+        infoModal.classList.remove("open");
+        infoModal.classList.add("hidden");
+      }
+      if (cmmsModal && cmmsModal.classList.contains("open")) {
+        cmmsModal.classList.remove("open");
+        cmmsModal.classList.add("hidden");
+      }
+    }
+  });
   function triggerStartCleanPilot() {
     if (!window.confirm("Start Clean Pilot Mode? Sample demo records will be hidden so you can log real site hazards. You can restore demo data anytime in Admin / Demo.")) return;
     if (demoModeOn && typeof demoModeToggleBtn !== "undefined" && demoModeToggleBtn) {

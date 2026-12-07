@@ -6979,3 +6979,25 @@ footer .footer-meta {
   background: #fee2e2 !important;
   border-color: #b91c1c !important;
 }
+
+/* v67: Guarantee #governanceModal, #infoModal & #cmmsModal open cleanly above all drawers */
+#governanceModal.modal-overlay.open,
+#infoModal.modal-overlay.open,
+#cmmsModal.modal-overlay.open {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 1200 !important;
+}
+
+#governanceModal .governance-modal-card {
+  background: #ffffff;
+  color: #0d1526;
+  border-radius: 14px;
+  padding: 24px;
+  max-width: 540px;
+  width: calc(100% - 32px);
+  box-shadow: 0 20px 40px rgba(16, 28, 44, 0.25);
+  border: 1px solid #dde2e8;
+}
