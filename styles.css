@@ -47,7 +47,7 @@
 
   --blue-bg: #eff6ff;
   --blue-text: #1d4ed8;
-  --blue-dot: #2563eb;
+  --blue-dot: #087e8b;
 
   --green-bg: #ecfdf5;
   --green-text: #15803d;
@@ -6621,3 +6621,7 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   border-radius: 6px;
   color: #0d1526;
 }
+
+/* v56: Typography polish (text-wrap: balance & font-kerning: normal) */
+body, h1, h2, h3 { font-kerning: normal; }
+h1, h2, h3 { text-wrap: balance; }

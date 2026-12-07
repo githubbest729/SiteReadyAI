@@ -364,7 +364,7 @@
           cloudSyncIndicator.style.color = "#16a34a";
         } else if (cloudSyncStatus === "syncing") {
           cloudSyncIndicator.textContent = "☁️ Syncing...";
-          cloudSyncIndicator.style.color = "#2563eb";
+          cloudSyncIndicator.style.color = "#087e8b";
         } else if (cloudSyncStatus === "unlinked") {
           cloudSyncIndicator.textContent = "Local mode (company not linked)";
           cloudSyncIndicator.style.color = "#92400e";
@@ -2987,7 +2987,7 @@ function screenHazardInput(text) {
     // 1) Corrective Action Status Stacked Bar
     const statusConfig = [
       { label: "Open", color: "#d97706" },
-      { label: "In Progress", color: "#2563eb" },
+      { label: "In Progress", color: "#087e8b" },
       { label: "Awaiting HSE Review", color: "#0f1e36" },
       { label: "Verified Closed", color: "#16a34a" },
     ];
