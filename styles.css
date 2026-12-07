@@ -6910,3 +6910,13 @@ footer .footer-meta {
 .info-subhead:first-child {
   margin-top: 0;
 }
+
+/* v64: Offset desktop footer past fixed 260px left sidebar so nothing overlaps */
+@media (min-width: 769px) {
+  body > footer {
+    margin-left: 260px !important;
+    width: calc(100% - 260px) !important;
+    padding: 16px 24px 24px !important;
+    box-sizing: border-box;
+  }
+}
