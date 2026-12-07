@@ -4019,6 +4019,125 @@ function screenHazardInput(text) {
 
   closeVerifyModalBtn.addEventListener("click", closeHseVerifyModal);
   cancelVerifyBtn.addEventListener("click", closeHseVerifyModal);
+
+  // ── Phase 2: Bilingual Voice Input (Web Speech API) & Offline Sync Queue ──
+  const OFFLINE_QUEUE_KEY = "siteready_offline_queue_v1";
+  const captureLangSelect = document.getElementById("captureLangSelect");
+  const voiceInputBtn = document.getElementById("voiceInputBtn");
+  const voiceInputStatus = document.getElementById("voiceInputStatus");
+  const offlineQueueBanner = document.getElementById("offlineQueueBanner");
+  const offlineQueueText = document.getElementById("offlineQueueText");
+  const syncOfflineQueueBtn = document.getElementById("syncOfflineQueueBtn");
+
+  function loadOfflineQueue() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function saveOfflineQueue(items) {
+    try {
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+    } catch (_e) {}
+  }
+
+  function renderOfflineQueueBanner() {
+    if (!offlineQueueBanner || !offlineQueueText) return;
+    const q = loadOfflineQueue();
+    if (q.length === 0) {
+      offlineQueueBanner.classList.add("hidden");
+      return;
+    }
+    const prefix = navigator.onLine ? "Queued for sync" : "Offline — queued for sync";
+    offlineQueueText.textContent = `${prefix} (${q.length})`;
+    offlineQueueBanner.classList.remove("hidden");
+  }
+
+  function enqueueOfflineRecord(record) {
+    const q = loadOfflineQueue();
+    q.push(Object.assign({ queuedAt: new Date().toISOString() }, record));
+    saveOfflineQueue(q);
+    renderOfflineQueueBanner();
+  }
+
+  async function flushOfflineQueue() {
+    const q = loadOfflineQueue();
+    if (q.length === 0) {
+      renderOfflineQueueBanner();
+      return;
+    }
+    if (!navigator.onLine) {
+      showToast("Still offline — queued items will sync automatically once back online.", "info");
+      renderOfflineQueueBanner();
+      return;
+    }
+    try {
+      if (isCloudAuthenticated()) {
+        await syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
+        await syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+      }
+      saveOfflineQueue([]);
+      renderOfflineQueueBanner();
+      showToast(`Synced ${q.length} queued field record${q.length === 1 ? "" : "s"}.`, "success");
+    } catch (_err) {
+      showToast("Sync attempt failed — records remain safely queued locally.", "error");
+      renderOfflineQueueBanner();
+    }
+  }
+
+  if (syncOfflineQueueBtn) {
+    syncOfflineQueueBtn.addEventListener("click", flushOfflineQueue);
+  }
+  window.addEventListener("online", flushOfflineQueue);
+  window.addEventListener("offline", renderOfflineQueueBanner);
+  renderOfflineQueueBanner();
+
+  if (voiceInputBtn) {
+    voiceInputBtn.addEventListener("click", () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        if (voiceInputStatus) {
+          voiceInputStatus.textContent = "Voice input is not supported in this browser — please type your hazard description.";
+          voiceInputStatus.classList.remove("hidden");
+        }
+        showToast("Voice input not supported in this browser.", "info");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = captureLangSelect ? captureLangSelect.value : "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      voiceInputBtn.disabled = true;
+      if (voiceInputStatus) {
+        voiceInputStatus.textContent = `Listening (${rec.lang})…`;
+        voiceInputStatus.classList.remove("hidden");
+      }
+      rec.onresult = (ev) => {
+        const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+        const descEl = document.getElementById("hazardDescription");
+        if (descEl && transcript) {
+          descEl.value = descEl.value ? `${descEl.value.trim()} ${transcript}` : transcript;
+          descEl.focus();
+        }
+        if (voiceInputStatus) voiceInputStatus.textContent = "Voice transcript added.";
+      };
+      rec.onerror = () => {
+        if (voiceInputStatus) voiceInputStatus.textContent = "Voice capture unavailable — you can continue typing.";
+      };
+      rec.onend = () => {
+        voiceInputBtn.disabled = false;
+      };
+      try {
+        rec.start();
+      } catch (_e) {
+        voiceInputBtn.disabled = false;
+      }
+    });
+  }
   hseVerifyModal.addEventListener("click", (event) => {
     if (event.target === hseVerifyModal) closeHseVerifyModal();
   });

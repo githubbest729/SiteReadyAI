@@ -6465,3 +6465,47 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   color: #414b59;
   line-height: 1.4;
 }
+
+/* v51: Phase 2 Bilingual Voice Input & Offline Sync Queue */
+.capture-voice-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.capture-voice-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.capture-lang-select {
+  width: auto !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  min-height: 30px;
+}
+
+.voice-input-btn {
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  min-height: 30px;
+}
+
+.offline-queue-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 8px;
+  background: #fef3c7;
+  border: 1px solid #b45309;
+  border-radius: 8px;
+  color: #78350f;
+  font-size: 13px;
+  font-weight: 600;
+}

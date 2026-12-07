@@ -317,6 +317,12 @@
           <button type="button" id="readOnlySignInBtn" class="btn-outline-subtle readonly-signin-btn">Sign In</button>
         </div>
 
+        <!-- Non-intrusive Offline Field Sync Queue Banner -->
+        <div id="offlineQueueBanner" class="offline-queue-banner hidden" role="status" aria-live="polite">
+          <span id="offlineQueueText">Offline — queued for sync (0)</span>
+          <button type="button" id="syncOfflineQueueBtn" class="btn-outline-subtle">Sync Now</button>
+        </div>
+
         <!-- Non-intrusive Local Unsynced Hazards Prompt (shown after cloud sign-in if local records exist) -->
         <div id="syncLocalPrompt" class="sync-local-prompt hidden" role="region" aria-label="Sync local records">
           <span id="syncLocalPromptText">You have local hazard records on this device. Sync them to your cloud account?</span>
@@ -1003,11 +1009,22 @@
         </div>
 
         <div class="form-group">
-          <label for="hazardDescription" class="form-label">Hazard description</label>
+          <div class="capture-voice-bar">
+            <label for="hazardDescription" class="form-label" style="margin:0;">Hazard description</label>
+            <div class="capture-voice-controls">
+              <select id="captureLangSelect" class="form-input capture-lang-select" aria-label="Hazard capture language">
+                <option value="en-US">English (en-US)</option>
+                <option value="ar-AE">العربية (ar-AE)</option>
+              </select>
+              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
+            </div>
+          </div>
+          <span id="voiceInputStatus" class="field-help hidden" aria-live="polite"></span>
           <input
             type="text"
             id="hazardDescription"
             class="form-input"
+            dir="auto"
             placeholder="e.g., An electrical cable is exposed near the generator."
             required
           />
