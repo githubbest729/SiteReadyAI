@@ -347,9 +347,53 @@
       : "Last sync: pending";
   }
 
+  function deriveAuthDisplayName(user) {
+    if (!user) return "";
+    const meta = user.user_metadata || {};
+    const raw = (meta.full_name || meta.name || "").trim();
+    if (raw) return raw;
+    const email = String(user.email || "");
+    const local = email.split("@")[0] || "";
+    if (!local) return "Signed-In Officer";
+    return local
+      .replace(/[._-]+/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+      .trim();
+  }
+
+  function computeInitials(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "HS";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function syncSidebarUserIdentity(user) {
+    const displayName = deriveAuthDisplayName(user);
+    if (!displayName) return;
+    if (typeof appSettings !== "undefined") appSettings.officerName = displayName;
+    const nameEl = document.getElementById("sidebarOfficerName");
+    if (nameEl) nameEl.textContent = displayName;
+    const avatarEl = document.getElementById("sidebarOfficerAvatar");
+    if (avatarEl) avatarEl.textContent = computeInitials(displayName);
+    const sel = document.getElementById("sidebarOfficerSelect") || document.getElementById("profileSwitcher");
+    if (sel && sel.tagName === "SELECT") {
+      const optVal = "__auth_user__";
+      let opt = Array.from(sel.options).find((o) => o.value === optVal);
+      if (!opt) {
+        opt = document.createElement("option");
+        opt.value = optVal;
+        sel.insertBefore(opt, sel.firstChild);
+      }
+      opt.textContent = displayName + " (Signed In)";
+      sel.value = optVal;
+    }
+  }
+
   function renderCloudAuthStatus() {
     if (!cloudAuthBar || !cloudAuthStatus) return;
     if (isCloudAuthenticated()) {
+      syncSidebarUserIdentity(currentAuthUser);
       cloudAuthBar.style.display = "block";
       cloudAuthStatus.textContent = "Cloud: Signed in (" + (currentAuthUser && currentAuthUser.email ? currentAuthUser.email : "user") + ")";
       if (cloudSignInBtn) cloudSignInBtn.style.display = "none";

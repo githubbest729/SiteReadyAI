@@ -7055,3 +7055,24 @@ footer .footer-meta {
   background: #087e8b !important;
   color: #ffffff !important;
 }
+
+/* v70: Strict column containment in .status-strip--4col so STORAGE never bleeds into SYNC */
+.status-strip--4col .status-item {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.status-strip--4col .status-item-val {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.status-strip--4col .status-strip-sync {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
