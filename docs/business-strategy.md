@@ -1,6 +1,7 @@
 # SiteReady AI — Business Strategy & Go-to-Market Plan
 
-**Target:** UAE SME construction contractors (1–5 active sites, ~50–500 workers)
+**Target Wedge:** UAE specialty subcontractors and recurring-hazard field teams (1–5 active sites, ~50–500 workers) who need fast, independent, ADOSH-SF-aligned before-and-after closure proof without the enterprise bloat of Procore, HammerTech, or SafetyCulture.
+**Core Differentiator:** Human-in-the-loop HSE verification and verified closure rates — not generic hazard logging.
 **Document status:** Strategy draft for competing judge review. Not yet a product spec.
 
 ---
@@ -39,11 +40,16 @@ initial phase to remove the biggest procurement objection for SMEs.
 - Economic buyer: Owner / director (P&L − overhead or safety-line budget)
 
 ### Launch positioning
-- **"Safety, without the paperwork."** The pitch: replace paper hazard logs with
-  a digital one that actually closes actions.
+- **Sharp Market Wedge:** Lead with **UAE specialty subcontractors and recurring-hazard field teams** who need fast, independent, ADOSH-SF-aligned before-and-after closure proof without the bloat or per-seat overhead of Procore, HammerTech, or SafetyCulture.
+- **Core Differentiator:** Emphasize **human-in-the-loop HSE verification and verified closure rates** — not generic hazard logging.
 - **Pilot-first, per-site pricing.** No per-worker fees in the prototype phase —
   this is the single most important pricing decision because it removes the
   "is this worth it for our size?" objection.
+
+### Post-Competition Validation Roadmap (3 Steps)
+1. **2-Week UAE Field Pilot:** Deploy on an active UAE site for 2 weeks to measure baseline vs. pilot hazard closure time and overdue corrective action counts.
+2. **Bilingual Offline Mobile & Photo Proof:** Expand Arabic/English field capture, offline mobile reliability, and timestamped photo verification for ADOSH-SF before-and-after closure proof.
+3. **10 Specialty Subcontractor Interviews:** Run structured discovery interviews with 10 UAE specialty subcontractors to validate workflow fit, buyer urgency, and per-site conversion.
 - **Founding Customer Pilot.** First 3 customers get a **60-day Founding Customer
   Pilot** (discounted, included onboarding, priority support, and case-study
   rights). This creates early adopters and real-world evidence before the full

@@ -2,7 +2,8 @@
 
 **Competition:** Dubai Chamber Create AI Agents Championship
 **Window:** 0:00 – 5:00 (5 minutes)
-**Live demo URL:** https://githubbest729.github.io/SiteReadyAI/
+**Live demo URL:** https://sitereadyai.vercel.app/
+**Target wedge:** UAE specialty subcontractors & recurring-hazard field teams needing fast, independent, ADOSH-SF-aligned before-and-after closure proof without the bloat of Procore, HammerTech, or SafetyCulture.
 **Target judges:** Safety officers, HSE/safety-tech buyers, accelerator judges
 **Tone:** Clear, factual, confident. No overpromising. Lead with the problem, then the human-approved agentic design, then the live demo, then the business model, then Q&A.
 
@@ -109,7 +110,14 @@ We're currently in the UAE contractor outreach pipeline, running a 3-question di
 
 The roadmap after pilot interviews: convert the top 3 to founding customers, measure real metrics, then full launch with the AED 299/mo Starter tier."
 
-> **Keep it tight.** "Per-site pricing, no per-worker penalty, pilot first, launch second."
+**Our core differentiator is not generic hazard logging — it is human-in-the-loop HSE verification and verified closure rates.** Specialty subcontractors and recurring-hazard field teams need fast, independent, ADOSH-SF-aligned before-and-after closure proof without the enterprise bloat of Procore, HammerTech, or SafetyCulture.
+
+**Post-Competition Validation Roadmap (3 Steps):**
+1. **2-Week UAE Field Pilot:** Run a focused 2-week live site pilot tracking hazard closure time and overdue corrective actions.
+2. **Field-Ready Mobile Capture:** Harden Arabic/English capture, offline mobile support, and timestamped photo verification for before-and-after closure proof.
+3. **10 Subcontractor Discovery Interviews:** Complete structured interviews with 10 UAE specialty subcontractors to validate procurement, per-site pricing, and onboarding before full launch.
+
+> **Keep it tight.** "Per-site pricing, no per-worker penalty, verified closure over generic logging, pilot first, launch second."
 
 ---
 
