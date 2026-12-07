@@ -1,0 +1,18 @@
+# SiteReady AI
+
+> Construction site safety management and UAE ADOSH-SF corrective action tracking with mandatory human HSE approval.
+
+SiteReady AI helps UAE construction-site safety officers log hazards, generate structured safety guidance (live AI with automatic rule-based fallback when offline), require explicit HSE Officer approval before creating corrective actions, and verify closure with evidence.
+
+## Core Capabilities
+- **Hazard Reporting & Triage:** Structured hazard intake with PII redaction, prompt-injection screening, and ADOSH-SF risk classification.
+- **Mandatory Human-in-the-Loop Gate:** AI drafts recommendations only; a safety officer must approve, edit, or reject before any corrective action is created or closed.
+- **Corrective Action Tracking:** Assign responsible roles, monitor due dates and overdue flags, and require manual HSE closure verification.
+- **Bilingual & Offline-Ready:** Supports English and Arabic (RTL) with local browser storage and optional Supabase cloud sync.
+
+## Key Links
+- [Live Web App](https://sitereadyai.vercel.app/)
+- [Sitemap](https://sitereadyai.vercel.app/sitemap.xml)
+- [Overview Screenshot](https://sitereadyai.vercel.app/docs/overview.png)
+- [Agent Card & Canvas](https://sitereadyai.vercel.app/docs/agent-card-and-canvas.md)
+- [Submission Evidence Pack](https://sitereadyai.vercel.app/docs/submission-evidence-pack.md)

@@ -1,4 +1,15 @@
 {
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</llms.txt>; rel=\"describedby\""
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/favicon.ico",
