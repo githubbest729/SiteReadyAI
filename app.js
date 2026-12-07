@@ -4586,6 +4586,61 @@ function screenHazardInput(text) {
       cmmsModal.classList.add("open");
     });
   }
+
+  // ── Product & Policy Info Modal (About, Pricing & Pilot, Contact, Terms) ──
+  const infoModal = document.getElementById("infoModal");
+  const infoModalTitle = document.getElementById("infoModalTitle");
+  const infoModalBody = document.getElementById("infoModalBody");
+  const closeInfoModalBtn = document.getElementById("closeInfoModalBtn");
+  const INFO_CONTENT = {
+    about: {
+      title: "About SiteReady AI",
+      html: "<p><strong>SiteReady AI</strong> is a Verified Corrective-Action Closure platform built for UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) and industrial maintenance teams.</p>" +
+        "<p>It aligns field hazard capture, mandatory human HSE approval, before/after photo proof, and 1-click audit packs with <strong>ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)</strong> and <strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong>.</p>" +
+        "<p>Works offline-first in English and Arabic (RTL) with optional Supabase cloud sync and CMMS Work Order exports.</p>",
+    },
+    pricing: {
+      title: "Pricing & Founding Customer Pilot",
+      html: "<p><strong>Per-site pricing — zero per-worker seat fees:</strong></p>" +
+        "<ul style='margin:6px 0 10px 18px;'><li><strong>Starter:</strong> AED 299 / month (1 active site)</li><li><strong>Professional:</strong> AED 799 / month (up to 3 active sites)</li><li><strong>Enterprise:</strong> AED 1,500+ / month (custom multi-site &amp; CMMS integration)</li></ul>" +
+        "<p><strong>Founding Customer Pilot:</strong> Eligible UAE specialty subcontractors can run a 2-week field pilot or 60-day Founding Customer Pilot tracking submission completion, closure time, overdue actions, and verified closure rate.</p>",
+    },
+    contact: {
+      title: "Contact & Support",
+      html: "<p><strong>Creator &amp; Product Lead:</strong> Christian Tosita Espinosa</p>" +
+        "<p><strong>Email / Pilot Inquiries:</strong> <a href='mailto:espinosac046@gmail.com' style='color:#06646f;text-decoration:underline;'>espinosac046@gmail.com</a></p>" +
+        "<p><strong>Documentation:</strong> <a href='./docs/submission-evidence-pack.md' style='color:#06646f;text-decoration:underline;'>Submission Evidence Pack</a> · <a href='./llms.txt' style='color:#06646f;text-decoration:underline;'>llms.txt</a></p>",
+    },
+    terms: {
+      title: "Terms of Service",
+      html: "<p><strong>Decision-Support Only:</strong> SiteReady AI assists with hazard classification and corrective-action drafting. It does not replace qualified HSE officers, statutory site inspections, or legal compliance obligations.</p>" +
+        "<p><strong>Mandatory Human Verification:</strong> All corrective actions and Verified Closed records require explicit human HSE officer review and on-site confirmation.</p>" +
+        "<p><strong>Data Ownership:</strong> Local browser data stays on your device unless you opt into Supabase cloud sync.</p>",
+    },
+  };
+  document.querySelectorAll("[data-info-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-info-tab");
+      const entry = INFO_CONTENT[key];
+      if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;
+      infoModalTitle.textContent = entry.title;
+      infoModalBody.innerHTML = entry.html;
+      infoModal.classList.remove("hidden");
+      infoModal.classList.add("open");
+    });
+  });
+  if (closeInfoModalBtn && infoModal) {
+    closeInfoModalBtn.addEventListener("click", () => {
+      infoModal.classList.remove("open");
+      infoModal.classList.add("hidden");
+    });
+    infoModal.addEventListener("click", (ev) => {
+      if (ev.target === infoModal) {
+        infoModal.classList.remove("open");
+        infoModal.classList.add("hidden");
+      }
+    });
+  }
   if (closeCmmsModalBtn && cmmsModal) {
     closeCmmsModalBtn.addEventListener("click", () => {
       cmmsModal.classList.remove("open");
