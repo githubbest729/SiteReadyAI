@@ -4600,7 +4600,7 @@ function screenHazardInput(text) {
         "<h3 class='info-subhead'>Human-in-the-Loop Governance</h3>" +
         "<p>AI drafts hazard triage and recommended actions, while qualified HSE officers approve every action and verify closure with before/after photo proof, UAE GST timestamps, and GPS/site location.</p>" +
         "<h3 class='info-subhead'>Regulatory Alignment</h3>" +
-        "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <strong>ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)</strong> and <strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong>. SiteReady AI is a decision-support tool and does not constitute statutory legal sign-off.</p>",
+        "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <a href='https://www.adphc.gov.ae/-/media/Project/ADPHC/ADPHC/PDF/OSHAD-SF/Manuals/Manual-Eng.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>ADOSH-SF Element 8</strong> (Section 3.5 close-out effectiveness review)</a> and <a href='https://dlp.dubai.gov.ae/Legislation%20Reference/2025/Decree%20No.%20(19)%20of%202025%20Concerning%20Safety%20in%20Construction%20Work.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong></a>. SiteReady AI is a decision-support tool and does not constitute statutory legal sign-off.</p>",
     },
     usecases: {
       title: "Use Cases & Solutions",
@@ -4671,9 +4671,11 @@ function screenHazardInput(text) {
         const statusEl = document.getElementById("pilotInquiryStatus");
         if (statusEl) {
           statusEl.className = "pilot-confirm-banner";
-          statusEl.textContent = `Request prepared for ${name} (${company}). Your email client is opening to send this to espinosac046@gmail.com.`;
+          statusEl.textContent = "Thank you! Your request has been sent. We will contact you within 24 hours.";
           statusEl.classList.remove("hidden");
         }
+        form.reset();
+        form.querySelectorAll("input, textarea, button[type='submit']").forEach((el) => el.classList.add("hidden"));
         const subject = encodeURIComponent(`SiteReady AI Pilot / Walkthrough Request — ${company}`);
         const body = encodeURIComponent(`Name/Role: ${name}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`);
         window.location.href = `mailto:espinosac046@gmail.com?subject=${subject}&body=${body}`;

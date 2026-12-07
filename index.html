@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=54" />
+  <link rel="stylesheet" href="styles.css?v=55" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -1666,7 +1666,7 @@
       </div>
       <div class="modal-body governance-modal-body">
         <p><strong>Human-in-the-Loop Guarantee:</strong> AI drafts hazard classifications and recommended corrective actions, but never auto-approves or auto-closes any record. Every corrective action requires explicit HSE Officer approval before creation and manual verification before closure.</p>
-        <p><strong>Privacy &amp; PII Redaction:</strong> Phone numbers and email addresses are automatically redacted from outbound AI payloads before leaving the browser. Operational site data stays in local browser storage by default, with optional Row-Level Security (RLS) Supabase cloud sync.</p>
+        <p><strong>Privacy &amp; PII Redaction:</strong> Phone numbers and email addresses are automatically redacted from outbound AI payloads before leaving the browser. Operational site data stays in local browser storage by default, with optional <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Row-Level Security (RLS)</a> <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Supabase</a> cloud sync.</p>
         <p><strong>Field-Ready Manual Safety Mode:</strong> If site connectivity drops or the live AI endpoint times out after 8 seconds, Manual Safety Mode activates automatically so field reporting and HSE approvals continue without interruption.</p>
       </div>
     </div>
@@ -1700,7 +1700,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=54" defer></script>
+  <script src="app.js?v=55" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {
