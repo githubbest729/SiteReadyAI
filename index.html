@@ -29,13 +29,45 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "SiteReady AI",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "url": "https://sitereadyai.vercel.app/",
-    "image": "https://sitereadyai.vercel.app/docs/overview.png",
-    "description": "Construction site safety management and UAE ADOSH-SF corrective action tracking with mandatory human HSE approval."
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SiteReady AI",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://sitereadyai.vercel.app/",
+        "image": "https://sitereadyai.vercel.app/docs/overview.png",
+        "description": "Construction site safety management and UAE ADOSH-SF corrective action tracking across a 6-stage human-verified HSE workflow with 617 automated safety gate tests.",
+        "author": {
+          "@type": "Person",
+          "name": "Christian Tosita Espinosa"
+        },
+        "dateModified": "2026-12-07"
+      },
+      {
+        "@type": "Organization",
+        "name": "SiteReady AI",
+        "url": "https://sitereadyai.vercel.app/",
+        "logo": "https://sitereadyai.vercel.app/assets/favicon.svg"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SiteReady AI",
+            "item": "https://sitereadyai.vercel.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Site Safety Overview",
+            "item": "https://sitereadyai.vercel.app/#overview"
+          }
+        ]
+      }
+    ]
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
@@ -1431,6 +1463,11 @@
   <footer>
     <button type="button" id="openPrivacyBtn" class="btn-outline-subtle" style="font-size:13px;padding:6px 14px;">Data &amp; Privacy Notice</button>
     <button type="button" id="openGovernanceModalBtn" class="btn-outline-subtle footer-gov-btn">Safety &amp; Governance</button>
+    <p class="footer-meta" style="width:100%;text-align:center;font-size:12px;color:#414b59;margin:8px 0 0;">
+      By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-07">December 7, 2026</time> · 6-stage HSE workflow · 617 passing gate tests ·
+      <a href="./docs/submission-evidence-pack.md" style="color:#087e8b;text-decoration:underline;">Evidence Pack</a> ·
+      <a href="./llms.txt" style="color:#087e8b;text-decoration:underline;">llms.txt</a>
+    </p>
   </footer>
 
   <div id="signInModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="signInModalTitle">
