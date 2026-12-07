@@ -2527,6 +2527,34 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     );
   }
 
+  // ── v43: Phase 3 Audit Pack PDF Export & CMMS Work Order Integration ──
+  console.log("\nv43: Phase 3 Audit Pack PDF Export & CMMS Work Order Integration");
+  {
+    const fsV43 = await import("node:fs");
+    const idxV43 = fsV43.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appV43 = fsV43.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+    await assert("v43 Audit Pack: ADOSH-SF Element 8 and Dubai Decree No. 19 of 2025 templates exist",
+      idxV43.includes('id="auditPackTemplateSelect"') &&
+      idxV43.includes('value="adosh-sf"') &&
+      idxV43.includes('value="dubai-decree-19"') &&
+      idxV43.includes('id="exportAuditPackPdfBtn"')
+    );
+    await assert("v43 CMMS: modal, JSON/CSV buttons & webhook controls exist in index.html",
+      idxV43.includes('id="cmmsModal"') &&
+      idxV43.includes('id="exportCmmsJsonBtn"') &&
+      idxV43.includes('id="exportCmmsCsvBtn"') &&
+      idxV43.includes('id="testCmmsWebhookBtn"')
+    );
+    await assert("v43 Logic: buildAuditPackHtml and buildCmmsWorkOrders (8 standard fields) exist in app.js",
+      appV43.includes("function buildAuditPackHtml") &&
+      appV43.includes("function buildCmmsWorkOrders") &&
+      appV43.includes("workOrderId:") &&
+      appV43.includes("assetLocation:") &&
+      appV43.includes("verifiedBy:") &&
+      appV43.includes("closedAt:")
+    );
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

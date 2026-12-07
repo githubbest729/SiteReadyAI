@@ -644,6 +644,12 @@
                 </svg>
                 Export Corrective Actions CSV
               </button>
+              <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Audit Pack PDF template">
+                <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification)</option>
+                <option value="dubai-decree-19">Dubai Municipality Construction Safety (Decree No. 19 of 2025)</option>
+              </select>
+              <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Export Audit Pack (PDF)</button>
+              <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">CMMS Export &amp; Webhook</button>
               <span id="actionCountBadge" class="count-pill">4 actions</span>
             </div>
           </div>
@@ -1482,6 +1488,37 @@
           HSE officer verification; AI suggestions must be reviewed before any action
           is created.
         </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="cmmsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cmmsModalTitle">
+    <div class="modal-card signin-modal-card" style="max-width:520px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;">
+      <div class="modal-header signin-modal-header">
+        <h2 id="cmmsModalTitle" class="modal-title">CMMS Export &amp; Webhook</h2>
+        <button type="button" id="closeCmmsModalBtn" class="modal-close-btn" aria-label="Close CMMS modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body signin-modal-body">
+        <p class="field-help" style="margin:0;">
+          Export standardized Work Orders (SAP PM, IBM Maximo, UpKeep, Fiix fields: <code>workOrderId</code>, <code>assetLocation</code>, <code>priority</code>, <code>hazardDescription</code>, <code>dueDate</code>, <code>status</code>, <code>verifiedBy</code>, <code>closedAt</code>).
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="exportCmmsJsonBtn" class="btn-primary">Download Work Orders (JSON)</button>
+          <button type="button" id="exportCmmsCsvBtn" class="btn-outline-subtle">Download CMMS CSV</button>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <label for="cmmsWebhookUrlInput" class="form-label">Optional CMMS / Automation Webhook URL (Zapier, Make, n8n)</label>
+          <input type="url" id="cmmsWebhookUrlInput" class="form-input" placeholder="https://hooks.example.com/cmms-work-order" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="saveCmmsWebhookBtn" class="btn-outline-subtle">Save Webhook URL</button>
+          <button type="button" id="testCmmsWebhookBtn" class="btn-outline-subtle">Send Test Payload</button>
+        </div>
+        <div id="cmmsWebhookStatus" class="field-help hidden" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>

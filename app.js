@@ -4138,6 +4138,190 @@ function screenHazardInput(text) {
       }
     });
   }
+
+  // ── Phase 3: Audit-Ready PDF Export Packs & CMMS Work Order Integration ──
+  const CMMS_WEBHOOK_KEY = "siteready_cmms_webhook_v1";
+
+  function buildCmmsWorkOrders(actionList) {
+    const list = Array.isArray(actionList) ? actionList : [];
+    return list.map((a, idx) => ({
+      workOrderId: a.id || `WO-${idx + 1}`,
+      assetLocation: a.siteLocation || "",
+      priority: a.priority || "Medium",
+      hazardDescription: a.hazardDescription || a.suggestedAction || "",
+      dueDate: a.dueDate || "",
+      status: a.status || "Open",
+      verifiedBy: a.verification && a.verification.officer ? a.verification.officer : "",
+      closedAt: a.verification && a.verification.timestamp ? a.verification.timestamp : "",
+    }));
+  }
+
+  function buildAuditPackHtml(templateId, actionList, settings) {
+    const isDubai = templateId === "dubai-decree-19";
+    const title = isDubai
+      ? "Dubai Municipality Construction Safety Audit Pack (Decree No. 19 of 2025)"
+      : "Abu Dhabi ADOSH-SF Audit Pack (Element 8 Close-Out Verification)";
+    const list = Array.isArray(actionList) ? actionList : [];
+    const closedCount = list.filter((a) => a.status === "Verified Closed").length;
+    const overdueCount = list.filter((a) => a.status !== "Verified Closed" && a.dueDate && new Date(a.dueDate) < new Date()).length;
+    const closureRate = list.length ? Math.round((closedCount / list.length) * 100) : 0;
+    const stamp = formatUaeGstTimestamp(new Date());
+    const rowsHtml = list.map((a) => {
+      const thumb = a.verification && a.verification.afterPhotoDataUrl
+        ? `<img src="${a.verification.afterPhotoDataUrl}" alt="After Fix" style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;" />`
+        : "—";
+      const gps = a.verification && a.verification.gpsLocation ? escapeHtml(a.verification.gpsLocation) : "—";
+      const ts = a.verification && a.verification.gstTimestamp ? escapeHtml(a.verification.gstTimestamp) : "—";
+      return `<tr>
+        <td>${escapeHtml(a.hazardDescription || "")}<br/><small>${escapeHtml(a.suggestedAction || "")}</small></td>
+        <td>${escapeHtml(a.siteLocation || "")}</td>
+        <td>${escapeHtml(a.priority || "")}</td>
+        <td>${escapeHtml(a.status || "")}</td>
+        <td>${thumb}</td>
+        <td><small>${ts}<br/>${gps}</small></td>
+      </tr>`;
+    }).join("");
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>${escapeHtml(title)}</title>
+      <style>
+        body { font-family: Arial, sans-serif; color: #0d1526; margin: 24px; }
+        h1 { font-size: 18px; margin: 0 0 6px; }
+        .meta { font-size: 12px; color: #414b59; margin-bottom: 16px; }
+        .kpis { display: flex; gap: 16px; margin-bottom: 16px; font-size: 13px; }
+        .kpi { padding: 8px 12px; border: 1px solid #dde2e8; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #dde2e8; padding: 8px; text-align: left; vertical-align: top; }
+        th { background: #f6f7f9; }
+        .signoff { margin-top: 28px; display: flex; gap: 40px; font-size: 12px; }
+        .signoff-line { flex: 1; border-top: 1px solid #0d1526; padding-top: 6px; }
+        @media print { body { margin: 12mm; } }
+      </style></head><body>
+      <h1>${escapeHtml(title)}</h1>
+      <div class="meta">Site: ${escapeHtml((settings && settings.siteName) || "SiteReady AI Site")} · Inspection Date: ${escapeHtml(stamp.gstLabel)} · Officer: ${escapeHtml((settings && settings.officerName) || "Lead HSE Officer")}</div>
+      <div class="kpis">
+        <div class="kpi"><strong>Total Actions:</strong> ${list.length}</div>
+        <div class="kpi"><strong>Verified Closed:</strong> ${closedCount} (${closureRate}%)</div>
+        <div class="kpi"><strong>Overdue:</strong> ${overdueCount}</div>
+      </div>
+      <table><thead><tr><th>Hazard &amp; Action</th><th>Location</th><th>Priority</th><th>Status</th><th>After Proof</th><th>Timestamp &amp; GPS</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div class="signoff">
+        <div class="signoff-line">HSE Officer Signature &amp; Date</div>
+        <div class="signoff-line">Site Manager Verification &amp; Stamp</div>
+      </div>
+      </body></html>`;
+  }
+
+  const exportAuditPackPdfBtn = document.getElementById("exportAuditPackPdfBtn");
+  const auditPackTemplateSelect = document.getElementById("auditPackTemplateSelect");
+  if (exportAuditPackPdfBtn) {
+    exportAuditPackPdfBtn.addEventListener("click", () => {
+      const tpl = auditPackTemplateSelect ? auditPackTemplateSelect.value : "adosh-sf";
+      const html = buildAuditPackHtml(tpl, correctiveActions, appSettings);
+      const win = window.open("", "_blank", "width=960,height=720");
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 200);
+      } else {
+        showToast("Popup blocked — allow popups to open the Audit Pack PDF print preview.", "info");
+      }
+    });
+  }
+
+  const cmmsModal = document.getElementById("cmmsModal");
+  const openCmmsModalBtn = document.getElementById("openCmmsModalBtn");
+  const closeCmmsModalBtn = document.getElementById("closeCmmsModalBtn");
+  const exportCmmsJsonBtn = document.getElementById("exportCmmsJsonBtn");
+  const exportCmmsCsvBtn = document.getElementById("exportCmmsCsvBtn");
+  const cmmsWebhookUrlInput = document.getElementById("cmmsWebhookUrlInput");
+  const saveCmmsWebhookBtn = document.getElementById("saveCmmsWebhookBtn");
+  const testCmmsWebhookBtn = document.getElementById("testCmmsWebhookBtn");
+  const cmmsWebhookStatus = document.getElementById("cmmsWebhookStatus");
+
+  if (openCmmsModalBtn && cmmsModal) {
+    openCmmsModalBtn.addEventListener("click", () => {
+      if (cmmsWebhookUrlInput) {
+        try { cmmsWebhookUrlInput.value = localStorage.getItem(CMMS_WEBHOOK_KEY) || ""; } catch (_e) {}
+      }
+      cmmsModal.classList.remove("hidden");
+      cmmsModal.classList.add("open");
+    });
+  }
+  if (closeCmmsModalBtn && cmmsModal) {
+    closeCmmsModalBtn.addEventListener("click", () => {
+      cmmsModal.classList.remove("open");
+      cmmsModal.classList.add("hidden");
+    });
+  }
+  if (exportCmmsJsonBtn) {
+    exportCmmsJsonBtn.addEventListener("click", () => {
+      const payload = buildCmmsWorkOrders(correctiveActions);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "siteready-cmms-work-orders.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded CMMS Work Orders JSON.", "success");
+    });
+  }
+  if (exportCmmsCsvBtn) {
+    exportCmmsCsvBtn.addEventListener("click", () => {
+      const rows = buildCmmsWorkOrders(correctiveActions);
+      const cols = ["workOrderId", "assetLocation", "priority", "hazardDescription", "dueDate", "status", "verifiedBy", "closedAt"];
+      const csv = [cols.join(",")].concat(rows.map((r) => cols.map((c) => `"${String(r[c] || "").replace(/"/g, '""')}"`).join(","))).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "siteready-cmms-work-orders.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded CMMS Work Orders CSV.", "success");
+    });
+  }
+  if (saveCmmsWebhookBtn && cmmsWebhookUrlInput) {
+    saveCmmsWebhookBtn.addEventListener("click", () => {
+      const url = cmmsWebhookUrlInput.value.trim();
+      try { localStorage.setItem(CMMS_WEBHOOK_KEY, url); } catch (_e) {}
+      if (cmmsWebhookStatus) {
+        cmmsWebhookStatus.textContent = url ? "Webhook URL saved locally." : "Webhook URL cleared.";
+        cmmsWebhookStatus.classList.remove("hidden");
+      }
+    });
+  }
+  if (testCmmsWebhookBtn && cmmsWebhookUrlInput) {
+    testCmmsWebhookBtn.addEventListener("click", async () => {
+      const url = cmmsWebhookUrlInput.value.trim();
+      if (!url) {
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = "Enter a valid HTTPS webhook URL first.";
+          cmmsWebhookStatus.classList.remove("hidden");
+        }
+        return;
+      }
+      if (cmmsWebhookStatus) {
+        cmmsWebhookStatus.textContent = "Sending test work order payload…";
+        cmmsWebhookStatus.classList.remove("hidden");
+      }
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "siteready.cmms.test", workOrders: buildCmmsWorkOrders(correctiveActions).slice(0, 1) }),
+        });
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = res.ok ? `Webhook test succeeded (HTTP ${res.status}).` : `Webhook responded HTTP ${res.status}.`;
+        }
+      } catch (err) {
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = "Webhook test failed: " + (err && err.message ? err.message : "Network/CORS error.");
+        }
+      }
+    });
+  }
   hseVerifyModal.addEventListener("click", (event) => {
     if (event.target === hseVerifyModal) closeHseVerifyModal();
   });
