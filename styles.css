@@ -7317,3 +7317,30 @@ footer .footer-meta {
     opacity: 1 !important;
   }
 }
+
+/* v77: Mobile sidebar drawer stacking (above backdrop), pointer-events & 44px tap targets */
+@media (max-width: 768px) {
+  #sidebarBackdrop {
+    z-index: 1040 !important;
+    pointer-events: none !important;
+  }
+
+  #sidebarBackdrop.open {
+    pointer-events: auto !important;
+  }
+
+  #sidebar,
+  #sidebar.open {
+    z-index: 1050 !important;
+    pointer-events: auto !important;
+  }
+
+  #sidebar .nav-item,
+  #sidebar .nav-link {
+    min-height: 44px !important;
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 2;
+    touch-action: manipulation;
+  }
+}
