@@ -7001,3 +7001,32 @@ footer .footer-meta {
   box-shadow: 0 20px 40px rgba(16, 28, 44, 0.25);
   border: 1px solid #dde2e8;
 }
+
+/* v68: Settings Access Code visibility toggle & balanced Data/Sync panel */
+.access-code-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.access-code-row .form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-sync-panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #dde2e8;
+  font-size: 13px;
+  color: #2d3644;
+}
+
+.settings-sync-list {
+  margin: 6px 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}

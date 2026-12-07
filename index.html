@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=52" />
+  <link rel="stylesheet" href="styles.css?v=53" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -891,12 +891,15 @@
 
                 <div class="form-group">
                   <label for="settingAccessCode" class="form-label">Site Supervisor Access Code</label>
-                  <input
-                    type="password"
-                    id="settingAccessCode"
-                    class="form-input"
-                    placeholder="e.g., 1234"
-                  />
+                  <div class="access-code-row">
+                    <input
+                      type="password"
+                      id="settingAccessCode"
+                      class="form-input"
+                      placeholder="e.g., 1234"
+                    />
+                    <button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" style="min-height:38px;white-space:nowrap;">Show</button>
+                  </div>
                   <p class="field-help">Required to report hazards or approve actions. Change it here as the Site Supervisor.</p>
                 </div>
 
@@ -965,6 +968,15 @@
                 <button type="button" id="settingsExportCsvBtn" class="btn-outline-subtle">
                   Export Corrective Actions CSV
                 </button>
+              </div>
+
+              <div class="settings-sync-panel" aria-label="Data and sync status">
+                <h3 class="info-subhead" style="margin-top:0;">Data &amp; Sync Status</h3>
+                <ul class="settings-sync-list">
+                  <li><strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).</li>
+                  <li><strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.</li>
+                  <li><strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.</li>
+                </ul>
               </div>
             </article>
           </div>
@@ -1682,7 +1694,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=52" defer></script>
+  <script src="app.js?v=53" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

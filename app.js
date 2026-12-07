@@ -5225,6 +5225,16 @@ function screenHazardInput(text) {
   if (openGovernanceModalBtn && governanceModal) {
     openGovernanceModalBtn.addEventListener("click", openGovernanceModal);
   }
+  const toggleAccessCodeVisBtn = document.getElementById("toggleAccessCodeVisBtn");
+  const settingAccessCodeEl = document.getElementById("settingAccessCode");
+  if (toggleAccessCodeVisBtn && settingAccessCodeEl) {
+    toggleAccessCodeVisBtn.addEventListener("click", () => {
+      const show = settingAccessCodeEl.type === "password";
+      settingAccessCodeEl.type = show ? "text" : "password";
+      toggleAccessCodeVisBtn.textContent = show ? "Hide" : "Show";
+      toggleAccessCodeVisBtn.setAttribute("aria-pressed", String(show));
+    });
+  }
   if (closeGovernanceModalBtn && governanceModal) {
     closeGovernanceModalBtn.addEventListener("click", closeGovernanceModal);
   }
