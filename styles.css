@@ -6509,3 +6509,57 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   font-size: 13px;
   font-weight: 600;
 }
+
+/* ============================================================================
+   v52: Lighthouse CLS < 0.05, Composited Animations & WCAG AA 100 Contrast
+   ============================================================================ */
+
+/* Reserve explicit heights on above-the-fold chrome so JS hydration causes zero shift */
+.page-header {
+  min-height: 74px;
+}
+
+.page-subtitle {
+  min-height: 22px;
+}
+
+.demo-banner {
+  min-height: 44px;
+}
+
+.status-strip.status-strip--4col {
+  min-height: 64px;
+}
+
+.status-strip--4col .ai-mode-badge {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.readonly-guidance-banner {
+  min-height: 44px;
+}
+
+.summary-grid.summary-grid--4col .stat-card {
+  min-height: 112px;
+}
+
+/* Composited-only row highlight animation (avoid background-color repaint) */
+@keyframes rowHighlight {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+
+/* Strengthen secondary muted labels & subtle buttons for WCAG AA >= 4.5:1 */
+.btn-outline-subtle,
+.table-card-subtitle,
+.page-subtitle,
+.status-strip--4col .status-item-label,
+.status-strip--4col .status-strip-sync,
+.stat-label,
+.stat-meta,
+.field-help {
+  color: #374151;
+}
