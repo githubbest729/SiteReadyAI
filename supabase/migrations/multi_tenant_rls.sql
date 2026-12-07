@@ -151,8 +151,20 @@ create policy "hazards_insert_tenant" on public.hazards
   );
 create policy "hazards_update_tenant" on public.hazards
   for update to authenticated
-  using (company_id in (select public.user_company_ids()) and user_id = (select auth.uid()))
-  with check (company_id in (select public.user_company_ids()) and user_id = (select auth.uid()));
+  using (
+    company_id in (select public.user_company_ids())
+    and (
+      user_id = (select auth.uid())
+      or public.user_company_role(company_id) in ('owner', 'hse')
+    )
+  )
+  with check (
+    company_id in (select public.user_company_ids())
+    and (
+      user_id = (select auth.uid())
+      or public.user_company_role(company_id) in ('owner', 'hse')
+    )
+  );
 create policy "hazards_delete_tenant" on public.hazards
   for delete to authenticated
   using (
@@ -178,9 +190,19 @@ create policy "corrective_actions_insert_tenant" on public.corrective_actions
 -- Closing an action (verified_by_hse = true) needs the HSE role in that company.
 create policy "corrective_actions_update_tenant" on public.corrective_actions
   for update to authenticated
-  using (company_id in (select public.user_company_ids()) and user_id = (select auth.uid()))
+  using (
+    company_id in (select public.user_company_ids())
+    and (
+      user_id = (select auth.uid())
+      or public.user_company_role(company_id) in ('owner', 'hse')
+    )
+  )
   with check (
     company_id in (select public.user_company_ids())
+    and (
+      user_id = (select auth.uid())
+      or public.user_company_role(company_id) in ('owner', 'hse')
+    )
     and (
       verified_by_hse = false
       or public.user_company_role(company_id) in ('owner', 'hse')
@@ -258,13 +280,9 @@ create policy "hazard_photos_delete_company" on storage.objects
   for delete to authenticated
   using (
     bucket_id = 'hazard-photos'
+    and (storage.foldername(name))[1] ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
     and (storage.foldername(name))[1] in (select public.user_company_ids()::text)
-    and exists (
-      select 1 from public.company_members cm
-      where cm.user_id = (select auth.uid())
-        and cm.company_id::text = (storage.foldername(name))[1]
-        and cm.role in ('owner', 'hse')
-    )
+    and public.user_company_role(((storage.foldername(name))[1])::uuid) in ('owner', 'hse')
   );
 
 -- 8. BACKFILL (optional, run once per tenant after creating its company) ----
