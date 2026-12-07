@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=56" />
+  <link rel="stylesheet" href="styles.css?v=57" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -980,6 +980,7 @@
                 <h3 class="info-subhead" style="margin-top:0;">Data &amp; Sync Status</h3>
                 <ul class="settings-sync-list">
                   <li><strong>Tenant &amp; Site Isolation:</strong> Records are scoped per <code>(Site ID, Inspector ID)</code> locally and isolated per company tenant via Supabase RLS when signed in.</li>
+                  <li><strong>Production Infrastructure:</strong> Designed for Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Verified Closed restricted to authorized HSE roles).</li>
                   <li><strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).</li>
                   <li><strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.</li>
                   <li><strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.</li>
@@ -1701,7 +1702,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=56" defer></script>
+  <script src="app.js?v=57" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

@@ -4644,6 +4644,20 @@ function screenHazardInput(text) {
         "<div style='margin-top:14px;'><button type='button' id='acceptTermsBtn' class='btn-primary' style='min-height:40px;width:100%;justify-content:center;'>I Understand and Accept</button></div>",
     },
   };
+  function sanitizeAiOutputShape(raw) {
+    const allowedPriorities = ["Critical", "High", "Medium", "Low"];
+    const p = raw && allowedPriorities.includes(raw.priority) ? raw.priority : "Medium";
+    const conf = raw && Number.isFinite(Number(raw.confidence)) ? Math.max(0, Math.min(100, Math.round(Number(raw.confidence)))) : 50;
+    return Object.assign({}, raw || {}, {
+      priority: p,
+      confidence: conf,
+      hazardCategory: String((raw && raw.hazardCategory) || "General Site Safety Hazard").slice(0, 120),
+      suggestedAction: String((raw && raw.suggestedAction) || "").slice(0, 500),
+      autoClosure: false,
+      requiresHseApproval: true,
+    });
+  }
+
   function openInfoTab(key) {
     const entry = INFO_CONTENT[key];
     if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;
