@@ -278,7 +278,7 @@
       if (!currentCompanyId) {
         cloudSyncStatus = "unlinked";
         renderCloudAuthStatus();
-        showToast("Signed in — working in local mode until this account is linked to a company.", "info");
+        showToast("Signed in · working in local mode until this account is linked to a company.", "info");
         return;
       }
       const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
@@ -923,7 +923,7 @@
     return {
       siteId: "site-default",
       inspectorId: "inspector-default",
-      siteName: "Al Maryah Tower — Abu Dhabi",
+      siteName: "Al Maryah Tower, Abu Dhabi",
       officerName: "Tariq Al-Mansoori",
       officerRole: "Lead HSE Officer",
       siteAccessCode: "1234",
@@ -939,7 +939,7 @@
         id: "hz-sample-1",
         reportedAt: daysAgoIso(0),
         hazard: "Exposed electrical cable",
-        location: "Tower B — Level 4 Substation",
+        location: "Tower , Level 4 Substation",
         priority: "High",
         assignedTo: "Khalid Al-Harbi",
         status: "Open",
@@ -969,7 +969,7 @@
         id: "hz-sample-4",
         reportedAt: daysAgoIso(9),
         hazard: "PPE compliance issue",
-        location: "Excavation Zone C — Gate 2",
+        location: "Excavation Zone , Gate 2",
         priority: "Medium",
         assignedTo: "Omar Al-Suwaidi",
         status: "Open",
@@ -979,7 +979,7 @@
         id: "hz-sample-5",
         reportedAt: daysAgoIso(12),
         hazard: "Unsecured scaffolding plank",
-        location: "Tower A — Level 11 Facade",
+        location: "Tower , Level 11 Facade",
         priority: "Medium",
         assignedTo: "Mateo Santos",
         status: "In Progress",
@@ -1007,7 +1007,7 @@
         priority: "High",
         suggestedAction: "Restrict access and request inspection by a qualified electrician.",
         responsibleRole: "Site Supervisor",
-        siteLocation: "Tower B — Level 4 Substation",
+        siteLocation: "Tower , Level 4 Substation",
         status: "Open",
         dueDate: getDefaultDueDate(-1), // Sample overdue action
         verifiedByHse: false,
@@ -1039,7 +1039,7 @@
         priority: "Medium",
         suggestedAction: "Issue compliant PPE to crew and conduct a short toolbox safety briefing.",
         responsibleRole: "HSE Officer",
-        siteLocation: "Excavation Zone C — Gate 2",
+        siteLocation: "Excavation Zone , Gate 2",
         status: "Awaiting HSE Review",
         dueDate: getDefaultDueDate(2),
         verifiedByHse: false,
@@ -3233,7 +3233,7 @@ function screenHazardInput(text) {
     isDemoScenarioActive = true;
     descriptionInput.value =
       "Exposed 415V electrical cable near main diesel generator at Tower B.";
-    locationInput.value = "Tower B — Level 4 Generator Compound";
+    locationInput.value = "Tower , Level 4 Generator Compound";
     analyzeHazardBtn.classList.remove("hidden");
     aiBarHint.innerHTML =
       "<strong>AI Hazard Assistant:</strong> Demo electrical hazard loaded — click Analyze Hazard.";
