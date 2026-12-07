@@ -5419,6 +5419,63 @@ function screenHazardInput(text) {
       showToast("Local demo data restored cleanly.", "success");
     });
   }
+
+  // ── Privacy-Safe URL Invite Pre-Fill (?name=&company=&site=&role=) & Returning Profile ──
+  const INVITE_PROFILE_KEY = "siteready_invite_profile_v1";
+  function sanitizeInviteParam(val, maxLen) {
+    return String(val || "").replace(/[<>"'`\r\n]/g, "").trim().slice(0, maxLen || 80);
+  }
+  function applyInviteQueryPrefill() {
+    let profile = null;
+    try {
+      const saved = localStorage.getItem(INVITE_PROFILE_KEY);
+      if (saved) profile = JSON.parse(saved);
+    } catch (_e) {}
+    const params = new URLSearchParams(window.location.search || "");
+    const qName = sanitizeInviteParam(params.get("name"), 80);
+    const qCompany = sanitizeInviteParam(params.get("company"), 100);
+    const qSite = sanitizeInviteParam(params.get("site"), 80);
+    const qRoleRaw = sanitizeInviteParam(params.get("role"), 30).toLowerCase();
+    const roleMap = {
+      hse: "Lead HSE Officer",
+      owner: "Site Operations Owner",
+      inspector: "HSE Inspector",
+      viewer: "Site Viewer",
+    };
+    if (qName || qCompany || qSite || qRoleRaw) {
+      profile = {
+        name: qName || (profile && profile.name) || "",
+        company: qCompany || (profile && profile.company) || "",
+        site: qSite || (profile && profile.site) || "",
+        role: roleMap[qRoleRaw] || (profile && profile.role) || "",
+      };
+      try { localStorage.setItem(INVITE_PROFILE_KEY, JSON.stringify(profile)); } catch (_e) {}
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", window.location.pathname + (window.location.hash || ""));
+      }
+    }
+    if (!profile) return;
+    if (profile.name && typeof appSettings !== "undefined") {
+      appSettings.officerName = profile.name;
+      const officerNameEl = document.getElementById("sidebarOfficerName");
+      if (officerNameEl) officerNameEl.textContent = profile.name;
+    }
+    if (profile.role && typeof appSettings !== "undefined") {
+      appSettings.officerRole = profile.role;
+    }
+    if (profile.company) {
+      const newCompInput = document.getElementById("newCompanyNameInput");
+      if (newCompInput && !newCompInput.value) newCompInput.value = profile.company;
+      if (typeof appSettings !== "undefined") appSettings.siteName = profile.site ? `${profile.company} — ${profile.site}` : profile.company;
+    }
+    const tourTitleEl = document.getElementById("workspaceTourTitle");
+    if (tourTitleEl && profile.name) {
+      tourTitleEl.textContent = profile.company
+        ? `Welcome, ${profile.name} · ${profile.company}`
+        : `Welcome, ${profile.name}`;
+    }
+  }
+  applyInviteQueryPrefill();
   if (closeGovernanceModalBtn && governanceModal) {
     closeGovernanceModalBtn.addEventListener("click", closeGovernanceModal);
   }
