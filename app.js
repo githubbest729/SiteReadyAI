@@ -5957,7 +5957,7 @@ function screenHazardInput(text) {
     html += "</div>";
     
     if (recentTools.length > 0) {
-      html += "<div class='agent-execution-history'><h4>Recent Tool Calls</h4>";
+      html += "<div class='agent-execution-history'><h3>Recent Tool Calls</h3>";
       recentTools.forEach(t => {
         html += "<div class='agent-tool-row'><span class='tool-name'>" + escapeHtml(t.tool) + "</span><span class='tool-role'>" + escapeHtml(t.role) + "</span><span class='tool-time'>" + new Date(t.timestamp).toLocaleTimeString() + "</span></div>";
       });

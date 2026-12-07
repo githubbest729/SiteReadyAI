@@ -2799,7 +2799,7 @@ body.live-enterprise .demo-only { display: none !important; }
   gap: 10px;
 }
 
-.agent-execution-history h4 {
+.agent-execution-history h3 {
   font-size: 13px;
   font-weight: 700;
   color: var(--text-navy);
@@ -3836,7 +3836,7 @@ textarea,
   margin-top: 16px;
 }
 
-.agent-execution-history h4,
+.agent-execution-history h3,
 .agent-followup-queue h4,
 .agent-trace h4 {
   font-size: 0.78rem;
