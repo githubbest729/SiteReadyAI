@@ -4658,6 +4658,12 @@ function screenHazardInput(text) {
         "</form>",
     },
   };
+  function redactPiiForAi(text) {
+    return String(text || "")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
+      .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
+  }
+
   function sanitizeAiOutputShape(raw) {
     const allowedPriorities = ["Critical", "High", "Medium", "Low"];
     const p = raw && allowedPriorities.includes(raw.priority) ? raw.priority : "Medium";

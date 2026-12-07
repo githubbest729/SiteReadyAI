@@ -25,6 +25,12 @@ const RATE_LIMIT_WINDOW_MS = 60000;
 const RATE_LIMIT_MAX = 60;
 const ipBuckets = new Map();
 
+function redactPiiForAi(text) {
+  return String(text || "")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
+    .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
+}
+
 async function checkRateLimit(ip) {
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL || "";
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN || "";
@@ -116,10 +122,11 @@ export default async function vercelAnalyze(req, res) {
     return;
   }
 
+  const sanitizedBody = isProbe ? body : redactPiiForAi(body);
   let result;
   try {
     result = await Promise.race([
-      handler({ httpMethod: "POST", body }, {}),
+      handler({ httpMethod: "POST", body: sanitizedBody }, {}),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Serverless analysis timeout (9s)")), SERVER_TIMEOUT_MS)),
     ]);
   } catch (err) {
