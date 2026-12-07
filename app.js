@@ -4612,7 +4612,7 @@ function screenHazardInput(text) {
         "<ul style='margin:0 0 10px 18px;display:flex;flex-direction:column;gap:8px;'>" +
         "<li><strong>SME Specialty Subcontractors (MEP, Civil, Fit-Out, Scaffolding):</strong> Fast, independent before/after closure proof and 1-click audit PDFs without enterprise per-seat bloat.</li>" +
         "<li><strong>Site Supervisors &amp; HSE Officers:</strong> Bilingual English/Arabic (RTL) voice &amp; photo capture, offline sync queue, overdue tracking, and mandatory manual closure sign-off.</li>" +
-        "<li><strong>Main Contractors, Developers &amp; Industrial Maintenance Teams:</strong> Standardized CMMS Work Order exports (JSON/CSV for SAP PM, Maximo, UpKeep, Fiix) and webhook integration.</li>" +
+        "<li><strong>Main Contractors, Engineering Consultancies &amp; Facilities Teams:</strong> Multi-site oversight across Dubai, Abu Dhabi, and the Northern Emirates with standardized CMMS Work Order exports (JSON/CSV for SAP PM, Maximo, UpKeep, Fiix) and webhook integration.</li>" +
         "</ul>",
     },
     pricing: {
@@ -4630,9 +4630,9 @@ function screenHazardInput(text) {
         "<h3 class='info-subhead'>Request a 2-Week Pilot or Walkthrough</h3>" +
         "<form id='pilotInquiryForm' style='display:flex;flex-direction:column;gap:8px;margin-top:6px;'>" +
         "<input type='text' id='pilotNameInput' class='form-input' placeholder='Your name &amp; role (e.g., HSE Manager)' required />" +
-        "<input type='text' id='pilotCompanyInput' class='form-input' placeholder='Company &amp; trade (e.g., MEP Subcontractor, Dubai)' required />" +
+        "<input type='text' id='pilotCompanyInput' class='form-input' placeholder='Company, trade &amp; emirate (e.g., Civil/MEP or Facilities, Dubai / Abu Dhabi)' required />" +
         "<input type='email' id='pilotEmailInput' class='form-input' placeholder='Work email address' required />" +
-        "<textarea id='pilotNotesInput' class='form-input' rows='2' placeholder='Number of active sites or support question'></textarea>" +
+        "<textarea id='pilotNotesInput' class='form-input' rows='2' placeholder='Team size (50–199 or 200+ staff), active sites, or walkthrough question'></textarea>" +
         "<button type='submit' class='btn-primary' style='min-height:40px;'>Request Pilot / Send Inquiry</button>" +
         "<div id='pilotInquiryStatus' class='field-help hidden' role='status' aria-live='polite'></div>" +
         "</form>",
