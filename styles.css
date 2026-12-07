@@ -7212,3 +7212,31 @@ footer .footer-meta {
     white-space: normal !important;
   }
 }
+
+/* v74: Permanently prevent #hazardModal .modal-actions clipping on <= 480px (320px SE) */
+@media (max-width: 480px) {
+  #hazardModal .modal-actions {
+    position: static !important;
+    bottom: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 12px 0 8px !important;
+    margin-top: 12px !important;
+  }
+
+  #hazardModal .modal-actions button {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    justify-content: center !important;
+  }
+}
