@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=37" />
+  <link rel="stylesheet" href="styles.css?v=38" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -1024,17 +1024,25 @@
                 <option value="ar-AE">العربية (ar-AE)</option>
               </select>
               <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
+              <button type="button" id="cleanTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Clean up voice transcript">✨ Clean Up Text</button>
             </div>
           </div>
-          <span id="voiceInputStatus" class="field-help hidden" aria-live="polite"></span>
-          <input
-            type="text"
+          <span id="voiceInputStatus" class="field-help" aria-live="polite">Patient Mode — pauses allowed, tap Stop when finished.</span>
+          <textarea
             id="hazardDescription"
-            class="form-input"
+            class="form-input hazard-desc-textarea"
+            rows="4"
             dir="auto"
-            placeholder="e.g., An electrical cable is exposed near the generator."
+            placeholder="e.g., An electrical cable is exposed near the generator. Describe what you see in 1–4 sentences."
             required
-          />
+          ></textarea>
+          <div id="quickHazardChips" class="quick-hazard-chips" role="group" aria-label="Quick-insert common site hazards">
+            <button type="button" class="quick-hazard-chip" data-hazard-chip="Exposed electrical cable">Exposed electrical cable</button>
+            <button type="button" class="quick-hazard-chip" data-hazard-chip="Missing guardrail / fall risk">Missing guardrail / fall risk</button>
+            <button type="button" class="quick-hazard-chip" data-hazard-chip="Water or oil spill">Water or oil spill</button>
+            <button type="button" class="quick-hazard-chip" data-hazard-chip="Blocked emergency exit">Blocked emergency exit</button>
+            <button type="button" class="quick-hazard-chip" data-hazard-chip="Missing PPE">Missing PPE</button>
+          </div>
         </div>
 
         <!-- AI Hazard Assistant Trigger Bar -->
@@ -1625,7 +1633,7 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script src="app.js?v=40" defer></script>
+  <script src="app.js?v=41" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

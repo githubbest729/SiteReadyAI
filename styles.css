@@ -6574,3 +6574,35 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
 #simulateAiOfflineBtn {
   transition: opacity 0.15s ease, transform 0.15s ease !important;
 }
+
+/* v54: Inclusive Multi-Line Hazard Textarea & One-Tap Quick-Insert Chips */
+.hazard-desc-textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.quick-hazard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quick-hazard-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  background: #f6f7f9;
+  color: #0d1526;
+  border: 1px solid #c4cedb;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-hazard-chip:hover {
+  background: #e6f4f5;
+  border-color: #087e8b;
+  color: #06646f;
+}
