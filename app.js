@@ -4595,13 +4595,17 @@ function screenHazardInput(text) {
   const INFO_CONTENT = {
     about: {
       title: "About SiteReady AI",
-      html: "<p><strong>Mission:</strong> Replace fragmented WhatsApp threads and spreadsheets with <strong>Verified Corrective-Action Closure</strong> on UAE construction sites.</p>" +
-        "<p>SiteReady AI enforces mandatory human-in-the-loop HSE review gates: AI drafts hazard triage and recommended actions, while qualified HSE officers approve every action and verify closure with before/after photo proof, UAE GST timestamps, and GPS/site location.</p>" +
+      html: "<h3 class='info-subhead'>Mission &amp; Field Focus</h3>" +
+        "<p>Replace fragmented WhatsApp threads and spreadsheets with <strong>Verified Corrective-Action Closure</strong> on UAE construction sites.</p>" +
+        "<h3 class='info-subhead'>Human-in-the-Loop Governance</h3>" +
+        "<p>AI drafts hazard triage and recommended actions, while qualified HSE officers approve every action and verify closure with before/after photo proof, UAE GST timestamps, and GPS/site location.</p>" +
+        "<h3 class='info-subhead'>Regulatory Alignment</h3>" +
         "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <strong>ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)</strong> and <strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong>. SiteReady AI is a decision-support tool and does not constitute statutory legal sign-off.</p>",
     },
     usecases: {
       title: "Use Cases & Solutions",
-      html: "<ul style='margin:0 0 10px 18px;display:flex;flex-direction:column;gap:8px;'>" +
+      html: "<h3 class='info-subhead'>Who Uses SiteReady AI</h3>" +
+        "<ul style='margin:0 0 10px 18px;display:flex;flex-direction:column;gap:8px;'>" +
         "<li><strong>SME Specialty Subcontractors (MEP, Civil, Fit-Out, Scaffolding):</strong> Fast, independent before/after closure proof and 1-click audit PDFs without enterprise per-seat bloat.</li>" +
         "<li><strong>Site Supervisors &amp; HSE Officers:</strong> Bilingual English/Arabic (RTL) voice &amp; photo capture, offline sync queue, overdue tracking, and mandatory manual closure sign-off.</li>" +
         "<li><strong>Main Contractors, Developers &amp; Industrial Maintenance Teams:</strong> Standardized CMMS Work Order exports (JSON/CSV for SAP PM, Maximo, UpKeep, Fiix) and webhook integration.</li>" +
@@ -4609,14 +4613,17 @@ function screenHazardInput(text) {
     },
     pricing: {
       title: "Pricing & Founding Customer Pilots",
-      html: "<p><strong>Transparent per-site pricing (no per-worker seat penalties):</strong></p>" +
+      html: "<h3 class='info-subhead'>Per-Site Tiers (Zero Per-Worker Seat Fees)</h3>" +
         "<ul style='margin:6px 0 10px 18px;'><li><strong>Starter:</strong> AED 299 / month — 1 active site</li><li><strong>Professional:</strong> AED 799 / month — up to 3 active sites</li><li><strong>Enterprise:</strong> AED 1,500+ / month — custom multi-site &amp; CMMS integration</li></ul>" +
-        "<p><strong>Pilot / Demo Status:</strong> The public workspace runs in Demo Mode for immediate evaluation. UAE specialty subcontractors can join our <strong>2-week live field pilot</strong> or <strong>60-day Founding Customer Pilot</strong> (discounted flat fee, full onboarding, and closure-rate benchmarking).</p>",
+        "<h3 class='info-subhead'>Pilot &amp; Demo Status</h3>" +
+        "<p>The public workspace runs in Demo Mode for immediate evaluation. UAE specialty subcontractors can join our <strong>2-week live field pilot</strong> or <strong>60-day Founding Customer Pilot</strong> (discounted flat fee, full onboarding, and closure-rate benchmarking).</p>",
     },
     contact: {
       title: "Contact, Support & Pilot Walkthrough",
-      html: "<p><strong>Product Lead:</strong> Christian Tosita Espinosa · <a href='mailto:espinosac046@gmail.com' style='color:#06646f;text-decoration:underline;'>espinosac046@gmail.com</a></p>" +
-        "<form id='pilotInquiryForm' style='display:flex;flex-direction:column;gap:8px;margin-top:8px;'>" +
+      html: "<h3 class='info-subhead'>Direct Contact</h3>" +
+        "<p><strong>Product Lead:</strong> Christian Tosita Espinosa · <a href='mailto:espinosac046@gmail.com' style='color:#06646f;text-decoration:underline;'>espinosac046@gmail.com</a></p>" +
+        "<h3 class='info-subhead'>Request a 2-Week Pilot or Walkthrough</h3>" +
+        "<form id='pilotInquiryForm' style='display:flex;flex-direction:column;gap:8px;margin-top:6px;'>" +
         "<input type='text' id='pilotNameInput' class='form-input' placeholder='Your name &amp; role (e.g., HSE Manager)' required />" +
         "<input type='text' id='pilotCompanyInput' class='form-input' placeholder='Company &amp; trade (e.g., MEP Subcontractor, Dubai)' required />" +
         "<input type='email' id='pilotEmailInput' class='form-input' placeholder='Work email address' required />" +
@@ -4627,9 +4634,12 @@ function screenHazardInput(text) {
     },
     terms: {
       title: "Terms of Service",
-      html: "<p><strong>1. Decision-Support Only:</strong> SiteReady AI assists with hazard classification and corrective-action drafting. AI outputs are not legal advice, statutory ADOSH-SF / Dubai Municipality sign-off, or a substitute for qualified HSE inspections.</p>" +
-        "<p><strong>2. Mandatory Human Verification:</strong> Every corrective action and Verified Closed status requires explicit human HSE officer review and on-site verification.</p>" +
-        "<p><strong>3. Data &amp; Acceptable Use:</strong> Operational records remain in local browser storage unless you opt into Supabase cloud sync. Do not submit unlawful content or attempt to bypass access controls.</p>",
+      html: "<h3 class='info-subhead'>1. Decision-Support Scope</h3>" +
+        "<p>SiteReady AI assists with hazard classification and corrective-action drafting. AI outputs are not legal advice, statutory ADOSH-SF / Dubai Municipality sign-off, or a substitute for qualified HSE inspections.</p>" +
+        "<h3 class='info-subhead'>2. Mandatory Human Verification</h3>" +
+        "<p>Every corrective action and Verified Closed status requires explicit human HSE officer review and on-site verification.</p>" +
+        "<h3 class='info-subhead'>3. Data Ownership &amp; Acceptable Use</h3>" +
+        "<p>Operational records remain in local browser storage unless you opt into Supabase cloud sync. Do not submit unlawful content or attempt to bypass access controls.</p>",
     },
   };
   document.querySelectorAll("[data-info-tab]").forEach((btn) => {

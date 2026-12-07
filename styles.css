@@ -6898,3 +6898,15 @@ footer .footer-meta {
     min-width: 150px;
   }
 }
+
+/* v63: Scannable subheadings inside Info / Terms / Pilot modals */
+.info-subhead {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0d1526;
+  margin: 10px 0 4px;
+}
+
+.info-subhead:first-child {
+  margin-top: 0;
+}
