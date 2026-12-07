@@ -1,6 +1,8 @@
 # SiteReady AI — Founding Customer Pilot Tracker
 
-**Purpose:** Track Founding Customer Pilot applicants (first 3 customers).
+**Purpose:** Track **Verified Corrective-Action Closure** pilot applicants and 10 discovery interviews with UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) — with UAE industrial maintenance teams as the adjacent expansion segment.
+**Regulatory Alignment:** ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review) & Dubai's Construction Safety Guide (Decree No. 19 of 2025 / Administrative Resolution No. 112 of 2026).
+**Post-Demo Proof Plan:** (1) Before/after photo proof with timestamp & location, (2) Arabic/English + offline mobile capture, (3) 2-week UAE field pilot + 10 subcontractor interviews measuring **on-time verified closure rate**.
 **Owner:** Operations / Sales
 **Status:** Pilot not yet started — track before spending extra development money.
 

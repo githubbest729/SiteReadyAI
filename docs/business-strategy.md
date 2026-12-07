@@ -1,7 +1,8 @@
 # SiteReady AI — Business Strategy & Go-to-Market Plan
 
-**Target Wedge:** UAE specialty subcontractors and recurring-hazard field teams (1–5 active sites, ~50–500 workers) who need fast, independent, ADOSH-SF-aligned before-and-after closure proof without the enterprise bloat of Procore, HammerTech, or SafetyCulture.
-**Core Differentiator:** Human-in-the-loop HSE verification and verified closure rates — not generic hazard logging.
+**Target Wedge:** UAE specialty subcontractors (MEP, civil, fit-out, scaffolding; 1–5 active sites, ~50–500 workers) needing fast, independent **Verified Corrective-Action Closure** without the enterprise bloat of Procore, HammerTech, or SafetyCulture. **Adjacent Expansion:** UAE industrial maintenance teams.
+**Core Differentiator:** **Verified Corrective-Action Closure** with human-in-the-loop HSE verification — not generic hazard reporting.
+**Regulatory Alignment:** Aligned with **ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)** and **Dubai's Construction Safety Guide (Decree No. 19 of 2025 / Administrative Resolution No. 112 of 2026)**.
 **Document status:** Strategy draft for competing judge review. Not yet a product spec.
 
 ---
@@ -46,10 +47,10 @@ initial phase to remove the biggest procurement objection for SMEs.
   this is the single most important pricing decision because it removes the
   "is this worth it for our size?" objection.
 
-### Post-Competition Validation Roadmap (3 Steps)
-1. **2-Week UAE Field Pilot:** Deploy on an active UAE site for 2 weeks to measure baseline vs. pilot hazard closure time and overdue corrective action counts.
-2. **Bilingual Offline Mobile & Photo Proof:** Expand Arabic/English field capture, offline mobile reliability, and timestamped photo verification for ADOSH-SF before-and-after closure proof.
-3. **10 Specialty Subcontractor Interviews:** Run structured discovery interviews with 10 UAE specialty subcontractors to validate workflow fit, buyer urgency, and per-site conversion.
+### Post-Demo Validation Roadmap & Proof Plan (3 Steps)
+1. **Before/After Photo Proof (Timestamp & Location):** Capture timestamped, location-tagged before/after photographic evidence for ADOSH-SF Element 8 (Section 3.5) close-out effectiveness review and Dubai Construction Safety Guide compliance.
+2. **Arabic/English + Offline Mobile Capture:** Expand bilingual Arabic/English field capture and offline mobile resilience for low-connectivity site zones.
+3. **2-Week UAE Pilot + 10 Subcontractor Interviews:** Run a 2-week live UAE field pilot alongside 10 specialty subcontractor interviews measuring **on-time verified closure rate** and overdue corrective action reduction.
 - **Founding Customer Pilot.** First 3 customers get a **60-day Founding Customer
   Pilot** (discounted, included onboarding, priority support, and case-study
   rights). This creates early adopters and real-world evidence before the full

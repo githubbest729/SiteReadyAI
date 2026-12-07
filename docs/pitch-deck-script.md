@@ -3,7 +3,7 @@
 **Competition:** Dubai Chamber Create AI Agents Championship
 **Window:** 0:00 – 5:00 (5 minutes)
 **Live demo URL:** https://sitereadyai.vercel.app/
-**Target wedge:** UAE specialty subcontractors & recurring-hazard field teams needing fast, independent, ADOSH-SF-aligned before-and-after closure proof without the bloat of Procore, HammerTech, or SafetyCulture.
+**Target wedge:** UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) needing fast, independent **Verified Corrective-Action Closure** aligned with **ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)** and **Dubai's Construction Safety Guide (Decree No. 19 of 2025 / Administrative Resolution No. 112 of 2026)**, without the bloat of Procore, HammerTech, or SafetyCulture. Adjacent expansion: UAE industrial maintenance teams.
 **Target judges:** Safety officers, HSE/safety-tech buyers, accelerator judges
 **Tone:** Clear, factual, confident. No overpromising. Lead with the problem, then the human-approved agentic design, then the live demo, then the business model, then Q&A.
 
@@ -110,12 +110,12 @@ We're currently in the UAE contractor outreach pipeline, running a 3-question di
 
 The roadmap after pilot interviews: convert the top 3 to founding customers, measure real metrics, then full launch with the AED 299/mo Starter tier."
 
-**Our core differentiator is not generic hazard logging — it is human-in-the-loop HSE verification and verified closure rates.** Specialty subcontractors and recurring-hazard field teams need fast, independent, ADOSH-SF-aligned before-and-after closure proof without the enterprise bloat of Procore, HammerTech, or SafetyCulture.
+**Our core differentiator is Verified Corrective-Action Closure — not generic hazard logging.** UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) — and next, UAE industrial maintenance teams — need fast, independent closure proof aligned with **ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)** and **Dubai's Construction Safety Guide (Decree No. 19 of 2025 / Administrative Resolution No. 112 of 2026)**, without the enterprise bloat of Procore, HammerTech, or SafetyCulture.
 
-**Post-Competition Validation Roadmap (3 Steps):**
-1. **2-Week UAE Field Pilot:** Run a focused 2-week live site pilot tracking hazard closure time and overdue corrective actions.
-2. **Field-Ready Mobile Capture:** Harden Arabic/English capture, offline mobile support, and timestamped photo verification for before-and-after closure proof.
-3. **10 Subcontractor Discovery Interviews:** Complete structured interviews with 10 UAE specialty subcontractors to validate procurement, per-site pricing, and onboarding before full launch.
+**Post-Demo Validation Roadmap & Proof Plan (3 Steps):**
+1. **Before/After Photo Proof:** Add timestamped and location-tagged before/after photo verification for every verified closure.
+2. **Bilingual Offline Mobile Capture:** Harden Arabic/English capture and offline mobile reliability for active field zones.
+3. **2-Week UAE Pilot + 10 Subcontractor Interviews:** Run a 2-week UAE field pilot alongside 10 specialty subcontractor interviews measuring **on-time verified closure rate** and overdue corrective actions.
 
 > **Keep it tight.** "Per-site pricing, no per-worker penalty, verified closure over generic logging, pilot first, launch second."
 
