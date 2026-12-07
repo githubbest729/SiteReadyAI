@@ -2488,6 +2488,18 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v40 Pages: workflow has workflow_dispatch and cancel-in-progress: false", pagesV40.includes("workflow_dispatch:") && pagesV40.includes("cancel-in-progress: false"));
   }
 
+  // ── v41: Phase 1 Verified Closure Proof Gate (After Photo + UTC/GST Timestamp + GPS) ──
+  console.log("\nv41: Phase 1 Verified Closure Proof Gate");
+  {
+    const fsV41 = await import("node:fs");
+    const idxV41 = fsV41.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const appV41 = fsV41.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+    await assert("v41 DOM: #verifyAfterPhoto input with capture=environment exists in #hseVerifyModal", idxV41.includes('id="verifyAfterPhoto"') && idxV41.includes('capture="environment"'));
+    await assert("v41 DOM: #verifyProofMeta and #verifyProofGateMsg exist in #hseVerifyModal", idxV41.includes('id="verifyProofMeta"') && idxV41.includes('id="verifyProofGateMsg"'));
+    await assert("v41 Logic: formatUaeGstTimestamp and validateClosureProofGate exist in app.js", appV41.includes("function formatUaeGstTimestamp") && appV41.includes("function validateClosureProofGate"));
+    await assert("v41 GPS: graceful fallback when GPS unavailable", appV41.includes("GPS unavailable — manual site location logged"));
+  }
+
   // ── Summary ──
   console.log("\n=== Test Summary ===");
   console.log(`Passed: ${passed}`);

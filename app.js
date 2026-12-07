@@ -3822,25 +3822,157 @@ function screenHazardInput(text) {
     }
   });
 
+  function formatUaeGstTimestamp(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    const utcIso = d.toISOString();
+    const gstMs = d.getTime() + 4 * 60 * 60 * 1000;
+    const gst = new Date(gstMs);
+    const pad = (n) => String(n).padStart(2, "0");
+    const gstLabel = `${gst.getUTCFullYear()}-${pad(gst.getUTCMonth() + 1)}-${pad(gst.getUTCDate())} ${pad(gst.getUTCHours())}:${pad(gst.getUTCMinutes())}:${pad(gst.getUTCSeconds())} GST (UTC+4)`;
+    return { utcIso, gstLabel };
+  }
+
+  function validateClosureProofGate(input) {
+    const missing = [];
+    const ev = validateClosureEvidence(input && input.evidenceText);
+    if (!ev.ok) missing.push("closure notes (min 10 chars)");
+    if (!input || !input.afterPhotoDataUrl) missing.push("After Fix proof photo");
+    if (!input || !input.timestampIso) missing.push("timestamp");
+    if (!input || !input.locationLabel) missing.push("GPS or site location");
+    if (missing.length > 0) {
+      return { ok: false, missing, reason: "Closure blocked — missing: " + missing.join(", ") + "." };
+    }
+    return { ok: true, missing: [], reason: "" };
+  }
+
+  let pendingAfterPhotoDataUrl = "";
+  let pendingProofTimestamp = null;
+  let pendingProofLocation = "";
+
+  function renderVerifyProofMeta() {
+    const metaEl = document.getElementById("verifyProofMeta");
+    if (!metaEl) return;
+    const ts = pendingProofTimestamp ? `${pendingProofTimestamp.gstLabel} · UTC: ${pendingProofTimestamp.utcIso}` : "Timestamp pending";
+    const loc = pendingProofLocation || "GPS unavailable — manual site location logged";
+    metaEl.textContent = `Stamp: ${ts} | Location: ${loc}`;
+  }
+
+  function updateVerifyGateUi() {
+    const gateEl = document.getElementById("verifyProofGateMsg");
+    const check = validateClosureProofGate({
+      evidenceText: verifyEvidenceText ? verifyEvidenceText.value : "",
+      afterPhotoDataUrl: pendingAfterPhotoDataUrl,
+      timestampIso: pendingProofTimestamp ? pendingProofTimestamp.utcIso : "",
+      locationLabel: pendingProofLocation,
+    });
+    if (gateEl) {
+      if (!check.ok && verifyConfirmCheckbox && verifyConfirmCheckbox.checked) {
+        gateEl.textContent = check.reason;
+        gateEl.classList.remove("hidden");
+      } else {
+        gateEl.textContent = "";
+        gateEl.classList.add("hidden");
+      }
+    }
+    if (confirmVerifyBtn) {
+      confirmVerifyBtn.disabled = !(verifyConfirmCheckbox && verifyConfirmCheckbox.checked && check.ok);
+    }
+    return check;
+  }
+
+  function captureVerifyGps(fallbackSiteLocation) {
+    const fallbackLabel = fallbackSiteLocation
+      ? `GPS unavailable — manual site location logged (${fallbackSiteLocation})`
+      : "GPS unavailable — manual site location logged";
+    pendingProofLocation = fallbackLabel;
+    renderVerifyProofMeta();
+    if (typeof navigator !== "undefined" && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === "function") {
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (pos && pos.coords) {
+              pendingProofLocation = `GPS ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} (±${Math.round(pos.coords.accuracy || 0)}m)`;
+              renderVerifyProofMeta();
+              updateVerifyGateUi();
+            }
+          },
+          () => {
+            pendingProofLocation = fallbackLabel;
+            renderVerifyProofMeta();
+            updateVerifyGateUi();
+          },
+          { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+        );
+      } catch (_e) {
+        pendingProofLocation = fallbackLabel;
+        renderVerifyProofMeta();
+      }
+    }
+  }
+
+  const verifyAfterPhotoInput = document.getElementById("verifyAfterPhoto");
+  if (verifyAfterPhotoInput) {
+    verifyAfterPhotoInput.addEventListener("change", () => {
+      const file = verifyAfterPhotoInput.files && verifyAfterPhotoInput.files[0];
+      const previewEl = document.getElementById("verifyAfterPhotoPreview");
+      if (!file) {
+        pendingAfterPhotoDataUrl = "";
+        if (previewEl) { previewEl.innerHTML = ""; previewEl.classList.add("hidden"); }
+        updateVerifyGateUi();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAfterPhotoDataUrl = typeof reader.result === "string" ? reader.result : "";
+        pendingProofTimestamp = formatUaeGstTimestamp(new Date());
+        if (previewEl && pendingAfterPhotoDataUrl) {
+          previewEl.innerHTML = `<img src="${pendingAfterPhotoDataUrl}" alt="After Fix proof thumbnail" class="verify-photo-thumb" /><span>After Fix proof attached</span>`;
+          previewEl.classList.remove("hidden");
+        }
+        renderVerifyProofMeta();
+        updateVerifyGateUi();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (verifyEvidenceText) {
+    verifyEvidenceText.addEventListener("input", updateVerifyGateUi);
+  }
+
   function openHseVerifyModal(action) {
     pendingVerifyActionId = action.id;
+    pendingAfterPhotoDataUrl = "";
+    pendingProofTimestamp = formatUaeGstTimestamp(new Date());
     verifyActionText.textContent = action.suggestedAction;
     verifyActionMeta.textContent = `${action.hazardDescription} — ${action.siteLocation}`;
     verifyConfirmCheckbox.checked = false;
-    confirmVerifyBtn.disabled = true;
+    if (verifyAfterPhotoInput) verifyAfterPhotoInput.value = "";
+    const previewEl = document.getElementById("verifyAfterPhotoPreview");
+    if (previewEl) { previewEl.innerHTML = ""; previewEl.classList.add("hidden"); }
+    captureVerifyGps(action.siteLocation);
+    updateVerifyGateUi();
     hseVerifyModal.classList.add("open");
   }
 
   function closeHseVerifyModal() {
     pendingVerifyActionId = null;
+    pendingAfterPhotoDataUrl = "";
+    pendingProofTimestamp = null;
+    pendingProofLocation = "";
     verifyConfirmCheckbox.checked = false;
     verifyEvidenceText.value = "";
+    if (verifyAfterPhotoInput) verifyAfterPhotoInput.value = "";
+    const previewEl = document.getElementById("verifyAfterPhotoPreview");
+    if (previewEl) { previewEl.innerHTML = ""; previewEl.classList.add("hidden"); }
+    const gateEl = document.getElementById("verifyProofGateMsg");
+    if (gateEl) { gateEl.textContent = ""; gateEl.classList.add("hidden"); }
     confirmVerifyBtn.disabled = true;
     hseVerifyModal.classList.remove("open");
   }
 
   verifyConfirmCheckbox.addEventListener("change", () => {
-    confirmVerifyBtn.disabled = !verifyConfirmCheckbox.checked;
+    updateVerifyGateUi();
   });
 
   confirmVerifyBtn.addEventListener("click", () => {
@@ -3850,21 +3982,25 @@ function screenHazardInput(text) {
       showToast("Only a Lead HSE Officer or HSE Inspector can verify closure.", "error");
       return;
     }
-    const evidenceCheck = validateClosureEvidence(verifyEvidenceText.value);
-    if (!evidenceCheck.ok) {
-      showToast(evidenceCheck.reason, "error");
+    const proofCheck = updateVerifyGateUi();
+    if (!proofCheck.ok) {
+      showToast(proofCheck.reason, "error");
       return;
     }
 
     const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
     if (action) {
-      const nowIso = new Date().toISOString();
+      const stamp = pendingProofTimestamp || formatUaeGstTimestamp(new Date());
+      const nowIso = stamp.utcIso;
       recordAuditEvent("verify", null, action.id);
       action.status = "Verified Closed";
       action.verifiedByHse = true;
       action.verification = buildVerificationRecord(appSettings.officerName, nowIso);
       action.verification.role = appSettings.officerRole;
       action.verification.evidence = verifyEvidenceText.value.trim();
+      action.verification.afterPhotoDataUrl = pendingAfterPhotoDataUrl;
+      action.verification.gstTimestamp = stamp.gstLabel;
+      action.verification.gpsLocation = pendingProofLocation;
       action.statusHistory = appendStatusHistory(action.statusHistory, buildStatusHistoryEntry("Verified Closed", appSettings.officerName, appSettings.officerRole, nowIso, action.verification.evidence));
       saveCorrectiveActions();
       

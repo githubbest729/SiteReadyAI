@@ -1294,6 +1294,15 @@
           <textarea id="verifyEvidenceText" class="form-input" rows="3" maxlength="500" placeholder="e.g., Re-inspected Level 4 DB: cover refitted, isolation tag removed, photo attached."></textarea>
         </div>
 
+        <div class="form-group">
+          <label for="verifyAfterPhoto" class="form-label">After Fix Proof Photo <span style="color:#b91c1c;">*</span></label>
+          <input type="file" id="verifyAfterPhoto" class="form-input" accept="image/*" capture="environment" aria-label="Capture or upload After Fix proof photo" />
+          <div id="verifyAfterPhotoPreview" class="verify-photo-preview hidden"></div>
+          <div id="verifyProofMeta" class="verify-proof-meta">Timestamp &amp; GPS stamp will be recorded automatically.</div>
+        </div>
+
+        <div id="verifyProofGateMsg" class="signin-error-msg hidden" role="alert" aria-live="polite"></div>
+
         <label class="verify-checkbox-row">
           <input type="checkbox" id="verifyConfirmCheckbox" />
           <span>
