@@ -7304,8 +7304,8 @@ footer .footer-meta {
     box-sizing: border-box !important;
   }
 
-  #accessCodeModal #accessCodeCancelBtn2,
-  #accessCodeModal #accessCodeConfirmBtn {
+  #accessCodeModal.open #accessCodeCancelBtn2,
+  #accessCodeModal.open #accessCodeConfirmBtn {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -7342,5 +7342,23 @@ footer .footer-meta {
     position: relative;
     z-index: 2;
     touch-action: manipulation;
+  }
+}
+
+/* v78: Closed modals NEVER paint or intercept taps; guarantee #openModalBtn tappable on 320px */
+.modal-overlay:not(.open):not(.is-open):not([data-open="true"]) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 480px) {
+  #openModalBtn {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto !important;
+    min-height: 44px;
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
   }
 }
