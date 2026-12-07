@@ -6824,3 +6824,35 @@ footer .footer-meta {
   padding: 4px 12px !important;
   min-height: 32px !important;
 }
+
+/* ============================================================================
+   v61: Zero Mid-Word Breaks & Balanced Column Proportions in .status-strip--4col
+   ============================================================================ */
+
+@media (min-width: 901px) {
+  .status-strip.status-strip--4col {
+    grid-template-columns: minmax(115px, 0.85fr) minmax(220px, 1.45fr) minmax(135px, 0.9fr) minmax(135px, 0.9fr) !important;
+    min-height: 50px !important;
+    padding: 7px 14px !important;
+  }
+
+  .status-strip--4col .status-item,
+  .status-strip--4col .ai-status-bar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    min-width: 0;
+  }
+
+  .status-strip--4col .status-item-label::after {
+    content: none !important;
+  }
+}
+
+.status-strip--4col .status-item-label,
+.status-strip--4col .status-item-val,
+.status-strip--4col .status-strip-sync {
+  white-space: nowrap;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
