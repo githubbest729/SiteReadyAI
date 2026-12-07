@@ -4097,7 +4097,14 @@ function screenHazardInput(text) {
   renderOfflineQueueBanner();
 
   if (voiceInputBtn) {
+    let activeRecognition = null;
+    const defaultVoiceBtnLabel = voiceInputBtn.textContent || "🎙 Voice Input";
+
     voiceInputBtn.addEventListener("click", () => {
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (_e) {}
+        return;
+      }
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         if (voiceInputStatus) {
@@ -4107,34 +4114,79 @@ function screenHazardInput(text) {
         showToast("Voice input not supported in this browser.", "info");
         return;
       }
+      const descEl = document.getElementById("hazardDescription");
+      const baseText = descEl ? descEl.value.trim() : "";
+      let finalTranscript = "";
+      let hadError = false;
+
       const rec = new SpeechRec();
+      activeRecognition = rec;
       rec.lang = captureLangSelect ? captureLangSelect.value : "en-US";
-      rec.interimResults = false;
+      rec.continuous = false;
+      rec.interimResults = true;
       rec.maxAlternatives = 1;
-      voiceInputBtn.disabled = true;
+
+      voiceInputBtn.textContent = "⏹ Stop";
       if (voiceInputStatus) {
         voiceInputStatus.textContent = `Listening (${rec.lang})…`;
         voiceInputStatus.classList.remove("hidden");
       }
+
       rec.onresult = (ev) => {
-        const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
-        const descEl = document.getElementById("hazardDescription");
-        if (descEl && transcript) {
-          descEl.value = descEl.value ? `${descEl.value.trim()} ${transcript}` : transcript;
+        let interimTranscript = "";
+        let committedFinal = false;
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          const text = res && res[0] ? res[0].transcript : "";
+          if (res.isFinal) {
+            finalTranscript += (finalTranscript ? " " : "") + text.trim();
+            committedFinal = true;
+          } else {
+            interimTranscript += text;
+          }
+        }
+        if (descEl) {
+          descEl.value = [baseText, finalTranscript.trim(), interimTranscript.trim()].filter(Boolean).join(" ");
+          if (committedFinal) {
+            descEl.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+      };
+
+      rec.onerror = (ev) => {
+        hadError = true;
+        const code = ev && ev.error ? ev.error : "";
+        if (voiceInputStatus) {
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            voiceInputStatus.textContent = "Microphone permission blocked — allow microphone access or type your hazard.";
+          } else if (code === "no-speech") {
+            voiceInputStatus.textContent = "No speech detected — tap Voice Input to try again.";
+          } else if (code === "aborted") {
+            voiceInputStatus.textContent = finalTranscript.trim() ? "Voice transcript added." : "Voice capture stopped.";
+          } else {
+            voiceInputStatus.textContent = "Voice capture error (" + (code || "unknown") + ") — you can continue typing.";
+          }
+        }
+      };
+
+      rec.onend = () => {
+        activeRecognition = null;
+        voiceInputBtn.textContent = defaultVoiceBtnLabel;
+        if (!hadError && voiceInputStatus) {
+          voiceInputStatus.textContent = finalTranscript.trim() ? "Voice transcript added." : "No speech detected — tap Voice Input to try again.";
+        }
+        if (descEl && finalTranscript.trim()) {
+          descEl.value = [baseText, finalTranscript.trim()].filter(Boolean).join(" ");
+          descEl.dispatchEvent(new Event("input", { bubbles: true }));
           descEl.focus();
         }
-        if (voiceInputStatus) voiceInputStatus.textContent = "Voice transcript added.";
       };
-      rec.onerror = () => {
-        if (voiceInputStatus) voiceInputStatus.textContent = "Voice capture unavailable — you can continue typing.";
-      };
-      rec.onend = () => {
-        voiceInputBtn.disabled = false;
-      };
+
       try {
         rec.start();
       } catch (_e) {
-        voiceInputBtn.disabled = false;
+        activeRecognition = null;
+        voiceInputBtn.textContent = defaultVoiceBtnLabel;
       }
     });
   }
