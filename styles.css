@@ -7275,3 +7275,45 @@ footer .footer-meta {
     box-sizing: border-box !important;
   }
 }
+
+/* v76: Permanent #accessCodeModal 320px fix — no overflow clipping on .modal-actions or flex stretching */
+@media (max-width: 480px) {
+  #accessCodeModal .modal-dialog {
+    height: auto !important;
+    max-height: 92vh !important;
+    max-height: 92dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  #accessCodeModal .verify-modal-body {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #accessCodeModal .modal-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #accessCodeModal #accessCodeCancelBtn2,
+  #accessCodeModal #accessCodeConfirmBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
