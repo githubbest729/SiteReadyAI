@@ -7107,3 +7107,67 @@ footer .footer-meta {
     min-width: 0 !important;
   }
 }
+
+/* ============================================================================
+   v72: Sticky Report Hazard Modal Footer & 320px-430px Narrow-Phone Ergonomics
+   ============================================================================ */
+
+#hazardModal .modal-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow: hidden;
+  width: calc(100% - 20px);
+}
+
+#hazardModal .modal-header {
+  flex-shrink: 0;
+}
+
+#hazardModal form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#hazardModal .modal-actions {
+  position: sticky;
+  bottom: 0;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: 1px solid #dde2e8;
+  padding: 12px 0 6px;
+  margin-top: 12px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  #hazardModal .modal-actions button {
+    flex: 1 1 120px;
+    min-height: 44px;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+
+  .capture-voice-bar,
+  .capture-voice-controls,
+  .quick-hazard-chips {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .capture-lang-select,
+  .voice-input-btn,
+  .quick-hazard-chip {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
