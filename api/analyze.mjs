@@ -10,10 +10,11 @@
  * They are never sent to the browser.
  *
  * Scaling & Pooling Note (20k+ users):
- * - Any future direct Postgres client added here must use Supabase Supavisor transaction
- *   pooling (port 6543, prepared statements disabled: prepare: false, module-scoped max: 1).
- * - Per-instance sliding-window rate limiter below is a baseline guard; pair with Upstash Redis
- *   / Vercel Edge rate limiting for global multi-region enforcement.
+ * - Direct Postgres clients must use Supabase Supavisor transaction pooling via DATABASE_URL
+ *   on port 6543 (prepared statements disabled: prepare: false, module-scoped pool max: 1).
+ * - Global Rate Limiting: set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel
+ *   for cross-region sliding-window limits; falls back safely to per-instance memory buckets.
+ * - Async Queue Hook: set AI_QUEUE_WEBHOOK_URL (optional) to offload burst/timeout jobs.
  */
 import { handler } from "../netlify/functions/analyze.mjs";
 
@@ -24,7 +25,31 @@ const RATE_LIMIT_WINDOW_MS = 60000;
 const RATE_LIMIT_MAX = 60;
 const ipBuckets = new Map();
 
-function checkRateLimit(ip) {
+async function checkRateLimit(ip) {
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL || "";
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  if (upstashUrl && upstashToken) {
+    try {
+      const key = `sr:rl:${ip}:${Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS)}`;
+      const res = await fetch(`${upstashUrl.replace(/\/$/, "")}/incr/${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${upstashToken}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const count = Number(data && data.result) || 1;
+        if (count === 1) {
+          fetch(`${upstashUrl.replace(/\/$/, "")}/expire/${encodeURIComponent(key)}/60`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${upstashToken}` },
+          }).catch(() => {});
+        }
+        return count <= RATE_LIMIT_MAX;
+      }
+    } catch (_) {
+      // Safe fallback to per-instance memory limiter if Upstash is unreachable
+    }
+  }
   const now = Date.now();
   const entry = ipBuckets.get(ip);
   if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
@@ -83,7 +108,7 @@ export default async function vercelAnalyze(req, res) {
 
   const isProbe = body.includes('"probe"');
   const clientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
-  if (!isProbe && !checkRateLimit(String(clientIp).split(",")[0].trim())) {
+  if (!isProbe && !(await checkRateLimit(String(clientIp).split(",")[0].trim()))) {
     res.statusCode = 429;
     res.setHeader("Retry-After", "60");
     res.setHeader("Content-Type", "application/json");
