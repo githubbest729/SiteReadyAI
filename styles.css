@@ -7439,3 +7439,33 @@ footer .footer-meta {
     gap: 4px 12px;
   }
 }
+
+/* v81: Balanced 2x2 full-text desktop grid for .status-strip--4col (zero ellipsis truncation) */
+@media (min-width: 641px) {
+  .status-strip.status-strip--4col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 20px !important;
+    padding: 14px 16px !important;
+    min-height: 104px !important;
+  }
+
+  .status-strip--4col .status-item,
+  .status-strip--4col .ai-status-bar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    border-right: none !important;
+    border-left: none !important;
+    padding: 0 !important;
+    gap: 4px !important;
+  }
+
+  .status-strip--4col .status-item-val,
+  .status-strip--4col .status-strip-sync,
+  .status-strip--4col .ai-mode-badge {
+    white-space: normal !important;
+    text-overflow: clip !important;
+    overflow: visible !important;
+    overflow-wrap: break-word !important;
+  }
+}
