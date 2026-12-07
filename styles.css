@@ -6563,3 +6563,14 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
 .field-help {
   color: #374151;
 }
+
+/* v53: Eliminate #summaryGrid 0.482 CLS (prevent #fallbackNotice from pushing KPIs down)
+   and remove non-composited color/border transitions on admin toggle buttons */
+#fallbackNotice {
+  display: none !important;
+}
+
+#demoModeToggleBtn,
+#simulateAiOfflineBtn {
+  transition: opacity 0.15s ease, transform 0.15s ease !important;
+}
