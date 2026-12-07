@@ -4647,6 +4647,16 @@ function screenHazardInput(text) {
         "<p>Operational records remain in local browser storage unless you opt into Supabase cloud sync. Do not submit unlawful content or attempt to bypass access controls.</p>" +
         "<div style='margin-top:14px;'><button type='button' id='acceptTermsBtn' class='btn-primary' style='min-height:40px;width:100%;justify-content:center;'>I Understand and Accept</button></div>",
     },
+    feedback: {
+      title: "Send Pilot Feedback",
+      html: "<h3 class='info-subhead'>Share Field Feedback</h3>" +
+        "<p>Tell us what worked well or what your site team needs next.</p>" +
+        "<form id='pilotFeedbackForm' style='display:flex;flex-direction:column;gap:8px;margin-top:6px;'>" +
+        "<textarea id='pilotFeedbackText' class='form-input' rows='3' placeholder='Your feedback, bug report, or feature request…' required></textarea>" +
+        "<button type='submit' class='btn-primary' style='min-height:40px;'>Submit Feedback</button>" +
+        "<div id='pilotFeedbackStatus' class='field-help hidden' role='status' aria-live='polite'></div>" +
+        "</form>",
+    },
   };
   function sanitizeAiOutputShape(raw) {
     const allowedPriorities = ["Critical", "High", "Medium", "Low"];
@@ -4697,6 +4707,26 @@ function screenHazardInput(text) {
         const subject = encodeURIComponent(`SiteReady AI Pilot / Walkthrough Request — ${company}`);
         const body = encodeURIComponent(`Name/Role: ${name}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`);
         window.location.href = `mailto:espinosac046@gmail.com?subject=${subject}&body=${body}`;
+      });
+    }
+    const feedbackForm = document.getElementById("pilotFeedbackForm");
+    if (feedbackForm) {
+      feedbackForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const text = (document.getElementById("pilotFeedbackText")?.value || "").trim();
+        const statusEl = document.getElementById("pilotFeedbackStatus");
+        try {
+          const prev = JSON.parse(localStorage.getItem("siteready_pilot_feedback_v1") || "[]");
+          prev.push({ text, at: new Date().toISOString() });
+          localStorage.setItem("siteready_pilot_feedback_v1", JSON.stringify(prev));
+        } catch (_e) {}
+        if (statusEl) {
+          statusEl.className = "pilot-confirm-banner";
+          statusEl.textContent = "Thank you! Your feedback has been recorded.";
+          statusEl.classList.remove("hidden");
+        }
+        feedbackForm.reset();
+        feedbackForm.querySelectorAll("textarea, button[type='submit']").forEach((el) => el.classList.add("hidden"));
       });
     }
     infoModal.classList.remove("hidden");
@@ -5290,8 +5320,15 @@ function screenHazardInput(text) {
           newCompanyNameInput.value = "";
           const obBox = document.getElementById("companyOnboardingBox");
           if (obBox) obBox.classList.add("hidden");
+          const invBox = document.getElementById("teamInviteBox");
+          if (invBox) invBox.classList.remove("hidden");
           showToast(`Workspace "${name}" created! Cloud sync enabled.`, "success");
           await loadAndSyncCloudData();
+          const tourModal = document.getElementById("workspaceTourModal");
+          if (tourModal) {
+            tourModal.classList.remove("hidden");
+            tourModal.classList.add("open");
+          }
         }
       } catch (err) {
         if (companyOnboardingStatus) {
@@ -5301,6 +5338,85 @@ function screenHazardInput(text) {
       } finally {
         createCompanyWorkspaceBtn.disabled = false;
       }
+    });
+  }
+
+  // ── Guided Tour Modal, Owner Team Invite & Safe Demo Data Reset ──
+  const workspaceTourModal = document.getElementById("workspaceTourModal");
+  const closeTourModalBtn = document.getElementById("closeTourModalBtn");
+  const dismissTourBtn = document.getElementById("dismissTourBtn");
+  const startGuidedTourBtn = document.getElementById("startGuidedTourBtn");
+  function closeWorkspaceTour() {
+    if (!workspaceTourModal) return;
+    workspaceTourModal.classList.remove("open");
+    workspaceTourModal.classList.add("hidden");
+  }
+  if (closeTourModalBtn) closeTourModalBtn.addEventListener("click", closeWorkspaceTour);
+  if (dismissTourBtn) dismissTourBtn.addEventListener("click", closeWorkspaceTour);
+  if (workspaceTourModal) {
+    workspaceTourModal.addEventListener("click", (e) => { if (e.target === workspaceTourModal) closeWorkspaceTour(); });
+  }
+  if (startGuidedTourBtn) {
+    startGuidedTourBtn.addEventListener("click", () => {
+      closeWorkspaceTour();
+      const reportBtn = document.getElementById("openModalBtn");
+      if (reportBtn) { reportBtn.focus(); reportBtn.click(); }
+    });
+  }
+
+  const sendTeamInviteBtn = document.getElementById("sendTeamInviteBtn");
+  const inviteEmailInput = document.getElementById("inviteEmailInput");
+  const inviteRoleSelect = document.getElementById("inviteRoleSelect");
+  const teamInviteStatus = document.getElementById("teamInviteStatus");
+  if (sendTeamInviteBtn && inviteEmailInput && inviteRoleSelect) {
+    sendTeamInviteBtn.addEventListener("click", async () => {
+      const email = inviteEmailInput.value.trim();
+      const role = inviteRoleSelect.value;
+      if (!email || !email.includes("@")) {
+        if (teamInviteStatus) { teamInviteStatus.textContent = "Enter a valid teammate email address."; teamInviteStatus.classList.remove("hidden"); }
+        return;
+      }
+      if (!supabaseClient || !currentCompanyId || currentCompanyRole !== "owner") {
+        if (teamInviteStatus) { teamInviteStatus.textContent = "Only signed-in workspace owners can send team invites."; teamInviteStatus.classList.remove("hidden"); }
+        return;
+      }
+      sendTeamInviteBtn.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.rpc("invite_company_member", { p_company_id: currentCompanyId, p_email: email, p_role: role });
+        if (error) {
+          if (teamInviteStatus) { teamInviteStatus.textContent = "Invite note: " + (error.message || "Run multi_tenant_rls.sql in Supabase to enable RPC invites."); teamInviteStatus.classList.remove("hidden"); }
+        } else {
+          inviteEmailInput.value = "";
+          if (teamInviteStatus) {
+            teamInviteStatus.textContent = data === "added"
+              ? `Added ${email} as ${role}.`
+              : `${email} has not signed up yet — ask them to sign in at sitereadyai.vercel.app first, then re-invite.`;
+            teamInviteStatus.classList.remove("hidden");
+          }
+        }
+      } finally {
+        sendTeamInviteBtn.disabled = false;
+      }
+    });
+  }
+
+  const resetDemoDataSafeBtn = document.getElementById("resetDemoDataSafeBtn");
+  if (resetDemoDataSafeBtn) {
+    resetDemoDataSafeBtn.addEventListener("click", () => {
+      if (isCloudAuthenticated() && currentCompanyId) {
+        if (!window.confirm("You are signed into a production company workspace. Resetting demo records only restores local sample data and will NOT delete cloud company records. Continue?")) {
+          return;
+        }
+      }
+      if (typeof demoModeOn !== "undefined") demoModeOn = true;
+      hazards = getDefaultHazards();
+      correctiveActions = getDefaultActions();
+      saveHazards();
+      saveCorrectiveActions();
+      renderHazardsTable();
+      renderCorrectiveActions();
+      renderSummaryCards();
+      showToast("Local demo data restored cleanly.", "success");
     });
   }
   if (closeGovernanceModalBtn && governanceModal) {

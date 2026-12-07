@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="stylesheet" href="styles.css?v=61" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -993,6 +993,22 @@
                   </div>
                   <div id="companyOnboardingStatus" class="field-help hidden" role="status" aria-live="polite" style="margin-top:6px;"></div>
                 </div>
+                <div id="teamInviteBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
+                  <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Invite Team Member (Owner)</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="email" id="inviteEmailInput" class="form-input" placeholder="teammate@company.ae" style="flex:1;min-width:160px;" />
+                    <select id="inviteRoleSelect" class="form-input" aria-label="Team member role" style="width:auto;min-width:120px;">
+                      <option value="hse">HSE Officer (hse)</option>
+                      <option value="inspector">Inspector (inspector)</option>
+                      <option value="viewer">Viewer (viewer)</option>
+                    </select>
+                    <button type="button" id="sendTeamInviteBtn" class="btn-outline-subtle" style="min-height:38px;">Invite</button>
+                  </div>
+                  <div id="teamInviteStatus" class="field-help hidden" role="status" aria-live="polite" style="margin-top:6px;"></div>
+                </div>
+                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
+                </div>
               </div>
             </article>
           </div>
@@ -1595,6 +1611,7 @@
     <button type="button" id="openPricingBtn" class="btn-outline-subtle" data-info-tab="pricing" style="font-size:13px;padding:6px 12px;">Pricing &amp; Pilots</button>
     <button type="button" id="openPilotInquiryBtn" class="btn-primary" data-info-tab="contact" style="font-size:13px;padding:6px 14px;">Request a Pilot / Book Walkthrough</button>
     <button type="button" id="openContactBtn" class="btn-outline-subtle" data-info-tab="contact" style="font-size:13px;padding:6px 12px;">Contact &amp; Support</button>
+    <button type="button" id="openFeedbackBtn" class="btn-outline-subtle" data-info-tab="feedback" style="font-size:13px;padding:6px 12px;">Send Feedback</button>
     <button type="button" id="openPrivacyBtn" class="btn-outline-subtle" style="font-size:13px;padding:6px 12px;">Privacy Policy</button>
     <button type="button" id="openTermsBtn" class="btn-outline-subtle" data-info-tab="terms" style="font-size:13px;padding:6px 12px;">Terms of Service</button>
     <button type="button" id="openGovernanceModalBtn" class="btn-outline-subtle footer-gov-btn">Safety &amp; Governance</button>
@@ -1710,7 +1727,31 @@
     </div>
   </div>
 
-  <script src="app.js?v=60" defer></script>
+  <div id="workspaceTourModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="workspaceTourTitle">
+    <div class="modal-card signin-modal-card" style="max-width:480px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;">
+      <div class="modal-header signin-modal-header">
+        <h2 id="workspaceTourTitle" class="modal-title">Welcome to Your SiteReady AI Workspace</h2>
+        <button type="button" id="closeTourModalBtn" class="modal-close-btn" aria-label="Close workspace guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body signin-modal-body" style="font-size:13.5px;line-height:1.55;color:#2d3644;">
+        <ol style="margin:0 0 12px 18px;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>Report a Hazard:</strong> Capture text, voice (EN/AR), and photo evidence from the field.</li>
+          <li><strong>HSE Review &amp; Approve:</strong> Review AI or rule-based suggestions and approve before any action is created.</li>
+          <li><strong>Track to Verified Closure:</strong> Assign roles, monitor due dates, attach After-Fix photo proof, and export 1-click ADOSH-SF / Dubai Decree 19 audit PDFs.</li>
+        </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="startGuidedTourBtn" class="btn-primary" style="flex:1;min-height:40px;justify-content:center;">Start Tour</button>
+          <button type="button" id="dismissTourBtn" class="btn-outline-subtle" style="min-height:40px;">Skip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=61" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

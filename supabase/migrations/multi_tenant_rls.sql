@@ -271,6 +271,39 @@ $$;
 revoke all on function public.create_company_workspace(text) from public, anon;
 grant execute on function public.create_company_workspace(text) to authenticated;
 
+-- 6c. OWNER TEAM INVITE RPC (SECURITY DEFINER) -------------------------------
+-- Allows a workspace 'owner' to add an existing authenticated user by email
+-- with role 'hse' | 'inspector' | 'viewer' without loosening table RLS.
+create or replace function public.invite_company_member(p_company_id uuid, p_email text, p_role text)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_caller_role text := public.user_company_role(p_company_id);
+  v_target_uid uuid;
+begin
+  if v_caller_role is distinct from 'owner' then
+    raise exception 'Only workspace owners can invite team members.';
+  end if;
+  if p_role not in ('hse', 'inspector', 'viewer') then
+    raise exception 'Role must be hse, inspector, or viewer.';
+  end if;
+  select id into v_target_uid from auth.users where lower(email) = lower(btrim(p_email)) limit 1;
+  if v_target_uid is null then
+    return 'pending_signup';
+  end if;
+  insert into public.company_members (user_id, company_id, role)
+  values (v_target_uid, p_company_id, p_role)
+  on conflict (user_id, company_id) do update set role = excluded.role;
+  return 'added';
+end;
+$$;
+
+revoke all on function public.invite_company_member(uuid, text, text) from public, anon;
+grant execute on function public.invite_company_member(uuid, text, text) to authenticated;
+
 -- 7. STORAGE: private "hazard-photos" bucket, company-prefixed paths --------
 -- Object path: <company_id>/<user_id>/<hazard_id>-<filename>.
 -- Access requires the first folder to be a company the caller belongs to.
