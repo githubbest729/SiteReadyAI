@@ -6920,3 +6920,26 @@ footer .footer-meta {
     box-sizing: border-box;
   }
 }
+
+/* v65: Info/Privacy/Terms modal readability, confirmation banner & destructive separation */
+.pilot-confirm-banner {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  border: 1px solid #059669;
+  color: #065f46;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+#infoModal .signin-modal-body p,
+#privacyModal .verify-modal-body p {
+  margin: 0 0 8px;
+}
+
+#privacyModal .settings-actions {
+  margin-top: 16px !important;
+  padding-top: 12px;
+  border-top: 1px solid #dde2e8;
+}

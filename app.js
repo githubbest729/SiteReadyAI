@@ -4616,7 +4616,8 @@ function screenHazardInput(text) {
       html: "<h3 class='info-subhead'>Per-Site Tiers (Zero Per-Worker Seat Fees)</h3>" +
         "<ul style='margin:6px 0 10px 18px;'><li><strong>Starter:</strong> AED 299 / month — 1 active site</li><li><strong>Professional:</strong> AED 799 / month — up to 3 active sites</li><li><strong>Enterprise:</strong> AED 1,500+ / month — custom multi-site &amp; CMMS integration</li></ul>" +
         "<h3 class='info-subhead'>Pilot &amp; Demo Status</h3>" +
-        "<p>The public workspace runs in Demo Mode for immediate evaluation. UAE specialty subcontractors can join our <strong>2-week live field pilot</strong> or <strong>60-day Founding Customer Pilot</strong> (discounted flat fee, full onboarding, and closure-rate benchmarking).</p>",
+        "<p>The public workspace runs in Demo Mode for immediate evaluation. UAE specialty subcontractors can join our <strong>2-week live field pilot</strong> or <strong>60-day Founding Customer Pilot</strong> (discounted flat fee, full onboarding, and closure-rate benchmarking).</p>" +
+        "<div style='margin-top:12px;'><button type='button' id='pricingToPilotBtn' class='btn-primary' style='min-height:40px;width:100%;justify-content:center;'>Request a Pilot / Book Walkthrough</button></div>",
     },
     contact: {
       title: "Contact, Support & Pilot Walkthrough",
@@ -4642,34 +4643,40 @@ function screenHazardInput(text) {
         "<p>Operational records remain in local browser storage unless you opt into Supabase cloud sync. Do not submit unlawful content or attempt to bypass access controls.</p>",
     },
   };
+  function openInfoTab(key) {
+    const entry = INFO_CONTENT[key];
+    if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;
+    infoModalTitle.textContent = entry.title;
+    infoModalBody.innerHTML = entry.html;
+    const pricingCta = document.getElementById("pricingToPilotBtn");
+    if (pricingCta) {
+      pricingCta.addEventListener("click", () => openInfoTab("contact"));
+    }
+    const form = document.getElementById("pilotInquiryForm");
+    if (form) {
+      form.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const name = (document.getElementById("pilotNameInput")?.value || "").trim();
+        const company = (document.getElementById("pilotCompanyInput")?.value || "").trim();
+        const email = (document.getElementById("pilotEmailInput")?.value || "").trim();
+        const notes = (document.getElementById("pilotNotesInput")?.value || "").trim();
+        const statusEl = document.getElementById("pilotInquiryStatus");
+        if (statusEl) {
+          statusEl.className = "pilot-confirm-banner";
+          statusEl.textContent = `Request prepared for ${name} (${company}). Your email client is opening to send this to espinosac046@gmail.com.`;
+          statusEl.classList.remove("hidden");
+        }
+        const subject = encodeURIComponent(`SiteReady AI Pilot / Walkthrough Request — ${company}`);
+        const body = encodeURIComponent(`Name/Role: ${name}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`);
+        window.location.href = `mailto:espinosac046@gmail.com?subject=${subject}&body=${body}`;
+      });
+    }
+    infoModal.classList.remove("hidden");
+    infoModal.classList.add("open");
+  }
+
   document.querySelectorAll("[data-info-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-info-tab");
-      const entry = INFO_CONTENT[key];
-      if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;
-      infoModalTitle.textContent = entry.title;
-      infoModalBody.innerHTML = entry.html;
-      const form = document.getElementById("pilotInquiryForm");
-      if (form) {
-        form.addEventListener("submit", (ev) => {
-          ev.preventDefault();
-          const name = (document.getElementById("pilotNameInput")?.value || "").trim();
-          const company = (document.getElementById("pilotCompanyInput")?.value || "").trim();
-          const email = (document.getElementById("pilotEmailInput")?.value || "").trim();
-          const notes = (document.getElementById("pilotNotesInput")?.value || "").trim();
-          const statusEl = document.getElementById("pilotInquiryStatus");
-          if (statusEl) {
-            statusEl.textContent = `Thanks, ${name}! Opening your email client to send this pilot request for ${company} to espinosac046@gmail.com.`;
-            statusEl.classList.remove("hidden");
-          }
-          const subject = encodeURIComponent(`SiteReady AI Pilot / Walkthrough Request — ${company}`);
-          const body = encodeURIComponent(`Name/Role: ${name}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`);
-          window.location.href = `mailto:espinosac046@gmail.com?subject=${subject}&body=${body}`;
-        });
-      }
-      infoModal.classList.remove("hidden");
-      infoModal.classList.add("open");
-    });
+    btn.addEventListener("click", () => openInfoTab(btn.getAttribute("data-info-tab")));
   });
   if (closeInfoModalBtn && infoModal) {
     closeInfoModalBtn.addEventListener("click", () => {
