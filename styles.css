@@ -6625,3 +6625,66 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
 /* v56: Typography polish (text-wrap: balance & font-kerning: normal) */
 body, h1, h2, h3 { font-kerning: normal; }
 h1, h2, h3 { text-wrap: balance; }
+
+/* ============================================================================
+   v57: 4 Design Fixes (No Side-Tab Stripes, Flat Cards, Mobile Padding, Sidebar Contrast)
+   ============================================================================ */
+
+/* 1. Remove one-sided left accent stripes & left inset box-shadows */
+td.hazard-title-cell,
+td.action-cell,
+tr.row--overdue td.hazard-title-cell,
+tr.row--overdue td.action-cell,
+tr.priority-critical td.hazard-title-cell,
+tr.priority-high td.hazard-title-cell {
+  box-shadow: none !important;
+  border-left: none !important;
+}
+
+.stat-card,
+.demo-banner,
+.readonly-guidance-banner,
+.ai-disclaimer,
+.verify-summary-box,
+.policy-item {
+  border-left-width: 1px !important;
+}
+
+/* 2. Flatten nested card-inside-card containers */
+.settings-card .policy-item,
+.analytics-card .analytics-subcard,
+#signInModal .signin-cloud-form {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.settings-card .policy-item + .policy-item {
+  border-top: 1px solid #dde2e8 !important;
+  padding-top: 12px !important;
+}
+
+/* 3. Prevent mobile body/footer text from touching viewport edge (min 16px-24px padding) */
+footer {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  box-sizing: border-box;
+}
+
+footer .footer-meta {
+  padding-left: 4px;
+  padding-right: 4px;
+  box-sizing: border-box;
+}
+
+/* 4. Fix low-contrast #5a6370 text on #101c2c Deep Navy sidebar (>= 4.5:1 WCAG AA) */
+.sidebar .profile-badge,
+.sidebar .brand-sub,
+.sidebar .nav-section-label,
+.sidebar .officer-role,
+.sidebar small {
+  color: #d6dde6 !important;
+}
