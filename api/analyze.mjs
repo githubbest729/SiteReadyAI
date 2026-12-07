@@ -48,7 +48,20 @@ export default async function vercelAnalyze(req, res) {
     body = "";
   }
 
-  const result = await handler({ httpMethod: "POST", body }, {});
+  let result;
+  try {
+    result = await handler({ httpMethod: "POST", body }, {});
+  } catch (err) {
+    res.statusCode = 502;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      ok: false,
+      error: "upstream_error",
+      fallbackRecommended: true,
+      message: (err && err.message) ? err.message : "Upstream AI provider unavailable; Manual Safety Mode active.",
+    }));
+    return;
+  }
   let responseBody = result.body || "";
   if (result.statusCode === 200 && responseBody) {
     try {
