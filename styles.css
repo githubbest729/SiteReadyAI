@@ -7030,3 +7030,28 @@ footer .footer-meta {
   gap: 6px;
   line-height: 1.45;
 }
+
+/* v69: Read-only banner lock icon alignment & Safety Teal Sign In CTA */
+.readonly-banner-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.readonly-banner-left svg {
+  flex-shrink: 0;
+  color: #06646f;
+}
+
+#readOnlySignInBtn.readonly-signin-btn {
+  color: #06646f !important;
+  border-color: #087e8b !important;
+  background: #ffffff !important;
+  font-weight: 600;
+}
+
+#readOnlySignInBtn.readonly-signin-btn:hover {
+  background: #087e8b !important;
+  color: #ffffff !important;
+}

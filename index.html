@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=53" />
+  <link rel="stylesheet" href="styles.css?v=54" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -314,7 +314,13 @@
 
         <!-- Calm Read-Only Guidance Banner (hidden once signed in or supervisor unlocked) -->
         <div id="readOnlyGuidanceBanner" class="readonly-guidance-banner" role="region" aria-label="Read-only workspace guidance">
-          <span id="readOnlyGuidanceText">Local read-only view: sign in or enable editing with a supervisor code to edit and sync.</span>
+          <span class="readonly-banner-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-linecap="round" />
+            </svg>
+            <span id="readOnlyGuidanceText">Local read-only view. Sign in or enter a supervisor code to enable editing and sync.</span>
+          </span>
           <button type="button" id="readOnlySignInBtn" class="btn-outline-subtle readonly-signin-btn">Sign In</button>
         </div>
 
@@ -1694,7 +1700,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=53" defer></script>
+  <script src="app.js?v=54" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {
