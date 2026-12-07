@@ -91,3 +91,22 @@
 | Won | Converted to paid Starter/Professional/Enterprise |
 | Lost | Declined or paused |
 
+
+
+---
+
+## 2-Week Live Pilot Scorecard (Baseline vs. SiteReady AI)
+
+Use this scorecard at Day 0 (baseline from WhatsApp/spreadsheets) and Day 14 (end of 2-week UAE field pilot):
+
+| Metric | Baseline (WhatsApp / Spreadsheets) | SiteReady AI (2-Week Pilot) | Delta / Target |
+|---|---|---|---|
+| **Submission Completion Rate (%)** | ___ % | ___ % | Target: +25% |
+| **Average Closure Time (Hours)** | ___ hrs | ___ hrs | Target: -30% to -50% |
+| **Overdue Corrective Actions (Count)** | ___ | ___ | Target: -40% |
+| **Verified Closure Rate (%)** *(After-Fix photo + GST/GPS + HSE sign-off)* | ___ % | ___ % | Target: >= 85% |
+| **Audit Pack Prep Time (Minutes)** *(ADOSH-SF Element 8 / Dubai Decree 19 PDF)* | ___ min | ___ min | Target: < 2 min (1-click) |
+
+**Pilot Site Sign-Off:**
+- Subcontractor / Trade (MEP / Civil / Fit-Out / Scaffolding): ______________________
+- HSE Officer Reviewer: ______________________  Date: ______________________

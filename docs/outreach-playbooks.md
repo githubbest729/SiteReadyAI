@@ -197,3 +197,35 @@ Append this to `docs/pilot-tracker.md` under a "## Pilot Conversion & Next Steps
   metrics (reporting time, overdue actions, closure %)
 - **Per-site pricing** — AED 299/mo (1 site), AED 799/mo (up to 3 sites),
   Enterprise (1,500+/mo)
+
+
+---
+
+## UAE Specialty Subcontractor Outreach Scripts (MEP, Civil, Fit-Out, Scaffolding)
+
+### 1. WhatsApp / Quick DM (30 seconds)
+> Hi [Name], I'm building **SiteReady AI** for UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) to replace WhatsApp/Excel hazard chasing with **Verified Corrective-Action Closure** (before/after photo proof + UAE GST timestamp + ADOSH-SF Element 8 / Dubai Decree 19 audit PDF). Could I ask you 5 quick questions (10 mins) about how your team tracks overdue corrective actions today? No pitch — just field feedback.
+
+### 2. LinkedIn Connection / Message
+> Hi [Name] — I work on lightweight HSE closure tooling for UAE specialty subcontractors. Most teams I speak with still chase corrective-action proof over WhatsApp and spreadsheets. Would you be open to a 10-minute chat on how your HSE team verifies hazard closure and prepares ADOSH-SF / Dubai Municipality close-out packs?
+
+### 3. Short Email
+> **Subject:** 10-min field question: tracking corrective-action closure on UAE sites
+>
+> Hi [Name],
+>
+> I'm speaking with 10 UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) to understand how HSE managers verify corrective-action closure without enterprise bloat like Procore or HammerTech.
+>
+> We built a free 2-week pilot tool (**SiteReady AI**) with Arabic/English voice & photo capture, offline sync, and 1-click ADOSH-SF Element 8 / Dubai Decree 19 audit PDFs. Would you have 10 minutes this week for 5 quick questions?
+>
+> Best,
+> Christian Tosita Espinosa — SiteReady AI (https://sitereadyai.vercel.app/)
+
+---
+
+## 5-Question Subcontractor Discovery Interview Guide (Target: 10 Interviews)
+1. **Current Workflow:** Walk me through the last safety hazard or NCR raised on your site — how was it logged, assigned, and verified closed?
+2. **Closure Bottleneck:** Where do corrective actions get stuck or go overdue most often (WhatsApp threads, missing after-fix photos, language barriers, or offline zones)?
+3. **Audit & Proof Burden:** When a main contractor, ADOSH-SF auditor, or Dubai Municipality inspector asks for close-out effectiveness proof, how long does it take to assemble the evidence pack?
+4. **Tooling Friction:** Have you tried tools like SafetyCulture, HammerTech, or Procore? What made them too heavy, expensive, or slow for your field teams?
+5. **Pilot & Pricing Fit:** If a lightweight tool cut overdue actions and generated 1-click audit PDFs at **AED 299/site/month** (no per-worker fees), would you test it on 1 active site for 2 weeks?
