@@ -6426,3 +6426,12 @@ button[data-action="analyze"]:hover {
 /* v48: Crisp 4px rectangular tags (no 999px pills) & circular status dots */
 .status-dot, .badge-dot, .toast-dot, .demo-data-pill-dot { border-radius: 50% !important; }
 .badge, .demo-data-pill, .demo-record-tag, .ai-mode-badge, .dataset-mode-badge, .step-chip, .action-category-pill, .ai-assist-status, .ai-status-chip, .sidebar-auth-status { border-radius: 4px !important; }
+
+/* v49: Display heading font (Plus Jakarta Sans) */
+:root {
+  --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title, .modal-title {
+  font-family: var(--font-heading);
+}
