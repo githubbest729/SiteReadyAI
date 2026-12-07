@@ -7362,3 +7362,35 @@ footer .footer-meta {
     justify-content: center;
   }
 }
+
+/* v79: Single-column full-text .status-strip--4col on <= 480px (zero ellipsis truncation) */
+@media (max-width: 480px) {
+  .status-strip.status-strip--4col {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+  }
+
+  .status-strip--4col .status-item,
+  .status-strip--4col .ai-status-bar {
+    align-items: flex-start !important;
+    text-align: left !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 0 !important;
+  }
+
+  .status-strip--4col .status-item + .status-item {
+    border-top: 1px solid #eef2f6 !important;
+    padding-top: 8px !important;
+  }
+
+  .status-strip--4col .status-item-val,
+  .status-strip--4col .status-strip-sync,
+  .status-strip--4col .ai-mode-badge {
+    white-space: normal !important;
+    text-overflow: clip !important;
+    overflow: visible !important;
+    overflow-wrap: break-word !important;
+  }
+}
