@@ -4115,16 +4115,32 @@ function screenHazardInput(text) {
   }
 
   const cleanTranscriptBtn = document.getElementById("cleanTranscriptBtn");
+  const undoTranscriptBtn = document.getElementById("undoTranscriptBtn");
+  let lastRawTranscript = "";
   if (cleanTranscriptBtn) {
     cleanTranscriptBtn.addEventListener("click", () => {
       const descEl = document.getElementById("hazardDescription");
       if (!descEl) return;
-      const cleaned = normalizeHazardTranscript(descEl.value);
+      const rawBefore = descEl.value;
+      const cleaned = normalizeHazardTranscript(rawBefore);
       if (cleaned) {
+        lastRawTranscript = rawBefore;
         descEl.value = cleaned;
         descEl.dispatchEvent(new Event("input", { bubbles: true }));
-        if (voiceInputStatus) voiceInputStatus.textContent = "Transcript cleaned — review or edit before submitting.";
+        if (undoTranscriptBtn) undoTranscriptBtn.classList.remove("hidden");
+        if (voiceInputStatus) voiceInputStatus.textContent = "Transcript cleaned — review, edit, or tap Undo Cleanup.";
       }
+    });
+  }
+  if (undoTranscriptBtn) {
+    undoTranscriptBtn.addEventListener("click", () => {
+      const descEl = document.getElementById("hazardDescription");
+      if (!descEl || !lastRawTranscript) return;
+      descEl.value = lastRawTranscript;
+      descEl.dispatchEvent(new Event("input", { bubbles: true }));
+      undoTranscriptBtn.classList.add("hidden");
+      if (voiceInputStatus) voiceInputStatus.textContent = "Original spoken wording restored.";
+      descEl.focus();
     });
   }
 
@@ -4170,9 +4186,9 @@ function screenHazardInput(text) {
         return;
       }
       const descEl = document.getElementById("hazardDescription");
-      const baseText = descEl ? descEl.value.trim() : "";
+      let baseText = descEl ? descEl.value.trim() : "";
       let finalTranscript = "";
-      let hadFatalError = false;
+      let fatalVoiceError = false;
       userStopped = false;
 
       function armSilenceTimer() {
@@ -4231,32 +4247,38 @@ function screenHazardInput(text) {
           if (code === "no-speech" && !userStopped) {
             return; // Patient Mode: allow pauses without aborting
           }
-          hadFatalError = true;
+          const isFatal = code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture" || code === "network";
+          fatalVoiceError = isFatal || code !== "aborted";
           userStopped = true;
           clearSilenceTimer();
           if (voiceInputStatus) {
             if (code === "not-allowed" || code === "service-not-allowed") {
-              voiceInputStatus.textContent = "Microphone permission blocked — allow microphone access or use the quick-insert chips.";
+              voiceInputStatus.textContent = "Microphone permission required — allow mic access or use quick-insert chips.";
+            } else if (code === "audio-capture" || code === "network") {
+              voiceInputStatus.textContent = "Voice recognition unavailable (" + code + ") — you can continue typing.";
             } else if (code === "aborted") {
-              voiceInputStatus.textContent = finalTranscript.trim() ? "Voice transcript added." : "Voice capture stopped.";
+              voiceInputStatus.textContent = finalTranscript.trim() ? "Stopped — voice transcript added." : "Stopped.";
             } else {
-              voiceInputStatus.textContent = "Voice capture error (" + (code || "unknown") + ") — you can continue typing.";
+              voiceInputStatus.textContent = "Voice recognition unavailable (" + (code || "unknown") + ") — you can continue typing.";
             }
           }
         };
 
         rec.onend = () => {
-          if (!userStopped && !hadFatalError) {
+          if (!userStopped && !fatalVoiceError) {
+            baseText = descEl ? descEl.value.trim() : baseText;
+            finalTranscript = "";
+            if (voiceInputStatus) voiceInputStatus.textContent = "Reconnecting microphone…";
             setTimeout(() => {
-              if (!userStopped && !hadFatalError) startSession();
+              if (!userStopped && !fatalVoiceError) startSession();
             }, 150);
             return;
           }
           clearSilenceTimer();
           activeRecognition = null;
           voiceInputBtn.textContent = defaultVoiceBtnLabel;
-          if (!hadFatalError && voiceInputStatus) {
-            voiceInputStatus.textContent = finalTranscript.trim() ? "Voice transcript added. Tap Clean Up Text to polish." : "No speech detected — tap Voice Input to try again.";
+          if (!fatalVoiceError && voiceInputStatus) {
+            voiceInputStatus.textContent = (descEl && descEl.value.trim()) ? "Stopped — tap Clean Up Text to polish." : "Stopped — ready to listen.";
           }
           if (descEl && finalTranscript.trim()) {
             descEl.value = [baseText, finalTranscript.trim()].filter(Boolean).join(" ");
