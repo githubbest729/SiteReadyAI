@@ -4595,27 +4595,41 @@ function screenHazardInput(text) {
   const INFO_CONTENT = {
     about: {
       title: "About SiteReady AI",
-      html: "<p><strong>SiteReady AI</strong> is a Verified Corrective-Action Closure platform built for UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) and industrial maintenance teams.</p>" +
-        "<p>It aligns field hazard capture, mandatory human HSE approval, before/after photo proof, and 1-click audit packs with <strong>ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)</strong> and <strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong>.</p>" +
-        "<p>Works offline-first in English and Arabic (RTL) with optional Supabase cloud sync and CMMS Work Order exports.</p>",
+      html: "<p><strong>Mission:</strong> Replace fragmented WhatsApp threads and spreadsheets with <strong>Verified Corrective-Action Closure</strong> on UAE construction sites.</p>" +
+        "<p>SiteReady AI enforces mandatory human-in-the-loop HSE review gates: AI drafts hazard triage and recommended actions, while qualified HSE officers approve every action and verify closure with before/after photo proof, UAE GST timestamps, and GPS/site location.</p>" +
+        "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <strong>ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)</strong> and <strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong>. SiteReady AI is a decision-support tool and does not constitute statutory legal sign-off.</p>",
+    },
+    usecases: {
+      title: "Use Cases & Solutions",
+      html: "<ul style='margin:0 0 10px 18px;display:flex;flex-direction:column;gap:8px;'>" +
+        "<li><strong>SME Specialty Subcontractors (MEP, Civil, Fit-Out, Scaffolding):</strong> Fast, independent before/after closure proof and 1-click audit PDFs without enterprise per-seat bloat.</li>" +
+        "<li><strong>Site Supervisors &amp; HSE Officers:</strong> Bilingual English/Arabic (RTL) voice &amp; photo capture, offline sync queue, overdue tracking, and mandatory manual closure sign-off.</li>" +
+        "<li><strong>Main Contractors, Developers &amp; Industrial Maintenance Teams:</strong> Standardized CMMS Work Order exports (JSON/CSV for SAP PM, Maximo, UpKeep, Fiix) and webhook integration.</li>" +
+        "</ul>",
     },
     pricing: {
-      title: "Pricing & Founding Customer Pilot",
-      html: "<p><strong>Per-site pricing — zero per-worker seat fees:</strong></p>" +
-        "<ul style='margin:6px 0 10px 18px;'><li><strong>Starter:</strong> AED 299 / month (1 active site)</li><li><strong>Professional:</strong> AED 799 / month (up to 3 active sites)</li><li><strong>Enterprise:</strong> AED 1,500+ / month (custom multi-site &amp; CMMS integration)</li></ul>" +
-        "<p><strong>Founding Customer Pilot:</strong> Eligible UAE specialty subcontractors can run a 2-week field pilot or 60-day Founding Customer Pilot tracking submission completion, closure time, overdue actions, and verified closure rate.</p>",
+      title: "Pricing & Founding Customer Pilots",
+      html: "<p><strong>Transparent per-site pricing (no per-worker seat penalties):</strong></p>" +
+        "<ul style='margin:6px 0 10px 18px;'><li><strong>Starter:</strong> AED 299 / month — 1 active site</li><li><strong>Professional:</strong> AED 799 / month — up to 3 active sites</li><li><strong>Enterprise:</strong> AED 1,500+ / month — custom multi-site &amp; CMMS integration</li></ul>" +
+        "<p><strong>Pilot / Demo Status:</strong> The public workspace runs in Demo Mode for immediate evaluation. UAE specialty subcontractors can join our <strong>2-week live field pilot</strong> or <strong>60-day Founding Customer Pilot</strong> (discounted flat fee, full onboarding, and closure-rate benchmarking).</p>",
     },
     contact: {
-      title: "Contact & Support",
-      html: "<p><strong>Creator &amp; Product Lead:</strong> Christian Tosita Espinosa</p>" +
-        "<p><strong>Email / Pilot Inquiries:</strong> <a href='mailto:espinosac046@gmail.com' style='color:#06646f;text-decoration:underline;'>espinosac046@gmail.com</a></p>" +
-        "<p><strong>Documentation:</strong> <a href='./docs/submission-evidence-pack.md' style='color:#06646f;text-decoration:underline;'>Submission Evidence Pack</a> · <a href='./llms.txt' style='color:#06646f;text-decoration:underline;'>llms.txt</a></p>",
+      title: "Contact, Support & Pilot Walkthrough",
+      html: "<p><strong>Product Lead:</strong> Christian Tosita Espinosa · <a href='mailto:espinosac046@gmail.com' style='color:#06646f;text-decoration:underline;'>espinosac046@gmail.com</a></p>" +
+        "<form id='pilotInquiryForm' style='display:flex;flex-direction:column;gap:8px;margin-top:8px;'>" +
+        "<input type='text' id='pilotNameInput' class='form-input' placeholder='Your name &amp; role (e.g., HSE Manager)' required />" +
+        "<input type='text' id='pilotCompanyInput' class='form-input' placeholder='Company &amp; trade (e.g., MEP Subcontractor, Dubai)' required />" +
+        "<input type='email' id='pilotEmailInput' class='form-input' placeholder='Work email address' required />" +
+        "<textarea id='pilotNotesInput' class='form-input' rows='2' placeholder='Number of active sites or support question'></textarea>" +
+        "<button type='submit' class='btn-primary' style='min-height:40px;'>Request Pilot / Send Inquiry</button>" +
+        "<div id='pilotInquiryStatus' class='field-help hidden' role='status' aria-live='polite'></div>" +
+        "</form>",
     },
     terms: {
       title: "Terms of Service",
-      html: "<p><strong>Decision-Support Only:</strong> SiteReady AI assists with hazard classification and corrective-action drafting. It does not replace qualified HSE officers, statutory site inspections, or legal compliance obligations.</p>" +
-        "<p><strong>Mandatory Human Verification:</strong> All corrective actions and Verified Closed records require explicit human HSE officer review and on-site confirmation.</p>" +
-        "<p><strong>Data Ownership:</strong> Local browser data stays on your device unless you opt into Supabase cloud sync.</p>",
+      html: "<p><strong>1. Decision-Support Only:</strong> SiteReady AI assists with hazard classification and corrective-action drafting. AI outputs are not legal advice, statutory ADOSH-SF / Dubai Municipality sign-off, or a substitute for qualified HSE inspections.</p>" +
+        "<p><strong>2. Mandatory Human Verification:</strong> Every corrective action and Verified Closed status requires explicit human HSE officer review and on-site verification.</p>" +
+        "<p><strong>3. Data &amp; Acceptable Use:</strong> Operational records remain in local browser storage unless you opt into Supabase cloud sync. Do not submit unlawful content or attempt to bypass access controls.</p>",
     },
   };
   document.querySelectorAll("[data-info-tab]").forEach((btn) => {
@@ -4625,6 +4639,24 @@ function screenHazardInput(text) {
       if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;
       infoModalTitle.textContent = entry.title;
       infoModalBody.innerHTML = entry.html;
+      const form = document.getElementById("pilotInquiryForm");
+      if (form) {
+        form.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const name = (document.getElementById("pilotNameInput")?.value || "").trim();
+          const company = (document.getElementById("pilotCompanyInput")?.value || "").trim();
+          const email = (document.getElementById("pilotEmailInput")?.value || "").trim();
+          const notes = (document.getElementById("pilotNotesInput")?.value || "").trim();
+          const statusEl = document.getElementById("pilotInquiryStatus");
+          if (statusEl) {
+            statusEl.textContent = `Thanks, ${name}! Opening your email client to send this pilot request for ${company} to espinosac046@gmail.com.`;
+            statusEl.classList.remove("hidden");
+          }
+          const subject = encodeURIComponent(`SiteReady AI Pilot / Walkthrough Request — ${company}`);
+          const body = encodeURIComponent(`Name/Role: ${name}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`);
+          window.location.href = `mailto:espinosac046@gmail.com?subject=${subject}&body=${body}`;
+        });
+      }
       infoModal.classList.remove("hidden");
       infoModal.classList.add("open");
     });
