@@ -3394,7 +3394,7 @@ function screenHazardInput(text) {
         if (reasonEl) reasonEl.textContent = "Reason: " + (aiFailReason || "AI endpoint did not respond") + ". Escalate to the site HSE officer manually.";
         showToast(
           "AI Unavailable — Manual Safety Mode Active. " +
-          "Routed to Lead HSE Officer / Site Supervisor for manual review and assignment (an officer must approve before corrective work starts, or escalate via Contact & Support).",
+          "The AI assistant is temporarily busy or at capacity right now. Your hazard report has been saved locally on this device so no work is lost — you can continue reviewing or submit it safely.",
           "warning"
         );
       }

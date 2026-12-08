@@ -118,7 +118,7 @@ export default async function vercelAnalyze(req, res) {
     res.statusCode = 429;
     res.setHeader("Retry-After", "60");
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ ok: false, error: "rate_limited", traceId, fallbackRecommended: true, message: "Rate limit exceeded; Manual Safety Mode active." }));
+    res.end(JSON.stringify({ ok: false, error: "rate_limited", traceId, fallbackRecommended: true, message: "The AI assistant is temporarily busy or at capacity right now. Your hazard report has been saved locally so no work is lost." }));
     return;
   }
 
@@ -139,7 +139,7 @@ export default async function vercelAnalyze(req, res) {
       error: isTimeout ? "timeout" : "upstream_error",
       traceId,
       fallbackRecommended: true,
-      message: (err && err.message) ? err.message : "Upstream AI provider unavailable; Manual Safety Mode active.",
+      message: (err && err.message) ? err.message : "The AI assistant is temporarily busy or unavailable. Your hazard report has been saved locally so no work is lost.",
     }));
     return;
   }
