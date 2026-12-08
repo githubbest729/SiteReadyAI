@@ -4018,10 +4018,27 @@ function screenHazardInput(text) {
       }
       const reader = new FileReader();
       reader.onload = () => {
-        pendingAfterPhotoDataUrl = typeof reader.result === "string" ? reader.result : "";
+        const rawUrl = typeof reader.result === "string" ? reader.result : "";
+        const isSafeImg = /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(rawUrl);
+        if (!isSafeImg) {
+          pendingAfterPhotoDataUrl = "";
+          if (previewEl) { previewEl.textContent = ""; previewEl.classList.add("hidden"); }
+          showToast("Only PNG, JPEG, WebP, or GIF proof photos are allowed (SVG blocked).", "error");
+          updateVerifyGateUi();
+          return;
+        }
+        pendingAfterPhotoDataUrl = rawUrl;
         pendingProofTimestamp = formatUaeGstTimestamp(new Date());
-        if (previewEl && pendingAfterPhotoDataUrl) {
-          previewEl.innerHTML = `<img src="${pendingAfterPhotoDataUrl}" alt="After Fix proof thumbnail" class="verify-photo-thumb" /><span>After Fix proof attached</span>`;
+        if (previewEl) {
+          previewEl.textContent = "";
+          const img = document.createElement("img");
+          img.src = pendingAfterPhotoDataUrl;
+          img.alt = "After Fix proof thumbnail";
+          img.className = "verify-photo-thumb";
+          const lbl = document.createElement("span");
+          lbl.textContent = "After Fix proof attached";
+          previewEl.appendChild(img);
+          previewEl.appendChild(lbl);
           previewEl.classList.remove("hidden");
         }
         renderVerifyProofMeta();
