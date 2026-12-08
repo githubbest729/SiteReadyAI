@@ -8063,6 +8063,16 @@ footer .footer-meta {
   outline-offset: 2px;
 }
 
+/* v106: Complete prefers-reduced-motion coverage for skip link, spotlight & guide cards */
+@media (prefers-reduced-motion: reduce) {
+  .skip-to-main,
+  .guided-tour-spotlight,
+  .guide-step[role="button"] {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -8804,4 +8814,14 @@ footer .footer-meta {
   top: 12px;
   outline: 3px solid #38bdf8;
   outline-offset: 2px;
+}
+
+/* v106: Complete prefers-reduced-motion coverage for skip link, spotlight & guide cards */
+@media (prefers-reduced-motion: reduce) {
+  .skip-to-main,
+  .guided-tour-spotlight,
+  .guide-step[role="button"] {
+    transition: none !important;
+    animation: none !important;
+  }
 }

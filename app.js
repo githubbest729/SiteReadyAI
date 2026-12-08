@@ -5176,6 +5176,68 @@ function screenHazardInput(text) {
     });
   }
 
+  // v106: Universal Modal Focus Trap & Focus Return (Tab / Shift+Tab + restore focus on close)
+  (function wireAccessibleModalFocusTrap() {
+    if (typeof document === "undefined") return;
+    let lastFocusedTrigger = null;
+    const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function getOpenOverlay() {
+      const tour = document.getElementById("guidedTourOverlay");
+      if (tour && !tour.classList.contains("hidden")) return tour;
+      const openModals = Array.from(document.querySelectorAll(".modal-overlay.open:not(.hidden)"));
+      return openModals.length ? openModals[openModals.length - 1] : null;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const overlay = getOpenOverlay();
+      if (!overlay) return;
+      const focusables = Array.from(overlay.querySelectorAll(FOCUSABLE_SEL)).filter((el) => {
+        const s = window.getComputedStyle(el);
+        return s.display !== "none" && s.visibility !== "hidden" && el.offsetParent !== null;
+      });
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !overlay.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !overlay.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+
+    if (typeof MutationObserver === "function") {
+      const observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          const el = m.target;
+          if (!el || !el.classList) continue;
+          const isOpen = el.id === "guidedTourOverlay"
+            ? !el.classList.contains("hidden")
+            : (el.classList.contains("open") && !el.classList.contains("hidden"));
+          if (isOpen) {
+            if (document.activeElement && !el.contains(document.activeElement)) {
+              lastFocusedTrigger = document.activeElement;
+            }
+          } else if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function" && document.contains(lastFocusedTrigger)) {
+            if (!getOpenOverlay()) {
+              const targetToRestore = lastFocusedTrigger;
+              lastFocusedTrigger = null;
+              setTimeout(() => { try { targetToRestore.focus(); } catch (_e) {} }, 0);
+            }
+          }
+        }
+      });
+      document.querySelectorAll(".modal-overlay, #guidedTourOverlay").forEach((node) => {
+        observer.observe(node, { attributes: true, attributeFilter: ["class"] });
+      });
+    }
+  })();
+
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
   function formatHumanApiError(status, payload) {
     const code = Number(status) || 0;
@@ -5251,6 +5313,8 @@ function screenHazardInput(text) {
         const statusEl = document.getElementById("pilotInquiryStatus");
         const phoneDigits = phone.replace(/\D/g, "");
         if (!name || !company || !email || phoneDigits.length < 7) {
+          const phoneEl = document.getElementById("pilotPhoneInput");
+          if (phoneEl) phoneEl.setAttribute("aria-invalid", phoneDigits.length < 7 ? "true" : "false");
           if (statusEl) {
             statusEl.className = "field-help";
             statusEl.style.color = "#b91c1c";
@@ -5261,6 +5325,8 @@ function screenHazardInput(text) {
           }
           return;
         }
+        const phoneElOk = document.getElementById("pilotPhoneInput");
+        if (phoneElOk) phoneElOk.removeAttribute("aria-invalid");
         if (statusEl) {
           statusEl.style.color = "";
           statusEl.className = "pilot-confirm-banner";

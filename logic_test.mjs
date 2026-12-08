@@ -629,4 +629,13 @@ test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions
       assert.match(btn, /aria-label=["'][^"']+["']/i, `Missing aria-label on close button: ${btn}`);
     }
   });
+
+  await t.test("styles.css supports prefers-reduced-motion, app.js traps modal focus/returns focus & sets aria-invalid, index.html associates form labels", () => {
+    assert.match(cssSource, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+    assert.match(appSource, /function wireAccessibleModalFocusTrap\(/);
+    assert.match(appSource, /lastFocusedTrigger/);
+    assert.match(appSource, /aria-invalid/);
+    assert.match(htmlSource, /<label\s+for="regionPresetSelect"/);
+    assert.match(htmlSource, /<label\s+for="dataResidencySelect"/);
+  });
 });
