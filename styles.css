@@ -7930,6 +7930,88 @@ footer .footer-meta {
   }
 }
 
+/* v99: Responsive #howToUseCard & #guidedTourTooltip (320px phones to 1440px+ laptops) */
+@media (max-width: 767px) {
+  #howToUseCard .guide-card-header {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #howToUseCard .guide-card-title {
+    width: 100%;
+    padding-right: 40px;
+    box-sizing: border-box;
+  }
+
+  [dir="rtl"] #howToUseCard .guide-card-title {
+    padding-right: 0;
+    padding-left: 40px;
+  }
+
+  #howToUseCard #closeGuideBtn {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  [dir="rtl"] #howToUseCard #closeGuideBtn {
+    right: auto;
+    left: 0;
+  }
+
+  #howToUseCard .guide-card-controls {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 8px;
+  }
+
+  #howToUseCard #guideQuickStartBtn,
+  #howToUseCard #guideStepModeBtn,
+  #howToUseCard #guideReadAloudBtn {
+    width: 100% !important;
+    min-height: 44px;
+    justify-content: center;
+    box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #guideStepsGrid.guide-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  #guideStepsGrid.guide-steps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.guided-tour-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.guided-tour-actions button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#guidedTourStartReportBtn:not(.hidden) {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -8538,4 +8620,86 @@ footer .footer-meta {
     padding-left: 8px;
     padding-right: 8px;
   }
+}
+
+/* v99: Responsive #howToUseCard & #guidedTourTooltip (320px phones to 1440px+ laptops) */
+@media (max-width: 767px) {
+  #howToUseCard .guide-card-header {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #howToUseCard .guide-card-title {
+    width: 100%;
+    padding-right: 40px;
+    box-sizing: border-box;
+  }
+
+  [dir="rtl"] #howToUseCard .guide-card-title {
+    padding-right: 0;
+    padding-left: 40px;
+  }
+
+  #howToUseCard #closeGuideBtn {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  [dir="rtl"] #howToUseCard #closeGuideBtn {
+    right: auto;
+    left: 0;
+  }
+
+  #howToUseCard .guide-card-controls {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 8px;
+  }
+
+  #howToUseCard #guideQuickStartBtn,
+  #howToUseCard #guideStepModeBtn,
+  #howToUseCard #guideReadAloudBtn {
+    width: 100% !important;
+    min-height: 44px;
+    justify-content: center;
+    box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #guideStepsGrid.guide-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  #guideStepsGrid.guide-steps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.guided-tour-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.guided-tour-actions button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#guidedTourStartReportBtn:not(.hidden) {
+  grid-column: 1 / -1;
+  order: -1;
 }

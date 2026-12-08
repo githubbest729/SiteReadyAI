@@ -7529,7 +7529,12 @@ function screenHazardInput(text) {
 
       if (target && shouldScroll) {
         try {
-          target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+          if (vw < 768) {
+            target.style.scrollMarginTop = "72px";
+            target.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+          } else {
+            target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+          }
         } catch (_e) {}
         if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
         scrollSettleTimer = setTimeout(() => positionTourOverlay(false), 260);
@@ -7598,6 +7603,10 @@ function screenHazardInput(text) {
           placement = "top";
           top = aboveTop;
           left = Math.round(targetCenterX - tW / 2);
+        } else if (vw < 768) {
+          placement = "bottom";
+          left = Math.round((vw - tW) / 2);
+          top = Math.max(pad, vh - tH - pad);
         } else if (vw >= 640 && rightLeft + tW <= vw - pad) {
           placement = "right";
           left = rightLeft;
@@ -7639,6 +7648,7 @@ function screenHazardInput(text) {
         if (tourHint) tourHint.classList.add("hidden");
         if (tourPrevBtn) tourPrevBtn.disabled = false;
         if (tourStartReportBtn) tourStartReportBtn.classList.remove("hidden");
+        if (tourQuickStartBtn) tourQuickStartBtn.classList.add("hidden");
         if (tourNextBtn) tourNextBtn.textContent = "Done";
       } else {
         const step = TOUR_STEPS[tourIdx];
@@ -7647,6 +7657,7 @@ function screenHazardInput(text) {
         tourBody.textContent = step.body;
         if (tourPrevBtn) tourPrevBtn.disabled = tourIdx === 0;
         if (tourStartReportBtn) tourStartReportBtn.classList.add("hidden");
+        if (tourQuickStartBtn) tourQuickStartBtn.classList.toggle("hidden", tourIdx !== 0);
         if (tourNextBtn) tourNextBtn.textContent = tourIdx === TOUR_STEPS.length - 1 ? "Finish →" : "Next →";
       }
       requestAnimationFrame(() => positionTourOverlay(true));
