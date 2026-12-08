@@ -7436,6 +7436,73 @@ footer .footer-meta {
   text-align: right;
 }
 
+/* ============================================================================
+   v83: 320px-430px Mobile Zero-Overflow Audit (Tables, Forms, Admin & Modals)
+   ============================================================================ */
+
+@media (max-width: 480px) {
+  html,
+  body,
+  .app-layout,
+  .main-wrapper,
+  .main-content {
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    box-sizing: border-box;
+  }
+
+  .page-header,
+  .page-actions,
+  .table-card,
+  .table-card-header,
+  .table-header-actions {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+    box-sizing: border-box;
+  }
+
+  .page-actions button,
+  .table-header-actions button,
+  .table-header-actions select {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+  }
+
+  #hazardReportsSection,
+  #correctiveActionsSection,
+  #hazardReportsSection .table-card,
+  #correctiveActionsSection .table-card {
+    max-width: 100% !important;
+    overflow-x: hidden;
+  }
+
+  #adminDemoDrawer {
+    width: min(100vw, 320px) !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  #signInModal .signin-modal-card,
+  #hseVerifyModal .modal-dialog,
+  #infoModal .modal-card,
+  #cmmsModal .modal-card,
+  #governanceModal .governance-modal-card,
+  #workspaceTourModal .modal-card,
+  #dataPrivacyModal .modal-dialog {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 92vh !important;
+    max-height: 92dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -7550,4 +7617,71 @@ footer .footer-meta {
 [dir="rtl"] .hazard-table th,
 [dir="rtl"] .hazard-table td {
   text-align: right;
+}
+
+/* ============================================================================
+   v83: 320px-430px Mobile Zero-Overflow Audit (Tables, Forms, Admin & Modals)
+   ============================================================================ */
+
+@media (max-width: 480px) {
+  html,
+  body,
+  .app-layout,
+  .main-wrapper,
+  .main-content {
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    box-sizing: border-box;
+  }
+
+  .page-header,
+  .page-actions,
+  .table-card,
+  .table-card-header,
+  .table-header-actions {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+    box-sizing: border-box;
+  }
+
+  .page-actions button,
+  .table-header-actions button,
+  .table-header-actions select {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+  }
+
+  #hazardReportsSection,
+  #correctiveActionsSection,
+  #hazardReportsSection .table-card,
+  #correctiveActionsSection .table-card {
+    max-width: 100% !important;
+    overflow-x: hidden;
+  }
+
+  #adminDemoDrawer {
+    width: min(100vw, 320px) !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  #signInModal .signin-modal-card,
+  #hseVerifyModal .modal-dialog,
+  #infoModal .modal-card,
+  #cmmsModal .modal-card,
+  #governanceModal .governance-modal-card,
+  #workspaceTourModal .modal-card,
+  #dataPrivacyModal .modal-dialog {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 92vh !important;
+    max-height: 92dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
 }
