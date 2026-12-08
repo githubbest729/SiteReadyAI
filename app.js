@@ -1746,9 +1746,17 @@
       const view = btn.getAttribute("data-view");
       const entry = UI_AR_STRINGS.nav[view];
       if (!entry) return;
+      const targetText = isAr ? entry.ar : entry.en;
+      const labelSpan = Array.from(btn.children).find(
+        (el) => el.tagName === "SPAN" && !el.classList.contains("nav-badge") && !el.classList.contains("count-pill") && !el.id.includes("Badge") && !el.id.includes("Count")
+      );
+      if (labelSpan) {
+        labelSpan.textContent = targetText;
+        return;
+      }
       const textNode = Array.from(btn.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
       if (textNode) {
-        textNode.textContent = " " + (isAr ? entry.ar : entry.en) + " ";
+        textNode.textContent = " " + targetText + " ";
       }
     });
     Object.keys(UI_AR_STRINGS.modals).forEach((id) => {
