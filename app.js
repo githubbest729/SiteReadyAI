@@ -5427,7 +5427,10 @@ function screenHazardInput(text) {
         ul.style.cssText = "margin:6px 0 0 18px;padding:0;font-size:12.5px;";
         data.tool_trace.forEach((t) => {
           const li = document.createElement("li");
-          li.textContent = `Step ${t.step}: ${t.tool}`;
+          const stepNum = t.stepNumber != null ? t.stepNumber : t.step;
+          const dur = t.durationMs != null ? ` (${t.durationMs} ms)` : "";
+          const permitInfo = t.tool === "check_permit_status" && t.output ? ` — ${t.output.permitType}: ${t.output.status}` : "";
+          li.textContent = `Step ${stepNum}: ${t.tool}${permitInfo}${dur}`;
           ul.appendChild(li);
         });
         traceDet.appendChild(ul);
@@ -5517,7 +5520,9 @@ function screenHazardInput(text) {
           body: JSON.stringify({
             goal,
             regionId: getActiveRegionPreset().regionId,
-            context: { site: (document.getElementById("profileSwitcher")?.value || "Active Site") },
+            context: {
+              site: (document.getElementById("autonomousSiteSelect")?.value || document.getElementById("profileSwitcher")?.value || "tower-b"),
+            },
           }),
         });
         const data = await res.json();

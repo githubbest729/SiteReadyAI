@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import vercelAnalyze from "./api/analyze.mjs";
 import ttsHandler from "./api/tts.mjs";
 import logErrorHandler from "./api/log-error.mjs";
-import agentHandler, { runBoundedAgent } from "./api/agent.mjs";
+import agentHandler, { runBoundedAgent, check_permit_status } from "./api/agent.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const appSource = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
@@ -734,10 +734,47 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
     const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
     assert.match(htmlSource, /id="runAutonomousAgentBtn"/);
     assert.match(htmlSource, /id="autonomousGoalInput"/);
+    assert.match(htmlSource, /id="autonomousSiteSelect"/);
     assert.match(htmlSource, /id="autonomousAgentOutput"/);
     assert.match(appSource, /fetch\("\/api\/agent"/);
+    assert.match(appSource, /t\.durationMs/);
     assert.match(appSource, /autonomousApproveBtn/);
     assert.match(appSource, /autonomousEditBtn/);
     assert.match(appSource, /autonomousRejectBtn/);
+  });
+
+  await t.test("check_permit_status distinguishes active, expired, and not_found permits", () => {
+    const active = check_permit_status("tower-b", "working_at_height");
+    const expired = check_permit_status("tower-b", "crane_lift");
+    const missing = check_permit_status("unknown-site", "hot_work");
+    assert.equal(active.status, "active");
+    assert.equal(active.requiresAction, false);
+    assert.equal(expired.status, "expired");
+    assert.equal(expired.requiresAction, true);
+    assert.equal(missing.status, "not_found");
+    assert.equal(missing.requiresAction, true);
+  });
+
+  await t.test("expired crane_lift permit triggers check_permit_status, stepNumber/durationMs metrics, needs_human_approval: true, and <= 5 steps", () => {
+    const out = runBoundedAgent({
+      goal: "Tower B crane lift readiness check",
+      regionId: "uae-adosh",
+      context: "Tower B",
+    });
+    assert.deepEqual(
+      Object.keys(out).sort(),
+      ["clarifying_questions", "needs_human_approval", "plan", "proposed_actions", "summary", "tool_trace"]
+    );
+    assert.equal(out.needs_human_approval, true);
+    assert.ok(out.tool_trace.length <= 5);
+    const permitStep = out.tool_trace.find((s) => s.tool === "check_permit_status");
+    assert.ok(permitStep, "Expected check_permit_status in tool_trace");
+    assert.equal(permitStep.output.status, "expired");
+    for (const entry of out.tool_trace) {
+      assert.equal(typeof entry.stepNumber, "number");
+      assert.equal(typeof entry.durationMs, "number");
+    }
+    assert.match(out.summary, /estimatedManualMinutesSaved=/);
+    assert.equal(out.proposed_actions[0].autoClosure, false);
   });
 });

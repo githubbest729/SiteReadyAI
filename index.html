@@ -864,8 +864,13 @@
               <p class="field-help" style="margin:0 0 8px;">Runs a multi-step regulation lookup and corrective-action draft via <code>/api/agent</code>. Always pauses for mandatory HSE Officer Approve / Edit / Reject sign-off.</p>
               <label for="autonomousGoalInput" class="form-label" style="font-size:12px;">Safety Goal or Hazard Context</label>
               <div class="autonomous-agent-controls">
-                <input type="text" id="autonomousGoalInput" class="form-input" dir="auto" placeholder="e.g., Exposed 400V cable near Tower B generator — check rules &amp; draft action" />
-                <button type="button" id="runAutonomousAgentBtn" class="btn-primary">Run Autonomous Check</button>
+                <input type="text" id="autonomousGoalInput" class="form-input" dir="auto" placeholder="e.g., Tower B crane lift readiness check — verify permit &amp; draft action" />
+                <select id="autonomousSiteSelect" class="form-input" aria-label="Site context for permit check" style="max-width:170px;min-height:44px;">
+                  <option value="tower-b">Tower B</option>
+                  <option value="sector-4">Sector 4</option>
+                  <option value="al-reem-zone-b">Al Reem Zone B</option>
+                </select>
+                <button type="button" id="runAutonomousAgentBtn" class="btn-primary">Run Agentic Check</button>
               </div>
               <div id="autonomousAgentStatus" class="field-help" aria-live="polite" style="margin-top:6px;"></div>
               <div id="autonomousAgentOutput" class="autonomous-agent-output hidden" aria-live="polite"></div>
