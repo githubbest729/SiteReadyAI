@@ -7422,17 +7422,30 @@ function screenHazardInput(text) {
       tourStartReportBtn.addEventListener("click", () => {
         closeGuidedTour();
         const reportBtn = document.getElementById("openModalBtn");
-        if (reportBtn) reportBtn.click();
+        if (reportBtn) {
+          try { reportBtn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_e) {}
+          reportBtn.focus();
+        }
+      });
+    }
+    if (tourOverlay) {
+      tourOverlay.addEventListener("click", (e) => {
+        if (e.target === tourOverlay) closeGuidedTour();
       });
     }
     if (tourReadBtn) {
       tourReadBtn.addEventListener("click", () => {
-        const spoken = `${tourBadge ? tourBadge.textContent : ""}. ${tourTitle ? tourTitle.textContent : ""}. ${tourBody ? tourBody.textContent : ""}`;
+        const spoken = `${tourTitle ? tourTitle.textContent : ""}. ${tourBody ? tourBody.textContent : ""}`;
         speakText(spoken);
       });
     }
     if (readAloudBtn) {
       readAloudBtn.addEventListener("click", () => {
+        if (tourOpen) {
+          const spoken = `${tourTitle ? tourTitle.textContent : ""}. ${tourBody ? tourBody.textContent : ""}`;
+          speakText(spoken);
+          return;
+        }
         const safetyText = (document.getElementById("guideSafetyNote")?.textContent || "").trim();
         const overviewText = stepCards.map((c) => c.textContent.trim()).join(". ") + ". " + safetyText;
         speakText(overviewText);
