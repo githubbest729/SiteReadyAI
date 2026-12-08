@@ -1,0 +1,29 @@
+name: SiteReady AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Gate & Runtime Logic Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run static gate suite (642 tests)
+        run: node gate_test.js
+
+      - name: Run runtime logic test suite (64 tests)
+        run: node --test logic_test.mjs
