@@ -4543,7 +4543,9 @@ function screenHazardInput(text) {
   }
 
   const UAE_2026_COP_CLIENT = [
-    { code: "ADOSH-CoP-26.0", titleEn: "ADOSH-SF CoP 26.0 (v4.1 Feb 2026) — Scaffolding", titleAr: "CoP 26.0 — السقالات", ptw: "Working at Height PTW", re: /\b(scaffold|guardrail|fall|height|ladder|edge)\b/i },
+    { code: "ADOSH-CoP-21.0", titleEn: "ADOSH-SF CoP 21.0 (v4.1 Feb 2026) — Permit-to-Work", titleAr: "CoP 21.0 — تصاريح العمل", ptw: "Permit-to-Work (CoP 21.0)", re: /\b(permit|ptw|hot work|welding|confined space|isolation|loto)\b/i },
+    { code: "ADOSH-CoP-23.0", titleEn: "ADOSH-SF CoP 23.0 (v4.1 Feb 2026) — Working at Height", titleAr: "CoP 23.0 — العمل على ارتفاعات", ptw: "Working at Height PTW (CoP 23.0)", re: /\b(height|fall|guardrail|edge|harness|ladder)\b/i },
+    { code: "ADOSH-CoP-26.0", titleEn: "ADOSH-SF CoP 26.0 (v4.1 Feb 2026) — Scaffolding", titleAr: "CoP 26.0 — السقالات", ptw: "Working at Height / Scaffold PTW", re: /\b(scaffold|platform|plank)\b/i },
     { code: "ADOSH-CoP-42.0", titleEn: "ADOSH-SF CoP 42.0 (v4.1 Feb 2026) — Pre-Cast Construction", titleAr: "CoP 42.0 — الإنشاءات مسبقة الصب", ptw: "Lifting / Pre-Cast PTW", re: /\b(pre-?cast|crane|lifting|rigging|hoist)\b/i },
     { code: "ADOSH-CoP-44.0", titleEn: "ADOSH-SF CoP 44.0 (v4.1 Feb 2026) — Traffic & Site Logistics", titleAr: "CoP 44.0 — إدارة المرور والخدمات اللوجستية", ptw: "Site Logistics / Traffic Control", re: /\b(traffic|vehicle|forklift|exit|access|housekeeping)\b/i },
     { code: "ADOSH-CoP-47.0", titleEn: "ADOSH-SF CoP 47.0 (v4.1 Feb 2026) — Machine Guarding", titleAr: "CoP 47.0 — حماية الآلات", ptw: "Electrical / Mechanical Isolation PTW", re: /\b(machine|guard|cable|electrical|generator|substation)\b/i },

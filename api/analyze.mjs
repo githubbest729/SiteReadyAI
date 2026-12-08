@@ -26,7 +26,9 @@ const RATE_LIMIT_MAX = 60;
 const ipBuckets = new Map();
 
 const UAE_2026_COP_KB = [
-  { id: "ADOSH-CoP-26.0", titleEn: "ADOSH-SF CoP 26.0 (v4.1 Feb 2026) — Scaffolding", titleAr: "نظام أبوظبي للسلامة CoP 26.0 — السقالات", ptw: "Working at Height PTW", re: /\b(scaffold|scaffolding|guardrail|edge protection|fall|height|ladder|harness)\b/i },
+  { id: "ADOSH-CoP-21.0", titleEn: "ADOSH-SF CoP 21.0 (v4.1 Feb 2026) — Permit-to-Work Systems", titleAr: "نظام أبوظبي للسلامة CoP 21.0 — أنظمة تصاريح العمل", ptw: "Permit-to-Work (CoP 21.0)", re: /\b(permit|ptw|hot work|welding|confined space|isolation|loto|energized)\b/i },
+  { id: "ADOSH-CoP-23.0", titleEn: "ADOSH-SF CoP 23.0 (v4.1 Feb 2026) — Working at Height", titleAr: "نظام أبوظبي للسلامة CoP 23.0 — العمل على ارتفاعات", ptw: "Working at Height PTW (CoP 23.0)", re: /\b(height|fall|guardrail|edge protection|harness|roof|slab edge|ladder)\b/i },
+  { id: "ADOSH-CoP-26.0", titleEn: "ADOSH-SF CoP 26.0 (v4.1 Feb 2026) — Scaffolding", titleAr: "نظام أبوظبي للسلامة CoP 26.0 — السقالات", ptw: "Working at Height / Scaffold PTW", re: /\b(scaffold|scaffolding|platform|plank|toe-?board)\b/i },
   { id: "ADOSH-CoP-42.0", titleEn: "ADOSH-SF CoP 42.0 (v4.1 Feb 2026) — Pre-Cast Construction", titleAr: "نظام أبوظبي للسلامة CoP 42.0 — الإنشاءات مسبقة الصب", ptw: "Lifting / Pre-Cast PTW", re: /\b(pre-?cast|crane|lifting|rigging|hoist|slab|panel)\b/i },
   { id: "ADOSH-CoP-44.0", titleEn: "ADOSH-SF CoP 44.0 (v4.1 Feb 2026) — Traffic Management & Site Logistics", titleAr: "نظام أبوظبي للسلامة CoP 44.0 — إدارة المرور والخدمات اللوجستية", ptw: "Site Logistics / Traffic Control", re: /\b(traffic|vehicle|forklift|truck|delivery|pedestrian|blocked exit|access|housekeeping)\b/i },
   { id: "ADOSH-CoP-47.0", titleEn: "ADOSH-SF CoP 47.0 (v4.1 Feb 2026) — Machine Guarding", titleAr: "نظام أبوظبي للسلامة CoP 47.0 — حماية الآلات", ptw: "Electrical / Mechanical Isolation PTW", re: /\b(machine|guard|saw|grinder|cable|electrical|generator|substation|energized|panel)\b/i },
@@ -49,10 +51,19 @@ function matchUae2026Regulations(bodyStr) {
     titleAr: c.titleAr,
     ptw: c.ptw,
   }));
+  const visualObservations = hasPhoto
+    ? [{
+        observation: `Photo evidence attached for ${citations[0].code} review — verify edge protection, PPE, scaffold/cable integrity, and site access controls.`,
+        confidence: 0.78,
+        suggestedCoP: citations[0].code,
+        requiresHumanConfirm: true,
+      }]
+    : [];
   return {
     citations,
     suggestedPtw: citations[0].ptw,
     methodStatementDraft: `Isolate hazard zone, brief crew under ${citations[0].code}, apply controls, and obtain manual HSE Officer verification before resuming work.`,
+    visualObservations,
     visionCheck: hasPhoto
       ? { photoAttached: true, status: "Visual evidence received — confirm edge protection, PPE, cable/scaffold integrity during HSE review." }
       : { photoAttached: false, status: "Text-only triage; attach site photo for visual verification." },
@@ -220,6 +231,7 @@ export default async function vercelAnalyze(req, res) {
         parsed.regulatoryCitations = reg.citations;
         parsed.suggestedPtw = reg.suggestedPtw;
         parsed.methodStatementDraft = reg.methodStatementDraft;
+        parsed.visualObservations = reg.visualObservations;
         parsed.visionCheck = reg.visionCheck;
         parsed.autoClosure = false;
         parsed.humanApprovalRequired = true;
