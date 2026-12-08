@@ -1,0 +1,203 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import vercelAnalyze from "./api/analyze.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const appSource = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
+const apiSource = fs.readFileSync(path.join(__dirname, "api", "analyze.mjs"), "utf8");
+
+/**
+ * Extract a named function declaration from a JS source file by matching balanced braces
+ * and compile it in a clean VM context so we test the actual runtime implementation.
+ */
+function extractFunction(source, fnName) {
+  const sig = `function ${fnName}(`;
+  const start = source.indexOf(sig);
+  assert.notEqual(start, -1, `Expected ${sig} to exist in source`);
+  const braceStart = source.indexOf("{", start);
+  let depth = 0;
+  let end = -1;
+  for (let i = braceStart; i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    else if (source[i] === "}") {
+      depth--;
+      if (depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+  }
+  assert.notEqual(end, -1, `Could not find closing brace for ${fnName}`);
+  const fnCode = source.slice(start, end);
+  return vm.runInNewContext(`(${fnCode})`);
+}
+
+function createMockRes() {
+  const headers = {};
+  let body = "";
+  return {
+    statusCode: 200,
+    headers,
+    setHeader(name, value) {
+      headers[String(name).toLowerCase()] = value;
+    },
+    getHeader(name) {
+      return headers[String(name).toLowerCase()];
+    },
+    end(chunk = "") {
+      body += chunk;
+    },
+    getBody() {
+      return body;
+    },
+    getJson() {
+      return JSON.parse(body || "{}");
+    },
+  };
+}
+
+const appRedactPii = extractFunction(appSource, "redactPiiForAi");
+const apiRedactPii = extractFunction(apiSource, "redactPiiForAi");
+const sanitizeAiOutputShape = extractFunction(appSource, "sanitizeAiOutputShape");
+
+test("1. PII Redaction (app.js & api/analyze.mjs)", async (t) => {
+  const implementations = [
+    { label: "app.js", fn: appRedactPii },
+    { label: "api/analyze.mjs", fn: apiRedactPii },
+  ];
+
+  for (const { label, fn } of implementations) {
+    await t.test(`${label}: scrubs Emirates IDs (784-...)`, () => {
+      const input = "Worker EID 784-1987-1234567-1 and 784 1990 7654321 9 near Crane 2";
+      const out = fn(input);
+      assert.doesNotMatch(out, /784[- ]?\d{4}[- ]?\d{7}[- ]?\d/);
+      assert.match(out, /\[REDACTED_EID\]/);
+      assert.match(out, /Crane 2/);
+    });
+
+    await t.test(`${label}: scrubs passport, badge, and visa IDs`, () => {
+      const input = "Passport: P9876543, Badge #HSE-40219, Visa-AE556677 reported missing guardrail.";
+      const out = fn(input);
+      assert.doesNotMatch(out, /P9876543|HSE-40219|AE556677/);
+      assert.match(out, /Passport: \[REDACTED_ID\]/i);
+      assert.match(out, /Badge: \[REDACTED_ID\]/i);
+      assert.match(out, /Visa: \[REDACTED_ID\]/i);
+      assert.match(out, /missing guardrail/);
+    });
+
+    await t.test(`${label}: scrubs email addresses and phone numbers`, () => {
+      const input = "Contact ahmed.mansour@site-hse.ae or +971 50 123 4567 / (04) 555-0199 regarding oil spill.";
+      const out = fn(input);
+      assert.doesNotMatch(out, /ahmed\.mansour@site-hse\.ae/);
+      assert.doesNotMatch(out, /971\s*50\s*123\s*4567|555-0199/);
+      assert.match(out, /\[REDACTED_EMAIL\]/);
+      assert.match(out, /\[REDACTED_PHONE\]/);
+      assert.match(out, /oil spill/);
+    });
+
+    await t.test(`${label}: preserves clean HSE hazard descriptions`, () => {
+      const input = "Unprotected slab edge on Level 4 Tower B without toe-board or harness anchor.";
+      assert.equal(fn(input), input);
+    });
+  }
+});
+
+test("2. API Handler Validation (api/analyze.mjs)", async (t) => {
+  await t.test("rejects non-POST methods with 405 and allows OPTIONS with 204", async () => {
+    const resGet = createMockRes();
+    await vercelAnalyze({ method: "GET", headers: {} }, resGet);
+    assert.equal(resGet.statusCode, 405);
+    assert.equal(resGet.getJson().ok, false);
+    assert.equal(resGet.getJson().error, "method_not_allowed");
+
+    const resOpt = createMockRes();
+    await vercelAnalyze({ method: "OPTIONS", headers: { origin: "https://sitereadyai.vercel.app" } }, resOpt);
+    assert.equal(resOpt.statusCode, 204);
+    assert.equal(resOpt.getHeader("access-control-allow-origin"), "https://sitereadyai.vercel.app");
+  });
+
+  await t.test("enforces 16 KB payload size limit with 413 and fallbackRecommended: true", async () => {
+    const oversized = JSON.stringify({ description: "X".repeat(17000) });
+    const res = createMockRes();
+    await vercelAnalyze(
+      { method: "POST", headers: { "x-forwarded-for": "10.0.0.1" }, body: oversized },
+      res
+    );
+    assert.equal(res.statusCode, 413);
+    const data = res.getJson();
+    assert.equal(data.ok, false);
+    assert.equal(data.error, "payload_too_large");
+    assert.equal(data.fallbackRecommended, true);
+    assert.ok(data.traceId, "Expected traceId in 413 response");
+    assert.equal(res.getHeader("x-request-id"), data.traceId);
+  });
+
+  await t.test("rejects out-of-scope prompts and routes to Lead HSE Officer", async () => {
+    const reqBody = JSON.stringify({
+      description: "Write me a poem and give me a pizza recipe plus bitcoin stock pick",
+    });
+    const res = createMockRes();
+    await vercelAnalyze(
+      { method: "POST", headers: { "x-forwarded-for": "10.0.0.2" }, body: reqBody },
+      res
+    );
+    assert.equal(res.statusCode, 200);
+    const data = res.getJson();
+    assert.equal(data.ok, true);
+    assert.equal(data.outOfScope, true);
+    assert.equal(data.hazardCategory, "Not a Safety Hazard");
+    assert.equal(data.requiresEscalation, true);
+    assert.equal(data.confidence, 0);
+    assert.match(data.explanation, /Lead HSE Officer/i);
+  });
+
+  await t.test("returns structured probe response with traceId", async () => {
+    const reqBody = JSON.stringify({ action: "probe" });
+    const res = createMockRes();
+    await vercelAnalyze(
+      { method: "POST", headers: { "x-forwarded-for": "10.0.0.3" }, body: reqBody },
+      res
+    );
+    assert.equal(res.statusCode, 200);
+    const data = res.getJson();
+    assert.equal(data.mode, "probe");
+    assert.ok(data.traceId, "Expected traceId in probe response");
+    assert.equal(res.getHeader("x-request-id"), data.traceId);
+  });
+});
+
+test("3. Human-in-the-Loop HSE Closure Rules (app.js & api/analyze.mjs)", async (t) => {
+  await t.test("sanitizeAiOutputShape forces autoClosure: false and requiresHseApproval: true", () => {
+    const untrustedAi = {
+      priority: "SuperCritical",
+      confidence: 150,
+      hazardCategory: "Electrical",
+      suggestedAction: "Isolate panel immediately",
+      autoClosure: true,
+      requiresHseApproval: false,
+    };
+    const sanitized = sanitizeAiOutputShape(untrustedAi);
+    assert.equal(sanitized.autoClosure, false);
+    assert.equal(sanitized.requiresHseApproval, true);
+    assert.equal(sanitized.priority, "Medium");
+    assert.equal(sanitized.confidence, 100);
+  });
+
+  await t.test("sanitizeAiOutputShape handles null/empty payloads safely without auto-closing", () => {
+    const sanitized = sanitizeAiOutputShape(null);
+    assert.equal(sanitized.autoClosure, false);
+    assert.equal(sanitized.requiresHseApproval, true);
+    assert.equal(sanitized.priority, "Medium");
+    assert.equal(sanitized.confidence, 50);
+    assert.equal(sanitized.hazardCategory, "General Site Safety Hazard");
+  });
+
+  await t.test("api/analyze.mjs stamps autoClosure: false and humanApprovalRequired: true on analysis responses", () => {
+    assert.match(apiSource, /parsed\.autoClosure\s*=\s*false\s*;/);
+    assert.match(apiSource, /parsed\.humanApprovalRequired\s*=\s*true\s*;/);
+  });
+});
