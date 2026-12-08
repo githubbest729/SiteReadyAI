@@ -654,4 +654,16 @@ test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions
     assert.match(cssSource, /\[data-theme="dark"\]\s+\.toast/);
     assert.match(appSource, /applySiteReadyTheme\("light"\)/);
   });
+
+  await t.test("region-aware sample hazard chips and concrete placeholder text (Onboarding 105, 106, 109)", () => {
+    const getSamples = extractFunction(appSource, "getRegionSampleHazards");
+    const uaeSamples = getSamples("uae-adosh");
+    const usSamples = getSamples("us-osha");
+    assert.equal(uaeSamples.length, 3);
+    assert.equal(usSamples.length, 3);
+    assert.match(uaeSamples[0].text, /ADOSH-SF|CoP/i);
+    assert.match(usSamples[0].text, /OSHA 1926/i);
+    assert.match(htmlSource, /id="hazardSampleChips"/);
+    assert.match(htmlSource, /Exposed electrical cable near Tower B generator, missing PPE/);
+  });
 });

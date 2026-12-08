@@ -8191,6 +8191,45 @@ footer .footer-meta {
   border: 1px solid #475569 !important;
 }
 
+/* v110: Region-Aware Sample Hazard Chips (zero-CLS inside modal, 320px & RTL safe) */
+.hazard-sample-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hazard-sample-chips.hidden {
+  display: none !important;
+}
+
+.hazard-sample-chip {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding: 6px 10px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  text-align: start;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.hazard-sample-chip:hover,
+.hazard-sample-chip:focus-visible {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+[data-theme="dark"] .hazard-sample-chip {
+  background: #162238;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -9060,4 +9099,43 @@ footer .footer-meta {
   background: #1e293b !important;
   color: #f8fafc !important;
   border: 1px solid #475569 !important;
+}
+
+/* v110: Region-Aware Sample Hazard Chips (zero-CLS inside modal, 320px & RTL safe) */
+.hazard-sample-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hazard-sample-chips.hidden {
+  display: none !important;
+}
+
+.hazard-sample-chip {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding: 6px 10px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  text-align: start;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.hazard-sample-chip:hover,
+.hazard-sample-chip:focus-visible {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+[data-theme="dark"] .hazard-sample-chip {
+  background: #162238;
+  color: #f8fafc;
+  border-color: #334155;
 }

@@ -5290,6 +5290,58 @@ function screenHazardInput(text) {
     });
   })();
 
+  // v110: Region-Aware Sample Hazard Chips (Onboarding items 105, 106)
+  function getRegionSampleHazards(regionId) {
+    if (regionId === "us-osha") {
+      return [
+        { label: "Fall hazard (OSHA 1926.501)", text: "Missing guardrails on Level 4 deck edge, 12 ft drop without fall arrest (OSHA 1926.501)." },
+        { label: "Electrical / LOTO (1926.405)", text: "Damaged 480V temporary wiring near Sector 4 panel without LOTO tag (OSHA 1926.405)." },
+        { label: "Trenching (1926.651)", text: "Unshored 6 ft trench excavation near main access road with loose spoil pile (OSHA 1926.651)." },
+      ];
+    }
+    return [
+      { label: "Exposed cable & PPE (CoP 47.0)", text: "Exposed 400V electrical cable near Tower B generator, missing PPE (ADOSH-SF CoP 47.0)." },
+      { label: "Unprotected edge (CoP 23.0)", text: "Unprotected slab edge on Level 4 podium without guardrails or toe-board (ADOSH-SF CoP 23.0)." },
+      { label: "Blocked exit (Dubai Res. 112)", text: "Blocked emergency exit corridor on Ground Floor with stacked formwork (Dubai Res. 112/2026)." },
+    ];
+  }
+
+  (function wireHazardSampleChips() {
+    const chipsEl = document.getElementById("hazardSampleChips");
+    const descEl = document.getElementById("hazardDescription");
+    if (!chipsEl || !descEl) return;
+
+    function renderChips() {
+      const hasText = Boolean((descEl.value || "").trim());
+      if (hasText) {
+        chipsEl.classList.add("hidden");
+        return;
+      }
+      const preset = getActiveRegionPreset();
+      const samples = getRegionSampleHazards(preset.regionId);
+      chipsEl.textContent = "";
+      samples.forEach((sample) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hazard-sample-chip";
+        btn.textContent = "+ " + sample.label;
+        btn.addEventListener("click", () => {
+          descEl.value = sample.text;
+          descEl.dispatchEvent(new Event("input", { bubbles: true }));
+          descEl.focus();
+          renderChips();
+        });
+        chipsEl.appendChild(btn);
+      });
+      chipsEl.classList.remove("hidden");
+    }
+
+    descEl.addEventListener("input", renderChips);
+    const regionSel = document.getElementById("regionPresetSelect");
+    if (regionSel) regionSel.addEventListener("change", renderChips);
+    renderChips();
+  })();
+
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
   function formatHumanApiError(status, payload) {
     const code = Number(status) || 0;
