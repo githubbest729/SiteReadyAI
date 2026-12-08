@@ -527,3 +527,19 @@ test("10. Security & Validation Hardening (Upload Limits, Link Safety & CSP)", a
     assert.match(csp.value, /object-src 'none'/);
   });
 });
+
+test("11. Performance & Code Hygiene (Images, Fonts & Shell Bundle Budget)", async (t) => {
+  await t.test("index.html uses non-blocking font-display: swap and has no unguarded external <img> tags", () => {
+    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    assert.match(htmlSource, /rel="preload"\s+as="style"[^>]*display=swap/);
+    const externalImgs = (htmlSource.match(/<img\b[^>]*src=["']https?:\/\//gi) || []);
+    assert.equal(externalImgs.length, 0, "Expected zero external render-blocking <img> tags in index.html");
+  });
+
+  await t.test("core client shell stays within lightweight uncompressed size budget (<= 750 KB)", () => {
+    const shellFiles = ["index.html", "styles.css", "app.js", "sw.js", "region-presets.js"];
+    const totalBytes = shellFiles.reduce((sum, f) => sum + fs.statSync(path.join(__dirname, f)).size, 0);
+    const totalKb = totalBytes / 1024;
+    assert.ok(totalKb <= 750, `Core shell size ${totalKb.toFixed(1)} KB exceeded 750 KB budget`);
+  });
+});
