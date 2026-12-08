@@ -36,7 +36,33 @@ const UAE_2026_COP_KB = [
   { id: "DM-Res-112-2026", titleEn: "Dubai Municipality Admin. Resolution No. (112) of 2026 / Decree No. (19) of 2025", titleAr: "قرار بلدية دبي الإداري رقم (112) لسنة 2026 — دليل السلامة في أعمال البناء", ptw: "HSE Officer Inspection & Sign-Off", re: /.*/ },
 ];
 
+const US_OSHA_1926_KB = [
+  { id: "OSHA-1926.501", titleEn: "OSHA 29 CFR 1926.501 — Duty to Have Fall Protection", titleAr: "معيار OSHA 1926.501 — الحماية من السقوط", ptw: "Fall Protection / Working at Height JHA", re: /\b(height|fall|guardrail|edge protection|harness|roof|slab edge|ladder)\b/i },
+  { id: "OSHA-1926.451", titleEn: "OSHA 29 CFR 1926.451 — Scaffolds", titleAr: "معيار OSHA 1926.451 — السقالات", ptw: "Scaffold Inspection & Safe Work Permit", re: /\b(scaffold|scaffolding|platform|plank|toe-?board)\b/i },
+  { id: "OSHA-1926.405", titleEn: "OSHA 29 CFR 1926.405 — Electrical Wiring & Isolation", titleAr: "معيار OSHA 1926.405 — السلامة الكهربائية", ptw: "Electrical Isolation / LOTO Permit", re: /\b(machine|guard|saw|grinder|cable|electrical|generator|substation|energized|panel|loto)\b/i },
+  { id: "OSHA-1926.651", titleEn: "OSHA 29 CFR 1926.651 — Excavations & Trenching", titleAr: "معيار OSHA 1926.651 — أعمال الحفر والخنادق", ptw: "Excavation / Trenching JHA", re: /\b(excavat|trench|hot work|welding|fire|chemical|oil|spill|ppe|helmet)\b/i },
+  { id: "OSHA-1926.1400", titleEn: "OSHA 29 CFR 1926.1400 — Cranes & Derricks in Construction", titleAr: "معيار OSHA 1926.1400 — الرافعات ومعدات الرفع", ptw: "Critical Lift Plan / JHA", re: /\b(pre-?cast|crane|lifting|rigging|hoist|slab|panel)\b/i },
+  { id: "OSHA-1926.20", titleEn: "OSHA 29 CFR 1926.20 — General Safety & Health Provisions (JHA)", titleAr: "معيار OSHA 1926.20 — الأحكام العامة للسلامة والصحة المهنية", ptw: "Job Hazard Analysis (JHA) & Competent Person Sign-Off", re: /.*/ },
+];
+
+const REGION_AI_CONTEXT_ALLOWLIST = {
+  "uae-adosh": "Jurisdiction: UAE (ADOSH-SF CoPs v4.1 Feb 2026 & Dubai Res. 112/2026). Cite applicable CoPs and require manual HSE Officer sign-off.",
+  "us-osha": "Jurisdiction: United States (OSHA 29 CFR 1926 Construction Standards & JHA). Cite applicable 1926 subparts and require manual Competent Person / Safety Manager sign-off.",
+};
+
+function resolveRegionId(bodyStr) {
+  try {
+    const parsed = JSON.parse(bodyStr || "{}");
+    const candidate = String(parsed.regionId || "").trim();
+    if (Object.prototype.hasOwnProperty.call(REGION_AI_CONTEXT_ALLOWLIST, candidate)) {
+      return candidate;
+    }
+  } catch (_) {}
+  return "uae-adosh";
+}
+
 function matchUae2026Regulations(bodyStr) {
+  const regionId = resolveRegionId(bodyStr);
   let text = "";
   let hasPhoto = false;
   try {
@@ -44,6 +70,34 @@ function matchUae2026Regulations(bodyStr) {
     text = String(parsed.description || parsed.hazard || parsed.text || "");
     hasPhoto = Boolean(parsed.photoDataUrl || parsed.hasPhoto || parsed.evidenceName);
   } catch (_) {}
+
+  if (regionId === "us-osha") {
+    const matched = US_OSHA_1926_KB.filter((c) => c.id !== "OSHA-1926.20" && c.re.test(text));
+    const citations = (matched.length ? matched : [US_OSHA_1926_KB[0]]).concat([US_OSHA_1926_KB[5]]).map((c) => ({
+      code: c.id,
+      titleEn: c.titleEn,
+      titleAr: c.titleAr,
+      ptw: c.ptw,
+    }));
+    const visualObservations = hasPhoto
+      ? [{
+          observation: `Photo evidence attached for ${citations[0].code} JHA review — verify fall protection, PPE, scaffold/electrical controls, and safe access.`,
+          confidence: 0.78,
+          suggestedCoP: citations[0].code,
+          requiresHumanConfirm: true,
+        }]
+      : [];
+    return {
+      citations,
+      suggestedPtw: citations[0].ptw,
+      methodStatementDraft: `Isolate hazard zone, complete JHA briefing under ${citations[0].code}, apply OSHA controls, and obtain manual Competent Person / Safety Manager verification before resuming work.`,
+      visualObservations,
+      visionCheck: hasPhoto
+        ? { photoAttached: true, status: "Visual evidence received — confirm fall protection, PPE, and scaffold/electrical controls during Safety Manager review." }
+        : { photoAttached: false, status: "Text-only triage; attach site photo for visual verification." },
+    };
+  }
+
   const matched = UAE_2026_COP_KB.filter((c) => c.id !== "DM-Res-112-2026" && c.re.test(text));
   const citations = (matched.length ? matched : [UAE_2026_COP_KB[4]]).concat([UAE_2026_COP_KB[5]]).map((c) => ({
     code: c.id,

@@ -4825,6 +4825,32 @@ function screenHazardInput(text) {
     }
   }
 
+  function getActiveRegionPreset() {
+    let regionId = "uae-adosh";
+    try {
+      const sel = document.getElementById("regionPresetSelect");
+      if (sel && sel.value) regionId = sel.value;
+      else {
+        const saved = localStorage.getItem("siteready_region_preset_v1");
+        if (saved) regionId = saved;
+      }
+    } catch (_e) {}
+    if (typeof window !== "undefined" && typeof window.getSiteReadyRegionPreset === "function") {
+      return window.getSiteReadyRegionPreset(regionId);
+    }
+    return {
+      regionId: "uae-adosh",
+      shortLabel: "UAE / GCC",
+      hazardAnalysisTerm: "OSH-CMP / RAMS",
+      dataResidency: {
+        cloudLabelEn: "UAE / Regional Cloud",
+        cloudLabelAr: "سحابة الإمارات / إقليمية",
+        localLabelEn: "Offline / Local Only",
+        localLabelAr: "محلي فقط / غير متصل",
+      },
+    };
+  }
+
   function renderPortfolioControlTower() {
     const el = document.getElementById("controlTowerMetrics");
     if (!el) return;
@@ -4836,22 +4862,39 @@ function screenHazardInput(text) {
     const rate = list.length ? Math.round((closed / list.length) * 100) : 0;
     const auditCount = Array.isArray(auditEvents) ? auditEvents.length : 0;
     const isAr = typeof document !== "undefined" && document.documentElement.lang === "ar";
+    const preset = getActiveRegionPreset();
     const residency = isLocalOnlyResidency()
-      ? (isAr ? "محلي فقط / غير متصل" : "Offline / Local Only")
-      : (isAr ? "سحابة الإمارات / إقليمية" : "UAE / Regional Cloud");
+      ? (isAr ? preset.dataResidency.localLabelAr : preset.dataResidency.localLabelEn)
+      : (isAr ? preset.dataResidency.cloudLabelAr : preset.dataResidency.cloudLabelEn);
     el.innerHTML = isAr
       ? `<span><strong>مفتوحة:</strong> ${open}</span>` +
         `<span><strong>قيد التنفيذ:</strong> ${inProg}</span>` +
         `<span><strong>متأخرة:</strong> ${overdue}</span>` +
         `<span><strong>مغلقة وموثقة:</strong> ${closed} (${rate}%)</span>` +
         `<span><strong>سجل التدقيق الثابت:</strong> ${auditCount}</span>` +
+        `<span><strong>المعيار:</strong> ${preset.shortLabel} (${preset.hazardAnalysisTerm})</span>` +
         `<span><strong>الاستضافة:</strong> ${residency}</span>`
       : `<span><strong>Open:</strong> ${open}</span>` +
         `<span><strong>In Progress:</strong> ${inProg}</span>` +
         `<span><strong>Overdue:</strong> ${overdue}</span>` +
         `<span><strong>Verified Closed:</strong> ${closed} (${rate}%)</span>` +
         `<span><strong>WORM Audit Chain:</strong> ${auditCount} entries</span>` +
+        `<span><strong>Standard:</strong> ${preset.shortLabel} (${preset.hazardAnalysisTerm})</span>` +
         `<span><strong>Residency:</strong> ${residency}</span>`;
+  }
+
+  const regionPresetSelect = document.getElementById("regionPresetSelect");
+  if (regionPresetSelect) {
+    try {
+      const savedRegion = localStorage.getItem("siteready_region_preset_v1");
+      if (savedRegion) regionPresetSelect.value = savedRegion;
+    } catch (_e) {}
+    regionPresetSelect.addEventListener("change", () => {
+      try { localStorage.setItem("siteready_region_preset_v1", regionPresetSelect.value); } catch (_e) {}
+      renderPortfolioControlTower();
+      const activePreset = getActiveRegionPreset();
+      showToast("Region preset active: " + activePreset.label, "info");
+    });
   }
 
   const dataResidencySelect = document.getElementById("dataResidencySelect");

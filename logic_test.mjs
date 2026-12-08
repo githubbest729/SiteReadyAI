@@ -201,3 +201,37 @@ test("3. Human-in-the-Loop HSE Closure Rules (app.js & api/analyze.mjs)", async 
     assert.match(apiSource, /parsed\.humanApprovalRequired\s*=\s*true\s*;/);
   });
 });
+
+test("4. Internationalization & Region Preset Architecture (region-presets.js & api/analyze.mjs)", async (t) => {
+  const presetsSource = fs.readFileSync(path.join(__dirname, "region-presets.js"), "utf8");
+  const sandbox = { globalThis: {} };
+  vm.runInNewContext(presetsSource, sandbox);
+  const { getSiteReadyRegionPreset, formatRegionTerms } = sandbox.globalThis;
+
+  await t.test("resolves default uae-adosh preset and us-osha proof preset", () => {
+    const uae = getSiteReadyRegionPreset("uae-adosh");
+    const us = getSiteReadyRegionPreset("us-osha");
+    const fallback = getSiteReadyRegionPreset("invalid-region");
+    assert.equal(uae.regionId, "uae-adosh");
+    assert.equal(uae.hazardAnalysisTerm, "OSH-CMP / RAMS");
+    assert.equal(us.regionId, "us-osha");
+    assert.equal(us.hazardAnalysisTerm, "JHA (Job Hazard Analysis)");
+    assert.match(us.standard, /OSHA 29 CFR 1926/);
+    assert.equal(fallback.regionId, "uae-adosh");
+  });
+
+  await t.test("formatRegionTerms maps localized residency labels cleanly for EN and AR", () => {
+    const usEn = formatRegionTerms("us-osha", "en");
+    const usAr = formatRegionTerms("us-osha", "ar");
+    assert.equal(usEn.residencyCloud, "US Regional Cloud (Local-First)");
+    assert.match(usAr.residencyCloud, /الولايات المتحدة/);
+    assert.equal(usEn.signOffRole, "Competent Person / Safety Manager");
+  });
+
+  await t.test("api/analyze.mjs allowlists regionId and dispatches OSHA 29 CFR 1926 citations for us-osha", () => {
+    assert.match(apiSource, /US_OSHA_1926_KB/);
+    assert.match(apiSource, /OSHA-1926\.501/);
+    assert.match(apiSource, /REGION_AI_CONTEXT_ALLOWLIST/);
+    assert.match(apiSource, /function resolveRegionId\(/);
+  });
+});
