@@ -1,6 +1,6 @@
 ﻿---
 name: plan
-description: Plan changes to SiteReady AI safely before editing code, preserving CLS 0, human-in-the-loop HSE sign-off, and all 639 gate tests.
+description: Plan changes to SiteReady AI safely before editing code, preserving CLS 0, human-in-the-loop HSE sign-off, and all 642 gate tests.
 ---
 # SiteReady AI Planning Workflow
 1. Read `gate_test.js` first to identify pinned asset versions (`styles.css?v=`, `app.js?v=`, `SHELL_CACHE`), required HTML IDs, and layout assertions.
