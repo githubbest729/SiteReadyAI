@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=93" />
+  <link rel="stylesheet" href="styles.css?v=94" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -265,10 +265,13 @@
               Demo Data — Not Live Site Data
             </span>
             <span class="demo-banner-note">
-              Sample construction-site data (Demo Mode). It is not live site data and is not AI output.
+              Sample construction-site data (Demo Mode). It is not live site data and is not AI output. To begin real site logging, click <strong>Start Clean Pilot</strong> (records stay local in this browser until you sign in to sync).
             </span>
           </div>
-          <button type="button" id="startCleanPilotBtn" class="btn-outline-subtle clean-pilot-btn">Start Clean Pilot</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="demoOpenSettingsBtn" class="btn-outline-subtle clean-pilot-btn" title="Open Workspace, Region &amp; Sync settings">Workspace &amp; Sync</button>
+            <button type="button" id="startCleanPilotBtn" class="btn-outline-subtle clean-pilot-btn">Start Clean Pilot</button>
+          </div>
         </section>
 
         <!-- Workflow-Scoped Progress Bar (shown only while a hazard workflow is actively running) -->
@@ -433,6 +436,7 @@
           <div class="guide-card-header">
             <h2 class="guide-card-title">How to use SiteReady AI</h2>
             <div class="guide-card-controls">
+              <button type="button" id="guideQuickStartBtn" class="btn-primary" title="Jump straight to reporting a hazard">Quick Start (Report Hazard)</button>
               <button type="button" id="guideStepModeBtn" class="btn-outline-subtle" aria-pressed="false" title="Start interactive step-by-step Guided Tour">One Step at a Time (Guided Tour)</button>
               <button type="button" id="guideReadAloudBtn" class="btn-outline-subtle" aria-pressed="false" title="Read the help steps aloud">🔊 Read Aloud</button>
               <button type="button" id="closeGuideBtn" class="modal-close-btn" aria-label="Hide guide">
@@ -1813,6 +1817,7 @@
       <div class="guided-tour-top">
         <span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 6</span>
         <div class="guided-tour-top-actions">
+          <button type="button" id="guidedTourQuickStartBtn" class="btn-primary guided-tour-mini-btn" title="Jump straight to reporting a hazard">Quick Start</button>
           <button type="button" id="guidedTourReadBtn" class="btn-outline-subtle guided-tour-mini-btn" aria-pressed="false" title="Read this step aloud">🔊 Read Aloud</button>
           <button type="button" id="guidedTourSkipBtn" class="btn-outline-subtle guided-tour-mini-btn">Skip</button>
         </div>
@@ -1828,8 +1833,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=93" defer></script>
-  <script src="app.js?v=93" defer></script>
+  <script src="region-presets.js?v=94" defer></script>
+  <script src="app.js?v=94" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

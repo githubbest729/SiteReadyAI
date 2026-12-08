@@ -234,4 +234,12 @@ test("4. Internationalization & Region Preset Architecture (region-presets.js & 
     assert.match(apiSource, /REGION_AI_CONTEXT_ALLOWLIST/);
     assert.match(apiSource, /function resolveRegionId\(/);
   });
+
+  await t.test("index.html & app.js provide Quick Start, Workspace & Sync shortcut, and honest local-until-synced residency copy", () => {
+    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    assert.match(htmlSource, /id="guideQuickStartBtn"/);
+    assert.match(htmlSource, /id="guidedTourQuickStartBtn"/);
+    assert.match(htmlSource, /id="demoOpenSettingsBtn"/);
+    assert.match(appSource, /local until synced/);
+  });
 });

@@ -4863,9 +4863,15 @@ function screenHazardInput(text) {
     const auditCount = Array.isArray(auditEvents) ? auditEvents.length : 0;
     const isAr = typeof document !== "undefined" && document.documentElement.lang === "ar";
     const preset = getActiveRegionPreset();
+    const isSignedIn = typeof cloudUser !== "undefined" && Boolean(cloudUser);
+    const localSuffix = isAr ? " (محلي حتى تسجيل الدخول)" : " (local until synced)";
     const residency = isLocalOnlyResidency()
       ? (isAr ? preset.dataResidency.localLabelAr : preset.dataResidency.localLabelEn)
-      : (isAr ? preset.dataResidency.cloudLabelAr : preset.dataResidency.cloudLabelEn);
+      : (isAr ? preset.dataResidency.cloudLabelAr : preset.dataResidency.cloudLabelEn) + (isSignedIn ? "" : localSuffix);
+    const residencyOpt = document.querySelector('#dataResidencySelect option[value="uae-regional"]');
+    if (residencyOpt) {
+      residencyOpt.textContent = (isAr ? preset.dataResidency.cloudLabelAr : preset.dataResidency.cloudLabelEn) + (isAr ? " (مفضل)" : " Preferred");
+    }
     el.innerHTML = isAr
       ? `<span><strong>مفتوحة:</strong> ${open}</span>` +
         `<span><strong>قيد التنفيذ:</strong> ${inProg}</span>` +
@@ -7226,7 +7232,28 @@ function screenHazardInput(text) {
     const tourSkipBtn = document.getElementById("guidedTourSkipBtn");
     const tourReadBtn = document.getElementById("guidedTourReadBtn");
     const tourStartReportBtn = document.getElementById("guidedTourStartReportBtn");
+    const guideQuickStartBtn = document.getElementById("guideQuickStartBtn");
+    const tourQuickStartBtn = document.getElementById("guidedTourQuickStartBtn");
+    const demoOpenSettingsBtn = document.getElementById("demoOpenSettingsBtn");
     if (!stepsGrid || !stepModeBtn) return;
+
+    function triggerQuickStartReport() {
+      closeGuidedTour();
+      const reportBtn = document.getElementById("openModalBtn");
+      if (reportBtn) {
+        try { reportBtn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_e) {}
+        reportBtn.focus();
+        reportBtn.click();
+      }
+    }
+    if (guideQuickStartBtn) guideQuickStartBtn.addEventListener("click", triggerQuickStartReport);
+    if (tourQuickStartBtn) tourQuickStartBtn.addEventListener("click", triggerQuickStartReport);
+    if (demoOpenSettingsBtn) {
+      demoOpenSettingsBtn.addEventListener("click", () => {
+        const settingsNav = document.querySelector('button.nav-link[data-section="Settings"]');
+        if (settingsNav) settingsNav.click();
+      });
+    }
 
     const stepCards = Array.from(stepsGrid.querySelectorAll(".guide-step"));
     function isVisibleElement(el) {
