@@ -72,11 +72,12 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=104" />
+  <link rel="stylesheet" href="styles.css?v=105" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
 <body>
+  <a href="#mainContent" class="skip-to-main">Skip to main content</a>
   <div class="app-layout">
     <!-- Mobile backdrop behind slide-over sidebar -->
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
@@ -232,7 +233,7 @@
         <div style="width: 38px;"></div>
       </header>
 
-      <main class="main-content">
+      <main id="mainContent" class="main-content" tabindex="-1">
         <!-- Dynamic Section Header + Prominent Report Hazard Button -->
         <div class="page-header">
           <div>
@@ -292,7 +293,7 @@
               <span id="envStatusText" title="Showing sample training records — not live site data">Demo Mode (Sample Training Data)</span>
             </span>
           </div>
-          <div id="aiStatusBar" class="status-item ai-status-bar">
+          <div id="aiStatusBar" class="status-item ai-status-bar" aria-live="polite">
             <span class="status-item-label">AI Service</span>
             <span class="status-item-val">
               <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
@@ -1834,8 +1835,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=104" defer></script>
-  <script src="app.js?v=104" defer></script>
+  <script src="region-presets.js?v=105" defer></script>
+  <script src="app.js?v=105" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

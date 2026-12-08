@@ -605,3 +605,28 @@ test("12. Observability & Rollout Controls (/api/log-error, trackEvent & isFeatu
     assert.equal(runFf("?ff_offline_backup=1", "0", false), true);
   });
 });
+
+test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions & Icon Labels)", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+
+  await t.test("index.html includes Skip to main content link, #mainContent landmark, and zero positive tabindex", () => {
+    assert.match(htmlSource, /<a\s+href="#mainContent"\s+class="skip-to-main">Skip to main content<\/a>/);
+    assert.match(htmlSource, /<main\s+id="mainContent"/);
+    assert.doesNotMatch(htmlSource, /tabindex=["'][1-9]\d*["']/i);
+  });
+
+  await t.test("styles.css defines visible :focus-visible rings including .skip-to-main:focus-visible", () => {
+    assert.match(cssSource, /\.skip-to-main:focus-visible/);
+    assert.match(cssSource, /button:focus-visible/);
+  });
+
+  await t.test("index.html provides aria-live=polite regions and aria-label on all .modal-close-btn icon buttons", () => {
+    assert.match(htmlSource, /id="aiStatusBar"[^>]*aria-live="polite"/);
+    const closeBtns = htmlSource.match(/<button\b[^>]*class="modal-close-btn"[^>]*>/gi) || [];
+    assert.ok(closeBtns.length > 0, "Expected modal close icon buttons");
+    for (const btn of closeBtns) {
+      assert.match(btn, /aria-label=["'][^"']+["']/i, `Missing aria-label on close button: ${btn}`);
+    }
+  });
+});

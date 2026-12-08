@@ -7788,7 +7788,8 @@ footer .footer-meta {
 .guide-step[role="button"]:focus-visible {
   border-color: #0284c7;
   box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
-  outline: none;
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
 }
 
 /* v95: Responsive Readability for Hazard Reports & Corrective Actions Tables (Zero Horizontal Scroll) */
@@ -8029,6 +8030,37 @@ footer .footer-meta {
 
 .emergency-stopwork-banner.hidden {
   display: none !important;
+}
+
+/* v105: Zero-CLS Skip-to-Main-Content Link (LTR & RTL safe) */
+.skip-to-main {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 15000;
+  padding: 10px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+  transition: top 0.15s ease;
+}
+
+[dir="rtl"] .skip-to-main {
+  left: auto;
+  right: 12px;
+}
+
+.skip-to-main:focus-visible {
+  top: 12px;
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
@@ -8499,7 +8531,8 @@ footer .footer-meta {
 .guide-step[role="button"]:focus-visible {
   border-color: #0284c7;
   box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
-  outline: none;
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
 }
 
 /* v95: Responsive Readability for Hazard Reports & Corrective Actions Tables (Zero Horizontal Scroll) */
@@ -8740,4 +8773,35 @@ footer .footer-meta {
 
 .emergency-stopwork-banner.hidden {
   display: none !important;
+}
+
+/* v105: Zero-CLS Skip-to-Main-Content Link (LTR & RTL safe) */
+.skip-to-main {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 15000;
+  padding: 10px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+  transition: top 0.15s ease;
+}
+
+[dir="rtl"] .skip-to-main {
+  left: auto;
+  right: 12px;
+}
+
+.skip-to-main:focus-visible {
+  top: 12px;
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
 }
