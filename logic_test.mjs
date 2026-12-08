@@ -638,4 +638,14 @@ test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions
     assert.match(htmlSource, /<label\s+for="regionPresetSelect"/);
     assert.match(htmlSource, /<label\s+for="dataResidencySelect"/);
   });
+
+  await t.test("mobile viewport-fit=cover, 100dvh, safe-area-inset, and dark theme persistence (siteready_theme)", () => {
+    assert.match(htmlSource, /viewport-fit=cover/);
+    assert.match(htmlSource, /id="themeToggleBtn"/);
+    assert.match(cssSource, /min-height:\s*100dvh/);
+    assert.match(cssSource, /env\(safe-area-inset-top\)/);
+    assert.match(cssSource, /env\(safe-area-inset-bottom\)/);
+    assert.match(cssSource, /\[data-theme="dark"\]/);
+    assert.match(appSource, /siteready_theme/);
+  });
 });

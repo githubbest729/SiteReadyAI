@@ -5238,6 +5238,47 @@ function screenHazardInput(text) {
     }
   })();
 
+  // v107: Mobile Virtual-Keyboard Input Visibility & Manual Light/Dark Theme Toggle
+  (function wireMobileKeyboardAndTheme() {
+    if (typeof document === "undefined") return;
+    document.addEventListener("focusin", (e) => {
+      if (typeof window === "undefined" || window.innerWidth > 768) return;
+      const t = e.target;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.closest(".modal-overlay, form")) {
+        setTimeout(() => {
+          try { t.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_e) {}
+        }, 120);
+      }
+    });
+
+    const themeBtn = document.getElementById("themeToggleBtn");
+    function applySiteReadyTheme(mode) {
+      const normalized = mode === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", normalized);
+      if (themeBtn) {
+        themeBtn.setAttribute("aria-pressed", String(normalized === "dark"));
+        themeBtn.textContent = normalized === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+      }
+    }
+
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem("siteready_theme"); } catch (_e) {}
+    if (savedTheme === "dark" || savedTheme === "light") {
+      applySiteReadyTheme(savedTheme);
+    } else if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      applySiteReadyTheme("dark");
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        try { localStorage.setItem("siteready_theme", next); } catch (_e) {}
+        applySiteReadyTheme(next);
+      });
+    }
+  })();
+
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
   function formatHumanApiError(status, payload) {
     const code = Number(status) || 0;

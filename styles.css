@@ -8073,6 +8073,70 @@ footer .footer-meta {
   }
 }
 
+/* v107: Dynamic Viewport (100dvh), Notched Safe-Area Insets, Coarse Touch Targets & Dark Theme */
+.app-layout,
+.sidebar,
+.admin-demo-drawer {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.mobile-topbar,
+.admin-demo-drawer,
+.modal-overlay {
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+@media (pointer: coarse) {
+  .modal-close-btn,
+  .page-actions button,
+  .guided-tour-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1220;
+  --bg-card: #111c30;
+  --text-navy: #f8fafc;
+  --text-slate: #cbd5e1;
+  --border-subtle: #24324a;
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .main-content {
+  background: #0b1220;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .table-card,
+[data-theme="dark"] .guide-card,
+[data-theme="dark"] .modal-card,
+[data-theme="dark"] .guided-tour-tooltip,
+[data-theme="dark"] .admin-demo-drawer {
+  background: #111c30;
+  color: #f8fafc;
+  border-color: #24324a;
+}
+
+[data-theme="dark"] .page-subtitle,
+[data-theme="dark"] .table-card-subtitle,
+[data-theme="dark"] .guide-step-desc,
+[data-theme="dark"] .guided-tour-body {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .form-input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -8824,4 +8888,68 @@ footer .footer-meta {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* v107: Dynamic Viewport (100dvh), Notched Safe-Area Insets, Coarse Touch Targets & Dark Theme */
+.app-layout,
+.sidebar,
+.admin-demo-drawer {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.mobile-topbar,
+.admin-demo-drawer,
+.modal-overlay {
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+@media (pointer: coarse) {
+  .modal-close-btn,
+  .page-actions button,
+  .guided-tour-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1220;
+  --bg-card: #111c30;
+  --text-navy: #f8fafc;
+  --text-slate: #cbd5e1;
+  --border-subtle: #24324a;
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .main-content {
+  background: #0b1220;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .table-card,
+[data-theme="dark"] .guide-card,
+[data-theme="dark"] .modal-card,
+[data-theme="dark"] .guided-tour-tooltip,
+[data-theme="dark"] .admin-demo-drawer {
+  background: #111c30;
+  color: #f8fafc;
+  border-color: #24324a;
+}
+
+[data-theme="dark"] .page-subtitle,
+[data-theme="dark"] .table-card-subtitle,
+[data-theme="dark"] .guide-step-desc,
+[data-theme="dark"] .guided-tour-body {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .form-input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
 }

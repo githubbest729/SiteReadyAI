@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SiteReady AI | Construction Safety Management</title>
   <meta
     name="description"
@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=106" />
+  <link rel="stylesheet" href="styles.css?v=107" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -1052,6 +1052,7 @@
                     <option value="uae-regional" selected>UAE / Regional Cloud Preferred</option>
                     <option value="standard-cloud">Standard Cloud</option>
                   </select>
+                  <button type="button" id="themeToggleBtn" class="btn-outline-subtle" aria-pressed="false" style="font-size:12.5px;min-height:44px;" title="Toggle Light or Dark theme">🌙 Dark Mode</button>
                   <button type="button" id="exportOfflineBackupBtn" class="btn-outline-subtle" style="font-size:12.5px;min-height:44px;" title="Download a single offline JSON backup of all hazards and corrective actions">Export Offline Emergency Backup (JSON)</button>
                   <button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
                 </div>
@@ -1835,8 +1836,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=106" defer></script>
-  <script src="app.js?v=106" defer></script>
+  <script src="region-presets.js?v=107" defer></script>
+  <script src="app.js?v=107" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {
