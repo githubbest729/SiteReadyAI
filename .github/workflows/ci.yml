@@ -22,6 +22,14 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f package.json ]; then
+            npm install --no-audit --no-fund
+          fi
+
       - name: Run static gate suite (642 tests)
         run: node gate_test.js
 
