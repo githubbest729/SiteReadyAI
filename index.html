@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=88" />
+  <link rel="stylesheet" href="styles.css?v=89" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -433,7 +433,7 @@
           <div class="guide-card-header">
             <h2 class="guide-card-title">How to use SiteReady AI</h2>
             <div class="guide-card-controls">
-              <button type="button" id="guideStepModeBtn" class="btn-outline-subtle" aria-pressed="false" title="Switch between one step at a time and all steps">One Step at a Time</button>
+              <button type="button" id="guideStepModeBtn" class="btn-outline-subtle" aria-pressed="false" title="Start interactive step-by-step Guided Tour">One Step at a Time (Guided Tour)</button>
               <button type="button" id="guideReadAloudBtn" class="btn-outline-subtle" aria-pressed="false" title="Read the help steps aloud">🔊 Read Aloud</button>
               <button type="button" id="closeGuideBtn" class="modal-close-btn" aria-label="Hide guide">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
@@ -1800,7 +1800,29 @@
     </div>
   </div>
 
-  <script src="app.js?v=88" defer></script>
+  <!-- Interactive 6-Step Guided Tour Spotlight Overlay (v89, zero-CLS fixed layer) -->
+  <div id="guidedTourOverlay" class="guided-tour-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="guidedTourTitle">
+    <div id="guidedTourSpotlight" class="guided-tour-spotlight hidden" aria-hidden="true"></div>
+    <div id="guidedTourTooltip" class="guided-tour-tooltip" tabindex="-1">
+      <div class="guided-tour-top">
+        <span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 6</span>
+        <div class="guided-tour-top-actions">
+          <button type="button" id="guidedTourReadBtn" class="btn-outline-subtle guided-tour-mini-btn" aria-pressed="false" title="Read this step aloud">🔊 Read Aloud</button>
+          <button type="button" id="guidedTourSkipBtn" class="btn-outline-subtle guided-tour-mini-btn">Skip</button>
+        </div>
+      </div>
+      <h3 id="guidedTourTitle" class="guided-tour-title">Report a Hazard</h3>
+      <p id="guidedTourBody" class="guided-tour-body"></p>
+      <p id="guidedTourHint" class="guided-tour-hint hidden"></p>
+      <div class="guided-tour-actions">
+        <button type="button" id="guidedTourPrevBtn" class="btn-outline-subtle">← Previous</button>
+        <button type="button" id="guidedTourStartReportBtn" class="btn-primary hidden">+ Report New Hazard</button>
+        <button type="button" id="guidedTourNextBtn" class="btn-primary">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=89" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

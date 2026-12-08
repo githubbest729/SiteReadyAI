@@ -7164,22 +7164,93 @@ function screenHazardInput(text) {
   // Initialize cloud auth UI on app load
   renderCloudAuthStatus();
 
-  // v88: Beginner-friendly Help Panel ("One Step at a Time" & optional Read Aloud)
+  // v89: Interactive 6-Step Guided Tour + Natural-Voice Read Aloud (Overview & Tour)
   (function wireAccessibleHelpPanel() {
     const stepsGrid = document.getElementById("guideStepsGrid");
     const stepModeBtn = document.getElementById("guideStepModeBtn");
     const readAloudBtn = document.getElementById("guideReadAloudBtn");
-    const pager = document.getElementById("guideStepPager");
-    const prevBtn = document.getElementById("guidePrevStepBtn");
-    const nextBtn = document.getElementById("guideNextStepBtn");
-    const counter = document.getElementById("guideStepCounter");
     const closeGuideBtnEl = document.getElementById("closeGuideBtn");
+
+    const tourOverlay = document.getElementById("guidedTourOverlay");
+    const tourSpotlight = document.getElementById("guidedTourSpotlight");
+    const tourTooltip = document.getElementById("guidedTourTooltip");
+    const tourBadge = document.getElementById("guidedTourBadge");
+    const tourTitle = document.getElementById("guidedTourTitle");
+    const tourBody = document.getElementById("guidedTourBody");
+    const tourHint = document.getElementById("guidedTourHint");
+    const tourPrevBtn = document.getElementById("guidedTourPrevBtn");
+    const tourNextBtn = document.getElementById("guidedTourNextBtn");
+    const tourSkipBtn = document.getElementById("guidedTourSkipBtn");
+    const tourReadBtn = document.getElementById("guidedTourReadBtn");
+    const tourStartReportBtn = document.getElementById("guidedTourStartReportBtn");
     if (!stepsGrid || !stepModeBtn) return;
 
     const stepCards = Array.from(stepsGrid.querySelectorAll(".guide-step"));
-    let singleStepMode = false;
-    let activeIdx = 0;
+    const TOUR_STEPS = [
+      {
+        title: "Report a Hazard",
+        body: "Tap + Report New Hazard and describe what you see on site. You can also attach a site photo or dictate in English or Arabic.",
+        selector: "#openModalBtn",
+        fallbackHint: "You can open the hazard form anytime using the primary + Report New Hazard button at the top right.",
+      },
+      {
+        title: "Get a Safety Check",
+        body: "Inside the hazard form, tap Analyze Hazard to get a suggested category, priority, and recommended fix from live AI or Manual Safety Mode.",
+        selector: "#aiStatusBar",
+        fallbackHint: "The AI Service status strip shows whether live AI or Manual Safety Mode is active.",
+      },
+      {
+        title: "HSE Officer Review",
+        body: "An HSE Officer must manually Approve, Edit, or Reject every suggestion before any corrective action is created. AI never auto-closes hazards.",
+        selector: "#summaryGrid",
+        fallbackHint: "Human-in-the-loop HSE sign-off is always required before creating or closing actions.",
+      },
+      {
+        title: "Create an Action",
+        body: "After HSE approval, tap Create Corrective Action to log the fix as Open and assign it to the responsible site role.",
+        selector: "#navActions",
+        fallbackHint: "Open Corrective Actions from the sidebar to review newly created actions.",
+      },
+      {
+        title: "Track the Fix",
+        body: "Set the responsible owner and due date, monitor progress, and watch for red overdue flags so nothing slips.",
+        selector: "#navHazards",
+        fallbackHint: "Use Hazard Reports and Corrective Actions to track due dates and overdue alerts.",
+      },
+      {
+        title: "Verify & Close",
+        body: "Inspect the fix on site, attach After-Fix photo proof if available, and choose Verified Closed to complete manual HSE sign-off.",
+        selector: "#openAdminDrawerBtn",
+        fallbackHint: "Manual HSE verification is required before any action can be marked Verified Closed.",
+      },
+    ];
+
+    let tourOpen = false;
+    let tourIdx = 0; // 0..5 = steps, 6 = completion state
     let isSpeaking = false;
+
+    function pickNaturalVoice() {
+      try {
+        if (typeof window === "undefined" || !window.speechSynthesis) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const preferred = voices.find((v) => /en/i.test(v.lang) && /(Google|Microsoft|Natural|Samantha)/i.test(v.name));
+        return preferred || voices.find((v) => /en/i.test(v.lang)) || voices[0];
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function updateReadButtons(speaking) {
+      if (readAloudBtn) {
+        readAloudBtn.setAttribute("aria-pressed", String(speaking && !tourOpen));
+        readAloudBtn.textContent = speaking && !tourOpen ? "⏹ Stop Reading" : "🔊 Read Aloud";
+      }
+      if (tourReadBtn) {
+        tourReadBtn.setAttribute("aria-pressed", String(speaking && tourOpen));
+        tourReadBtn.textContent = speaking && tourOpen ? "⏹ Stop Reading" : "🔊 Read Aloud";
+      }
+    }
 
     function stopSpeech() {
       try {
@@ -7188,80 +7259,191 @@ function screenHazardInput(text) {
         }
       } catch (_e) {}
       isSpeaking = false;
-      if (readAloudBtn) {
-        readAloudBtn.setAttribute("aria-pressed", "false");
-        readAloudBtn.textContent = "🔊 Read Aloud";
+      updateReadButtons(false);
+    }
+
+    function speakText(text) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        showToast("Read Aloud is not supported in this browser.", "info");
+        return;
+      }
+      if (isSpeaking) {
+        stopSpeech();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = pickNaturalVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+        utter.onend = stopSpeech;
+        utter.onerror = stopSpeech;
+        isSpeaking = true;
+        updateReadButtons(true);
+        window.speechSynthesis.speak(utter);
+      } catch (_e) {
+        stopSpeech();
+        showToast("Read Aloud is not available right now.", "info");
       }
     }
 
-    function renderStepState() {
-      stepsGrid.classList.toggle("guide-steps-grid--single", singleStepMode);
-      stepModeBtn.setAttribute("aria-pressed", String(singleStepMode));
-      stepModeBtn.textContent = singleStepMode ? "Show All Steps" : "One Step at a Time";
-      if (pager) pager.classList.toggle("hidden", !singleStepMode);
-      stepCards.forEach((card, i) => card.classList.toggle("is-active-step", i === activeIdx));
-      if (counter) counter.textContent = `Step ${activeIdx + 1} of ${stepCards.length}`;
-      if (prevBtn) prevBtn.disabled = activeIdx === 0;
-      if (nextBtn) nextBtn.disabled = activeIdx === stepCards.length - 1;
+    function positionTourOverlay() {
+      if (!tourOpen || !tourTooltip || !tourSpotlight) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 12;
+      const isComplete = tourIdx >= TOUR_STEPS.length;
+      const step = !isComplete ? TOUR_STEPS[tourIdx] : null;
+      const target = step && step.selector ? document.querySelector(step.selector) : null;
+      const rect = target ? target.getBoundingClientRect() : null;
+      const targetVisible = Boolean(
+        rect &&
+        rect.width > 4 &&
+        rect.height > 4 &&
+        rect.bottom > 0 &&
+        rect.top < vh &&
+        rect.right > 0 &&
+        rect.left < vw
+      );
+
+      if (targetVisible) {
+        const sLeft = Math.max(4, rect.left - 4);
+        const sTop = Math.max(4, rect.top - 4);
+        const sWidth = Math.min(vw - sLeft - 4, rect.width + 8);
+        const sHeight = Math.min(vh - sTop - 4, rect.height + 8);
+        tourSpotlight.style.left = `${sLeft}px`;
+        tourSpotlight.style.top = `${sTop}px`;
+        tourSpotlight.style.width = `${sWidth}px`;
+        tourSpotlight.style.height = `${sHeight}px`;
+        tourSpotlight.classList.remove("hidden");
+        if (tourHint) tourHint.classList.add("hidden");
+      } else {
+        tourSpotlight.classList.add("hidden");
+        if (tourHint && step && step.fallbackHint) {
+          tourHint.textContent = step.fallbackHint;
+          tourHint.classList.remove("hidden");
+        } else if (tourHint) {
+          tourHint.classList.add("hidden");
+        }
+      }
+
+      // Measure tooltip after content update and clamp strictly inside viewport (320px-safe)
+      const tRect = tourTooltip.getBoundingClientRect();
+      const tW = Math.min(tRect.width || 320, vw - pad * 2);
+      const tH = tRect.height || 220;
+      let left = Math.round((vw - tW) / 2);
+      let top = Math.round((vh - tH) / 2);
+
+      if (targetVisible) {
+        left = Math.round(rect.left + rect.width / 2 - tW / 2);
+        const belowTop = Math.round(rect.bottom + 14);
+        const aboveTop = Math.round(rect.top - tH - 14);
+        if (belowTop + tH <= vh - pad) top = belowTop;
+        else if (aboveTop >= pad) top = aboveTop;
+        else top = Math.max(pad, Math.round((vh - tH) / 2));
+      }
+
+      left = Math.max(pad, Math.min(vw - tW - pad, left));
+      top = Math.max(pad, Math.min(vh - tH - pad, top));
+      tourTooltip.style.left = `${left}px`;
+      tourTooltip.style.top = `${top}px`;
     }
 
-    stepModeBtn.addEventListener("click", () => {
+    function renderTourStep() {
+      if (!tourOverlay || !tourBadge || !tourTitle || !tourBody) return;
+      const isComplete = tourIdx >= TOUR_STEPS.length;
+      if (isComplete) {
+        tourBadge.textContent = "Tour Complete";
+        tourTitle.textContent = "You're ready to report a hazard";
+        tourBody.textContent = "You've seen all 6 steps — from reporting a site hazard to mandatory manual HSE Officer sign-off. Tap below to log your first hazard or close the tour.";
+        if (tourHint) tourHint.classList.add("hidden");
+        if (tourPrevBtn) tourPrevBtn.disabled = false;
+        if (tourStartReportBtn) tourStartReportBtn.classList.remove("hidden");
+        if (tourNextBtn) tourNextBtn.textContent = "Done";
+      } else {
+        const step = TOUR_STEPS[tourIdx];
+        tourBadge.textContent = `Step ${tourIdx + 1} of ${TOUR_STEPS.length}`;
+        tourTitle.textContent = step.title;
+        tourBody.textContent = step.body;
+        if (tourPrevBtn) tourPrevBtn.disabled = tourIdx === 0;
+        if (tourStartReportBtn) tourStartReportBtn.classList.add("hidden");
+        if (tourNextBtn) tourNextBtn.textContent = tourIdx === TOUR_STEPS.length - 1 ? "Finish →" : "Next →";
+      }
+      requestAnimationFrame(positionTourOverlay);
+    }
+
+    function openGuidedTour() {
+      if (!tourOverlay) return;
       stopSpeech();
-      singleStepMode = !singleStepMode;
-      renderStepState();
-    });
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        if (activeIdx > 0) {
+      tourIdx = 0;
+      tourOpen = true;
+      tourOverlay.classList.remove("hidden");
+      tourOverlay.setAttribute("aria-hidden", "false");
+      stepModeBtn.setAttribute("aria-pressed", "true");
+      renderTourStep();
+      if (tourTooltip) tourTooltip.focus();
+    }
+
+    function closeGuidedTour() {
+      if (!tourOverlay) return;
+      stopSpeech();
+      tourOpen = false;
+      tourOverlay.classList.add("hidden");
+      tourOverlay.setAttribute("aria-hidden", "true");
+      if (tourSpotlight) tourSpotlight.classList.add("hidden");
+      stepModeBtn.setAttribute("aria-pressed", "false");
+    }
+
+    stepModeBtn.addEventListener("click", openGuidedTour);
+    if (tourSkipBtn) tourSkipBtn.addEventListener("click", closeGuidedTour);
+    if (tourPrevBtn) {
+      tourPrevBtn.addEventListener("click", () => {
+        if (tourIdx > 0) {
           stopSpeech();
-          activeIdx -= 1;
-          renderStepState();
+          tourIdx -= 1;
+          renderTourStep();
         }
       });
     }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        if (activeIdx < stepCards.length - 1) {
-          stopSpeech();
-          activeIdx += 1;
-          renderStepState();
+    if (tourNextBtn) {
+      tourNextBtn.addEventListener("click", () => {
+        stopSpeech();
+        if (tourIdx >= TOUR_STEPS.length) {
+          closeGuidedTour();
+        } else {
+          tourIdx += 1;
+          renderTourStep();
         }
+      });
+    }
+    if (tourStartReportBtn) {
+      tourStartReportBtn.addEventListener("click", () => {
+        closeGuidedTour();
+        const reportBtn = document.getElementById("openModalBtn");
+        if (reportBtn) reportBtn.click();
+      });
+    }
+    if (tourReadBtn) {
+      tourReadBtn.addEventListener("click", () => {
+        const spoken = `${tourBadge ? tourBadge.textContent : ""}. ${tourTitle ? tourTitle.textContent : ""}. ${tourBody ? tourBody.textContent : ""}`;
+        speakText(spoken);
       });
     }
     if (readAloudBtn) {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        readAloudBtn.title = "Read Aloud is not supported in this browser";
-        readAloudBtn.addEventListener("click", () => {
-          showToast("Read Aloud is not supported in this browser.", "info");
-        });
-      } else {
-        readAloudBtn.addEventListener("click", () => {
-          if (isSpeaking) {
-            stopSpeech();
-            return;
-          }
-          const safetyText = (document.getElementById("guideSafetyNote")?.textContent || "").trim();
-          const spokenText = singleStepMode
-            ? (stepCards[activeIdx]?.textContent || "").trim()
-            : stepCards.map((c) => c.textContent.trim()).join(". ") + ". " + safetyText;
-          try {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(spokenText);
-            utter.rate = 0.95;
-            utter.onend = stopSpeech;
-            utter.onerror = stopSpeech;
-            isSpeaking = true;
-            readAloudBtn.setAttribute("aria-pressed", "true");
-            readAloudBtn.textContent = "⏹ Stop Reading";
-            window.speechSynthesis.speak(utter);
-          } catch (_e) {
-            stopSpeech();
-            showToast("Read Aloud is not available right now.", "info");
-          }
-        });
-      }
+      readAloudBtn.addEventListener("click", () => {
+        const safetyText = (document.getElementById("guideSafetyNote")?.textContent || "").trim();
+        const overviewText = stepCards.map((c) => c.textContent.trim()).join(". ") + ". " + safetyText;
+        speakText(overviewText);
+      });
     }
     if (closeGuideBtnEl) closeGuideBtnEl.addEventListener("click", stopSpeech);
-    renderStepState();
+    window.addEventListener("resize", () => {
+      if (tourOpen) positionTourOverlay();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (tourOpen && e.key === "Escape") closeGuidedTour();
+    });
   })();
 })();
