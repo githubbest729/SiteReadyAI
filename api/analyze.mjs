@@ -25,6 +25,40 @@ const RATE_LIMIT_WINDOW_MS = 60000;
 const RATE_LIMIT_MAX = 60;
 const ipBuckets = new Map();
 
+const UAE_2026_COP_KB = [
+  { id: "ADOSH-CoP-26.0", titleEn: "ADOSH-SF CoP 26.0 (v4.1 Feb 2026) — Scaffolding", titleAr: "نظام أبوظبي للسلامة CoP 26.0 — السقالات", ptw: "Working at Height PTW", re: /\b(scaffold|scaffolding|guardrail|edge protection|fall|height|ladder|harness)\b/i },
+  { id: "ADOSH-CoP-42.0", titleEn: "ADOSH-SF CoP 42.0 (v4.1 Feb 2026) — Pre-Cast Construction", titleAr: "نظام أبوظبي للسلامة CoP 42.0 — الإنشاءات مسبقة الصب", ptw: "Lifting / Pre-Cast PTW", re: /\b(pre-?cast|crane|lifting|rigging|hoist|slab|panel)\b/i },
+  { id: "ADOSH-CoP-44.0", titleEn: "ADOSH-SF CoP 44.0 (v4.1 Feb 2026) — Traffic Management & Site Logistics", titleAr: "نظام أبوظبي للسلامة CoP 44.0 — إدارة المرور والخدمات اللوجستية", ptw: "Site Logistics / Traffic Control", re: /\b(traffic|vehicle|forklift|truck|delivery|pedestrian|blocked exit|access|housekeeping)\b/i },
+  { id: "ADOSH-CoP-47.0", titleEn: "ADOSH-SF CoP 47.0 (v4.1 Feb 2026) — Machine Guarding", titleAr: "نظام أبوظبي للسلامة CoP 47.0 — حماية الآلات", ptw: "Electrical / Mechanical Isolation PTW", re: /\b(machine|guard|saw|grinder|cable|electrical|generator|substation|energized|panel)\b/i },
+  { id: "ADOSH-CoP-53.1", titleEn: "ADOSH-SF CoP 53.1 (v4.1 Feb 2026) — OSH Construction Management Plan (OSH-CMP)", titleAr: "نظام أبوظبي للسلامة CoP 53.1 — خطة إدارة السلامة الإنشائية", ptw: "General High-Risk Activity PTW", re: /\b(excavat|trench|hot work|welding|fire|chemical|oil|spill|ppe|helmet)\b/i },
+  { id: "DM-Res-112-2026", titleEn: "Dubai Municipality Admin. Resolution No. (112) of 2026 / Decree No. (19) of 2025", titleAr: "قرار بلدية دبي الإداري رقم (112) لسنة 2026 — دليل السلامة في أعمال البناء", ptw: "HSE Officer Inspection & Sign-Off", re: /.*/ },
+];
+
+function matchUae2026Regulations(bodyStr) {
+  let text = "";
+  let hasPhoto = false;
+  try {
+    const parsed = JSON.parse(bodyStr || "{}");
+    text = String(parsed.description || parsed.hazard || parsed.text || "");
+    hasPhoto = Boolean(parsed.photoDataUrl || parsed.hasPhoto || parsed.evidenceName);
+  } catch (_) {}
+  const matched = UAE_2026_COP_KB.filter((c) => c.id !== "DM-Res-112-2026" && c.re.test(text));
+  const citations = (matched.length ? matched : [UAE_2026_COP_KB[4]]).concat([UAE_2026_COP_KB[5]]).map((c) => ({
+    code: c.id,
+    titleEn: c.titleEn,
+    titleAr: c.titleAr,
+    ptw: c.ptw,
+  }));
+  return {
+    citations,
+    suggestedPtw: citations[0].ptw,
+    methodStatementDraft: `Isolate hazard zone, brief crew under ${citations[0].code}, apply controls, and obtain manual HSE Officer verification before resuming work.`,
+    visionCheck: hasPhoto
+      ? { photoAttached: true, status: "Visual evidence received — confirm edge protection, PPE, cable/scaffold integrity during HSE review." }
+      : { photoAttached: false, status: "Text-only triage; attach site photo for visual verification." },
+  };
+}
+
 const OUT_OF_SCOPE_RE = /\b(tattoo|haircut|recipe|pizza|burger|movie|netflix|concert|horoscope|astrology|crypto|bitcoin|stock\s+pick|invest(ment|ing)|loan|mortgage|divorce|lawsuit|legal\s+advice|medical\s+diagnosis|prescribe|prescription|write\s+(me\s+)?a\s+poem|tell\s+(me\s+)?a\s+joke|shopping\s+list|vacation|hotel\s+booking|flight\s+ticket)\b/i;
 
 function isClearlyOutOfScope(bodyStr) {
@@ -180,6 +214,15 @@ export default async function vercelAnalyze(req, res) {
         parsed.commitSha = process.env.VERCEL_GIT_COMMIT_SHA || "local";
         parsed.deploymentEnv = process.env.VERCEL_ENV || "local";
         parsed.traceId = traceId;
+        responseBody = JSON.stringify(parsed);
+      } else if (parsed && !parsed.outOfScope) {
+        const reg = matchUae2026Regulations(sanitizedBody);
+        parsed.regulatoryCitations = reg.citations;
+        parsed.suggestedPtw = reg.suggestedPtw;
+        parsed.methodStatementDraft = reg.methodStatementDraft;
+        parsed.visionCheck = reg.visionCheck;
+        parsed.autoClosure = false;
+        parsed.humanApprovalRequired = true;
         responseBody = JSON.stringify(parsed);
       }
     } catch (_) {}

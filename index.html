@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=77" />
+  <link rel="stylesheet" href="styles.css?v=78" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -653,7 +653,14 @@
               </button>
               <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Audit Pack PDF template">
                 <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification)</option>
-                <option value="dubai-decree-19">Dubai Municipality Construction Safety (Decree No. 19 of 2025)</option>
+                <option value="dubai-decree-19">Dubai Municipality (Decree 19/2025 &amp; Res. 112/2026)</option>
+                <option value="osh-cmp">OSH-CMP (CoP 53.1) Excerpt</option>
+                <option value="incident-starter">Incident / Near-Miss Investigation Starter</option>
+                <option value="ptw-log">PTW / High-Risk Activity Linkage Log</option>
+                <option value="monthly-hse">Monthly / Project HSE Performance Report</option>
+                <option value="legal-register">Legal / 2026 CoP Register Extract</option>
+                <option value="training-matrix">Training / Competency Matrix Snapshot</option>
+                <option value="sovereign-ai-gov">Data Processing &amp; Sovereign AI Governance Note</option>
               </select>
               <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Export Audit Pack (PDF)</button>
               <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">CMMS Export &amp; Webhook</button>
@@ -1755,7 +1762,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=77" defer></script>
+  <script src="app.js?v=78" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

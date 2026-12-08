@@ -4542,24 +4542,47 @@ function screenHazardInput(text) {
     }));
   }
 
+  const UAE_2026_COP_CLIENT = [
+    { code: "ADOSH-CoP-26.0", titleEn: "ADOSH-SF CoP 26.0 (v4.1 Feb 2026) — Scaffolding", titleAr: "CoP 26.0 — السقالات", ptw: "Working at Height PTW", re: /\b(scaffold|guardrail|fall|height|ladder|edge)\b/i },
+    { code: "ADOSH-CoP-42.0", titleEn: "ADOSH-SF CoP 42.0 (v4.1 Feb 2026) — Pre-Cast Construction", titleAr: "CoP 42.0 — الإنشاءات مسبقة الصب", ptw: "Lifting / Pre-Cast PTW", re: /\b(pre-?cast|crane|lifting|rigging|hoist)\b/i },
+    { code: "ADOSH-CoP-44.0", titleEn: "ADOSH-SF CoP 44.0 (v4.1 Feb 2026) — Traffic & Site Logistics", titleAr: "CoP 44.0 — إدارة المرور والخدمات اللوجستية", ptw: "Site Logistics / Traffic Control", re: /\b(traffic|vehicle|forklift|exit|access|housekeeping)\b/i },
+    { code: "ADOSH-CoP-47.0", titleEn: "ADOSH-SF CoP 47.0 (v4.1 Feb 2026) — Machine Guarding", titleAr: "CoP 47.0 — حماية الآلات", ptw: "Electrical / Mechanical Isolation PTW", re: /\b(machine|guard|cable|electrical|generator|substation)\b/i },
+    { code: "ADOSH-CoP-53.1", titleEn: "ADOSH-SF CoP 53.1 (v4.1 Feb 2026) — OSH-CMP", titleAr: "CoP 53.1 — خطة إدارة السلامة الإنشائية", ptw: "General High-Risk PTW", re: /\b(excavat|hot work|welding|fire|oil|spill|ppe|helmet)\b/i },
+  ];
+
+  function matchClientUae2026Cop(text) {
+    const found = UAE_2026_COP_CLIENT.find((c) => c.re.test(String(text || "")));
+    return found || UAE_2026_COP_CLIENT[4];
+  }
+
   function buildAuditPackHtml(templateId, actionList, settings) {
-    const isDubai = templateId === "dubai-decree-19";
-    const title = isDubai
-      ? "Dubai Municipality Construction Safety Audit Pack (Decree No. 19 of 2025)"
-      : "Abu Dhabi ADOSH-SF Audit Pack (Element 8 Close-Out Verification)";
+    const TEMPLATE_TITLES = {
+      "adosh-sf": "Abu Dhabi ADOSH-SF Audit Pack (Element 8 Close-Out Verification · CoPs v4.1 Feb 2026)",
+      "dubai-decree-19": "Dubai Municipality Construction Safety Audit Pack (Decree No. 19 of 2025 / Admin. Res. 112 of 2026)",
+      "osh-cmp": "OSH-CMP (ADOSH-SF CoP 53.1 v4.1 Feb 2026) — Construction Management Plan Excerpt",
+      "incident-starter": "Incident & Near-Miss Investigation Starter Pack (Human HSE Verification Required)",
+      "ptw-log": "Permit-to-Work (PTW) & High-Risk Activity Linkage Log",
+      "monthly-hse": "Monthly / Project HSE Performance & Portfolio Control Tower Report",
+      "legal-register": "UAE 2026 Legal & ADOSH-SF CoP v4.1 Register Extract",
+      "training-matrix": "Site HSE Training & Competency Matrix Snapshot",
+      "sovereign-ai-gov": "Data Processing, PII Redaction & Sovereign AI Governance Note",
+    };
+    const title = TEMPLATE_TITLES[templateId] || TEMPLATE_TITLES["adosh-sf"];
     const list = Array.isArray(actionList) ? actionList : [];
     const closedCount = list.filter((a) => a.status === "Verified Closed").length;
     const overdueCount = list.filter((a) => a.status !== "Verified Closed" && a.dueDate && new Date(a.dueDate) < new Date()).length;
     const closureRate = list.length ? Math.round((closedCount / list.length) * 100) : 0;
     const stamp = formatUaeGstTimestamp(new Date());
+    const auditChainCount = Array.isArray(auditEvents) ? auditEvents.length : 0;
     const rowsHtml = list.map((a) => {
+      const cop = matchClientUae2026Cop((a.hazardDescription || "") + " " + (a.suggestedAction || ""));
       const thumb = a.verification && a.verification.afterPhotoDataUrl
         ? `<img src="${a.verification.afterPhotoDataUrl}" alt="After Fix" style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;" />`
         : "—";
       const gps = a.verification && a.verification.gpsLocation ? escapeHtml(a.verification.gpsLocation) : "—";
       const ts = a.verification && a.verification.gstTimestamp ? escapeHtml(a.verification.gstTimestamp) : "—";
       return `<tr>
-        <td>${escapeHtml(a.hazardDescription || "")}<br/><small>${escapeHtml(a.suggestedAction || "")}</small></td>
+        <td>${escapeHtml(a.hazardDescription || "")}<br/><small>${escapeHtml(a.suggestedAction || "")}</small><br/><small><strong>${escapeHtml(cop.code)}</strong> · ${escapeHtml(cop.ptw)}</small></td>
         <td>${escapeHtml(a.siteLocation || "")}</td>
         <td>${escapeHtml(a.priority || "")}</td>
         <td>${escapeHtml(a.status || "")}</td>
@@ -4572,11 +4595,12 @@ function screenHazardInput(text) {
         body { font-family: Arial, sans-serif; color: #0d1526; margin: 24px; }
         h1 { font-size: 18px; margin: 0 0 6px; }
         .meta { font-size: 12px; color: #414b59; margin-bottom: 16px; }
-        .kpis { display: flex; gap: 16px; margin-bottom: 16px; font-size: 13px; }
+        .kpis { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; }
         .kpi { padding: 8px 12px; border: 1px solid #dde2e8; border-radius: 6px; }
         table { width: 100%; border-collapse: collapse; font-size: 12px; }
         th, td { border: 1px solid #dde2e8; padding: 8px; text-align: left; vertical-align: top; }
         th { background: #f6f7f9; }
+        .worm { margin-top: 14px; font-size: 11.5px; color: #414b59; padding: 8px 10px; background: #f6f7f9; border: 1px solid #dde2e8; border-radius: 6px; }
         .signoff { margin-top: 28px; display: flex; gap: 40px; font-size: 12px; }
         .signoff-line { flex: 1; border-top: 1px solid #0d1526; padding-top: 6px; }
         @media print { body { margin: 12mm; } }
@@ -4587,11 +4611,13 @@ function screenHazardInput(text) {
         <div class="kpi"><strong>Total Actions:</strong> ${list.length}</div>
         <div class="kpi"><strong>Verified Closed:</strong> ${closedCount} (${closureRate}%)</div>
         <div class="kpi"><strong>Overdue:</strong> ${overdueCount}</div>
+        <div class="kpi"><strong>WORM Audit Entries:</strong> ${auditChainCount} (Append-Only)</div>
       </div>
-      <table><thead><tr><th>Hazard &amp; Action</th><th>Location</th><th>Priority</th><th>Status</th><th>After Proof</th><th>Timestamp &amp; GPS</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <table><thead><tr><th>Hazard, Action &amp; 2026 CoP / PTW</th><th>Location</th><th>Priority</th><th>Status</th><th>After Proof</th><th>Timestamp &amp; GPS</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div class="worm"><strong>Governance &amp; WORM Audit Lock:</strong> Human-in-the-loop HSE approval enforced (auto-closure disabled). References: ADOSH-SF CoPs v4.1 (Feb 2026: CoP 26.0, 42.0, 44.0, 47.0, 53.1) &amp; Dubai Municipality Admin. Resolution No. (112) of 2026.</div>
       <div class="signoff">
         <div class="signoff-line">HSE Officer Signature &amp; Date</div>
-        <div class="signoff-line">Site Manager Verification &amp; Stamp</div>
+        <div class="signoff-line">Principal Contractor / Site Manager Verification &amp; Stamp</div>
       </div>
       </body></html>`;
   }
