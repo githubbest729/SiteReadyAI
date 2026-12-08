@@ -7527,6 +7527,77 @@ footer .footer-meta {
   text-overflow: ellipsis;
 }
 
+/* v88: Beginner- & Accessibility-Friendly Help Panel ("One Step at a Time" & Read Aloud) */
+.guide-card-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-step {
+  padding: 14px 16px;
+  line-height: 1.55;
+}
+
+.guide-step-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--text-navy, #0f172a);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.guide-steps-grid--single {
+  grid-template-columns: 1fr !important;
+}
+
+.guide-steps-grid--single .guide-step {
+  display: none;
+}
+
+.guide-steps-grid--single .guide-step.is-active-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 1rem;
+  padding: 18px 20px;
+}
+
+.guide-step-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.guide-step-pager button {
+  min-height: 40px;
+  padding: 8px 14px;
+}
+
+.guide-step-counter {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -7732,4 +7803,75 @@ footer .footer-meta {
   max-width: 100% !important;
   padding: 6px 10px !important;
   text-overflow: ellipsis;
+}
+
+/* v88: Beginner- & Accessibility-Friendly Help Panel ("One Step at a Time" & Read Aloud) */
+.guide-card-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-step {
+  padding: 14px 16px;
+  line-height: 1.55;
+}
+
+.guide-step-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--text-navy, #0f172a);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.guide-steps-grid--single {
+  grid-template-columns: 1fr !important;
+}
+
+.guide-steps-grid--single .guide-step {
+  display: none;
+}
+
+.guide-steps-grid--single .guide-step.is-active-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 1rem;
+  padding: 18px 20px;
+}
+
+.guide-step-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.guide-step-pager button {
+  min-height: 40px;
+  padding: 8px 14px;
+}
+
+.guide-step-counter {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1e293b;
 }

@@ -7163,4 +7163,105 @@ function screenHazardInput(text) {
 
   // Initialize cloud auth UI on app load
   renderCloudAuthStatus();
+
+  // v88: Beginner-friendly Help Panel ("One Step at a Time" & optional Read Aloud)
+  (function wireAccessibleHelpPanel() {
+    const stepsGrid = document.getElementById("guideStepsGrid");
+    const stepModeBtn = document.getElementById("guideStepModeBtn");
+    const readAloudBtn = document.getElementById("guideReadAloudBtn");
+    const pager = document.getElementById("guideStepPager");
+    const prevBtn = document.getElementById("guidePrevStepBtn");
+    const nextBtn = document.getElementById("guideNextStepBtn");
+    const counter = document.getElementById("guideStepCounter");
+    const closeGuideBtnEl = document.getElementById("closeGuideBtn");
+    if (!stepsGrid || !stepModeBtn) return;
+
+    const stepCards = Array.from(stepsGrid.querySelectorAll(".guide-step"));
+    let singleStepMode = false;
+    let activeIdx = 0;
+    let isSpeaking = false;
+
+    function stopSpeech() {
+      try {
+        if (typeof window !== "undefined" && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_e) {}
+      isSpeaking = false;
+      if (readAloudBtn) {
+        readAloudBtn.setAttribute("aria-pressed", "false");
+        readAloudBtn.textContent = "🔊 Read Aloud";
+      }
+    }
+
+    function renderStepState() {
+      stepsGrid.classList.toggle("guide-steps-grid--single", singleStepMode);
+      stepModeBtn.setAttribute("aria-pressed", String(singleStepMode));
+      stepModeBtn.textContent = singleStepMode ? "Show All Steps" : "One Step at a Time";
+      if (pager) pager.classList.toggle("hidden", !singleStepMode);
+      stepCards.forEach((card, i) => card.classList.toggle("is-active-step", i === activeIdx));
+      if (counter) counter.textContent = `Step ${activeIdx + 1} of ${stepCards.length}`;
+      if (prevBtn) prevBtn.disabled = activeIdx === 0;
+      if (nextBtn) nextBtn.disabled = activeIdx === stepCards.length - 1;
+    }
+
+    stepModeBtn.addEventListener("click", () => {
+      stopSpeech();
+      singleStepMode = !singleStepMode;
+      renderStepState();
+    });
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (activeIdx > 0) {
+          stopSpeech();
+          activeIdx -= 1;
+          renderStepState();
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (activeIdx < stepCards.length - 1) {
+          stopSpeech();
+          activeIdx += 1;
+          renderStepState();
+        }
+      });
+    }
+    if (readAloudBtn) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        readAloudBtn.title = "Read Aloud is not supported in this browser";
+        readAloudBtn.addEventListener("click", () => {
+          showToast("Read Aloud is not supported in this browser.", "info");
+        });
+      } else {
+        readAloudBtn.addEventListener("click", () => {
+          if (isSpeaking) {
+            stopSpeech();
+            return;
+          }
+          const safetyText = (document.getElementById("guideSafetyNote")?.textContent || "").trim();
+          const spokenText = singleStepMode
+            ? (stepCards[activeIdx]?.textContent || "").trim()
+            : stepCards.map((c) => c.textContent.trim()).join(". ") + ". " + safetyText;
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(spokenText);
+            utter.rate = 0.95;
+            utter.onend = stopSpeech;
+            utter.onerror = stopSpeech;
+            isSpeaking = true;
+            readAloudBtn.setAttribute("aria-pressed", "true");
+            readAloudBtn.textContent = "⏹ Stop Reading";
+            window.speechSynthesis.speak(utter);
+          } catch (_e) {
+            stopSpeech();
+            showToast("Read Aloud is not available right now.", "info");
+          }
+        });
+      }
+    }
+    if (closeGuideBtnEl) closeGuideBtnEl.addEventListener("click", stopSpeech);
+    renderStepState();
+  })();
 })();
