@@ -8448,6 +8448,49 @@ footer .footer-meta {
   border-color: #ef4444 !important;
 }
 
+/* Items 42 & 46: Instant Thinking Spinner & Skeleton Loaders (prefers-reduced-motion safe) */
+@keyframes sr-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sr-skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.inline-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd5e1;
+  border-top-color: #06646f;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+  animation: sr-spin 0.7s linear infinite;
+}
+
+.skeleton-loader {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: sr-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .skeleton-loader {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline-spinner,
+  .skeleton-loader {
+    animation: none !important;
+  }
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -9574,4 +9617,47 @@ footer .footer-meta {
 [data-theme="dark"] .privacy-danger-btn {
   color: #fca5a5 !important;
   border-color: #ef4444 !important;
+}
+
+/* Items 42 & 46: Instant Thinking Spinner & Skeleton Loaders (prefers-reduced-motion safe) */
+@keyframes sr-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sr-skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.inline-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd5e1;
+  border-top-color: #06646f;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+  animation: sr-spin 0.7s linear infinite;
+}
+
+.skeleton-loader {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: sr-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .skeleton-loader {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline-spinner,
+  .skeleton-loader {
+    animation: none !important;
+  }
 }

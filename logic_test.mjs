@@ -853,4 +853,12 @@ test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77
     assert.match(htmlSource, /id="exportPrivacyNote"/);
     assert.match(htmlSource, /does not generate public shareable links/i);
   });
+
+  await t.test("Items 42 & 46: Instant thinking spinner & prefers-reduced-motion .skeleton-loader exist", () => {
+    const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+    assert.match(cssSource, /\.skeleton-loader\s*\{/);
+    assert.match(cssSource, /\.inline-spinner\s*\{/);
+    assert.match(appSource, /Checking permits & regulations/);
+    assert.match(appSource, /function renderWithSkeletonIfSlow\(/);
+  });
 });

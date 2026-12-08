@@ -5558,7 +5558,20 @@ function screenHazardInput(text) {
         return;
       }
       runBtn.disabled = true;
-      if (statusEl) statusEl.textContent = "Running bounded autonomous check (max 5 steps)…";
+      if (statusEl) {
+        statusEl.textContent = "";
+        const sp = document.createElement("span");
+        sp.className = "inline-spinner";
+        sp.setAttribute("aria-hidden", "true");
+        statusEl.appendChild(sp);
+        statusEl.appendChild(document.createTextNode("Checking permits & regulations…"));
+      }
+      outputEl.textContent = "";
+      const skel = document.createElement("div");
+      skel.className = "skeleton-loader";
+      skel.setAttribute("aria-hidden", "true");
+      outputEl.appendChild(skel);
+      outputEl.classList.remove("hidden");
       try {
         const res = await fetch("/api/agent", {
           method: "POST",
@@ -5740,6 +5753,42 @@ function screenHazardInput(text) {
     if (reportHazardBtn) {
       reportHazardBtn.addEventListener("click", () => openAiProblemReporter("AI Hazard Analysis"));
     }
+
+    // Items 42 & 46: Instant "Analyzing..." feedback on #analyzeHazardBtn & >50ms skeleton helper
+    const analyzeBtnEl = document.getElementById("analyzeHazardBtn");
+    if (analyzeBtnEl) {
+      analyzeBtnEl.addEventListener("click", () => {
+        const badge = document.getElementById("aiModeBadge");
+        if (badge && !badge.querySelector(".inline-spinner")) {
+          const sp = document.createElement("span");
+          sp.className = "inline-spinner";
+          sp.setAttribute("aria-hidden", "true");
+          badge.textContent = "";
+          badge.appendChild(sp);
+          badge.appendChild(document.createTextNode("Analyzing…"));
+        }
+      });
+    }
+
+    function renderWithSkeletonIfSlow(container, asyncWork) {
+      if (!container || typeof asyncWork !== "function") return Promise.resolve();
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done) return;
+        container.textContent = "";
+        const sk = document.createElement("div");
+        sk.className = "skeleton-loader";
+        sk.setAttribute("aria-hidden", "true");
+        container.appendChild(sk);
+      }, 50);
+      return Promise.resolve()
+        .then(asyncWork)
+        .finally(() => {
+          done = true;
+          clearTimeout(timer);
+        });
+    }
+    if (typeof window !== "undefined") window.renderWithSkeletonIfSlow = renderWithSkeletonIfSlow;
     const probModal = document.getElementById("aiProblemModal");
     const closeProbBtn = document.getElementById("closeAiProblemModalBtn");
     const probForm = document.getElementById("aiProblemForm");
