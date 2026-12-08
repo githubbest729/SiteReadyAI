@@ -431,7 +431,7 @@
       if (cloudEmailInput) cloudEmailInput.style.display = "";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "";
       if (cloudSyncIndicator) {
-        cloudSyncIndicator.textContent = "Local storage only";
+        cloudSyncIndicator.textContent = "Local mode (saved in this browser)";
         cloudSyncIndicator.style.color = "#64748b";
       }
     }
@@ -6001,7 +6001,7 @@ function screenHazardInput(text) {
     const btn = document.getElementById("simulateAiOfflineBtn");
     if (!btn) return;
     btn.setAttribute("aria-pressed", simulateAiOffline ? "true" : "false");
-    btn.textContent = "Simulate AI Offline: " + (simulateAiOffline ? "On" : "Off");
+    btn.textContent = "Test Without AI Connection: " + (simulateAiOffline ? "On" : "Off");
   }
   function wireAiResilienceControls() {
     const simBtn = document.getElementById("simulateAiOfflineBtn");

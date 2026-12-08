@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=86" />
+  <link rel="stylesheet" href="styles.css?v=87" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -247,7 +247,7 @@
               <span id="languageToggleLabel">عربي / EN</span>
             </button>
             <button type="button" id="openHelpDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard" title="Open SiteReady AI quick guide">? Help</button>
-            <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Admin, Demo &amp; Diagnostics drawer">Admin / Demo</button>
+            <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Demo &amp; Setup controls">Demo &amp; Setup</button>
             <button type="button" id="openModalBtn" class="btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false">
                 <path d="M12 5v14M5 12h14" stroke-linecap="round" />
@@ -286,7 +286,7 @@
             <span class="status-item-label">Environment</span>
             <span class="status-item-val">
               <span id="envStatusDot" class="status-dot status-dot--amber" aria-hidden="true"></span>
-              <span id="envStatusText">Demo Mode</span>
+              <span id="envStatusText" title="Showing sample training records — not live site data">Demo Mode (Sample Training Data)</span>
             </span>
           </div>
           <div id="aiStatusBar" class="status-item ai-status-bar">
@@ -300,7 +300,7 @@
             <span class="status-item-label">Storage</span>
             <span class="status-item-val">
               <span id="storageStatusDot" class="status-dot status-dot--slate" aria-hidden="true"></span>
-              <span id="cloudSyncIndicator" class="status-strip-sync">Local storage only</span>
+              <span id="cloudSyncIndicator" class="status-strip-sync" title="Records are stored locally in this browser until you sign in to sync">Local mode (saved in this browser)</span>
             </span>
           </div>
           <div class="status-item">
@@ -319,7 +319,7 @@
               <rect x="4" y="11" width="16" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-linecap="round" />
             </svg>
-            <span id="readOnlyGuidanceText">Local read-only view. Sign in or enter a supervisor code to enable editing and sync.</span>
+            <span id="readOnlyGuidanceText">Local mode (saved in this browser, read-only). Sign in or enter a supervisor code to edit, back up, and sync site records.</span>
           </span>
           <button type="button" id="readOnlySignInBtn" class="btn-outline-subtle readonly-signin-btn">Sign In</button>
         </div>
@@ -332,35 +332,38 @@
 
         <!-- Non-intrusive Local Unsynced Hazards Prompt (shown after cloud sign-in if local records exist) -->
         <div id="syncLocalPrompt" class="sync-local-prompt hidden" role="region" aria-label="Sync local records">
-          <span id="syncLocalPromptText">You have local hazard records on this device. Sync them to your cloud account?</span>
+          <span id="syncLocalPromptText">You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?</span>
           <div class="sync-local-actions">
             <button type="button" id="syncLocalNowBtn" class="btn-primary sync-local-btn">Sync Local Hazards</button>
             <button type="button" id="dismissSyncPromptBtn" class="btn-outline-subtle sync-local-btn">Dismiss</button>
           </div>
         </div>
 
-        <!-- Slide-over Admin / Demo Drawer (houses secondary developer/admin controls) -->
+        <!-- Slide-over Demo & Setup Drawer (houses training/demo toggles and collapsed developer tools) -->
         <div id="adminDemoBackdrop" class="admin-drawer-backdrop hidden" aria-hidden="true"></div>
-        <aside id="adminDemoDrawer" class="admin-demo-drawer" aria-label="Admin and Demo Controls" aria-hidden="true">
+        <aside id="adminDemoDrawer" class="admin-demo-drawer" aria-label="Demo and Setup Controls" aria-hidden="true">
           <div class="admin-drawer-header">
-            <h2 class="admin-drawer-title">Admin / Demo Controls</h2>
-            <button type="button" id="closeAdminDrawerBtn" class="modal-close-btn" aria-label="Close Admin and Demo drawer">
+            <h2 class="admin-drawer-title">Demo &amp; Setup</h2>
+            <button type="button" id="closeAdminDrawerBtn" class="modal-close-btn" aria-label="Close Demo and Setup drawer">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                 <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
               </svg>
             </button>
           </div>
           <div class="admin-drawer-body">
+            <p class="field-help" style="margin:0 0 10px 0;line-height:1.45;">
+              <strong>Scope guide:</strong> Controls below affect <strong>sample training records</strong> in Demo Mode unless you are signed into a live site workspace. Your live site records are never deleted by demo resets.
+            </p>
             <div class="admin-drawer-group">
-              <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide demo data banner">
+              <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide sample training records">
                 Demo Mode: On
               </button>
-              <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Demo switch: pretend the AI is unreachable to show the manual safety workflow">Simulate AI Offline: Off</button>
-              <button type="button" id="startCleanPilotDrawerBtn" class="btn-outline-subtle clean-pilot-btn">Start Clean Pilot</button>
-              <button type="button" id="restoreDemoDataBtn" class="btn-outline-subtle">Restore Demo Data</button>
+              <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Test the manual HSE workflow without an active AI connection">Test Without AI Connection: Off</button>
+              <button type="button" id="startCleanPilotDrawerBtn" class="btn-outline-subtle clean-pilot-btn" title="Hide sample records and start with a clean live site workspace">Start Clean Pilot</button>
+              <button type="button" id="restoreDemoDataBtn" class="btn-outline-subtle" title="Restores sample training records only — does not alter live site records">Restore Sample Records (Demo Only)</button>
             </div>
-            <details id="demoDevTools" class="demo-dev-drawer" open>
-              <summary class="btn-outline-subtle demo-dev-summary">Demo / Developer Tools ▾</summary>
+            <details id="demoDevTools" class="demo-dev-drawer">
+              <summary class="btn-outline-subtle demo-dev-summary">Authorized / Developer Tools ▾</summary>
               <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
                 <button type="button" id="loadDemoBtn" class="btn-demo">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false">
@@ -1787,7 +1790,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=86" defer></script>
+  <script src="app.js?v=87" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {
