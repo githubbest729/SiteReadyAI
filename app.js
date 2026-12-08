@@ -5460,7 +5460,9 @@ function screenHazardInput(text) {
           const li = document.createElement("li");
           const stepNum = t.stepNumber != null ? t.stepNumber : t.step;
           const dur = t.durationMs != null ? ` (${t.durationMs} ms)` : "";
-          const permitInfo = t.tool === "check_permit_status" && t.output ? ` — ${t.output.permitType}: ${t.output.status}` : "";
+          const permitInfo = t.tool === "check_permit_status" && t.output
+            ? ` — ${t.output.permitType}: ${t.output.status}${t.output.isSampleData ? " (Sample Data)" : ""}`
+            : "";
           li.textContent = `Step ${stepNum}: ${t.tool}${permitInfo}${dur}`;
           if (t.tool === "search_regulations" && t.output && Array.isArray(t.output.matches)) {
             t.output.matches.forEach((m) => {
@@ -5987,19 +5989,32 @@ function screenHazardInput(text) {
     while (list.children.length > 6) list.removeChild(list.lastChild);
   }
 
+  function formatMonitorCycleFeedEntry(cycleResult, isDemoScope) {
+    const queued = Number(cycleResult && cycleResult.followupsQueued) || 0;
+    if (queued <= 0) return null;
+    return {
+      tag: isDemoScope ? "60s Monitor · Sample Data" : "60s Monitor · Live",
+      text: `Detected ${queued} overdue/escalation trigger(s) and queued for mandatory HSE Officer review (autoClosure: false).`,
+      ts: formatVisibleTimestamp(new Date()),
+      isSampleData: Boolean(isDemoScope),
+    };
+  }
+
   (function wireBoundedAutonomyOverview() {
     const list = document.getElementById("agentActivityFeedList");
     if (list && list.children.length === 0) {
-      appendAgentActivityFeed({
-        tag: "Sample Seed",
-        text: "Flagged overdue electrical isolation check near Tower B generator — awaiting HSE Officer review.",
-        ts: formatVisibleTimestamp(new Date()),
-      });
-      appendAgentActivityFeed({
-        tag: "Sample Seed",
-        text: "Drafted scaffold guardrail action under regional standard — paused at Human-in-the-Loop gate.",
-        ts: formatVisibleTimestamp(new Date()),
-      });
+      if (typeof demoModeOn !== "undefined" && demoModeOn) {
+        appendAgentActivityFeed({
+          tag: "Sample Data",
+          text: "Sample Data: Flagged overdue electrical isolation check near Tower B generator — awaiting HSE Officer review.",
+          ts: formatVisibleTimestamp(new Date()),
+        });
+      } else {
+        const emptyLi = document.createElement("li");
+        emptyLi.className = "agent-feed-item";
+        emptyLi.textContent = "No agent detections yet. Run a check or wait for a genuine 60s monitoring trigger.";
+        list.appendChild(emptyLi);
+      }
     }
 
     const demoBtn = document.getElementById("runSampleAgentFlowBtn");
@@ -8150,12 +8165,9 @@ function screenHazardInput(text) {
       agentScheduleTimer = setInterval(() => {
         runAgentCycleWithAi().then((res) => {
           renderAgentCommandCenter();
-          if (res && res.followupsQueued > 0 && typeof appendAgentActivityFeed === "function") {
-            appendAgentActivityFeed({
-              tag: "60s Monitor Cycle",
-              text: `Queued ${res.followupsQueued} overdue/escalation follow-up(s) for manual HSE Officer review.`,
-              ts: formatVisibleTimestamp(new Date()),
-            });
+          if (typeof formatMonitorCycleFeedEntry === "function" && typeof appendAgentActivityFeed === "function") {
+            const feedEntry = formatMonitorCycleFeedEntry(res, Boolean(typeof demoModeOn !== "undefined" && demoModeOn));
+            if (feedEntry) appendAgentActivityFeed(feedEntry);
           }
         });
       }, AGENT_SCHEDULE_INTERVAL_MS);

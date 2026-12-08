@@ -71,15 +71,40 @@ export function search_regulations(regionId, hazardType) {
 // --- Core Tool 2: draft_corrective_action ---
 export function draft_corrective_action(hazardDesc, standardRef) {
   const cleanDesc = scrubPii(String(hazardDesc || "").trim()).slice(0, 300);
-  const ref = String(standardRef || "ADOSH-CoP-53.1").slice(0, 80);
-  const isHighRisk = /\b(electrical|cable|energized|height|fall|guardrail|fire|smoke|blast|debris|collapse|trench|excavat|crane|gas|fuel)\b/i.test(cleanDesc);
+  const ref = String(standardRef || "DM-Decree-19-2025").slice(0, 80);
+  const isCrisis = /\b(blast|explosion|collapse|major\s*fire|active\s*fire|thick\s*smoke|gas\s*leak|fuel\s*leak|evacuate|stop-?work)\b/i.test(cleanDesc);
+  const isElectrical = /\b(electrical|cable|energized|panel|generator|loto|voltage|400v|480v)\b/i.test(cleanDesc);
+  const isHeight = /\b(height|fall|guardrail|edge|scaffold|roof|slab|harness|ladder)\b/i.test(cleanDesc);
+  const isLift = /\b(crane|lift|lifting|rigging|hoist)\b/i.test(cleanDesc);
+  const isTrench = /\b(excavat|trench|shor|spoil)\b/i.test(cleanDesc);
+  const isHighRisk = isCrisis || isElectrical || isHeight || isLift || isTrench || /\b(fire|smoke|debris)\b/i.test(cleanDesc);
+
+  let controls = `Isolate hazard zone, apply controls per ${ref}, and verify on site before resuming work.`;
+  let title = `Mitigate site hazard under ${ref}`;
+  if (isCrisis) {
+    title = `STOP-WORK & Emergency Escalation (${ref})`;
+    controls = `STOP WORK IMMEDIATELY: Evacuate affected zone, isolate utilities, trigger Civil Defense / site emergency protocol, and obtain Lead HSE Officer clearance.`;
+  } else if (isElectrical) {
+    title = `Electrical Isolation & LOTO Control (${ref})`;
+    controls = `De-energize affected circuit, apply Lockout/Tagout (LOTO), barricade exposed cables, verify zero-energy state, and obtain HSE Officer approval.`;
+  } else if (isLift) {
+    title = `Crane Lift Exclusion & Permit Verification (${ref})`;
+    controls = `Suspend lifting operations until valid crane_lift permit, certified rigger check, and pedestrian exclusion zone are verified by HSE Officer.`;
+  } else if (isHeight) {
+    title = `Edge Protection & Fall-Arrest Control (${ref})`;
+    controls = `Halt edge work, install compliant guardrails/toe-boards or certified harness anchor points under ${ref}, and verify before crew re-entry.`;
+  } else if (isTrench) {
+    title = `Excavation Shoring & Spoil-Setback Control (${ref})`;
+    controls = `Clear workers from excavation, install trench shoring/sloping, move spoil back from edge, and obtain Competent Person / HSE inspection.`;
+  }
+
   return {
     tool: "draft_corrective_action",
     action: {
-      title: `Mitigate hazard under ${ref}`,
-      description: `Isolate affected area, apply controls per ${ref} for "${cleanDesc}", and verify on site before resuming work.`,
+      title,
+      description: `${controls} Trigger: "${cleanDesc}".`,
       standardRef: ref,
-      priority: isHighRisk ? "High" : "Medium",
+      priority: isCrisis ? "Critical" : (isHighRisk ? "High" : "Medium"),
       status: "Draft — Awaiting HSE Officer Approval",
       autoClosure: false,
       requiresHseApproval: true,
@@ -104,6 +129,7 @@ export function check_permit_status(siteId, permitType) {
   const normPermit = String(permitType || "working_at_height").toLowerCase().replace(/[^a-z0-9]+/g, "_");
   const siteRecord = SITE_PERMITS[normSite];
   const permitRecord = siteRecord && siteRecord[normPermit];
+  const provenance = { isSampleData: true, dataSource: "Sample Data — data/site_permits.json (seeded permit registry)" };
   if (!permitRecord) {
     return {
       tool: "check_permit_status",
@@ -113,6 +139,7 @@ export function check_permit_status(siteId, permitType) {
       status: "not_found",
       expiresAt: null,
       requiresAction: true,
+      ...provenance,
     };
   }
   return {
@@ -123,6 +150,7 @@ export function check_permit_status(siteId, permitType) {
     status: permitRecord.status,
     expiresAt: permitRecord.expiresAt,
     requiresAction: permitRecord.status !== "active",
+    ...provenance,
   };
 }
 
@@ -163,13 +191,16 @@ export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS 
   const stepCap = Math.max(1, Math.min(MAX_STEPS, Number(maxSteps) || MAX_STEPS));
   const { siteId, permitType } = inferSiteAndPermit(cleanGoal, cleanContext);
 
-  const plan = [
-    "1. Validate goal clarity and site context",
-    `2. Lookup applicable safety regulations (${safeRegion})`,
-    ...(permitType ? [`3. Verify site permit status (${siteId} / ${permitType})`] : []),
-    `${permitType ? 4 : 3}. Draft corrective action without auto-closing`,
-    `${permitType ? 5 : 4}. Pause and request mandatory human HSE Officer approval`,
+  const isCrisisGoal = /\b(blast|explosion|collapse|major\s*fire|active\s*fire|thick\s*smoke|gas\s*leak|fuel\s*leak|evacuate|stop-?work)\b/i.test(cleanGoal);
+  const planSteps = [
+    `Inspect hazard goal & site context (${siteId})`,
+    `Lookup regional standards (${safeRegion})`,
   ];
+  if (permitType) planSteps.push(`Verify site permit status (${siteId} / ${permitType} — Sample Data)`);
+  if (isCrisisGoal) planSteps.push("Trigger Critical Stop-Work & emergency escalation draft");
+  else planSteps.push("Draft domain-specific corrective action (autoClosure: false)");
+  planSteps.push("Pause at mandatory Human-in-the-Loop HSE Officer approval gate");
+  const plan = planSteps.map((s, i) => `${i + 1}. ${s}`);
   const tool_trace = [];
   const proposed_actions = [];
   const clarifying_questions = detectClarifyingQuestions(cleanGoal, cleanContext);
@@ -246,7 +277,8 @@ export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS 
   const totalDurationMs = Math.max(0, Date.now() - runStart);
   const stepsExecuted = tool_trace.length;
   const estimatedManualMinutesSaved = Math.max(1, MANUAL_BASELINE_MINUTES - Math.ceil(totalDurationMs / 60000));
-  const metricsTag = `[totalDurationMs=${totalDurationMs}, stepsExecuted=${stepsExecuted}, estimatedManualMinutesSaved=${estimatedManualMinutesSaved}m vs 45m manual baseline]`;
+  const provenanceNote = permitType ? ", permitData=Sample Data" : "";
+  const metricsTag = `[mode=bounded-react, totalDurationMs=${totalDurationMs}, stepsExecuted=${stepsExecuted}, estimatedManualMinutesSaved=${estimatedManualMinutesSaved}m vs 45m manual baseline${provenanceNote}]`;
 
   const summary = clarifying_questions.length > 0
     ? `Drafted ${proposed_actions.length} action(s) under ${safeRegion} in ${stepsExecuted} step(s). Clarifying site details are needed, and manual HSE Officer approval is required before finalizing. ${metricsTag}`

@@ -1021,3 +1021,51 @@ test("17. Phase 3 Impact Dashboard (Metrics, Empty States, Benchmark & Pilot Fee
     assert.match(out.measuredDurationDisplay, /240 ms avg/);
   });
 });
+
+test("18. Bounded Autonomous Business AI Agent (Adaptive Plan, Sample Permit Provenance & 60s Monitor-to-Feed)", async (t) => {
+  await t.test("check_permit_status transparently labels seeded permit data as Sample Data", () => {
+    const res = check_permit_status("tower-b", "crane_lift");
+    assert.equal(res.isSampleData, true);
+    assert.match(res.dataSource, /Sample Data/i);
+    assert.equal(res.status, "expired");
+  });
+
+  await t.test("runBoundedAgent dynamically adapts plan, controls & priority across hazard domains while preserving HITL", () => {
+    const elec = runBoundedAgent({ goal: "Exposed 400V electrical cable near Tower B panel", regionId: "dubai-dm", context: "Tower B" });
+    const crisis = runBoundedAgent({ goal: "Active fire and thick smoke near Sector 4 — evacuate", regionId: "dubai-dm", context: "Sector 4" });
+    const lift = runBoundedAgent({ goal: "Tower B crane lift readiness check", regionId: "dubai-dm", context: "Tower B" });
+    assert.match(elec.proposed_actions[0].title, /Electrical Isolation & LOTO/i);
+    assert.equal(crisis.proposed_actions[0].priority, "Critical");
+    assert.match(crisis.proposed_actions[0].title, /STOP-WORK/i);
+    assert.match(lift.summary, /permitData=Sample Data/);
+    for (const out of [elec, crisis, lift]) {
+      assert.deepEqual(
+        Object.keys(out).sort(),
+        ["clarifying_questions", "needs_human_approval", "plan", "proposed_actions", "summary", "tool_trace"]
+      );
+      assert.equal(out.needs_human_approval, true);
+      assert.equal(out.proposed_actions[0].autoClosure, false);
+      assert.equal(out.proposed_actions[0].requiresHseApproval, true);
+    }
+  });
+
+  await t.test("formatMonitorCycleFeedEntry adds zero filler when nothing triggers and labels Sample Data vs Live accurately", () => {
+    const fnSrc = appSource.slice(
+      appSource.indexOf("function formatMonitorCycleFeedEntry("),
+      appSource.indexOf("(function wireBoundedAutonomyOverview()")
+    );
+    const runFmt = (res, isDemo) => vm.runInNewContext(
+      `(${fnSrc})(res, isDemo)`,
+      { res, isDemo, formatVisibleTimestamp: () => "Today at 10:00" }
+    );
+    assert.equal(runFmt({ followupsQueued: 0 }, false), null);
+    assert.equal(runFmt(null, true), null);
+    const sampleEntry = runFmt({ followupsQueued: 2 }, true);
+    assert.equal(sampleEntry.isSampleData, true);
+    assert.match(sampleEntry.tag, /Sample Data/);
+    assert.match(sampleEntry.text, /autoClosure: false/);
+    const liveEntry = runFmt({ followupsQueued: 1 }, false);
+    assert.equal(liveEntry.isSampleData, false);
+    assert.match(liveEntry.tag, /Live/);
+  });
+});
