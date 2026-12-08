@@ -7880,13 +7880,53 @@ footer .footer-meta {
   #correctiveActionsSection tbody td select,
   #correctiveActionsSection tbody td input[type="date"] {
     width: 100% !important;
-    min-height: 38px;
+    min-height: 44px;
   }
 
   #hazardReportsSection tbody td button,
   #correctiveActionsSection tbody td button {
-    min-height: 38px;
+    min-height: 44px;
     max-width: 100%;
+  }
+
+  /* v96: Mobile stacked card field labels (when thead is hidden < 768px) */
+  #hazardReportsSection tbody td:nth-child(n+2)::before,
+  #correctiveActionsSection tbody td:nth-child(n+2)::before {
+    display: block;
+    flex: 1 1 100%;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  #hazardReportsSection tbody td:nth-child(2)::before { content: "Site Location"; }
+  #hazardReportsSection tbody td:nth-child(3)::before { content: "Priority"; }
+  #hazardReportsSection tbody td:nth-child(4)::before { content: "Assigned To"; }
+  #hazardReportsSection tbody td:nth-child(5)::before { content: "Status"; }
+  #hazardReportsSection tbody td:nth-child(6)::before { content: "Due Date"; }
+  #hazardReportsSection tbody td:nth-child(7)::before { content: "AI Assist"; }
+
+  #correctiveActionsSection tbody td:nth-child(2)::before { content: "Priority"; }
+  #correctiveActionsSection tbody td:nth-child(3)::before { content: "Responsible Role"; }
+  #correctiveActionsSection tbody td:nth-child(4)::before { content: "Due Date"; }
+  #correctiveActionsSection tbody td:nth-child(5)::before { content: "Status"; }
+}
+
+/* v96: Compact laptop spacing (1024px–1366px) for zero-scroll 7-col Hazard & 5-col Action tables */
+@media (min-width: 1024px) and (max-width: 1366px) {
+  .sidebar {
+    width: 224px;
+    min-width: 224px;
+  }
+  #hazardReportsSection th,
+  #hazardReportsSection td,
+  #correctiveActionsSection th,
+  #correctiveActionsSection td {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
 
@@ -8450,12 +8490,52 @@ footer .footer-meta {
   #correctiveActionsSection tbody td select,
   #correctiveActionsSection tbody td input[type="date"] {
     width: 100% !important;
-    min-height: 38px;
+    min-height: 44px;
   }
 
   #hazardReportsSection tbody td button,
   #correctiveActionsSection tbody td button {
-    min-height: 38px;
+    min-height: 44px;
     max-width: 100%;
+  }
+
+  /* v96: Mobile stacked card field labels (when thead is hidden < 768px) */
+  #hazardReportsSection tbody td:nth-child(n+2)::before,
+  #correctiveActionsSection tbody td:nth-child(n+2)::before {
+    display: block;
+    flex: 1 1 100%;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  #hazardReportsSection tbody td:nth-child(2)::before { content: "Site Location"; }
+  #hazardReportsSection tbody td:nth-child(3)::before { content: "Priority"; }
+  #hazardReportsSection tbody td:nth-child(4)::before { content: "Assigned To"; }
+  #hazardReportsSection tbody td:nth-child(5)::before { content: "Status"; }
+  #hazardReportsSection tbody td:nth-child(6)::before { content: "Due Date"; }
+  #hazardReportsSection tbody td:nth-child(7)::before { content: "AI Assist"; }
+
+  #correctiveActionsSection tbody td:nth-child(2)::before { content: "Priority"; }
+  #correctiveActionsSection tbody td:nth-child(3)::before { content: "Responsible Role"; }
+  #correctiveActionsSection tbody td:nth-child(4)::before { content: "Due Date"; }
+  #correctiveActionsSection tbody td:nth-child(5)::before { content: "Status"; }
+}
+
+/* v96: Compact laptop spacing (1024px–1366px) for zero-scroll 7-col Hazard & 5-col Action tables */
+@media (min-width: 1024px) and (max-width: 1366px) {
+  .sidebar {
+    width: 224px;
+    min-width: 224px;
+  }
+  #hazardReportsSection th,
+  #hazardReportsSection td,
+  #correctiveActionsSection th,
+  #correctiveActionsSection td {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
