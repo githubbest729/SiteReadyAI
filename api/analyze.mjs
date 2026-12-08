@@ -23,7 +23,32 @@ const MAX_BODY_BYTES = 16384;
 const SERVER_TIMEOUT_MS = 9000;
 const RATE_LIMIT_WINDOW_MS = 60000;
 const RATE_LIMIT_MAX = 60;
+const DUPLICATE_WINDOW_MS = 2000;
 const ipBuckets = new Map();
+const recentSubmissions = new Map();
+
+function isEmptyOrPunctuationOnly(bodyStr) {
+  try {
+    const parsed = JSON.parse(bodyStr || "{}");
+    if (parsed.action) return false;
+    if (!("description" in parsed) && !("hazard" in parsed) && !("text" in parsed)) return false;
+    const text = String(parsed.description ?? parsed.hazard ?? parsed.text ?? "").trim();
+    return !text || !/[\p{L}\p{N}]/u.test(text);
+  } catch (_) {
+    return false;
+  }
+}
+
+function isDuplicateRapidSubmission(ip, bodyStr) {
+  if (!ip || ip === "unknown") return false;
+  const now = Date.now();
+  const key = `${ip}::${bodyStr.slice(0, 256)}`;
+  const prev = recentSubmissions.get(key);
+  if (prev && now - prev < DUPLICATE_WINDOW_MS) return true;
+  if (recentSubmissions.size > 500) recentSubmissions.clear();
+  recentSubmissions.set(key, now);
+  return false;
+}
 
 const UAE_2026_COP_KB = [
   { id: "ADOSH-CoP-21.0", titleEn: "ADOSH-SF CoP 21.0 (v4.1 Feb 2026) — Permit-to-Work Systems", titleAr: "نظام أبوظبي للسلامة CoP 21.0 — أنظمة تصاريح العمل", ptw: "Permit-to-Work (CoP 21.0)", re: /\b(permit|ptw|hot work|welding|confined space|isolation|loto|energized)\b/i },
@@ -250,6 +275,35 @@ export default async function vercelAnalyze(req, res) {
   }
 
   const sanitizedBody = isProbe ? body : redactPiiForAi(body);
+  if (!isProbe && isEmptyOrPunctuationOnly(sanitizedBody)) {
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      ok: false,
+      error: "empty_hazard_text",
+      fallbackRecommended: false,
+      autoClosure: false,
+      humanApprovalRequired: true,
+      message: "Please describe the site hazard in words before running analysis.",
+      traceId,
+    }));
+    return;
+  }
+  if (!isProbe && isDuplicateRapidSubmission(String(clientIp).split(",")[0].trim(), sanitizedBody)) {
+    res.statusCode = 429;
+    res.setHeader("Retry-After", "2");
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      ok: false,
+      error: "duplicate_submission",
+      fallbackRecommended: true,
+      autoClosure: false,
+      humanApprovalRequired: true,
+      message: "Duplicate rapid submission detected. Please wait a moment before retrying.",
+      traceId,
+    }));
+    return;
+  }
   if (!isProbe && isPromptInjectionAttempt(sanitizedBody)) {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");

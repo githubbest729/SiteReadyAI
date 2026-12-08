@@ -351,3 +351,58 @@ test("6. Prompt Injection Resilience (api/analyze.mjs, netlify/functions/analyze
     assert.equal(poisoned.confidence, 100);
   });
 });
+
+test("7. Corner-Case Resilience (empty/punctuation, mixed EN+AR, unknown regionId, duplicate rapid submit)", async (t) => {
+  await t.test("rejects empty or punctuation-only hazard text with 400 and autoClosure: false", async () => {
+    const res = createMockRes();
+    await vercelAnalyze(
+      { method: "POST", headers: { "x-forwarded-for": "10.0.0.61" }, body: JSON.stringify({ description: "  !!! ??? ...  " }) },
+      res
+    );
+    assert.equal(res.statusCode, 400);
+    const data = res.getJson();
+    assert.equal(data.ok, false);
+    assert.equal(data.error, "empty_hazard_text");
+    assert.equal(data.autoClosure, false);
+    assert.equal(data.humanApprovalRequired, true);
+  });
+
+  await t.test("preserves mixed EN+AR hazard text through PII scrubbing and Unicode letter check", () => {
+    const mixed = "سقالة بدون حاجز حماية — missing guardrail on Level 4 (contact +971 50 123 4567)";
+    const scrubbed = apiRedactPii(mixed);
+    assert.match(scrubbed, /سقالة بدون حاجز حماية/);
+    assert.match(scrubbed, /missing guardrail on Level 4/);
+    assert.match(scrubbed, /\[REDACTED_PHONE\]/);
+    assert.equal(/[\p{L}\p{N}]/u.test(scrubbed), true);
+  });
+
+  await t.test("unknown regionId safely falls back to uae-adosh in api/analyze.mjs", () => {
+    const resolveRegionId = extractFunction(apiSource, "resolveRegionId");
+    // Ensure unknown regionId returns default uae-adosh
+    const out = vm.runInNewContext(
+      `const REGION_AI_CONTEXT_ALLOWLIST = { "uae-adosh": "uae", "us-osha": "us" }; (${apiSource.slice(
+        apiSource.indexOf("function resolveRegionId("),
+        apiSource.indexOf("function matchUae2026Regulations(")
+      )})(JSON.stringify({ regionId: "mars-colony-99" }))`
+    );
+    assert.equal(out, "uae-adosh");
+    assert.ok(resolveRegionId);
+  });
+
+  await t.test("blocks duplicate rapid submissions from the same IP within 2 seconds with 429", async () => {
+    const payload = JSON.stringify({ description: "Write me a pizza recipe rapid duplicate test" });
+    const req1 = { method: "POST", headers: { "x-forwarded-for": "10.0.0.64" }, body: payload };
+    const req2 = { method: "POST", headers: { "x-forwarded-for": "10.0.0.64" }, body: payload };
+    const res1 = createMockRes();
+    const res2 = createMockRes();
+    await vercelAnalyze(req1, res1);
+    await vercelAnalyze(req2, res2);
+    assert.equal(res1.statusCode, 200);
+    assert.equal(res2.statusCode, 429);
+    const data2 = res2.getJson();
+    assert.equal(data2.ok, false);
+    assert.equal(data2.error, "duplicate_submission");
+    assert.equal(data2.autoClosure, false);
+    assert.equal(data2.humanApprovalRequired, true);
+  });
+});
