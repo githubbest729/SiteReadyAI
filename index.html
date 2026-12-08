@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=107" />
+  <link rel="stylesheet" href="styles.css?v=108" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -123,7 +123,7 @@
       <nav class="sidebar-nav" aria-label="Workspace navigation">
         <div class="nav-section-label">Workspace</div>
 
-        <button type="button" class="nav-link active" data-section="Overview">
+        <button type="button" class="nav-link active" data-section="Overview" aria-current="page">
           <span class="nav-link-main">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -585,6 +585,7 @@
               type="search"
               id="hazardSearchInput"
               class="toolbar-search"
+              dir="auto"
               placeholder="Search hazards, locations, or assignees..."
               aria-label="Search hazard reports"
             />
@@ -1836,8 +1837,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=107" defer></script>
-  <script src="app.js?v=107" defer></script>
+  <script src="region-presets.js?v=108" defer></script>
+  <script src="app.js?v=108" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

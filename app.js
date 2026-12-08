@@ -5277,6 +5277,17 @@ function screenHazardInput(text) {
         applySiteReadyTheme(next);
       });
     }
+
+    // v108: Keep aria-current="page" synced on active sidebar navigation items
+    const navLinks = Array.from(document.querySelectorAll(".nav-link[data-section]"));
+    navLinks.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navLinks.forEach((el) => {
+          if (el === btn) el.setAttribute("aria-current", "page");
+          else el.removeAttribute("aria-current");
+        });
+      });
+    });
   })();
 
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
