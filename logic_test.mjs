@@ -777,4 +777,14 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
     assert.match(out.summary, /estimatedManualMinutesSaved=/);
     assert.equal(out.proposed_actions[0].autoClosure, false);
   });
+
+  await t.test("AI Transparency & Governance UI elements (Disclaimer, Draft/Review badges, Data Access & citation rel=noopener noreferrer)", () => {
+    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    assert.match(htmlSource, /id="autonomousAiDisclaimer"/);
+    assert.match(htmlSource, /Site Permits DB, Regional Regulations/);
+    assert.match(htmlSource, /data-info-tab="privacy"/);
+    assert.match(appSource, /AI-Generated Draft/);
+    assert.match(appSource, /Needs Human Review/);
+    assert.match(appSource, /link\.rel\s*=\s*"noopener noreferrer"/);
+  });
 });

@@ -5378,6 +5378,21 @@ function screenHazardInput(text) {
 
     function renderAgentResponse(data) {
       outputEl.textContent = "";
+
+      const badgeRow = document.createElement("div");
+      badgeRow.className = "ai-badge-row";
+      const draftBadge = document.createElement("span");
+      draftBadge.className = "ai-draft-badge";
+      draftBadge.textContent = "AI-Generated Draft";
+      badgeRow.appendChild(draftBadge);
+      if (data.needs_human_approval) {
+        const reviewBadge = document.createElement("span");
+        reviewBadge.className = "ai-review-badge";
+        reviewBadge.textContent = "Needs Human Review";
+        badgeRow.appendChild(reviewBadge);
+      }
+      outputEl.appendChild(badgeRow);
+
       const summaryP = document.createElement("p");
       summaryP.style.cssText = "margin:0;font-weight:600;line-height:1.45;";
       summaryP.textContent = String(data.summary || "Autonomous check completed.");
@@ -5431,6 +5446,24 @@ function screenHazardInput(text) {
           const dur = t.durationMs != null ? ` (${t.durationMs} ms)` : "";
           const permitInfo = t.tool === "check_permit_status" && t.output ? ` — ${t.output.permitType}: ${t.output.status}` : "";
           li.textContent = `Step ${stepNum}: ${t.tool}${permitInfo}${dur}`;
+          if (t.tool === "search_regulations" && t.output && Array.isArray(t.output.matches)) {
+            t.output.matches.forEach((m) => {
+              const citeUrl = /^OSHA/i.test(m.code)
+                ? "https://www.osha.gov/laws-regs/regulations/standardnumber/1926"
+                : /^DM-/i.test(m.code)
+                  ? "https://dlp.dubai.gov.ae/Legislation%20Reference/2025/Decree%20No.%20(19)%20of%202025%20Concerning%20Safety%20in%20Construction%20Work.pdf"
+                  : "https://www.adphc.gov.ae/-/media/Project/ADPHC/ADPHC/PDF/OSHAD-SF/Manuals/Manual-Eng.pdf";
+              const sep = document.createTextNode(" · ");
+              const link = document.createElement("a");
+              link.href = citeUrl;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = m.code;
+              link.style.cssText = "color:#06646f;text-decoration:underline;font-weight:600;";
+              li.appendChild(sep);
+              li.appendChild(link);
+            });
+          }
           ul.appendChild(li);
         });
         traceDet.appendChild(ul);

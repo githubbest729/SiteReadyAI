@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=111" />
+  <link rel="stylesheet" href="styles.css?v=112" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -871,6 +871,12 @@
                   <option value="al-reem-zone-b">Al Reem Zone B</option>
                 </select>
                 <button type="button" id="runAutonomousAgentBtn" class="btn-primary">Run Agentic Check</button>
+              </div>
+              <p id="autonomousAiDisclaimer" class="field-help" style="margin:6px 0 4px;">AI outputs are drafts only and require mandatory human HSE Officer verification before any action is finalized.</p>
+              <div id="autonomousGovernanceMeta" class="autonomous-gov-meta">
+                <span><strong>Data Access:</strong> Site Permits DB, Regional Regulations</span>
+                <span><strong>Engine:</strong> SiteReady Bounded Agent (v112)</span>
+                <button type="button" class="footer-text-link" data-info-tab="privacy" style="font-size:11.5px;padding:0;min-height:auto;">Privacy Policy</button>
               </div>
               <div id="autonomousAgentStatus" class="field-help" aria-live="polite" style="margin-top:6px;"></div>
               <div id="autonomousAgentOutput" class="autonomous-agent-output hidden" aria-live="polite"></div>
@@ -1854,8 +1860,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=111" defer></script>
-  <script src="app.js?v=111" defer></script>
+  <script src="region-presets.js?v=112" defer></script>
+  <script src="app.js?v=112" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

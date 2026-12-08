@@ -8310,6 +8310,51 @@ footer .footer-meta {
   min-height: 44px;
 }
 
+/* v112: AI Transparency & Governance Badges (Items 61-68) */
+.autonomous-gov-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 0.76rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+[data-theme="dark"] .autonomous-gov-meta {
+  color: #cbd5e1;
+}
+
+.ai-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ai-draft-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.ai-review-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -9298,4 +9343,49 @@ footer .footer-meta {
 
 .autonomous-hitl-actions button {
   min-height: 44px;
+}
+
+/* v112: AI Transparency & Governance Badges (Items 61-68) */
+.autonomous-gov-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 0.76rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+[data-theme="dark"] .autonomous-gov-meta {
+  color: #cbd5e1;
+}
+
+.ai-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ai-draft-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.ai-review-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-size: 0.74rem;
+  font-weight: 700;
 }
