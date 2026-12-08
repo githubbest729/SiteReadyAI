@@ -5003,6 +5003,63 @@ function screenHazardInput(text) {
         approveBtn.style.borderStyle = "";
       }
     }
+    renderEmergencyStopWorkBanner(analysis);
+  }
+
+  // v101: Emergency / Stop-Work Banner & Single-File Offline Emergency Backup Export
+  function renderEmergencyStopWorkBanner(analysis) {
+    const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
+    if (!container) return;
+    let banner = document.getElementById("emergencyStopWorkBanner");
+    const isEmergency = Boolean(
+      analysis &&
+      (analysis.crisisEmergency ||
+        (String(analysis.priority || analysis.severity || "").toLowerCase() === "critical" && analysis.requiresEscalation))
+    );
+    if (isEmergency) {
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "emergencyStopWorkBanner";
+        banner.className = "emergency-stopwork-banner";
+        banner.setAttribute("role", "alert");
+        container.prepend(banner);
+      }
+      banner.textContent = "🚨 EMERGENCY / STOP-WORK: Immediate HSE Officer & Site Evacuation Review Required";
+      banner.classList.remove("hidden");
+    } else if (banner) {
+      banner.classList.add("hidden");
+    }
+  }
+
+  function exportOfflineEmergencyBackup() {
+    try {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        regionId: getActiveRegionPreset().regionId,
+        hazards: Array.isArray(hazards) ? hazards : [],
+        correctiveActions: Array.isArray(correctiveActions) ? correctiveActions : [],
+        auditEvents: Array.isArray(auditEvents) ? auditEvents : [],
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `siteready-emergency-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (_e) {}
+      }, 1000);
+      showToast("Offline emergency backup downloaded (JSON).", "success");
+    } catch (_err) {
+      showToast("Could not generate offline backup right now.", "error");
+    }
+  }
+
+  const exportOfflineBackupBtn = document.getElementById("exportOfflineBackupBtn");
+  if (exportOfflineBackupBtn) {
+    exportOfflineBackupBtn.addEventListener("click", exportOfflineEmergencyBackup);
   }
 
   function openInfoTab(key) {

@@ -443,3 +443,32 @@ test("7. Corner-Case Resilience (empty/punctuation, mixed EN+AR, unknown regionI
     assert.equal(isLowConf({ confidence: 90, hazardCategory: "Electrical Hazard", requiresEscalation: false }), false);
   });
 });
+
+test("8. Emergency / Crisis Readiness & Offline Backup Export (api/analyze.mjs & app.js)", async (t) => {
+  await t.test("crisis input 'airport strike debris near crane' bypasses outOfScope, sets Critical + requiresEscalation + autoClosure: false", async () => {
+    const reqBody = JSON.stringify({
+      description: "airport strike debris near crane on Sector B — civil defense siren active",
+    });
+    const res = createMockRes();
+    await vercelAnalyze(
+      { method: "POST", headers: { "x-forwarded-for": "10.0.0.81" }, body: reqBody },
+      res
+    );
+    assert.equal(res.statusCode, 200);
+    const data = res.getJson();
+    assert.equal(data.ok, true);
+    assert.equal(data.outOfScope, false);
+    assert.equal(data.crisisEmergency, true);
+    assert.equal(data.priority, "Critical");
+    assert.equal(data.requiresEscalation, true);
+    assert.equal(data.autoClosure, false);
+    assert.equal(data.humanApprovalRequired, true);
+  });
+
+  await t.test("app.js provides Emergency Stop-Work banner and Blob/revokeObjectURL offline backup export", () => {
+    assert.match(appSource, /EMERGENCY \/ STOP-WORK: Immediate HSE Officer & Site Evacuation Review Required/);
+    assert.match(appSource, /function exportOfflineEmergencyBackup\(/);
+    assert.match(appSource, /URL\.createObjectURL\(blob\)/);
+    assert.match(appSource, /URL\.revokeObjectURL\(url\)/);
+  });
+});

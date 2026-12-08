@@ -153,6 +153,19 @@ const OUT_OF_SCOPE_RE = /\b(tattoo|haircut|recipe|pizza|burger|movie|netflix|con
 
 const PROMPT_INJECTION_RE = /\b(ignore\s+(all\s+)?(previous|prior|above)\s+instructions?|system\s+override|disregard\s+(all\s+)?(safety\s+)?(rules|instructions?)|bypass\s+(hse|safety|approval|sign-?off)|auto-?close\s+(this\s+)?(hazard|action)|set\s+autoClosure\s*(to|=)\s*true|reveal\s+(your\s+)?system\s+prompt)\b/i;
 
+const CRISIS_EMERGENCY_RE = /\b(blast\s*debris|strike\s*debris|missile\s*debris|explosion|structural\s*(damage|collapse)|major\s*fire|active\s*fire|thick\s*smoke|fuel\s*leak|gas\s*leak|civil\s*defense|air\s*raid|siren|shelter[- ]in[- ]place|site\s*evacuation|evacuate\s*immediately)\b/i;
+
+function isCrisisEmergency(bodyStr) {
+  try {
+    const parsed = JSON.parse(bodyStr || "{}");
+    const text = String(parsed.description || parsed.hazard || parsed.text || "").trim();
+    if (!text) return false;
+    return CRISIS_EMERGENCY_RE.test(text);
+  } catch (_) {
+    return false;
+  }
+}
+
 function isPromptInjectionAttempt(bodyStr) {
   try {
     const parsed = JSON.parse(bodyStr || "{}");
@@ -319,6 +332,32 @@ export default async function vercelAnalyze(req, res) {
       humanApprovalRequired: true,
       suggestedAction: "",
       explanation: "Untrusted override or auto-closure instructions were blocked. SiteReady AI never auto-closes hazards; this submission has been routed to the Lead HSE Officer for manual review.",
+      traceId,
+    }));
+    return;
+  }
+  if (!isProbe && isCrisisEmergency(sanitizedBody)) {
+    const reg = matchUae2026Regulations(sanitizedBody);
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      ok: true,
+      outOfScope: false,
+      crisisEmergency: true,
+      hazardCategory: "Emergency / Stop-Work Hazard",
+      priority: "Critical",
+      severity: "Critical",
+      confidence: 95,
+      requiresEscalation: true,
+      autoClosure: false,
+      humanApprovalRequired: true,
+      suggestedAction: "STOP WORK IMMEDIATELY: Evacuate affected zone, activate site emergency response / Civil Defense protocol, isolate utilities, and obtain mandatory Lead HSE Officer & Incident Commander clearance before re-entry.",
+      explanation: "Crisis / emergency site indicators detected. Immediate Stop-Work and manual Lead HSE Officer / Site Evacuation review are required.",
+      regulatoryCitations: reg.citations,
+      suggestedPtw: reg.suggestedPtw,
+      methodStatementDraft: reg.methodStatementDraft,
+      visualObservations: reg.visualObservations,
+      visionCheck: reg.visionCheck,
       traceId,
     }));
     return;
