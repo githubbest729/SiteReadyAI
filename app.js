@@ -7327,47 +7327,82 @@ function screenHazardInput(text) {
     let tourOpen = false;
     let tourIdx = 0; // 0..5 = steps, 6 = completion state
     let isSpeaking = false;
+    let isTtsLoading = false;
+    let activeAudio = null;
+    let activeAudioUrl = null;
+    let activeTtsAbort = null;
+    let preloadedVoices = [];
+
+    function preloadVoices() {
+      try {
+        if (typeof window !== "undefined" && window.speechSynthesis) {
+          preloadedVoices = window.speechSynthesis.getVoices() || [];
+        }
+      } catch (_e) {}
+    }
+    preloadVoices();
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = preloadVoices;
+      }
+    } catch (_e) {}
 
     function pickNaturalVoice() {
       try {
         if (typeof window === "undefined" || !window.speechSynthesis) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
+        const voices = preloadedVoices.length ? preloadedVoices : (window.speechSynthesis.getVoices() || []);
         if (!voices.length) return null;
-        const preferred = voices.find((v) => /en/i.test(v.lang) && /(Google|Microsoft|Natural|Samantha)/i.test(v.name));
-        return preferred || voices.find((v) => /en/i.test(v.lang)) || voices[0];
+        const langPrefix = (typeof document !== "undefined" && document.documentElement.lang === "ar") ? /^ar/i : /^en/i;
+        const preferred = voices.find((v) => langPrefix.test(v.lang) && /(Natural|Google|Microsoft|Samantha)/i.test(v.name));
+        return preferred || voices.find((v) => langPrefix.test(v.lang)) || voices[0];
       } catch (_e) {
         return null;
       }
     }
 
-    function updateReadButtons(speaking) {
+    function updateReadButtons(state) {
+      const labelForActive = state === "loading" ? "⏳ Loading…" : (state === "speaking" ? "⏹ Stop Reading" : "🔊 Read Aloud");
+      const activePressed = state === "loading" || state === "speaking";
       if (readAloudBtn) {
-        readAloudBtn.setAttribute("aria-pressed", String(speaking && !tourOpen));
-        readAloudBtn.textContent = speaking && !tourOpen ? "⏹ Stop Reading" : "🔊 Read Aloud";
+        readAloudBtn.setAttribute("aria-pressed", String(activePressed && !tourOpen));
+        readAloudBtn.textContent = (!tourOpen && activePressed) ? labelForActive : "🔊 Read Aloud";
       }
       if (tourReadBtn) {
-        tourReadBtn.setAttribute("aria-pressed", String(speaking && tourOpen));
-        tourReadBtn.textContent = speaking && tourOpen ? "⏹ Stop Reading" : "🔊 Read Aloud";
+        tourReadBtn.setAttribute("aria-pressed", String(activePressed && tourOpen));
+        tourReadBtn.textContent = (tourOpen && activePressed) ? labelForActive : "🔊 Read Aloud";
       }
     }
 
     function stopSpeech() {
+      if (activeTtsAbort) {
+        try { activeTtsAbort.abort(); } catch (_e) {}
+        activeTtsAbort = null;
+      }
+      if (activeAudio) {
+        try {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+        } catch (_e) {}
+        activeAudio = null;
+      }
+      if (activeAudioUrl) {
+        try { URL.revokeObjectURL(activeAudioUrl); } catch (_e) {}
+        activeAudioUrl = null;
+      }
       try {
         if (typeof window !== "undefined" && window.speechSynthesis) {
           window.speechSynthesis.cancel();
         }
       } catch (_e) {}
       isSpeaking = false;
-      updateReadButtons(false);
+      isTtsLoading = false;
+      updateReadButtons("idle");
     }
 
-    function speakText(text) {
+    function speakWithBrowserFallback(text) {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        showToast("Read Aloud is not supported in this browser.", "info");
-        return;
-      }
-      if (isSpeaking) {
         stopSpeech();
+        showToast("Read Aloud is not supported in this browser.", "info");
         return;
       }
       try {
@@ -7379,13 +7414,60 @@ function screenHazardInput(text) {
         utter.pitch = 1.0;
         utter.onend = stopSpeech;
         utter.onerror = stopSpeech;
+        isTtsLoading = false;
         isSpeaking = true;
-        updateReadButtons(true);
+        updateReadButtons("speaking");
         window.speechSynthesis.speak(utter);
       } catch (_e) {
         stopSpeech();
         showToast("Read Aloud is not available right now.", "info");
       }
+    }
+
+    async function speakText(text) {
+      if (isSpeaking || isTtsLoading) {
+        stopSpeech();
+        return;
+      }
+      const cleanText = String(text || "").trim();
+      if (!cleanText) return;
+
+      // Primary mode: try /api/tts when online over HTTP(S), else fall back directly to speechSynthesis
+      if (typeof fetch === "function" && typeof window !== "undefined" && /^https?:$/.test(window.location.protocol) && navigator.onLine !== false) {
+        isTtsLoading = true;
+        updateReadButtons("loading");
+        const controller = new AbortController();
+        activeTtsAbort = controller;
+        try {
+          const lang = (typeof document !== "undefined" && document.documentElement.lang === "ar") ? "ar" : "en";
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: cleanText.slice(0, 1500), lang, voice: "alloy" }),
+            signal: controller.signal,
+          });
+          if (controller.signal.aborted) return;
+          const contentType = (res.headers && res.headers.get("content-type")) || "";
+          if (res.ok && /^audio\//i.test(contentType)) {
+            const blob = await res.blob();
+            if (controller.signal.aborted) return;
+            activeAudioUrl = URL.createObjectURL(blob);
+            activeAudio = new Audio(activeAudioUrl);
+            activeAudio.onended = stopSpeech;
+            activeAudio.onerror = () => speakWithBrowserFallback(cleanText);
+            isTtsLoading = false;
+            isSpeaking = true;
+            updateReadButtons("speaking");
+            await activeAudio.play();
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        } finally {
+          if (activeTtsAbort === controller) activeTtsAbort = null;
+        }
+      }
+      speakWithBrowserFallback(cleanText);
     }
 
     function resolveTourTarget(step) {

@@ -5,6 +5,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import vercelAnalyze from "./api/analyze.mjs";
+import ttsHandler from "./api/tts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const appSource = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
@@ -241,5 +242,50 @@ test("4. Internationalization & Region Preset Architecture (region-presets.js & 
     assert.match(htmlSource, /id="guidedTourQuickStartBtn"/);
     assert.match(htmlSource, /id="demoOpenSettingsBtn"/);
     assert.match(appSource, /local until synced/);
+  });
+});
+
+test("5. Dual-Mode Read Aloud (/api/tts & Browser Speech Synthesis Fallback)", async (t) => {
+  await t.test("api/tts.mjs rejects non-POST with 405 and validates empty or oversized text", async () => {
+    const resGet = createMockRes();
+    await ttsHandler({ method: "GET", headers: {} }, resGet);
+    assert.equal(resGet.statusCode, 405);
+    assert.equal(resGet.getJson().error, "method_not_allowed");
+
+    const resEmpty = createMockRes();
+    await ttsHandler({ method: "POST", headers: {}, body: JSON.stringify({ text: "   " }) }, resEmpty);
+    assert.equal(resEmpty.statusCode, 400);
+    assert.equal(resEmpty.getJson().fallbackRecommended, true);
+
+    const resLong = createMockRes();
+    await ttsHandler({ method: "POST", headers: {}, body: JSON.stringify({ text: "A".repeat(1600) }) }, resLong);
+    assert.equal(resLong.statusCode, 413);
+    assert.equal(resLong.getJson().fallbackRecommended, true);
+  });
+
+  await t.test("api/tts.mjs returns 503 fallbackRecommended when server TTS key is unconfigured", async () => {
+    const prevKey = process.env.OPENAI_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+    try {
+      const res = createMockRes();
+      await ttsHandler(
+        { method: "POST", headers: {}, body: JSON.stringify({ text: "Step 1: Report a Hazard.", lang: "en", voice: "alloy" }) },
+        res
+      );
+      assert.equal(res.statusCode, 503);
+      const data = res.getJson();
+      assert.equal(data.ok, false);
+      assert.equal(data.error, "tts_unconfigured");
+      assert.equal(data.fallbackRecommended, true);
+    } finally {
+      if (prevKey !== undefined) process.env.OPENAI_API_KEY = prevKey;
+    }
+  });
+
+  await t.test("app.js wires /api/tts primary mode with AbortController and speechSynthesis fallback", () => {
+    assert.match(appSource, /fetch\("\/api\/tts"/);
+    assert.match(appSource, /speakWithBrowserFallback/);
+    assert.match(appSource, /new AbortController\(\)/);
+    assert.match(appSource, /utter\.rate\s*=\s*0\.92/);
   });
 });
