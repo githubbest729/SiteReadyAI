@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=79" />
+  <link rel="stylesheet" href="styles.css?v=80" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -661,6 +661,8 @@
                 <option value="legal-register">Legal / 2026 CoP Register Extract</option>
                 <option value="training-matrix">Training / Competency Matrix Snapshot</option>
                 <option value="sovereign-ai-gov">Data Processing &amp; Sovereign AI Governance Note</option>
+                <option value="cop-compliance-matrix">Feature-to-CoP / Dubai Guide Compliance Matrix</option>
+                <option value="agentic-oversight-brief">One-Page &quot;Agentic AI with Human Oversight&quot; Brief</option>
               </select>
               <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Export Audit Pack (PDF)</button>
               <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">CMMS Export &amp; Webhook</button>
@@ -1013,7 +1015,13 @@
                   </div>
                   <div id="teamInviteStatus" class="field-help hidden" role="status" aria-live="polite" style="margin-top:6px;"></div>
                 </div>
-                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label for="dataResidencySelect" class="form-label" style="margin:0;font-size:12px;">Data Residency:</label>
+                  <select id="dataResidencySelect" class="form-input capture-lang-select" aria-label="Data residency preference">
+                    <option value="local-only">Offline / Local Only</option>
+                    <option value="uae-regional" selected>UAE / Regional Cloud Preferred</option>
+                    <option value="standard-cloud">Standard Cloud</option>
+                  </select>
                   <button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
                 </div>
               </div>
@@ -1600,6 +1608,16 @@
           <button type="button" id="exportCmmsCsvBtn" class="btn-outline-subtle">Download CMMS CSV</button>
         </div>
         <div class="form-group" style="margin-top:8px;">
+          <label for="cmmsConnectorSelect" class="form-label">Target Integration Connector</label>
+          <select id="cmmsConnectorSelect" class="form-input" aria-label="Target integration connector">
+            <option value="cmms">CMMS (SAP PM / IBM Maximo / UpKeep / Fiix)</option>
+            <option value="procore">Procore Safety Connector</option>
+            <option value="autodesk">Autodesk Construction Cloud</option>
+            <option value="ptw">Digital PTW System (CoP 21.0)</option>
+            <option value="uae-municipality">Abu Dhabi / Dubai Municipality Reporting</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
           <label for="cmmsWebhookUrlInput" class="form-label">Optional CMMS / Automation Webhook URL (Zapier, Make, n8n)</label>
           <input type="url" id="cmmsWebhookUrlInput" class="form-input" placeholder="https://hooks.example.com/cmms-work-order" />
         </div>
@@ -1762,7 +1780,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=79" defer></script>
+  <script src="app.js?v=80" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

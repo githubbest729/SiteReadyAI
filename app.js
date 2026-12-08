@@ -4568,8 +4568,13 @@ function screenHazardInput(text) {
       "legal-register": "UAE 2026 Legal & ADOSH-SF CoP v4.1 Register Extract",
       "training-matrix": "Site HSE Training & Competency Matrix Snapshot",
       "sovereign-ai-gov": "Data Processing, PII Redaction & Sovereign AI Governance Note",
+      "cop-compliance-matrix": "Feature-to-ADOSH-SF CoP v4.1 & Dubai Guide Compliance Matrix",
+      "agentic-oversight-brief": "One-Page Executive Brief: Agentic AI with Human HSE Oversight (UAE 2026)",
     };
-    const title = TEMPLATE_TITLES[templateId] || TEMPLATE_TITLES["adosh-sf"];
+    const isAr = typeof document !== "undefined" && document.documentElement.lang === "ar";
+    const title = isAr
+      ? `تقرير السلامة والتدقيق — ${TEMPLATE_TITLES[templateId] || TEMPLATE_TITLES["adosh-sf"]}`
+      : (TEMPLATE_TITLES[templateId] || TEMPLATE_TITLES["adosh-sf"]);
     const list = Array.isArray(actionList) ? actionList : [];
     const closedCount = list.filter((a) => a.status === "Verified Closed").length;
     const overdueCount = list.filter((a) => a.status !== "Verified Closed" && a.dueDate && new Date(a.dueDate) < new Date()).length;
@@ -4592,7 +4597,7 @@ function screenHazardInput(text) {
         <td><small>${ts}<br/>${gps}</small></td>
       </tr>`;
     }).join("");
-    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>${escapeHtml(title)}</title>
+    return `<!DOCTYPE html><html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8" /><title>${escapeHtml(title)}</title>
       <style>
         body { font-family: Arial, sans-serif; color: #0d1526; margin: 24px; }
         h1 { font-size: 18px; margin: 0 0 6px; }
@@ -4733,7 +4738,21 @@ function screenHazardInput(text) {
   function redactPiiForAi(text) {
     return String(text || "")
       .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
+      .replace(/\b784[- ]?\d{4}[- ]?\d{7}[- ]?\d\b/g, "[REDACTED_EID]")
+      .replace(/\b(passport|emirates\s*id|eid|badge|visa)\s*[:#-]?\s*[A-Z0-9-]{5,18}\b/gi, "$1: [REDACTED_ID]")
       .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
+  }
+
+  const dataResidencySelect = document.getElementById("dataResidencySelect");
+  if (dataResidencySelect) {
+    try {
+      const savedRes = localStorage.getItem("siteready_residency_v1");
+      if (savedRes) dataResidencySelect.value = savedRes;
+    } catch (_e) {}
+    dataResidencySelect.addEventListener("change", () => {
+      try { localStorage.setItem("siteready_residency_v1", dataResidencySelect.value); } catch (_e) {}
+      showToast("Data residency preference saved: " + dataResidencySelect.options[dataResidencySelect.selectedIndex].text, "info");
+    });
   }
 
   function sanitizeAiOutputShape(raw) {
