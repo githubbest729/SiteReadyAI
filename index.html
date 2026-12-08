@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=90" />
+  <link rel="stylesheet" href="styles.css?v=91" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -1803,7 +1803,8 @@
   <!-- Interactive 6-Step Guided Tour Spotlight Overlay (v89, zero-CLS fixed layer) -->
   <div id="guidedTourOverlay" class="guided-tour-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="guidedTourTitle">
     <div id="guidedTourSpotlight" class="guided-tour-spotlight hidden" aria-hidden="true"></div>
-    <div id="guidedTourTooltip" class="guided-tour-tooltip" tabindex="-1">
+    <div id="guidedTourTooltip" class="guided-tour-tooltip" data-placement="center" tabindex="-1">
+      <div id="guidedTourArrow" class="guided-tour-arrow" aria-hidden="true"></div>
       <div class="guided-tour-top">
         <span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 6</span>
         <div class="guided-tour-top-actions">
@@ -1822,7 +1823,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=90" defer></script>
+  <script src="app.js?v=91" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

@@ -7714,6 +7714,54 @@ footer .footer-meta {
   padding: 8px 14px;
 }
 
+/* v91: Guided Tour CSS Pointer Arrow */
+.guided-tour-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  transform: rotate(45deg);
+  pointer-events: none;
+  display: none;
+}
+
+.guided-tour-tooltip[data-placement="bottom"] .guided-tour-arrow {
+  display: block;
+  top: -7px;
+  left: var(--arrow-left, 50%);
+  margin-left: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.guided-tour-tooltip[data-placement="top"] .guided-tour-arrow {
+  display: block;
+  bottom: -7px;
+  left: var(--arrow-left, 50%);
+  margin-left: -6px;
+  border-left: none;
+  border-top: none;
+}
+
+.guided-tour-tooltip[data-placement="right"] .guided-tour-arrow {
+  display: block;
+  left: -7px;
+  top: var(--arrow-top, 50%);
+  margin-top: -6px;
+  border-right: none;
+  border-top: none;
+}
+
+.guided-tour-tooltip[data-placement="left"] .guided-tour-arrow {
+  display: block;
+  right: -7px;
+  top: var(--arrow-top, 50%);
+  margin-top: -6px;
+  border-left: none;
+  border-bottom: none;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -8106,4 +8154,52 @@ footer .footer-meta {
 .guided-tour-actions button {
   min-height: 40px;
   padding: 8px 14px;
+}
+
+/* v91: Guided Tour CSS Pointer Arrow */
+.guided-tour-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  transform: rotate(45deg);
+  pointer-events: none;
+  display: none;
+}
+
+.guided-tour-tooltip[data-placement="bottom"] .guided-tour-arrow {
+  display: block;
+  top: -7px;
+  left: var(--arrow-left, 50%);
+  margin-left: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.guided-tour-tooltip[data-placement="top"] .guided-tour-arrow {
+  display: block;
+  bottom: -7px;
+  left: var(--arrow-left, 50%);
+  margin-left: -6px;
+  border-left: none;
+  border-top: none;
+}
+
+.guided-tour-tooltip[data-placement="right"] .guided-tour-arrow {
+  display: block;
+  left: -7px;
+  top: var(--arrow-top, 50%);
+  margin-top: -6px;
+  border-right: none;
+  border-top: none;
+}
+
+.guided-tour-tooltip[data-placement="left"] .guided-tour-arrow {
+  display: block;
+  right: -7px;
+  top: var(--arrow-top, 50%);
+  margin-top: -6px;
+  border-left: none;
+  border-bottom: none;
 }

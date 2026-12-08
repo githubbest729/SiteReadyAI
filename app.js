@@ -7190,38 +7190,38 @@ function screenHazardInput(text) {
       {
         title: "Report a Hazard",
         body: "Tap + Report New Hazard and describe what you see on site. You can also attach a site photo or dictate in English or Arabic.",
-        selector: "#openModalBtn",
-        fallbackHint: "You can open the hazard form anytime using the primary + Report New Hazard button at the top right.",
+        selectors: ["#openModalBtn", "#hazardReportsSection"],
+        fallbackHint: "Use the primary + Report New Hazard button at the top right to open the hazard form.",
       },
       {
         title: "Get a Safety Check",
         body: "Inside the hazard form, tap Analyze Hazard to get a suggested category, priority, and recommended fix from live AI or Manual Safety Mode.",
-        selector: "#aiStatusBar",
-        fallbackHint: "The AI Service status strip shows whether live AI or Manual Safety Mode is active.",
+        selectors: ["#analyzeHazardBtn", "#aiStatusBar", "#openModalBtn"],
+        fallbackHint: "Open + Report New Hazard to access Analyze Hazard inside the form; the AI Service strip shows live AI vs. Manual Safety Mode.",
       },
       {
         title: "HSE Officer Review",
         body: "An HSE Officer must manually Approve, Edit, or Reject every suggestion before any corrective action is created. AI never auto-closes hazards.",
-        selector: "#summaryGrid",
+        selectors: ["#summaryGrid", "#hazardReportsSection"],
         fallbackHint: "Human-in-the-loop HSE sign-off is always required before creating or closing actions.",
       },
       {
         title: "Create an Action",
         body: "After HSE approval, tap Create Corrective Action to log the fix as Open and assign it to the responsible site role.",
-        selector: "#navActions",
-        fallbackHint: "Open Corrective Actions from the sidebar to review newly created actions.",
+        selectors: ["#createActionBtn", 'button.nav-link[data-section="Corrective Actions"]', "#correctiveActionsSection"],
+        fallbackHint: "Approve an AI check inside + Report New Hazard to enable Create Corrective Action, or open Corrective Actions from the sidebar.",
       },
       {
         title: "Track the Fix",
         body: "Set the responsible owner and due date, monitor progress, and watch for red overdue flags so nothing slips.",
-        selector: "#navHazards",
-        fallbackHint: "Use Hazard Reports and Corrective Actions to track due dates and overdue alerts.",
+        selectors: ["#correctiveActionsSection", 'button.nav-link[data-section="Corrective Actions"]', 'button.nav-link[data-section="Hazard Reports"]'],
+        fallbackHint: "Open Corrective Actions or Hazard Reports from the sidebar to track owners, due dates, and overdue alerts.",
       },
       {
         title: "Verify & Close",
         body: "Inspect the fix on site, attach After-Fix photo proof if available, and choose Verified Closed to complete manual HSE sign-off.",
-        selector: "#openAdminDrawerBtn",
-        fallbackHint: "Manual HSE verification is required before any action can be marked Verified Closed.",
+        selectors: ["#correctiveActionsSection .status-select", "#correctiveActionsSection", 'button.nav-link[data-section="Corrective Actions"]', "#openAdminDrawerBtn"],
+        fallbackHint: "Open Corrective Actions and select Verified Closed to complete manual HSE Officer verification.",
       },
     ];
 
@@ -7289,14 +7289,41 @@ function screenHazardInput(text) {
       }
     }
 
-    function positionTourOverlay() {
+    function resolveTourTarget(step) {
+      if (!step || !Array.isArray(step.selectors)) return { el: null, usedFallback: false };
+      for (let i = 0; i < step.selectors.length; i++) {
+        const el = document.querySelector(step.selectors[i]);
+        if (!el) continue;
+        const style = window.getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 4 && r.height > 4) {
+          return { el, usedFallback: i > 0 };
+        }
+      }
+      return { el: null, usedFallback: true };
+    }
+
+    let scrollSettleTimer = null;
+
+    function positionTourOverlay(shouldScroll) {
       if (!tourOpen || !tourTooltip || !tourSpotlight) return;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const pad = 12;
+      const spotPad = 6;
       const isComplete = tourIdx >= TOUR_STEPS.length;
       const step = !isComplete ? TOUR_STEPS[tourIdx] : null;
-      const target = step && step.selector ? document.querySelector(step.selector) : null;
+      const { el: target, usedFallback } = step ? resolveTourTarget(step) : { el: null, usedFallback: false };
+
+      if (target && shouldScroll) {
+        try {
+          target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+        } catch (_e) {}
+        if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
+        scrollSettleTimer = setTimeout(() => positionTourOverlay(false), 260);
+      }
+
       const rect = target ? target.getBoundingClientRect() : null;
       const targetVisible = Boolean(
         rect &&
@@ -7309,16 +7336,23 @@ function screenHazardInput(text) {
       );
 
       if (targetVisible) {
-        const sLeft = Math.max(4, rect.left - 4);
-        const sTop = Math.max(4, rect.top - 4);
-        const sWidth = Math.min(vw - sLeft - 4, rect.width + 8);
-        const sHeight = Math.min(vh - sTop - 4, rect.height + 8);
+        const sLeft = Math.max(4, rect.left - spotPad);
+        const sTop = Math.max(4, rect.top - spotPad);
+        const sWidth = Math.min(vw - sLeft - 4, rect.width + spotPad * 2);
+        const sHeight = Math.min(vh - sTop - 4, rect.height + spotPad * 2);
         tourSpotlight.style.left = `${sLeft}px`;
         tourSpotlight.style.top = `${sTop}px`;
         tourSpotlight.style.width = `${sWidth}px`;
         tourSpotlight.style.height = `${sHeight}px`;
         tourSpotlight.classList.remove("hidden");
-        if (tourHint) tourHint.classList.add("hidden");
+        if (tourHint) {
+          if (usedFallback && step && step.fallbackHint) {
+            tourHint.textContent = step.fallbackHint;
+            tourHint.classList.remove("hidden");
+          } else {
+            tourHint.classList.add("hidden");
+          }
+        }
       } else {
         tourSpotlight.classList.add("hidden");
         if (tourHint && step && step.fallbackHint) {
@@ -7335,18 +7369,51 @@ function screenHazardInput(text) {
       const tH = tRect.height || 220;
       let left = Math.round((vw - tW) / 2);
       let top = Math.round((vh - tH) / 2);
+      let placement = "center";
 
       if (targetVisible) {
-        left = Math.round(rect.left + rect.width / 2 - tW / 2);
-        const belowTop = Math.round(rect.bottom + 14);
-        const aboveTop = Math.round(rect.top - tH - 14);
-        if (belowTop + tH <= vh - pad) top = belowTop;
-        else if (aboveTop >= pad) top = aboveTop;
-        else top = Math.max(pad, Math.round((vh - tH) / 2));
+        const targetCenterX = rect.left + rect.width / 2;
+        const targetCenterY = rect.top + rect.height / 2;
+        const belowTop = Math.round(rect.bottom + spotPad + 12);
+        const aboveTop = Math.round(rect.top - spotPad - tH - 12);
+        const rightLeft = Math.round(rect.right + spotPad + 12);
+        const leftLeft = Math.round(rect.left - spotPad - tW - 12);
+
+        if (belowTop + tH <= vh - pad) {
+          placement = "bottom";
+          top = belowTop;
+          left = Math.round(targetCenterX - tW / 2);
+        } else if (aboveTop >= pad) {
+          placement = "top";
+          top = aboveTop;
+          left = Math.round(targetCenterX - tW / 2);
+        } else if (vw >= 640 && rightLeft + tW <= vw - pad) {
+          placement = "right";
+          left = rightLeft;
+          top = Math.round(targetCenterY - tH / 2);
+        } else if (vw >= 640 && leftLeft >= pad) {
+          placement = "left";
+          left = leftLeft;
+          top = Math.round(targetCenterY - tH / 2);
+        } else {
+          placement = "center";
+          left = Math.round((vw - tW) / 2);
+          top = Math.max(pad, Math.round((vh - tH) / 2));
+        }
+
+        left = Math.max(pad, Math.min(vw - tW - pad, left));
+        top = Math.max(pad, Math.min(vh - tH - pad, top));
+
+        const arrowX = Math.max(20, Math.min(tW - 20, Math.round(targetCenterX - left)));
+        const arrowY = Math.max(20, Math.min(tH - 20, Math.round(targetCenterY - top)));
+        tourTooltip.style.setProperty("--arrow-left", `${arrowX}px`);
+        tourTooltip.style.setProperty("--arrow-top", `${arrowY}px`);
+      } else {
+        left = Math.max(pad, Math.min(vw - tW - pad, left));
+        top = Math.max(pad, Math.min(vh - tH - pad, top));
       }
 
-      left = Math.max(pad, Math.min(vw - tW - pad, left));
-      top = Math.max(pad, Math.min(vh - tH - pad, top));
+      tourTooltip.setAttribute("data-placement", placement);
       tourTooltip.style.left = `${left}px`;
       tourTooltip.style.top = `${top}px`;
     }
@@ -7371,7 +7438,7 @@ function screenHazardInput(text) {
         if (tourStartReportBtn) tourStartReportBtn.classList.add("hidden");
         if (tourNextBtn) tourNextBtn.textContent = tourIdx === TOUR_STEPS.length - 1 ? "Finish →" : "Next →";
       }
-      requestAnimationFrame(positionTourOverlay);
+      requestAnimationFrame(() => positionTourOverlay(true));
     }
 
     function openGuidedTour() {
@@ -7453,8 +7520,11 @@ function screenHazardInput(text) {
     }
     if (closeGuideBtnEl) closeGuideBtnEl.addEventListener("click", stopSpeech);
     window.addEventListener("resize", () => {
-      if (tourOpen) positionTourOverlay();
+      if (tourOpen) positionTourOverlay(false);
     });
+    window.addEventListener("scroll", () => {
+      if (tourOpen) positionTourOverlay(false);
+    }, { passive: true });
     document.addEventListener("keydown", (e) => {
       if (tourOpen && e.key === "Escape") closeGuidedTour();
     });
