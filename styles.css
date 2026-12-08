@@ -7762,6 +7762,35 @@ footer .footer-meta {
   border-bottom: none;
 }
 
+/* v93: Clean Tour Complete CTA row & clickable 3x2 Help overview cards */
+#guidedTourStartReportBtn:not(.hidden) {
+  flex: 1 1 100%;
+  order: -1;
+  justify-content: center;
+}
+
+#guideStepsGrid.guide-steps-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 768px) {
+  #guideStepsGrid.guide-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-step[role="button"] {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.guide-step[role="button"]:hover,
+.guide-step[role="button"]:focus-visible {
+  border-color: #0284c7;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+  outline: none;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -8202,4 +8231,33 @@ footer .footer-meta {
   margin-top: -6px;
   border-left: none;
   border-bottom: none;
+}
+
+/* v93: Clean Tour Complete CTA row & clickable 3x2 Help overview cards */
+#guidedTourStartReportBtn:not(.hidden) {
+  flex: 1 1 100%;
+  order: -1;
+  justify-content: center;
+}
+
+#guideStepsGrid.guide-steps-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 768px) {
+  #guideStepsGrid.guide-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-step[role="button"] {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.guide-step[role="button"]:hover,
+.guide-step[role="button"]:focus-visible {
+  border-color: #0284c7;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+  outline: none;
 }

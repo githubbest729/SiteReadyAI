@@ -7229,42 +7229,71 @@ function screenHazardInput(text) {
     if (!stepsGrid || !stepModeBtn) return;
 
     const stepCards = Array.from(stepsGrid.querySelectorAll(".guide-step"));
+    function isVisibleElement(el) {
+      if (!el) return false;
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 4 && r.height > 4;
+    }
+
     const TOUR_STEPS = [
       {
         title: "Report a Hazard",
         body: "Tap + Report New Hazard and describe what you see on site. You can also attach a site photo or dictate in English or Arabic.",
+        findTarget: () => document.querySelector("#openModalBtn"),
         selectors: ["#openModalBtn", "#hazardReportsSection"],
         fallbackHint: "Use the primary + Report New Hazard button at the top right to open the hazard form.",
       },
       {
         title: "Get a Safety Check",
-        body: "Inside the hazard form, tap Analyze Hazard to get a suggested category, priority, and recommended fix from live AI or Manual Safety Mode.",
+        body: "Tap Analyze on a hazard report to get a suggested category, priority, and recommended fix from live AI or Manual Safety Mode.",
+        findTarget: () => {
+          const btns = Array.from(document.querySelectorAll("#hazardReportsSection button"));
+          return btns.find((b) => /analyz/i.test(b.textContent || "") && isVisibleElement(b)) || null;
+        },
         selectors: ["#analyzeHazardBtn", "#aiStatusBar", "#openModalBtn"],
-        fallbackHint: "Open + Report New Hazard to access Analyze Hazard inside the form; the AI Service strip shows live AI vs. Manual Safety Mode.",
+        fallbackHint: "Open + Report New Hazard or click Analyze on a hazard row to run a safety check.",
       },
       {
         title: "HSE Officer Review",
         body: "An HSE Officer must manually Approve, Edit, or Reject every suggestion before any corrective action is created. AI never auto-closes hazards.",
+        findTarget: () => {
+          const selects = Array.from(document.querySelectorAll("#correctiveActionsSection .status-select"));
+          return selects.find((s) => /awaiting/i.test(s.value || "") && isVisibleElement(s)) || selects.find(isVisibleElement) || null;
+        },
         selectors: ["#summaryGrid", "#hazardReportsSection"],
         fallbackHint: "Human-in-the-loop HSE sign-off is always required before creating or closing actions.",
       },
       {
         title: "Create an Action",
         body: "After HSE approval, tap Create Corrective Action to log the fix as Open and assign it to the responsible site role.",
-        selectors: ["#createActionBtn", 'button.nav-link[data-section="Corrective Actions"]', "#correctiveActionsSection"],
-        fallbackHint: "Approve an AI check inside + Report New Hazard to enable Create Corrective Action, or open Corrective Actions from the sidebar.",
+        findTarget: () => document.querySelector('button.nav-link[data-section="Corrective Actions"]'),
+        selectors: ["#correctiveActionsSection .table-card-header", "#createActionBtn"],
+        fallbackHint: "Open Corrective Actions from the sidebar to review and manage newly created actions.",
       },
       {
         title: "Track the Fix",
         body: "Set the responsible owner and due date, monitor progress, and watch for red overdue flags so nothing slips.",
-        selectors: ["#correctiveActionsSection", 'button.nav-link[data-section="Corrective Actions"]', 'button.nav-link[data-section="Hazard Reports"]'],
-        fallbackHint: "Open Corrective Actions or Hazard Reports from the sidebar to track owners, due dates, and overdue alerts.",
+        findTarget: () => {
+          const dateInput = document.querySelector('#correctiveActionsSection input[type="date"]');
+          if (isVisibleElement(dateInput)) return dateInput;
+          const overdue = document.querySelector("#correctiveActionsSection .overdue-badge");
+          if (isVisibleElement(overdue)) return overdue;
+          return null;
+        },
+        selectors: ["#correctiveActionsSection .table-card-header", 'button.nav-link[data-section="Corrective Actions"]'],
+        fallbackHint: "Open Corrective Actions to set due dates and monitor red overdue flags.",
       },
       {
         title: "Verify & Close",
         body: "Inspect the fix on site, attach After-Fix photo proof if available, and choose Verified Closed to complete manual HSE sign-off.",
-        selectors: ["#correctiveActionsSection .status-select", "#correctiveActionsSection", 'button.nav-link[data-section="Corrective Actions"]', "#openAdminDrawerBtn"],
-        fallbackHint: "Open Corrective Actions and select Verified Closed to complete manual HSE Officer verification.",
+        findTarget: () => {
+          const selects = Array.from(document.querySelectorAll("#correctiveActionsSection .status-select"));
+          return selects.find((s) => /verified closed/i.test(s.value || "") && isVisibleElement(s)) || selects.find(isVisibleElement) || null;
+        },
+        selectors: ['button.nav-link[data-section="Corrective Actions"]', "#openAdminDrawerBtn"],
+        fallbackHint: "Open Corrective Actions and select Verified Closed on an action to complete manual HSE verification.",
       },
     ];
 
@@ -7333,15 +7362,15 @@ function screenHazardInput(text) {
     }
 
     function resolveTourTarget(step) {
-      if (!step || !Array.isArray(step.selectors)) return { el: null, usedFallback: false };
-      for (let i = 0; i < step.selectors.length; i++) {
-        const el = document.querySelector(step.selectors[i]);
-        if (!el) continue;
-        const style = window.getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") continue;
-        const r = el.getBoundingClientRect();
-        if (r.width > 4 && r.height > 4) {
-          return { el, usedFallback: i > 0 };
+      if (!step) return { el: null, usedFallback: false };
+      if (typeof step.findTarget === "function") {
+        const direct = step.findTarget();
+        if (isVisibleElement(direct)) return { el: direct, usedFallback: false };
+      }
+      if (Array.isArray(step.selectors)) {
+        for (let i = 0; i < step.selectors.length; i++) {
+          const el = document.querySelector(step.selectors[i]);
+          if (isVisibleElement(el)) return { el, usedFallback: true };
         }
       }
       return { el: null, usedFallback: true };
@@ -7484,10 +7513,10 @@ function screenHazardInput(text) {
       requestAnimationFrame(() => positionTourOverlay(true));
     }
 
-    function openGuidedTour() {
+    function openGuidedTour(startIndex = 0) {
       if (!tourOverlay) return;
       stopSpeech();
-      tourIdx = 0;
+      tourIdx = Math.max(0, Math.min(TOUR_STEPS.length, Number(startIndex) || 0));
       tourOpen = true;
       tourOverlay.classList.remove("hidden");
       tourOverlay.setAttribute("aria-hidden", "false");
@@ -7506,7 +7535,21 @@ function screenHazardInput(text) {
       stepModeBtn.setAttribute("aria-pressed", "false");
     }
 
-    stepModeBtn.addEventListener("click", openGuidedTour);
+    stepModeBtn.addEventListener("click", () => openGuidedTour(0));
+    stepCards.forEach((card, idx) => {
+      const titleEl = card.querySelector(".guide-step-title");
+      const label = titleEl ? titleEl.textContent.trim() : `Step ${idx + 1}`;
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-label", `Start Guided Tour at Step ${idx + 1}: ${label}`);
+      card.addEventListener("click", () => openGuidedTour(idx));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openGuidedTour(idx);
+        }
+      });
+    });
     if (tourSkipBtn) tourSkipBtn.addEventListener("click", closeGuidedTour);
     if (tourPrevBtn) {
       tourPrevBtn.addEventListener("click", () => {
