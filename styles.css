@@ -8114,19 +8114,58 @@ footer .footer-meta {
 [data-theme="dark"] .stat-card,
 [data-theme="dark"] .table-card,
 [data-theme="dark"] .guide-card,
+[data-theme="dark"] .guide-step,
+[data-theme="dark"] .status-strip,
+[data-theme="dark"] .status-item,
+[data-theme="dark"] .demo-banner,
+[data-theme="dark"] .readonly-guidance-banner,
+[data-theme="dark"] .control-tower-card,
+[data-theme="dark"] .analytics-card,
 [data-theme="dark"] .modal-card,
 [data-theme="dark"] .guided-tour-tooltip,
-[data-theme="dark"] .admin-demo-drawer {
-  background: #111c30;
-  color: #f8fafc;
-  border-color: #24324a;
+[data-theme="dark"] .admin-demo-drawer,
+[data-theme="dark"] .hazard-table tbody tr {
+  background: #111c30 !important;
+  color: #f8fafc !important;
+  border-color: #2b3b55 !important;
+}
+
+[data-theme="dark"] .hazard-table thead th,
+[data-theme="dark"] .guide-safety-note,
+[data-theme="dark"] .ops-summary {
+  background: #162238 !important;
+  color: #e2e8f0 !important;
+  border-color: #2b3b55 !important;
+}
+
+[data-theme="dark"] .page-title,
+[data-theme="dark"] .table-card-title,
+[data-theme="dark"] .guide-card-title,
+[data-theme="dark"] .guide-step-title,
+[data-theme="dark"] .stat-value,
+[data-theme="dark"] .stat-label,
+[data-theme="dark"] .modal-title,
+[data-theme="dark"] .guided-tour-title,
+[data-theme="dark"] .hazard-title,
+[data-theme="dark"] .action-primary-text,
+[data-theme="dark"] .brand-title {
+  color: #f8fafc !important;
 }
 
 [data-theme="dark"] .page-subtitle,
 [data-theme="dark"] .table-card-subtitle,
 [data-theme="dark"] .guide-step-desc,
-[data-theme="dark"] .guided-tour-body {
-  color: #cbd5e1;
+[data-theme="dark"] .guided-tour-body,
+[data-theme="dark"] .brand-subtitle,
+[data-theme="dark"] .stat-meta,
+[data-theme="dark"] .field-help {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .btn-outline-subtle {
+  background: #162238;
+  color: #f8fafc;
+  border-color: #334155;
 }
 
 [data-theme="dark"] .form-input,
@@ -8135,6 +8174,21 @@ footer .footer-meta {
   background: #0f172a;
   color: #f8fafc;
   border-color: #334155;
+}
+
+/* v109: High-contrast toast notifications in both Light & Dark themes */
+.toast,
+.toast-item {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid #334155 !important;
+}
+
+[data-theme="dark"] .toast,
+[data-theme="dark"] .toast-item {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569 !important;
 }
 
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
@@ -8931,19 +8985,58 @@ footer .footer-meta {
 [data-theme="dark"] .stat-card,
 [data-theme="dark"] .table-card,
 [data-theme="dark"] .guide-card,
+[data-theme="dark"] .guide-step,
+[data-theme="dark"] .status-strip,
+[data-theme="dark"] .status-item,
+[data-theme="dark"] .demo-banner,
+[data-theme="dark"] .readonly-guidance-banner,
+[data-theme="dark"] .control-tower-card,
+[data-theme="dark"] .analytics-card,
 [data-theme="dark"] .modal-card,
 [data-theme="dark"] .guided-tour-tooltip,
-[data-theme="dark"] .admin-demo-drawer {
-  background: #111c30;
-  color: #f8fafc;
-  border-color: #24324a;
+[data-theme="dark"] .admin-demo-drawer,
+[data-theme="dark"] .hazard-table tbody tr {
+  background: #111c30 !important;
+  color: #f8fafc !important;
+  border-color: #2b3b55 !important;
+}
+
+[data-theme="dark"] .hazard-table thead th,
+[data-theme="dark"] .guide-safety-note,
+[data-theme="dark"] .ops-summary {
+  background: #162238 !important;
+  color: #e2e8f0 !important;
+  border-color: #2b3b55 !important;
+}
+
+[data-theme="dark"] .page-title,
+[data-theme="dark"] .table-card-title,
+[data-theme="dark"] .guide-card-title,
+[data-theme="dark"] .guide-step-title,
+[data-theme="dark"] .stat-value,
+[data-theme="dark"] .stat-label,
+[data-theme="dark"] .modal-title,
+[data-theme="dark"] .guided-tour-title,
+[data-theme="dark"] .hazard-title,
+[data-theme="dark"] .action-primary-text,
+[data-theme="dark"] .brand-title {
+  color: #f8fafc !important;
 }
 
 [data-theme="dark"] .page-subtitle,
 [data-theme="dark"] .table-card-subtitle,
 [data-theme="dark"] .guide-step-desc,
-[data-theme="dark"] .guided-tour-body {
-  color: #cbd5e1;
+[data-theme="dark"] .guided-tour-body,
+[data-theme="dark"] .brand-subtitle,
+[data-theme="dark"] .stat-meta,
+[data-theme="dark"] .field-help {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .btn-outline-subtle {
+  background: #162238;
+  color: #f8fafc;
+  border-color: #334155;
 }
 
 [data-theme="dark"] .form-input,
@@ -8952,4 +9045,19 @@ footer .footer-meta {
   background: #0f172a;
   color: #f8fafc;
   border-color: #334155;
+}
+
+/* v109: High-contrast toast notifications in both Light & Dark themes */
+.toast,
+.toast-item {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid #334155 !important;
+}
+
+[data-theme="dark"] .toast,
+[data-theme="dark"] .toast-item {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569 !important;
 }

@@ -650,5 +650,8 @@ test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions
     assert.match(htmlSource, /data-section="Overview"\s+aria-current="page"/);
     assert.match(htmlSource, /id="hazardSearchInput"[\s\S]{0,80}dir="auto"/);
     assert.match(appSource, /setAttribute\("aria-current",\s*"page"\)/);
+    assert.match(cssSource, /\[data-theme="dark"\]\s+\.guide-step/);
+    assert.match(cssSource, /\[data-theme="dark"\]\s+\.toast/);
+    assert.match(appSource, /applySiteReadyTheme\("light"\)/);
   });
 });

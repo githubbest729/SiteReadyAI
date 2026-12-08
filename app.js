@@ -5263,10 +5263,10 @@ function screenHazardInput(text) {
 
     let savedTheme = null;
     try { savedTheme = localStorage.getItem("siteready_theme"); } catch (_e) {}
-    if (savedTheme === "dark" || savedTheme === "light") {
-      applySiteReadyTheme(savedTheme);
-    } else if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    if (savedTheme === "dark") {
       applySiteReadyTheme("dark");
+    } else {
+      applySiteReadyTheme("light");
     }
 
     if (themeBtn) {

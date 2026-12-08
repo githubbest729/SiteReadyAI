@@ -1719,7 +1719,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v106'));
+  await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v107'));
   await assert("Scheduled monitoring: defaults on and uses 60 s interval", appJs.includes('AGENT_SCHEDULE_INTERVAL_MS = 60000') && appJs.includes('return localStorage.getItem(agentScheduleKey()) !== "off"'));
   await assert("Scheduled monitoring: no auto-approve or auto-close in cycle", !/status\s*=\s*"Verified Closed"[^;]*runAgent/.test(appJs) && !/hseVerified:\s*true[^}]*runAgent/.test(appJs));
   await assert("Reasoning trace: cycle records received/produced per step", appJs.includes("received: Object.assign({}, received)") && appJs.includes("produced: produced"));
@@ -1801,7 +1801,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   assertEq("Routing: fallback never auto-approves (manual entry tagged for HSE review)", manualEntryTagT(true), "Manual Entry \u2014 HSE Review Required");
 
   // 4. Offline/demo integrity
-  assertEq("Offline: shell cache is siteready-shell-v106", /SHELL_CACHE = "siteready-shell-v106"/.test(swJs), true);
+  assertEq("Offline: shell cache is siteready-shell-v107", /SHELL_CACHE = "siteready-shell-v107"/.test(swJs), true);
   assertEq("Offline: AI and Netlify calls are never cached by the SW", swJs.includes('"network"') && swJs.includes('/.netlify/'), true);
   assertEq("Offline: badge is driven by describeAiBadge in source", appJs.includes("describeAiBadge({ live: aiMode"), true);
   assertEq("Demo: Demo Data banner still present in index.html", indexHtml.includes("Demo Data — Not Live Site Data"), true);
@@ -1948,9 +1948,9 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=108"));
-  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=108"));
-  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=108") && swJs.includes("app.js?v=108") && swJs.includes("siteready-shell-v106"));
+  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=109"));
+  await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=109"));
+  await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=109") && swJs.includes("app.js?v=109") && swJs.includes("siteready-shell-v107"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
   await assert("Endpoint: production endpoint constant is defined", /AI_ENDPOINT_PRODUCTION = "https:\/\//.test(appJs));
 
@@ -2059,8 +2059,8 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("Workflow 8 closed action no longer overdue: expected false, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), false);
 
     // Versions pinned together (index.html, sw.js)
-    assertEq("Versions v29: index.html loads styles.css?v=108 and app.js?v=108", indexHtml.includes("styles.css?v=108") && indexHtml.includes("app.js?v=108"), true);
-    assertEq("Versions v27: sw.js shell is siteready-shell-v106 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v106"') && swJs.includes("styles.css?v=108") && swJs.includes("app.js?v=108"), true);
+    assertEq("Versions v29: index.html loads styles.css?v=109 and app.js?v=109", indexHtml.includes("styles.css?v=109") && indexHtml.includes("app.js?v=109"), true);
+    assertEq("Versions v27: sw.js shell is siteready-shell-v107 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v107"') && swJs.includes("styles.css?v=109") && swJs.includes("app.js?v=109"), true);
 
     // Fresh-browser auto-probe and neutral initial AI copy
     assertEq("AutoProbe: startAiAutoProbe runs on load", appJs.includes("startAiAutoProbe();") && appJs.includes("function startAiAutoProbe()"), true);
@@ -2161,8 +2161,8 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
 
     // Version pins: styles v26, app v29, shell-v17 everywhere.
     const swSrcV29 = fsMod.readFileSync(new URL("./sw.js", import.meta.url), "utf8");
-    await assert("Versions v29: index.html loads styles.css?v=108 and app.js?v=108", idxSrc.includes("styles.css?v=108") && idxSrc.includes("app.js?v=108"));
-    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v106", swSrcV29.includes("styles.css?v=108") && swSrcV29.includes("app.js?v=108") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v106"'));
+    await assert("Versions v29: index.html loads styles.css?v=109 and app.js?v=109", idxSrc.includes("styles.css?v=109") && idxSrc.includes("app.js?v=109"));
+    await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v107", swSrcV29.includes("styles.css?v=109") && swSrcV29.includes("app.js?v=109") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v107"'));
   }
 
   // ── v30: Vercel endpoint, origin allowlist, eval default ──
