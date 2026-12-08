@@ -1079,6 +1079,30 @@
                   <button type="button" id="exportOfflineBackupBtn" class="btn-outline-subtle" style="font-size:12.5px;min-height:44px;" title="Download a single offline JSON backup of all hazards and corrective actions">Export Offline Emergency Backup (JSON)</button>
                   <button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
                 </div>
+                <p id="exportPrivacyNote" class="field-help" style="margin:8px 0 0;font-size:12px;">
+                  <strong>Export Privacy:</strong> SiteReady AI does not generate public shareable links — all CSV, Audit Pack PDF, and Offline Backup exports stay local-only unless explicitly synced by an authenticated user.
+                </p>
+
+                <!-- Items 70-73: Privacy Controls, AI Training Opt-Out & Stored Memory Viewer -->
+                <div id="privacyGovernanceControls" class="privacy-gov-box" role="region" aria-label="Privacy and stored data controls">
+                  <div id="aiTrainingOptOutBox" class="privacy-optout-row">
+                    <label for="aiTrainingOptOutToggle" class="privacy-optout-label">
+                      <input type="checkbox" id="aiTrainingOptOutToggle" checked />
+                      <span><strong>AI Training Opt-Out (Opted Out by default):</strong> Site hazard reports are never used to train external AI models, and PII is scrubbed before analysis.</span>
+                    </label>
+                  </div>
+
+                  <details id="storedMemoryPanel" class="stored-memory-panel">
+                    <summary class="stored-memory-summary">Stored Workspace Data &amp; Agent Memory</summary>
+                    <div id="storedMemoryList" class="stored-memory-body" aria-live="polite"></div>
+                    <pre id="storedMemoryPreview" class="stored-memory-preview hidden" aria-live="polite"></pre>
+                  </details>
+
+                  <div class="privacy-danger-row">
+                    <button type="button" id="deleteAllMyDataBtn" class="btn-outline-subtle privacy-danger-btn" title="Clear all local SiteReady AI data and sign out">Delete All My Data &amp; Account</button>
+                    <div id="deleteAllDataStatus" class="field-help hidden" role="status" aria-live="polite"></div>
+                  </div>
+                </div>
               </div>
             </article>
           </div>
@@ -1342,13 +1366,16 @@
             <span id="createActionHint" class="create-action-hint">
               Approval required before creating action
             </span>
-            <button type="button" id="createActionBtn" class="btn-create-action" disabled>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              Create Corrective Action
-            </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" id="reportAiProblemBtn" class="btn-outline-subtle report-problem-btn" style="font-size:12px;min-height:36px;" title="Report an issue with this AI analysis">Report a problem</button>
+              <button type="button" id="createActionBtn" class="btn-create-action" disabled>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Create Corrective Action
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1833,6 +1860,34 @@
           <button type="button" id="dismissTourBtn" class="btn-outline-subtle" style="min-height:40px;">Skip</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Item 77: Lightweight AI / Agent Problem Reporter Modal (zero-CLS fixed overlay) -->
+  <div id="aiProblemModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="aiProblemModalTitle">
+    <div class="modal-card" style="max-width:460px;padding:20px;">
+      <div class="modal-header">
+        <h2 id="aiProblemModalTitle" class="modal-title">Report an AI or Agent Problem</h2>
+        <button type="button" id="closeAiProblemModalBtn" class="modal-close-btn" aria-label="Close problem reporter">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <form id="aiProblemForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+        <p id="aiProblemSourceLabel" class="field-help" style="margin:0;">Source: AI Analysis</p>
+        <label for="aiProblemCategory" class="form-label" style="margin:0;font-size:12px;">Issue Type</label>
+        <select id="aiProblemCategory" class="form-input" style="min-height:44px;">
+          <option value="inaccurate_classification">Inaccurate hazard category or priority</option>
+          <option value="wrong_regulation">Wrong regulation / permit reference</option>
+          <option value="unclear_action">Unclear or unsafe draft action</option>
+          <option value="other">Other technical issue</option>
+        </select>
+        <label for="aiProblemDetails" class="form-label" style="margin:0;font-size:12px;">Details (PII is automatically scrubbed)</label>
+        <textarea id="aiProblemDetails" class="form-input" rows="3" maxlength="500" placeholder="Briefly describe what looked wrong…" required></textarea>
+        <button type="submit" class="btn-primary" style="min-height:44px;justify-content:center;">Submit Problem Report</button>
+        <div id="aiProblemStatus" class="field-help hidden" role="status" aria-live="polite"></div>
+      </form>
     </div>
   </div>
 

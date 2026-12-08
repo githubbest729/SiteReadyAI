@@ -799,3 +799,58 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
     assert.match(appSource, /link\.rel\s*=\s*"noopener noreferrer"/);
   });
 });
+
+test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77, 80)", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  await t.test("Item 70: Delete All My Data clears SiteReady localStorage keys and signs out of Supabase", async () => {
+    assert.match(htmlSource, /id="deleteAllMyDataBtn"/);
+    const fnSrc = appSource.slice(
+      appSource.indexOf("async function deleteAllSiteReadyUserData("),
+      appSource.indexOf("function openAiProblemReporter(")
+    );
+    const map = new Map([
+      ["siteready_hazards", "[]"],
+      ["siteready_theme", "light"],
+      ["other_app_key", "keep"],
+    ]);
+    const mockStorage = {
+      get length() { return map.size; },
+      key: (i) => Array.from(map.keys())[i],
+      removeItem: (k) => map.delete(k),
+    };
+    let signedOut = false;
+    const mockAuth = { auth: { signOut: async () => { signedOut = true; } } };
+    const result = await vm.runInNewContext(`(${fnSrc})(mockStorage, mockAuth)`, { mockStorage, mockAuth });
+    assert.equal(result.removedCount, 2);
+    assert.equal(result.signedOutCloud, true);
+    assert.equal(signedOut, true);
+    assert.equal(map.has("siteready_hazards"), false);
+    assert.equal(map.has("other_app_key"), true);
+    assert.match(result.cloudNotice, /Privacy Policy/i);
+  });
+
+  await t.test("Item 71: AI Training Opt-Out defaults to opted out and notes PII scrubbing", () => {
+    assert.match(htmlSource, /id="aiTrainingOptOutToggle"\s+checked/);
+    assert.match(htmlSource, /never used to train external AI models/i);
+  });
+
+  await t.test("Items 72–73: Stored Workspace Data & Agent Memory viewer supports Inspect, Reset & Delete Category", () => {
+    assert.match(htmlSource, /id="storedMemoryPanel"/);
+    assert.match(htmlSource, /id="storedMemoryList"/);
+    assert.match(appSource, /Reset Preferences/);
+    assert.match(appSource, /Delete Category/);
+  });
+
+  await t.test("Item 77: Report a problem button exists on AI hazard result card & Agent output card with PII scrubbing", () => {
+    assert.match(htmlSource, /id="reportAiProblemBtn"/);
+    assert.match(htmlSource, /id="aiProblemModal"/);
+    assert.match(appSource, /openAiProblemReporter\("Agent Command Center"\)/);
+    assert.match(appSource, /Thank you! Your PII-scrubbed problem report has been logged\./);
+  });
+
+  await t.test("Item 80: Export privacy note clarifies no public shareable links & local-only default", () => {
+    assert.match(htmlSource, /id="exportPrivacyNote"/);
+    assert.match(htmlSource, /does not generate public shareable links/i);
+  });
+});

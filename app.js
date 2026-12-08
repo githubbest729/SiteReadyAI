@@ -5534,6 +5534,19 @@ function screenHazardInput(text) {
         outputEl.appendChild(gate);
       }
 
+      const problemFooter = document.createElement("div");
+      problemFooter.style.cssText = "display:flex;justify-content:flex-end;";
+      const agentProblemBtn = document.createElement("button");
+      agentProblemBtn.type = "button";
+      agentProblemBtn.className = "btn-outline-subtle report-problem-btn";
+      agentProblemBtn.style.cssText = "font-size:12px;min-height:36px;";
+      agentProblemBtn.textContent = "Report a problem";
+      agentProblemBtn.addEventListener("click", () => {
+        if (typeof openAiProblemReporter === "function") openAiProblemReporter("Agent Command Center");
+      });
+      problemFooter.appendChild(agentProblemBtn);
+      outputEl.appendChild(problemFooter);
+
       outputEl.classList.remove("hidden");
     }
 
@@ -5571,6 +5584,200 @@ function screenHazardInput(text) {
         runBtn.disabled = false;
       }
     });
+  })();
+
+  // Items 70-73 & 77: Delete All My Data, AI Training Opt-Out, Stored Memory Viewer & Problem Reporter
+  async function deleteAllSiteReadyUserData(storageObj, authClient) {
+    const store = storageObj || (typeof localStorage !== "undefined" ? localStorage : null);
+    const removedKeys = [];
+    if (store) {
+      const keys = [];
+      for (let i = 0; i < store.length; i++) {
+        const k = store.key(i);
+        if (k && /^(siteready|hse_|site_ready)/i.test(k)) keys.push(k);
+      }
+      keys.forEach((k) => {
+        try { store.removeItem(k); removedKeys.push(k); } catch (_e) {}
+      });
+    }
+    let signedOutCloud = false;
+    const sb = authClient || (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+    if (sb && sb.auth && typeof sb.auth.signOut === "function") {
+      try { await sb.auth.signOut(); signedOutCloud = true; } catch (_e) {}
+    }
+    return {
+      removedCount: removedKeys.length,
+      signedOutCloud,
+      cloudNotice: "All local browser data cleared. Any cloud-synced workspace data is handled per the Privacy Policy.",
+    };
+  }
+
+  function openAiProblemReporter(sourceName) {
+    const modal = document.getElementById("aiProblemModal");
+    const srcLabel = document.getElementById("aiProblemSourceLabel");
+    const statusEl = document.getElementById("aiProblemStatus");
+    const detailsEl = document.getElementById("aiProblemDetails");
+    if (!modal) return;
+    modal.dataset.problemSource = String(sourceName || "AI Analysis");
+    if (srcLabel) srcLabel.textContent = "Source: " + modal.dataset.problemSource;
+    if (statusEl) { statusEl.textContent = ""; statusEl.classList.add("hidden"); }
+    if (detailsEl) detailsEl.value = "";
+    modal.classList.remove("hidden");
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    if (detailsEl) detailsEl.focus();
+  }
+
+  (function wirePrivacyMemoryAndProblemReporter() {
+    // Item 71: AI Training Opt-Out toggle (default: opted out / true)
+    const optOutEl = document.getElementById("aiTrainingOptOutToggle");
+    if (optOutEl) {
+      try {
+        const saved = localStorage.getItem("siteready_ai_training_optout_v1");
+        optOutEl.checked = saved === null ? true : saved !== "false";
+      } catch (_e) { optOutEl.checked = true; }
+      optOutEl.addEventListener("change", () => {
+        try { localStorage.setItem("siteready_ai_training_optout_v1", String(optOutEl.checked)); } catch (_e) {}
+        showToast(optOutEl.checked ? "AI Training Opt-Out enabled (default)." : "AI Training Opt-Out preference updated.", "info");
+        renderStoredMemoryViewer();
+      });
+    }
+
+    // Items 72-73: Stored Workspace Data & Agent Memory Viewer
+    const listEl = document.getElementById("storedMemoryList");
+    const previewEl = document.getElementById("storedMemoryPreview");
+    function getMemoryCategories() {
+      const allKeys = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && /^(siteready|hse_)/i.test(k)) allKeys.push(k);
+        }
+      } catch (_e) {}
+      const prefKeys = allKeys.filter((k) => /(theme|residency|region_preset|optout|lang|ff_)/i.test(k));
+      const logKeys = allKeys.filter((k) => /(audit|agent|funnel|log|problem)/i.test(k) && !prefKeys.includes(k));
+      const draftKeys = allKeys.filter((k) => !prefKeys.includes(k) && !logKeys.includes(k));
+      return [
+        { id: "drafts", label: "Drafts & Site Records", keys: draftKeys },
+        { id: "agent", label: "Agent Execution Log & Telemetry", keys: logKeys },
+        { id: "prefs", label: "Active Preferences", keys: prefKeys },
+      ];
+    }
+
+    function renderStoredMemoryViewer() {
+      if (!listEl) return;
+      listEl.textContent = "";
+      getMemoryCategories().forEach((cat) => {
+        const row = document.createElement("div");
+        row.className = "stored-memory-row";
+        const info = document.createElement("span");
+        info.textContent = `${cat.label}: ${cat.keys.length} item(s)`;
+        const btns = document.createElement("div");
+        btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+
+        const inspectBtn = document.createElement("button");
+        inspectBtn.type = "button";
+        inspectBtn.className = "btn-outline-subtle";
+        inspectBtn.style.cssText = "font-size:11.5px;min-height:32px;padding:4px 8px;";
+        inspectBtn.textContent = "Inspect";
+        inspectBtn.addEventListener("click", () => {
+          if (!previewEl) return;
+          const snapshot = {};
+          cat.keys.forEach((k) => {
+            try { snapshot[k] = redactPiiForAi(String(localStorage.getItem(k) || "").slice(0, 140)); } catch (_e) {}
+          });
+          previewEl.textContent = JSON.stringify(snapshot, null, 2);
+          previewEl.classList.remove("hidden");
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-outline-subtle";
+        delBtn.style.cssText = "font-size:11.5px;min-height:32px;padding:4px 8px;";
+        delBtn.textContent = cat.id === "prefs" ? "Reset Preferences" : "Delete Category";
+        delBtn.addEventListener("click", () => {
+          if (!window.confirm(`Clear ${cat.label} (${cat.keys.length} item(s)) from this browser?`)) return;
+          cat.keys.forEach((k) => { try { localStorage.removeItem(k); } catch (_e) {} });
+          if (previewEl) previewEl.classList.add("hidden");
+          showToast(`${cat.label} cleared from this browser.`, "info");
+          renderStoredMemoryViewer();
+        });
+
+        btns.appendChild(inspectBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(btns);
+        listEl.appendChild(row);
+      });
+    }
+
+    const memPanel = document.getElementById("storedMemoryPanel");
+    if (memPanel) {
+      memPanel.addEventListener("toggle", () => { if (memPanel.open) renderStoredMemoryViewer(); });
+      renderStoredMemoryViewer();
+    }
+
+    // Item 70: Delete All My Data & Account
+    const deleteAllBtn = document.getElementById("deleteAllMyDataBtn");
+    const deleteStatusEl = document.getElementById("deleteAllDataStatus");
+    if (deleteAllBtn) {
+      deleteAllBtn.addEventListener("click", async () => {
+        if (!window.confirm("Delete all SiteReady AI data stored in this browser (hazards, corrective actions, drafts, agent logs, and preferences) and sign out if signed in? This cannot be undone.")) {
+          return;
+        }
+        const res = await deleteAllSiteReadyUserData();
+        if (deleteStatusEl) {
+          deleteStatusEl.textContent = `${res.cloudNotice} (${res.removedCount} local key(s) removed).`;
+          deleteStatusEl.classList.remove("hidden");
+        }
+        renderStoredMemoryViewer();
+        showToast("All local SiteReady AI data deleted.", "info");
+      });
+    }
+
+    // Item 77: Report a problem modal wiring
+    const reportHazardBtn = document.getElementById("reportAiProblemBtn");
+    if (reportHazardBtn) {
+      reportHazardBtn.addEventListener("click", () => openAiProblemReporter("AI Hazard Analysis"));
+    }
+    const probModal = document.getElementById("aiProblemModal");
+    const closeProbBtn = document.getElementById("closeAiProblemModalBtn");
+    const probForm = document.getElementById("aiProblemForm");
+    function closeProbModal() {
+      if (!probModal) return;
+      probModal.classList.remove("open");
+      probModal.classList.add("hidden");
+      probModal.setAttribute("aria-hidden", "true");
+    }
+    if (closeProbBtn) closeProbBtn.addEventListener("click", closeProbModal);
+    if (probModal) {
+      probModal.addEventListener("click", (e) => { if (e.target === probModal) closeProbModal(); });
+    }
+    if (probForm) {
+      probForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const cat = document.getElementById("aiProblemCategory")?.value || "other";
+        const details = redactPiiForAi((document.getElementById("aiProblemDetails")?.value || "").trim());
+        const source = probModal?.dataset.problemSource || "AI Analysis";
+        const statusEl = document.getElementById("aiProblemStatus");
+        const reportEntry = { message: `[${source}:${cat}] ${details}`, source: "problem_report", version: "v112", ts: new Date().toISOString() };
+        try {
+          const prev = JSON.parse(localStorage.getItem("siteready_problem_reports_v1") || "[]");
+          prev.push(reportEntry);
+          localStorage.setItem("siteready_problem_reports_v1", JSON.stringify(prev.slice(-50)));
+        } catch (_e) {}
+        try {
+          if (typeof fetch === "function" && /^https?:$/.test(window.location.protocol) && navigator.onLine !== false) {
+            await fetch("/api/log-error", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reportEntry) });
+          }
+        } catch (_e) {}
+        if (statusEl) {
+          statusEl.textContent = "Thank you! Your PII-scrubbed problem report has been logged.";
+          statusEl.classList.remove("hidden");
+        }
+        showToast("Thank you — problem report submitted.", "success");
+      });
+    }
   })();
 
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)

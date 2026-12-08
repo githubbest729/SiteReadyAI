@@ -8355,6 +8355,99 @@ footer .footer-meta {
   font-weight: 700;
 }
 
+/* Items 70-73 & 77: Privacy Controls, Stored Memory Viewer & Problem Reporter */
+.privacy-gov-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-theme="dark"] .privacy-gov-box {
+  background: #162238;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.privacy-optout-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.privacy-optout-label input {
+  margin-top: 3px;
+  min-width: 18px;
+  min-height: 18px;
+}
+
+.stored-memory-panel {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+
+[data-theme="dark"] .stored-memory-panel {
+  background: #111c30;
+  border-color: #334155;
+}
+
+.stored-memory-summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.stored-memory-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+
+.stored-memory-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.stored-memory-preview {
+  margin: 8px 0 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.privacy-danger-btn {
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+  min-height: 44px;
+}
+
+[data-theme="dark"] .privacy-danger-btn {
+  color: #fca5a5 !important;
+  border-color: #ef4444 !important;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -9388,4 +9481,97 @@ footer .footer-meta {
   border: 1px solid #f59e0b;
   font-size: 0.74rem;
   font-weight: 700;
+}
+
+/* Items 70-73 & 77: Privacy Controls, Stored Memory Viewer & Problem Reporter */
+.privacy-gov-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-theme="dark"] .privacy-gov-box {
+  background: #162238;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.privacy-optout-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.privacy-optout-label input {
+  margin-top: 3px;
+  min-width: 18px;
+  min-height: 18px;
+}
+
+.stored-memory-panel {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+
+[data-theme="dark"] .stored-memory-panel {
+  background: #111c30;
+  border-color: #334155;
+}
+
+.stored-memory-summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.stored-memory-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+
+.stored-memory-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.stored-memory-preview {
+  margin: 8px 0 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.privacy-danger-btn {
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+  min-height: 44px;
+}
+
+[data-theme="dark"] .privacy-danger-btn {
+  color: #fca5a5 !important;
+  border-color: #ef4444 !important;
 }
