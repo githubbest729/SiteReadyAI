@@ -4944,6 +4944,67 @@ function screenHazardInput(text) {
     });
   }
 
+  // v100: Corner-case resilience helpers (corrupted localStorage recovery, emoji/punctuation fuzzing, low-confidence UI)
+  function safeLoadJsonStorage(key, fallback, validator) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === undefined || raw === "") return fallback;
+      const parsed = JSON.parse(raw);
+      if (typeof validator === "function" && !validator(parsed)) {
+        throw new Error("Invalid stored shape");
+      }
+      return parsed;
+    } catch (_err) {
+      try { localStorage.removeItem(key); } catch (_e) {}
+      if (typeof showToast === "function") {
+        showToast("Recovered from corrupted local data; safe defaults restored.", "info");
+      }
+      return fallback;
+    }
+  }
+
+  function isInvalidHazardText(text) {
+    const trimmed = String(text || "").trim();
+    return !trimmed || !/[\p{L}\p{N}]/u.test(trimmed);
+  }
+
+  function isLowConfidenceOrEscalated(analysis) {
+    if (!analysis || typeof analysis !== "object") return true;
+    const rawConf = Number(analysis.confidence);
+    const lowConf = Number.isFinite(rawConf) && (rawConf <= 1 ? rawConf < 0.6 : rawConf < 60);
+    const unknownCat = /unknown/i.test(String(analysis.hazardCategory || ""));
+    return Boolean(lowConf || analysis.requiresEscalation || unknownCat);
+  }
+
+  function renderLowConfidenceWarning(analysis) {
+    const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
+    if (!container) return;
+    let banner = document.getElementById("lowConfidenceWarningBanner");
+    const flagged = isLowConfidenceOrEscalated(analysis);
+    const approveBtn = document.getElementById("approveAiBtn") || document.getElementById("approveSuggestionBtn");
+    if (flagged) {
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "lowConfidenceWarningBanner";
+        banner.setAttribute("role", "alert");
+        banner.style.cssText = "margin:8px 0;padding:8px 12px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:12.5px;line-height:1.45;";
+        container.prepend(banner);
+      }
+      banner.textContent = "Manual HSE Officer review required: this hazard has low AI confidence, an unknown category, or an active escalation trigger. Verify on site before creating corrective actions.";
+      banner.classList.remove("hidden");
+      if (approveBtn) {
+        approveBtn.style.opacity = "0.78";
+        approveBtn.style.borderStyle = "dashed";
+      }
+    } else {
+      if (banner) banner.classList.add("hidden");
+      if (approveBtn) {
+        approveBtn.style.opacity = "";
+        approveBtn.style.borderStyle = "";
+      }
+    }
+  }
+
   function openInfoTab(key) {
     const entry = INFO_CONTENT[key];
     if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;

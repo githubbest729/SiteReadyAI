@@ -405,4 +405,41 @@ test("7. Corner-Case Resilience (empty/punctuation, mixed EN+AR, unknown regionI
     assert.equal(data2.autoClosure, false);
     assert.equal(data2.humanApprovalRequired, true);
   });
+
+  await t.test("safeLoadJsonStorage recovers from corrupted JSON, clears bad key, and returns fallback", () => {
+    const store = new Map([["bad_key", "{corrupted_json"]]);
+    let toasted = false;
+    const fnCode = appSource.slice(
+      appSource.indexOf("function safeLoadJsonStorage("),
+      appSource.indexOf("function isInvalidHazardText(")
+    );
+    const result = vm.runInNewContext(`(${fnCode})("bad_key", ["default"], Array.isArray)`, {
+      localStorage: {
+        getItem: (k) => store.get(k),
+        removeItem: (k) => store.delete(k),
+      },
+      showToast: () => { toasted = true; },
+    });
+    assert.deepEqual(Array.from(result), ["default"]);
+    assert.equal(store.has("bad_key"), false);
+    assert.equal(toasted, true);
+  });
+
+  await t.test("isInvalidHazardText rejects emoji-only & punctuation-only inputs while allowing short EN/AR safety terms", () => {
+    const isInvalidHazardText = extractFunction(appSource, "isInvalidHazardText");
+    assert.equal(isInvalidHazardText("🚧🔥⚠️"), true);
+    assert.equal(isInvalidHazardText("   !!! ??? ...   "), true);
+    assert.equal(isInvalidHazardText("PPE"), false);
+    assert.equal(isInvalidHazardText("سقالة"), false);
+    assert.equal(isInvalidHazardText("سقالة — missing guardrail"), false);
+  });
+
+  await t.test("isLowConfidenceOrEscalated flags low confidence (<0.6 / <60), requiresEscalation, and Unknown category", () => {
+    const isLowConf = extractFunction(appSource, "isLowConfidenceOrEscalated");
+    assert.equal(isLowConf({ confidence: 0.45, hazardCategory: "Electrical Hazard", requiresEscalation: false }), true);
+    assert.equal(isLowConf({ confidence: 45, hazardCategory: "Electrical Hazard", requiresEscalation: false }), true);
+    assert.equal(isLowConf({ confidence: 90, hazardCategory: "Unknown", requiresEscalation: false }), true);
+    assert.equal(isLowConf({ confidence: 90, hazardCategory: "Electrical Hazard", requiresEscalation: true }), true);
+    assert.equal(isLowConf({ confidence: 90, hazardCategory: "Electrical Hazard", requiresEscalation: false }), false);
+  });
 });
