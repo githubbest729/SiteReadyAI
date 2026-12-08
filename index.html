@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=80" />
+  <link rel="stylesheet" href="styles.css?v=81" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -713,6 +713,13 @@
             <span id="analyticsDatasetBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span>
           </div>
           <div id="analyticsDecisionSupport" class="analytics-grid analytics-decision-grid"></div>
+          <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Multi-Site Portfolio Control Tower">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h2 class="table-card-title" style="margin:0;">Multi-Site Portfolio Control Tower</h2>
+              <span id="controlTowerWormBadge" class="badge badge--resolved">WORM Audit Lock: Active</span>
+            </div>
+            <div id="controlTowerMetrics" style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#2d3644;"></div>
+          </div>
           <div class="summary-grid">
             <article class="stat-card">
               <div class="stat-card-top">
@@ -1780,7 +1787,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=80" defer></script>
+  <script src="app.js?v=81" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

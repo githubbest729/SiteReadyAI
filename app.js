@@ -4743,6 +4743,36 @@ function screenHazardInput(text) {
       .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
   }
 
+  function isLocalOnlyResidency() {
+    try {
+      const el = document.getElementById("dataResidencySelect");
+      if (el && el.value === "local-only") return true;
+      return localStorage.getItem("siteready_residency_v1") === "local-only";
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function renderPortfolioControlTower() {
+    const el = document.getElementById("controlTowerMetrics");
+    if (!el) return;
+    const list = Array.isArray(correctiveActions) ? correctiveActions : [];
+    const open = list.filter((a) => a.status === "Open").length;
+    const inProg = list.filter((a) => a.status === "In Progress").length;
+    const closed = list.filter((a) => a.status === "Verified Closed").length;
+    const overdue = list.filter((a) => a.status !== "Verified Closed" && a.dueDate && new Date(a.dueDate) < new Date()).length;
+    const rate = list.length ? Math.round((closed / list.length) * 100) : 0;
+    const auditCount = Array.isArray(auditEvents) ? auditEvents.length : 0;
+    const residency = isLocalOnlyResidency() ? "Offline / Local Only" : "UAE / Regional Cloud";
+    el.innerHTML =
+      `<span><strong>Open:</strong> ${open}</span>` +
+      `<span><strong>In Progress:</strong> ${inProg}</span>` +
+      `<span><strong>Overdue:</strong> ${overdue}</span>` +
+      `<span><strong>Verified Closed:</strong> ${closed} (${rate}%)</span>` +
+      `<span><strong>WORM Audit Chain:</strong> ${auditCount} entries</span>` +
+      `<span><strong>Residency:</strong> ${residency}</span>`;
+  }
+
   const dataResidencySelect = document.getElementById("dataResidencySelect");
   if (dataResidencySelect) {
     try {
@@ -4751,9 +4781,11 @@ function screenHazardInput(text) {
     } catch (_e) {}
     dataResidencySelect.addEventListener("change", () => {
       try { localStorage.setItem("siteready_residency_v1", dataResidencySelect.value); } catch (_e) {}
+      renderPortfolioControlTower();
       showToast("Data residency preference saved: " + dataResidencySelect.options[dataResidencySelect.selectedIndex].text, "info");
     });
   }
+  renderPortfolioControlTower();
 
   function sanitizeAiOutputShape(raw) {
     const allowedPriorities = ["Critical", "High", "Medium", "Low"];
@@ -4853,15 +4885,22 @@ function screenHazardInput(text) {
   }
   if (exportCmmsJsonBtn) {
     exportCmmsJsonBtn.addEventListener("click", () => {
-      const payload = buildCmmsWorkOrders(correctiveActions);
+      const connectorEl = document.getElementById("cmmsConnectorSelect");
+      const connector = connectorEl ? connectorEl.value : "cmms";
+      const payload = {
+        connector,
+        schemaVersion: "2026.1",
+        exportedAt: new Date().toISOString(),
+        workOrders: buildCmmsWorkOrders(correctiveActions),
+      };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "siteready-cmms-work-orders.json";
+      a.download = `siteready-${connector}-export.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Downloaded CMMS Work Orders JSON.", "success");
+      showToast(`Downloaded ${connector.toUpperCase()} Work Orders JSON.`, "success");
     });
   }
   if (exportCmmsCsvBtn) {
