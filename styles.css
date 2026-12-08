@@ -7791,6 +7791,105 @@ footer .footer-meta {
   outline: none;
 }
 
+/* v95: Responsive Readability for Hazard Reports & Corrective Actions Tables (Zero Horizontal Scroll) */
+#hazardReportsSection .table-responsive,
+#correctiveActionsSection .table-responsive {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+#hazardReportsSection table,
+#correctiveActionsSection table,
+.table-responsive .hazard-table,
+.table-responsive .actions-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: auto;
+}
+
+#hazardReportsSection td,
+#correctiveActionsSection td,
+#hazardReportsSection .hazard-title,
+#hazardReportsSection .hazard-location,
+#correctiveActionsSection .action-primary-text {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#hazardReportsSection td select,
+#correctiveActionsSection td select,
+#correctiveActionsSection td input[type="date"] {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  #hazardReportsSection .table-responsive,
+  #correctiveActionsSection .table-responsive {
+    overflow-x: visible !important;
+  }
+
+  #hazardReportsSection thead,
+  #correctiveActionsSection thead {
+    display: none !important;
+  }
+
+  #hazardReportsSection tbody,
+  #correctiveActionsSection tbody {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+    width: 100% !important;
+  }
+
+  #hazardReportsSection tbody tr,
+  #correctiveActionsSection tbody tr {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px;
+    padding: 12px 14px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+
+  #hazardReportsSection tbody td,
+  #correctiveActionsSection tbody td {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 2px 0 !important;
+    border: none !important;
+    box-sizing: border-box;
+    text-align: start;
+  }
+
+  #hazardReportsSection tbody td select,
+  #correctiveActionsSection tbody td select,
+  #correctiveActionsSection tbody td input[type="date"] {
+    width: 100% !important;
+    min-height: 38px;
+  }
+
+  #hazardReportsSection tbody td button,
+  #correctiveActionsSection tbody td button {
+    min-height: 38px;
+    max-width: 100%;
+  }
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -8260,4 +8359,103 @@ footer .footer-meta {
   border-color: #0284c7;
   box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
   outline: none;
+}
+
+/* v95: Responsive Readability for Hazard Reports & Corrective Actions Tables (Zero Horizontal Scroll) */
+#hazardReportsSection .table-responsive,
+#correctiveActionsSection .table-responsive {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+#hazardReportsSection table,
+#correctiveActionsSection table,
+.table-responsive .hazard-table,
+.table-responsive .actions-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: auto;
+}
+
+#hazardReportsSection td,
+#correctiveActionsSection td,
+#hazardReportsSection .hazard-title,
+#hazardReportsSection .hazard-location,
+#correctiveActionsSection .action-primary-text {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#hazardReportsSection td select,
+#correctiveActionsSection td select,
+#correctiveActionsSection td input[type="date"] {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  #hazardReportsSection .table-responsive,
+  #correctiveActionsSection .table-responsive {
+    overflow-x: visible !important;
+  }
+
+  #hazardReportsSection thead,
+  #correctiveActionsSection thead {
+    display: none !important;
+  }
+
+  #hazardReportsSection tbody,
+  #correctiveActionsSection tbody {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+    width: 100% !important;
+  }
+
+  #hazardReportsSection tbody tr,
+  #correctiveActionsSection tbody tr {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px;
+    padding: 12px 14px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+
+  #hazardReportsSection tbody td,
+  #correctiveActionsSection tbody td {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 2px 0 !important;
+    border: none !important;
+    box-sizing: border-box;
+    text-align: start;
+  }
+
+  #hazardReportsSection tbody td select,
+  #correctiveActionsSection tbody td select,
+  #correctiveActionsSection tbody td input[type="date"] {
+    width: 100% !important;
+    min-height: 38px;
+  }
+
+  #hazardReportsSection tbody td button,
+  #correctiveActionsSection tbody td button {
+    min-height: 38px;
+    max-width: 100%;
+  }
 }
