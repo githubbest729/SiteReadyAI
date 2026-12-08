@@ -1719,12 +1719,59 @@
     return (i18n[currentLanguage] && i18n[currentLanguage][key]) || (i18n.en && i18n.en[key]) || key;
   }
 
+  const UI_AR_STRINGS = {
+    nav: {
+      overview: { en: "Overview", ar: "نظرة عامة" },
+      hazards: { en: "Hazard Reports", ar: "تقارير المخاطر" },
+      actions: { en: "Corrective Actions", ar: "الإجراءات التصحيحية" },
+      analytics: { en: "Safety Analytics", ar: "تحليلات السلامة" },
+      agent: { en: "Agent Command Center", ar: "مركز قيادة الوكيل" },
+      settings: { en: "Settings", ar: "الإعدادات" },
+    },
+    modals: {
+      signInModalTitle: { en: "Sign in to sync your site data", ar: "تسجيل الدخول لمزامنة بيانات الموقع" },
+      verifyModalTitle: { en: "HSE Officer Verification Required", ar: "مطلوب تحقق مسؤول السلامة" },
+      controlTowerWormBadge: { en: "WORM Audit Lock: Active", ar: "قفل التدقيق الثابت: نشط" },
+    },
+    roles: {
+      "Lead HSE Officer": "مسؤول السلامة الرئيسي",
+      "HSE Inspector": "مفتش السلامة",
+      "Site Supervisor": "مشرف الموقع",
+    },
+  };
+
+  function applyRtlUiLocalization(lang) {
+    const isAr = lang === "ar";
+    document.querySelectorAll(".sidebar .nav-item[data-view]").forEach((btn) => {
+      const view = btn.getAttribute("data-view");
+      const entry = UI_AR_STRINGS.nav[view];
+      if (!entry) return;
+      const textNode = Array.from(btn.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+      if (textNode) {
+        textNode.textContent = " " + (isAr ? entry.ar : entry.en) + " ";
+      }
+    });
+    Object.keys(UI_AR_STRINGS.modals).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = isAr ? UI_AR_STRINGS.modals[id].ar : UI_AR_STRINGS.modals[id].en;
+    });
+    const roleEl = document.querySelector(".sidebar-footer .officer-role");
+    if (roleEl) {
+      const baseRole = (typeof appSettings !== "undefined" && appSettings.officerRole) || "Lead HSE Officer";
+      roleEl.textContent = isAr ? (UI_AR_STRINGS.roles[baseRole] || baseRole) : baseRole;
+    }
+    const ctTitle = document.querySelector("#portfolioControlTowerCard .table-card-title");
+    if (ctTitle) ctTitle.textContent = isAr ? "برج التحكم متعدد المواقع" : "Multi-Site Portfolio Control Tower";
+    if (typeof renderPortfolioControlTower === "function") renderPortfolioControlTower();
+  }
+
   function setLanguage(lang) {
     if (lang === "ar" || lang === "en") {
       currentLanguage = lang;
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       localStorage.setItem("siteready_language", lang);
+      applyRtlUiLocalization(lang);
       return true;
     }
     return false;
@@ -4763,14 +4810,23 @@ function screenHazardInput(text) {
     const overdue = list.filter((a) => a.status !== "Verified Closed" && a.dueDate && new Date(a.dueDate) < new Date()).length;
     const rate = list.length ? Math.round((closed / list.length) * 100) : 0;
     const auditCount = Array.isArray(auditEvents) ? auditEvents.length : 0;
-    const residency = isLocalOnlyResidency() ? "Offline / Local Only" : "UAE / Regional Cloud";
-    el.innerHTML =
-      `<span><strong>Open:</strong> ${open}</span>` +
-      `<span><strong>In Progress:</strong> ${inProg}</span>` +
-      `<span><strong>Overdue:</strong> ${overdue}</span>` +
-      `<span><strong>Verified Closed:</strong> ${closed} (${rate}%)</span>` +
-      `<span><strong>WORM Audit Chain:</strong> ${auditCount} entries</span>` +
-      `<span><strong>Residency:</strong> ${residency}</span>`;
+    const isAr = typeof document !== "undefined" && document.documentElement.lang === "ar";
+    const residency = isLocalOnlyResidency()
+      ? (isAr ? "محلي فقط / غير متصل" : "Offline / Local Only")
+      : (isAr ? "سحابة الإمارات / إقليمية" : "UAE / Regional Cloud");
+    el.innerHTML = isAr
+      ? `<span><strong>مفتوحة:</strong> ${open}</span>` +
+        `<span><strong>قيد التنفيذ:</strong> ${inProg}</span>` +
+        `<span><strong>متأخرة:</strong> ${overdue}</span>` +
+        `<span><strong>مغلقة وموثقة:</strong> ${closed} (${rate}%)</span>` +
+        `<span><strong>سجل التدقيق الثابت:</strong> ${auditCount}</span>` +
+        `<span><strong>الاستضافة:</strong> ${residency}</span>`
+      : `<span><strong>Open:</strong> ${open}</span>` +
+        `<span><strong>In Progress:</strong> ${inProg}</span>` +
+        `<span><strong>Overdue:</strong> ${overdue}</span>` +
+        `<span><strong>Verified Closed:</strong> ${closed} (${rate}%)</span>` +
+        `<span><strong>WORM Audit Chain:</strong> ${auditCount} entries</span>` +
+        `<span><strong>Residency:</strong> ${residency}</span>`;
   }
 
   const dataResidencySelect = document.getElementById("dataResidencySelect");

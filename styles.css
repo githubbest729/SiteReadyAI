@@ -7395,6 +7395,47 @@ footer .footer-meta {
   }
 }
 
+/* ============================================================================
+   v82: Full Arabic-First RTL Mirroring (Sidebar, Footer, Status Strip & Font)
+   ============================================================================ */
+
+[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", "Inter", "Segoe UI", Tahoma, sans-serif;
+}
+
+@media (min-width: 769px) {
+  [dir="rtl"] .sidebar {
+    left: auto !important;
+    right: 0 !important;
+    border-right: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  [dir="rtl"] .main-wrapper {
+    margin-left: 0 !important;
+    margin-right: 260px !important;
+  }
+
+  [dir="rtl"] body > footer {
+    margin-left: 0 !important;
+    margin-right: 260px !important;
+    width: calc(100% - 260px) !important;
+  }
+}
+
+[dir="rtl"] .status-strip--4col .status-item,
+[dir="rtl"] .status-strip--4col .ai-status-bar {
+  align-items: flex-start !important;
+  text-align: right !important;
+}
+
+[dir="rtl"] .data-table th,
+[dir="rtl"] .data-table td,
+[dir="rtl"] .hazard-table th,
+[dir="rtl"] .hazard-table td {
+  text-align: right;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -7468,4 +7509,45 @@ footer .footer-meta {
     overflow: visible !important;
     overflow-wrap: break-word !important;
   }
+}
+
+/* ============================================================================
+   v82: Full Arabic-First RTL Mirroring (Sidebar, Footer, Status Strip & Font)
+   ============================================================================ */
+
+[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", "Inter", "Segoe UI", Tahoma, sans-serif;
+}
+
+@media (min-width: 769px) {
+  [dir="rtl"] .sidebar {
+    left: auto !important;
+    right: 0 !important;
+    border-right: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  [dir="rtl"] .main-wrapper {
+    margin-left: 0 !important;
+    margin-right: 260px !important;
+  }
+
+  [dir="rtl"] body > footer {
+    margin-left: 0 !important;
+    margin-right: 260px !important;
+    width: calc(100% - 260px) !important;
+  }
+}
+
+[dir="rtl"] .status-strip--4col .status-item,
+[dir="rtl"] .status-strip--4col .ai-status-bar {
+  align-items: flex-start !important;
+  text-align: right !important;
+}
+
+[dir="rtl"] .data-table th,
+[dir="rtl"] .data-table td,
+[dir="rtl"] .hazard-table th,
+[dir="rtl"] .hazard-table td {
+  text-align: right;
 }
