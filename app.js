@@ -5342,6 +5342,32 @@ function screenHazardInput(text) {
     renderChips();
   })();
 
+  // v111: Global '?' keyboard shortcut to open Help (ignored inside text inputs/contenteditable)
+  function shouldTriggerHelpShortcut(ev) {
+    if (!ev || ev.key !== "?") return false;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+    const t = ev.target;
+    if (t) {
+      const tag = String(t.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return false;
+      if (t.isContentEditable || (typeof t.getAttribute === "function" && t.getAttribute("contenteditable") !== null && t.getAttribute("contenteditable") !== "false")) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("keydown", (ev) => {
+      if (!shouldTriggerHelpShortcut(ev)) return;
+      const helpBtn = document.getElementById("openHelpDrawerBtn");
+      if (helpBtn) {
+        ev.preventDefault();
+        helpBtn.click();
+      }
+    });
+  }
+
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
   function formatHumanApiError(status, payload) {
     const code = Number(status) || 0;

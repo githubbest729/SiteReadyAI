@@ -666,4 +666,16 @@ test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions
     assert.match(htmlSource, /id="hazardSampleChips"/);
     assert.match(htmlSource, /Exposed electrical cable near Tower B generator, missing PPE/);
   });
+
+  await t.test("global '?' Help shortcut ignores inputs/textareas/contenteditable & native tooltips exist (Items 111, 114)", () => {
+    const shouldTrigger = extractFunction(appSource, "shouldTriggerHelpShortcut");
+    assert.equal(shouldTrigger({ key: "?", target: { tagName: "BODY" } }), true);
+    assert.equal(shouldTrigger({ key: "?", target: { tagName: "INPUT" } }), false);
+    assert.equal(shouldTrigger({ key: "?", target: { tagName: "TEXTAREA" } }), false);
+    assert.equal(shouldTrigger({ key: "?", target: { tagName: "SELECT" } }), false);
+    assert.equal(shouldTrigger({ key: "?", target: { tagName: "DIV", isContentEditable: true } }), false);
+    assert.equal(shouldTrigger({ key: "?", ctrlKey: true, target: { tagName: "BODY" } }), false);
+    assert.match(htmlSource, /id="regionPresetSelect"[^>]*title=/);
+    assert.match(htmlSource, /Shortcut: \?/);
+  });
 });

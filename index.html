@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=110" />
+  <link rel="stylesheet" href="styles.css?v=111" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -247,7 +247,7 @@
             <button type="button" id="languageToggleBtn" class="btn-outline-subtle language-toggle" title="Toggle between English and Arabic">
               <span id="languageToggleLabel">عربي / EN</span>
             </button>
-            <button type="button" id="openHelpDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard" title="Open SiteReady AI quick guide">? Help</button>
+            <button type="button" id="openHelpDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard" title="Open SiteReady AI quick guide (Shortcut: ?)">? Help</button>
             <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Demo &amp; Setup controls">Demo &amp; Setup</button>
             <button type="button" id="openModalBtn" class="btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false">
@@ -1043,12 +1043,12 @@
                 </div>
                 <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <label for="regionPresetSelect" class="form-label" style="margin:0;font-size:12px;">Region &amp; Standard:</label>
-                  <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset">
+                  <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset" title="Switch jurisdiction and safety standard (UAE ADOSH-SF or US OSHA 29 CFR 1926)">
                     <option value="uae-adosh" selected>UAE / GCC (ADOSH-SF v4.1 &amp; Dubai Res. 112/2026)</option>
                     <option value="us-osha">United States (OSHA 29 CFR 1926 + JHA)</option>
                   </select>
                   <label for="dataResidencySelect" class="form-label" style="margin:0;font-size:12px;">Data Residency:</label>
-                  <select id="dataResidencySelect" class="form-input capture-lang-select" aria-label="Data residency preference">
+                  <select id="dataResidencySelect" class="form-input capture-lang-select" aria-label="Data residency preference" title="Choose local-only browser storage or preferred regional cloud sync">
                     <option value="local-only">Offline / Local Only</option>
                     <option value="uae-regional" selected>UAE / Regional Cloud Preferred</option>
                     <option value="standard-cloud">Standard Cloud</option>
@@ -1838,8 +1838,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=110" defer></script>
-  <script src="app.js?v=110" defer></script>
+  <script src="region-presets.js?v=111" defer></script>
+  <script src="app.js?v=111" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {
