@@ -2511,6 +2511,8 @@ function screenHazardInput(text) {
 
     correctiveActionsSection.classList.toggle("hidden", !(isOverview || isActions));
     correctiveActionsSection.classList.toggle("is-standalone", isActions);
+    const autonomyOverviewEl = document.getElementById("boundedAutonomyOverviewSection");
+    if (autonomyOverviewEl) autonomyOverviewEl.classList.toggle("hidden", !isOverview);
 
     analyticsSection.classList.toggle("hidden", !isAnalytics);
     agentCommandCenterSection.classList.toggle("hidden", !isAgent);
@@ -5604,6 +5606,13 @@ function screenHazardInput(text) {
         } else {
           if (statusEl) statusEl.textContent = "Autonomous check complete — awaiting HSE Officer review.";
           renderAgentResponse(data);
+          if (typeof appendAgentActivityFeed === "function") {
+            appendAgentActivityFeed({
+              tag: "Live Agent",
+              text: data.summary || "Completed bounded agent check; queued for HSE review.",
+              ts: formatVisibleTimestamp(new Date()),
+            });
+          }
         }
       } catch (_err) {
         if (statusEl) statusEl.textContent = "Autonomous agent endpoint is currently offline. Your local records remain safe in Manual Safety Mode.";
@@ -5917,6 +5926,86 @@ function screenHazardInput(text) {
     if (typeof btn.setAttribute === "function") btn.setAttribute("aria-disabled", String(isEmpty));
     return isEmpty;
   }
+
+  // Phase 1: Bounded Autonomy Overview — Activity Feed, Step Trace & Transparent Sample Demo Flow
+  function buildSampleAgentFlowResult(regionId) {
+    const isUs = regionId === "us-osha";
+    return {
+      isSampleDemo: true,
+      needs_human_approval: true,
+      autoClosure: false,
+      stages: [
+        "1. Goal: Unprotected Level 4 edge near Tower B hoist",
+        "2. Plan: Lookup regulations -> verify working_at_height permit -> draft CAPA -> request HSE gate",
+        isUs
+          ? "3. Tool Checks: OSHA 29 CFR 1926.501 matched; working_at_height permit flagged for verification"
+          : "3. Tool Checks: ADOSH-SF CoP 23.0 matched; working_at_height permit checked",
+        "4. Draft Output: Install compliant guardrails & toe-boards; restrict slab edge access",
+        "5. Human HSE Gate: Queued for mandatory HSE Officer Approve / Edit / Reject sign-off (autoClosure: false)",
+      ],
+      feedText: isUs
+        ? "Detected unprotected Level 4 edge (OSHA 1926.501), drafted guardrail CAPA, and queued for Safety Manager sign-off."
+        : "Detected unprotected Level 4 edge (ADOSH CoP 23.0), drafted guardrail CAPA, and queued for HSE Officer sign-off.",
+    };
+  }
+
+  function appendAgentActivityFeed(entry) {
+    const list = document.getElementById("agentActivityFeedList");
+    if (!list || !entry) return;
+    const li = document.createElement("li");
+    li.className = "agent-feed-item";
+    const meta = document.createElement("div");
+    meta.style.cssText = "display:flex;justify-content:space-between;gap:8px;margin-bottom:2px;font-size:11.5px;color:#64748b;";
+    const badge = document.createElement("strong");
+    badge.textContent = String(entry.tag || "Agent");
+    const ts = document.createElement("span");
+    ts.className = "ai-output-timestamp";
+    ts.textContent = String(entry.ts || formatVisibleTimestamp(new Date()));
+    meta.appendChild(badge);
+    meta.appendChild(ts);
+    const body = document.createElement("div");
+    body.textContent = String(entry.text || "");
+    li.appendChild(meta);
+    li.appendChild(body);
+    list.prepend(li);
+    while (list.children.length > 6) list.removeChild(list.lastChild);
+  }
+
+  (function wireBoundedAutonomyOverview() {
+    const list = document.getElementById("agentActivityFeedList");
+    if (list && list.children.length === 0) {
+      appendAgentActivityFeed({
+        tag: "Sample Seed",
+        text: "Flagged overdue electrical isolation check near Tower B generator — awaiting HSE Officer review.",
+        ts: formatVisibleTimestamp(new Date()),
+      });
+      appendAgentActivityFeed({
+        tag: "Sample Seed",
+        text: "Drafted scaffold guardrail action under regional standard — paused at Human-in-the-Loop gate.",
+        ts: formatVisibleTimestamp(new Date()),
+      });
+    }
+
+    const demoBtn = document.getElementById("runSampleAgentFlowBtn");
+    const detailEl = document.getElementById("sampleAgentTraceDetail");
+    const pills = Array.from(document.querySelectorAll("#sampleAgentTraceBox .sample-trace-pill"));
+    if (demoBtn) {
+      demoBtn.addEventListener("click", () => {
+        const preset = getActiveRegionPreset();
+        const flow = buildSampleAgentFlowResult(preset.regionId);
+        pills.forEach((p) => p.classList.add("is-done"));
+        if (detailEl) {
+          detailEl.textContent = `SAMPLE DEMO (Not Live Backend Telemetry): ${flow.stages.join(" → ")}`;
+        }
+        appendAgentActivityFeed({
+          tag: "Sample Demo Flow",
+          text: flow.feedText,
+          ts: formatVisibleTimestamp(new Date()),
+        });
+        showToast("Sample Agent Flow complete — queued for HSE Officer approval (autoClosure: false).", "info");
+      });
+    }
+  })();
 
   let activeRetryCountdownId = null;
 

@@ -724,6 +724,55 @@
           </div>
         </section>
 
+        <!-- Phase 1: Bounded Autonomy Overview (Agent Activity Feed, Autonomy Boundaries & Sample Flow) -->
+        <section id="boundedAutonomyOverviewSection" class="autonomy-overview-grid" aria-label="Agent Activity Feed and Autonomy Boundaries">
+          <article id="agentActivityFeedCard" class="table-card autonomy-card">
+            <div class="autonomy-card-header">
+              <div>
+                <h2 class="table-card-title" style="margin:0;">Agent Activity Feed</h2>
+                <p class="table-card-subtitle" style="margin:2px 0 0;">Timestamped detections, drafts, and items queued for HSE Officer review.</p>
+              </div>
+              <button type="button" id="runSampleAgentFlowBtn" class="btn-primary" style="min-height:44px;" title="Walk through a sample hazard -> agent analysis -> HSE approval queue flow">Run Sample Agent Flow</button>
+            </div>
+            <div id="sampleAgentTraceBox" class="sample-agent-trace" role="region" aria-label="Multi-step agent execution trace" aria-live="polite">
+              <div class="sample-trace-steps">
+                <span class="sample-trace-pill" data-stage="0">1. Goal</span>
+                <span class="sample-trace-pill" data-stage="1">2. Plan</span>
+                <span class="sample-trace-pill" data-stage="2">3. Tool Checks</span>
+                <span class="sample-trace-pill" data-stage="3">4. Draft Output</span>
+                <span class="sample-trace-pill sample-trace-pill--gate" data-stage="4">5. Human HSE Gate</span>
+              </div>
+              <p id="sampleAgentTraceDetail" class="field-help" style="margin:6px 0 0;">Click <strong>Run Sample Agent Flow</strong> to preview a bounded 5-step walkthrough (labeled Sample Demo — does not alter live <code>/api/agent</code> telemetry).</p>
+            </div>
+            <ul id="agentActivityFeedList" class="agent-feed-list" aria-live="polite"></ul>
+          </article>
+
+          <article id="autonomyBoundariesCard" class="table-card autonomy-card" aria-label="Autonomy Boundaries">
+            <h2 class="table-card-title" style="margin:0 0 4px;">Autonomy Boundaries</h2>
+            <p class="table-card-subtitle" style="margin:0 0 12px;">Intentional risk governance for high-consequence construction safety — AI accelerates triage while licensed HSE Officers own every approval and closure.</p>
+            <div class="boundaries-split">
+              <div class="boundary-col boundary-col--auto">
+                <h3 class="boundary-col-title">Autonomous Actions</h3>
+                <ul class="boundary-list">
+                  <li>Detect &amp; classify site hazards</li>
+                  <li>Check regional standards &amp; site permits</li>
+                  <li>Draft corrective actions (never auto-closed)</li>
+                  <li>Flag overdue escalations &amp; reminders</li>
+                </ul>
+              </div>
+              <div class="boundary-col boundary-col--hitl">
+                <h3 class="boundary-col-title">Human-in-the-Loop Gate</h3>
+                <ul class="boundary-list">
+                  <li>HSE Officer Approve, Edit, or Reject</li>
+                  <li>On-site hazard &amp; photo verification</li>
+                  <li>Stop-Work &amp; evacuation authority</li>
+                  <li>Final <strong>Verified Closed</strong> sign-off</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </section>
+
         <!-- ===================================================================
              4. SAFETY ANALYTICS VIEW (Live Breakdown from Current Demo Records)
              =================================================================== -->

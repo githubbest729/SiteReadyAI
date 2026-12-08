@@ -924,3 +924,30 @@ test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77
     assert.match(cssSource, /max-width:\s*75ch/);
   });
 });
+
+test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries, Step Trace & Sample Demo)", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  await t.test("Overview exposes Agent Activity Feed, Autonomy Boundaries split & Sample Demo trigger", () => {
+    assert.match(htmlSource, /id="boundedAutonomyOverviewSection"/);
+    assert.match(htmlSource, /id="agentActivityFeedCard"/);
+    assert.match(htmlSource, /id="agentActivityFeedList"/);
+    assert.match(htmlSource, /id="autonomyBoundariesCard"/);
+    assert.match(htmlSource, /Autonomous Actions/);
+    assert.match(htmlSource, /Human-in-the-Loop Gate/);
+    assert.match(htmlSource, /id="runSampleAgentFlowBtn"/);
+    assert.match(htmlSource, /id="sampleAgentTraceBox"/);
+  });
+
+  await t.test("buildSampleAgentFlowResult produces transparent 5-stage sample demo with HITL approval & autoClosure: false", () => {
+    const buildFlow = extractFunction(appSource, "buildSampleAgentFlowResult");
+    const uae = buildFlow("uae-adosh");
+    const us = buildFlow("us-osha");
+    assert.equal(uae.isSampleDemo, true);
+    assert.equal(uae.needs_human_approval, true);
+    assert.equal(uae.autoClosure, false);
+    assert.equal(uae.stages.length, 5);
+    assert.match(uae.feedText, /ADOSH/);
+    assert.match(us.feedText, /OSHA 1926/);
+  });
+});
