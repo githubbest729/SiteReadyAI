@@ -8513,6 +8513,16 @@ footer .footer-meta {
   color: #cbd5e1;
 }
 
+/* Item 30: Readable Measure (max-width: 75ch on long-form prose/notices only — tables & cards untouched) */
+.guide-safety-note,
+.command-center-subtitle,
+.agent-oversight-note,
+.autonomous-agent-output > p,
+.settings-sync-list li,
+#infoModalBody p {
+  max-width: 75ch;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -9704,4 +9714,14 @@ footer .footer-meta {
 
 [data-theme="dark"] .ai-output-timestamp {
   color: #cbd5e1;
+}
+
+/* Item 30: Readable Measure (max-width: 75ch on long-form prose/notices only — tables & cards untouched) */
+.guide-safety-note,
+.command-center-subtitle,
+.agent-oversight-note,
+.autonomous-agent-output > p,
+.settings-sync-list li,
+#infoModalBody p {
+  max-width: 75ch;
 }

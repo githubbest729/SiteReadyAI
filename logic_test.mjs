@@ -920,5 +920,7 @@ test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77
     assert.equal(syncEmpty("Exposed cable", mockBtn), false);
     assert.equal(toggled.has("is-empty-disabled"), false);
     assert.equal(attrs["aria-disabled"], "false");
+    const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+    assert.match(cssSource, /max-width:\s*75ch/);
   });
 });
