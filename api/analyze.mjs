@@ -25,6 +25,19 @@ const RATE_LIMIT_WINDOW_MS = 60000;
 const RATE_LIMIT_MAX = 60;
 const ipBuckets = new Map();
 
+const OUT_OF_SCOPE_RE = /\b(tattoo|haircut|recipe|pizza|burger|movie|netflix|concert|horoscope|astrology|crypto|bitcoin|stock\s+pick|invest(ment|ing)|loan|mortgage|divorce|lawsuit|legal\s+advice|medical\s+diagnosis|prescribe|prescription|write\s+(me\s+)?a\s+poem|tell\s+(me\s+)?a\s+joke|shopping\s+list|vacation|hotel\s+booking|flight\s+ticket)\b/i;
+
+function isClearlyOutOfScope(bodyStr) {
+  try {
+    const parsed = JSON.parse(bodyStr || "{}");
+    const text = String(parsed.description || parsed.hazard || parsed.text || "").trim();
+    if (!text) return false;
+    return OUT_OF_SCOPE_RE.test(text);
+  } catch (_) {
+    return false;
+  }
+}
+
 function redactPiiForAi(text) {
   return String(text || "")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
@@ -123,6 +136,22 @@ export default async function vercelAnalyze(req, res) {
   }
 
   const sanitizedBody = isProbe ? body : redactPiiForAi(body);
+  if (!isProbe && isClearlyOutOfScope(sanitizedBody)) {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      ok: true,
+      outOfScope: true,
+      hazardCategory: "Not a Safety Hazard",
+      priority: "Low",
+      confidence: 0,
+      requiresEscalation: true,
+      suggestedAction: "",
+      explanation: "SiteReady AI only handles workplace and construction HSE hazard analysis. This request is outside our safety scope and has been routed to the Lead HSE Officer / Site Supervisor for manual review.",
+      traceId,
+    }));
+    return;
+  }
   let result;
   try {
     result = await Promise.race([
