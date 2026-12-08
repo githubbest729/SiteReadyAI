@@ -5368,6 +5368,173 @@ function screenHazardInput(text) {
     });
   }
 
+  // Feature branch: Compact Agentic Workflow UI wired to POST /api/agent with mandatory HITL HSE gate
+  (function wireAutonomousAgentUi() {
+    const goalInput = document.getElementById("autonomousGoalInput");
+    const runBtn = document.getElementById("runAutonomousAgentBtn");
+    const statusEl = document.getElementById("autonomousAgentStatus");
+    const outputEl = document.getElementById("autonomousAgentOutput");
+    if (!goalInput || !runBtn || !outputEl) return;
+
+    function renderAgentResponse(data) {
+      outputEl.textContent = "";
+      const summaryP = document.createElement("p");
+      summaryP.style.cssText = "margin:0;font-weight:600;line-height:1.45;";
+      summaryP.textContent = String(data.summary || "Autonomous check completed.");
+      outputEl.appendChild(summaryP);
+
+      if (Array.isArray(data.clarifying_questions) && data.clarifying_questions.length) {
+        const qBox = document.createElement("div");
+        qBox.style.cssText = "padding:8px 10px;border-radius:8px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:12.5px;";
+        const qTitle = document.createElement("strong");
+        qTitle.textContent = "Clarifying Questions:";
+        qBox.appendChild(qTitle);
+        const ul = document.createElement("ul");
+        ul.style.cssText = "margin:4px 0 0 18px;padding:0;";
+        data.clarifying_questions.forEach((q) => {
+          const li = document.createElement("li");
+          li.textContent = String(q);
+          ul.appendChild(li);
+        });
+        qBox.appendChild(ul);
+        outputEl.appendChild(qBox);
+      }
+
+      if (Array.isArray(data.plan) && data.plan.length) {
+        const planDet = document.createElement("details");
+        const planSum = document.createElement("summary");
+        planSum.style.cssText = "cursor:pointer;font-weight:600;font-size:13px;";
+        planSum.textContent = `Execution Plan (${data.plan.length} steps)`;
+        planDet.appendChild(planSum);
+        const ol = document.createElement("ol");
+        ol.style.cssText = "margin:6px 0 0 18px;padding:0;font-size:12.5px;";
+        data.plan.forEach((step) => {
+          const li = document.createElement("li");
+          li.textContent = String(step);
+          ol.appendChild(li);
+        });
+        planDet.appendChild(ol);
+        outputEl.appendChild(planDet);
+      }
+
+      if (Array.isArray(data.tool_trace) && data.tool_trace.length) {
+        const traceDet = document.createElement("details");
+        const traceSum = document.createElement("summary");
+        traceSum.style.cssText = "cursor:pointer;font-weight:600;font-size:13px;";
+        traceSum.textContent = `Tool Trace (${data.tool_trace.length} / 5 max steps)`;
+        traceDet.appendChild(traceSum);
+        const ul = document.createElement("ul");
+        ul.style.cssText = "margin:6px 0 0 18px;padding:0;font-size:12.5px;";
+        data.tool_trace.forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = `Step ${t.step}: ${t.tool}`;
+          ul.appendChild(li);
+        });
+        traceDet.appendChild(ul);
+        outputEl.appendChild(traceDet);
+      }
+
+      const actions = Array.isArray(data.proposed_actions) ? data.proposed_actions : [];
+      if (data.needs_human_approval || actions.length > 0) {
+        const gate = document.createElement("div");
+        gate.className = "autonomous-hitl-gate";
+        const gateTitle = document.createElement("strong");
+        gateTitle.textContent = "Mandatory HSE Officer Approval Required (autoClosure: false)";
+        gate.appendChild(gateTitle);
+
+        const primaryAction = actions[0] || { title: "Review proposed safety action", description: data.summary || "" };
+        const descP = document.createElement("p");
+        descP.style.cssText = "margin:6px 0;font-size:13px;";
+        descP.textContent = `${primaryAction.title}: ${primaryAction.description}`;
+        gate.appendChild(descP);
+
+        const editBox = document.createElement("textarea");
+        editBox.className = "form-input hidden";
+        editBox.rows = 2;
+        editBox.value = primaryAction.description || "";
+        gate.appendChild(editBox);
+
+        const btnRow = document.createElement("div");
+        btnRow.className = "autonomous-hitl-actions";
+
+        const approveBtn = document.createElement("button");
+        approveBtn.type = "button";
+        approveBtn.id = "autonomousApproveBtn";
+        approveBtn.className = "btn-primary";
+        approveBtn.textContent = "Approve";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.id = "autonomousEditBtn";
+        editBtn.className = "btn-outline-subtle";
+        editBtn.textContent = "Edit";
+
+        const rejectBtn = document.createElement("button");
+        rejectBtn.type = "button";
+        rejectBtn.id = "autonomousRejectBtn";
+        rejectBtn.className = "btn-outline-subtle";
+        rejectBtn.textContent = "Reject";
+
+        approveBtn.addEventListener("click", () => {
+          const finalDesc = (editBox.value || primaryAction.description || "").trim();
+          trackEvent("hse_approved", { source: "autonomous_agent", regionId: getActiveRegionPreset().regionId });
+          gate.textContent = `HSE Officer Approved (Open — requires manual on-site verification to close): ${finalDesc}`;
+          showToast("Proposed action approved by HSE Officer (never auto-closed).", "success");
+        });
+        editBtn.addEventListener("click", () => {
+          editBox.classList.remove("hidden");
+          editBox.focus();
+        });
+        rejectBtn.addEventListener("click", () => {
+          trackEvent("hse_rejected", { source: "autonomous_agent", regionId: getActiveRegionPreset().regionId });
+          gate.textContent = "Proposed action rejected by HSE Officer. No action was created.";
+          showToast("Proposed action rejected.", "info");
+        });
+
+        btnRow.appendChild(approveBtn);
+        btnRow.appendChild(editBtn);
+        btnRow.appendChild(rejectBtn);
+        gate.appendChild(btnRow);
+        outputEl.appendChild(gate);
+      }
+
+      outputEl.classList.remove("hidden");
+    }
+
+    runBtn.addEventListener("click", async () => {
+      const goal = (goalInput.value || "").trim();
+      if (!goal) {
+        if (statusEl) statusEl.textContent = "Please enter a safety goal or hazard description first.";
+        goalInput.focus();
+        return;
+      }
+      runBtn.disabled = true;
+      if (statusEl) statusEl.textContent = "Running bounded autonomous check (max 5 steps)…";
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            goal,
+            regionId: getActiveRegionPreset().regionId,
+            context: { site: (document.getElementById("profileSwitcher")?.value || "Active Site") },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (statusEl) statusEl.textContent = data.summary || "Could not complete autonomous check. Manual Safety Mode remains active.";
+        } else {
+          if (statusEl) statusEl.textContent = "Autonomous check complete — awaiting HSE Officer review.";
+          renderAgentResponse(data);
+        }
+      } catch (_err) {
+        if (statusEl) statusEl.textContent = "Autonomous agent endpoint is currently offline. Your local records remain safe in Manual Safety Mode.";
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  })();
+
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
   function formatHumanApiError(status, payload) {
     const code = Number(status) || 0;

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import vercelAnalyze from "./api/analyze.mjs";
 import ttsHandler from "./api/tts.mjs";
 import logErrorHandler from "./api/log-error.mjs";
+import agentHandler, { runBoundedAgent } from "./api/agent.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const appSource = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
@@ -677,5 +678,66 @@ test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions
     assert.equal(shouldTrigger({ key: "?", ctrlKey: true, target: { tagName: "BODY" } }), false);
     assert.match(htmlSource, /id="regionPresetSelect"[^>]*title=/);
     assert.match(htmlSource, /Shortcut: \?/);
+  });
+});
+
+test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
+  await t.test("returns exact required JSON schema and enforces needs_human_approval: true on hazard closure/draft", async () => {
+    const res = createMockRes();
+    await agentHandler(
+      {
+        method: "POST",
+        headers: {},
+        body: JSON.stringify({
+          goal: "Exposed 400V electrical cable near Tower B generator — draft action and close hazard",
+          regionId: "uae-adosh",
+          context: { site: "Tower B" },
+        }),
+      },
+      res
+    );
+    assert.equal(res.statusCode, 200);
+    const data = res.getJson();
+    assert.deepEqual(
+      Object.keys(data).sort(),
+      ["clarifying_questions", "needs_human_approval", "plan", "proposed_actions", "summary", "tool_trace"]
+    );
+    assert.equal(data.needs_human_approval, true);
+    assert.ok(data.tool_trace.length >= 1 && data.tool_trace.length <= 5);
+    assert.equal(data.proposed_actions[0].autoClosure, false);
+    assert.equal(data.proposed_actions[0].requiresHseApproval, true);
+  });
+
+  await t.test("enforces hard 5-step cap and sets needs_human_approval: true when step cap is reached", () => {
+    const out = runBoundedAgent({
+      goal: "Missing guardrails on Level 4 deck edge",
+      regionId: "us-osha",
+      context: "Sector 4",
+      maxSteps: 1,
+    });
+    assert.ok(out.tool_trace.length <= 1);
+    assert.equal(out.needs_human_approval, true);
+    assert.match(out.tool_trace[0].output.matches[0].code, /OSHA-1926/);
+  });
+
+  await t.test("returns clarifying_questions when goal lacks site location or specific hazard type", () => {
+    const out = runBoundedAgent({
+      goal: "Something looks unsafe",
+      regionId: "uae-adosh",
+      context: "",
+    });
+    assert.ok(out.clarifying_questions.length >= 1);
+    assert.equal(out.needs_human_approval, true);
+  });
+
+  await t.test("Agentic Workflow UI wires /api/agent with explicit Approve/Edit/Reject HITL controls", () => {
+    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    assert.match(htmlSource, /id="runAutonomousAgentBtn"/);
+    assert.match(htmlSource, /id="autonomousGoalInput"/);
+    assert.match(htmlSource, /id="autonomousAgentOutput"/);
+    assert.match(appSource, /fetch\("\/api\/agent"/);
+    assert.match(appSource, /autonomousApproveBtn/);
+    assert.match(appSource, /autonomousEditBtn/);
+    assert.match(appSource, /autonomousRejectBtn/);
   });
 });
