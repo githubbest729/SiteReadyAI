@@ -5865,6 +5865,31 @@ function screenHazardInput(text) {
     return "Could not complete the AI check right now. Your hazard report is saved locally — click Retry AI Analysis or continue in Manual Safety Mode.";
   }
 
+  let activeRetryCountdownId = null;
+
+  function startRetryCountdown(retryBtn, seconds, setIntervalFn = setInterval, clearIntervalFn = clearInterval) {
+    if (activeRetryCountdownId !== null) {
+      clearIntervalFn(activeRetryCountdownId);
+      activeRetryCountdownId = null;
+    }
+    let remaining = Math.max(1, Math.min(120, Math.round(Number(seconds) || 30)));
+    if (!retryBtn) return null;
+    retryBtn.disabled = true;
+    retryBtn.textContent = `Retry in ${remaining}s...`;
+    activeRetryCountdownId = setIntervalFn(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearIntervalFn(activeRetryCountdownId);
+        activeRetryCountdownId = null;
+        retryBtn.disabled = false;
+        retryBtn.textContent = "Retry AI Analysis";
+      } else {
+        retryBtn.textContent = `Retry in ${remaining}s...`;
+      }
+    }, 1000);
+    return activeRetryCountdownId;
+  }
+
   function renderAiErrorWithRetry(status, payload, onRetry) {
     const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
     if (!container) return;
@@ -5877,7 +5902,11 @@ function screenHazardInput(text) {
       box.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:8px;";
       container.prepend(box);
     }
-    box.innerHTML = "";
+    if (activeRetryCountdownId !== null) {
+      clearInterval(activeRetryCountdownId);
+      activeRetryCountdownId = null;
+    }
+    box.textContent = "";
     const msg = document.createElement("span");
     msg.textContent = formatHumanApiError(status, payload);
     const retryBtn = document.createElement("button");
@@ -5885,14 +5914,27 @@ function screenHazardInput(text) {
     retryBtn.id = "retryAiAnalysisBtn";
     retryBtn.className = "btn-outline-subtle";
     retryBtn.style.minHeight = "44px";
+    retryBtn.style.minWidth = "172px";
+    retryBtn.style.fontVariantNumeric = "tabular-nums";
     retryBtn.textContent = "Retry AI Analysis";
     retryBtn.addEventListener("click", () => {
+      if (retryBtn.disabled) return;
+      if (activeRetryCountdownId !== null) {
+        clearInterval(activeRetryCountdownId);
+        activeRetryCountdownId = null;
+      }
       box.classList.add("hidden");
       if (typeof onRetry === "function") onRetry();
     });
     box.appendChild(msg);
     box.appendChild(retryBtn);
     box.classList.remove("hidden");
+
+    const isRateLimited = Number(status) === 429 || (payload && (payload.error === "rate_limited" || payload.error === "duplicate_submission"));
+    if (isRateLimited) {
+      const waitSec = Number(payload && payload.retryAfter) || 30;
+      startRetryCountdown(retryBtn, waitSec);
+    }
   }
 
   function openInfoTab(key) {
@@ -7127,11 +7169,20 @@ function screenHazardInput(text) {
         return data;
       }
       aiFailReason = aiFailureReason({ status: res.status });
+      const retryAfterHdr = res.headers && typeof res.headers.get === "function" ? Number(res.headers.get("Retry-After")) : 0;
+      renderAiErrorWithRetry(res.status, Object.assign({}, data, retryAfterHdr > 0 ? { retryAfter: retryAfterHdr } : {}), () => {
+        const btn = document.getElementById("analyzeHazardBtn");
+        if (btn) btn.click();
+      });
       return null;
     } catch (err) {
       clearTimeout(id);
       const aborted = !!(err && err.name === "AbortError");
       aiFailReason = aiFailureReason({ aborted: aborted, networkError: !aborted });
+      renderAiErrorWithRetry(aborted ? 504 : 502, { error: aborted ? "timeout" : "upstream_error" }, () => {
+        const btn = document.getElementById("analyzeHazardBtn");
+        if (btn) btn.click();
+      });
       return null;
     } finally {
       clearTimeout(slowAiTimer);

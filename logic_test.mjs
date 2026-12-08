@@ -871,4 +871,33 @@ test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77
     assert.match(appSource, /clearTimeout\(slowAiTimer\)/);
     assert.match(appSource, /clearTimeout\(slowAgentTimer\)/);
   });
+
+  await t.test("Items 57 & 60: 8s timeout surfaces #retryAiAnalysisBtn & 429 countdown disables/re-enables button cleanly", () => {
+    const fnSrc = appSource.slice(
+      appSource.indexOf("function startRetryCountdown("),
+      appSource.indexOf("function renderAiErrorWithRetry(")
+    );
+    let tickFn = null;
+    let cleared = false;
+    const mockBtn = { disabled: false, textContent: "Retry AI Analysis" };
+    const ctx = {
+      activeRetryCountdownId: null,
+      mockBtn,
+      fakeSetInterval: (cb) => { tickFn = cb; return 42; },
+      fakeClearInterval: () => { cleared = true; },
+    };
+    vm.runInNewContext(`(${fnSrc})(mockBtn, 3, fakeSetInterval, fakeClearInterval)`, ctx);
+    assert.equal(mockBtn.disabled, true);
+    assert.equal(mockBtn.textContent, "Retry in 3s...");
+    tickFn();
+    assert.equal(mockBtn.textContent, "Retry in 2s...");
+    tickFn();
+    assert.equal(mockBtn.textContent, "Retry in 1s...");
+    tickFn();
+    assert.equal(cleared, true);
+    assert.equal(mockBtn.disabled, false);
+    assert.equal(mockBtn.textContent, "Retry AI Analysis");
+    assert.match(appSource, /renderAiErrorWithRetry\(aborted \? 504 : 502/);
+    assert.match(appSource, /tabular-nums/);
+  });
 });
