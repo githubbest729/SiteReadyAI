@@ -734,8 +734,10 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
     const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
     assert.match(htmlSource, /id="runAutonomousAgentBtn"/);
     assert.match(htmlSource, /id="autonomousGoalInput"/);
+    assert.match(htmlSource, /id="autonomousSiteSelect"/);
     assert.match(htmlSource, /id="autonomousAgentOutput"/);
     assert.match(appSource, /fetch\("\/api\/agent"/);
+    assert.match(appSource, /t\.durationMs/);
     assert.match(appSource, /autonomousApproveBtn/);
     assert.match(appSource, /autonomousEditBtn/);
     assert.match(appSource, /autonomousRejectBtn/);
