@@ -5446,6 +5446,7 @@ function screenHazardInput(text) {
           const dur = t.durationMs != null ? ` (${t.durationMs} ms)` : "";
           const permitInfo = t.tool === "check_permit_status" && t.output ? ` — ${t.output.permitType}: ${t.output.status}` : "";
           li.textContent = `Step ${stepNum}: ${t.tool}${permitInfo}${dur}`;
+<<<<<<< HEAD
           if (t.tool === "search_regulations" && t.output && Array.isArray(t.output.matches)) {
             t.output.matches.forEach((m) => {
               const citeUrl = /^OSHA/i.test(m.code)
@@ -5464,6 +5465,8 @@ function screenHazardInput(text) {
               li.appendChild(link);
             });
           }
+=======
+>>>>>>> feature/agentic-workflow
           ul.appendChild(li);
         });
         traceDet.appendChild(ul);
