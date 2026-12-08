@@ -5391,6 +5391,10 @@ function screenHazardInput(text) {
         reviewBadge.textContent = "Needs Human Review";
         badgeRow.appendChild(reviewBadge);
       }
+      const tsSpan = document.createElement("span");
+      tsSpan.className = "ai-output-timestamp";
+      tsSpan.textContent = formatVisibleTimestamp(new Date());
+      badgeRow.appendChild(tsSpan);
       outputEl.appendChild(badgeRow);
 
       const summaryP = document.createElement("p");
@@ -5769,6 +5773,8 @@ function screenHazardInput(text) {
     const analyzeBtnEl = document.getElementById("analyzeHazardBtn");
     if (analyzeBtnEl) {
       analyzeBtnEl.addEventListener("click", () => {
+        const tsEl = document.getElementById("aiResultTimestamp");
+        if (tsEl) tsEl.textContent = formatVisibleTimestamp(new Date());
         const badge = document.getElementById("aiModeBadge");
         if (badge && !badge.querySelector(".inline-spinner")) {
           const sp = document.createElement("span");
@@ -5779,6 +5785,37 @@ function screenHazardInput(text) {
           badge.appendChild(document.createTextNode("Analyzing…"));
         }
       });
+    }
+
+    // Items 21-24 & 26-27: Hazard Input Ergonomics (modal-only focus, auto-expand, Ctrl+Enter, empty-state button)
+    const hazardDescEl = document.getElementById("hazardDescription");
+    if (hazardDescEl) {
+      function autoExpandDesc() {
+        hazardDescEl.style.height = "auto";
+        hazardDescEl.style.height = Math.min(220, Math.max(96, hazardDescEl.scrollHeight)) + "px";
+      }
+      const onDescUpdate = () => {
+        autoExpandDesc();
+        syncAnalyzeButtonEmptyState(hazardDescEl.value, analyzeBtnEl);
+      };
+      hazardDescEl.addEventListener("input", onDescUpdate);
+      hazardDescEl.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && analyzeBtnEl) {
+          e.preventDefault();
+          analyzeBtnEl.click();
+        }
+      });
+      syncAnalyzeButtonEmptyState(hazardDescEl.value, analyzeBtnEl);
+
+      const openModalTrigger = document.getElementById("openModalBtn");
+      if (openModalTrigger) {
+        openModalTrigger.addEventListener("click", () => {
+          setTimeout(() => {
+            try { hazardDescEl.focus(); } catch (_e) {}
+            syncAnalyzeButtonEmptyState(hazardDescEl.value, analyzeBtnEl);
+          }, 60);
+        });
+      }
     }
 
     function renderWithSkeletonIfSlow(container, asyncWork) {
@@ -5863,6 +5900,22 @@ function screenHazardInput(text) {
       return "The AI safety service is temporarily busy or unreachable. Your hazard report is saved locally — you can click Retry AI Analysis or continue in Manual Safety Mode.";
     }
     return "Could not complete the AI check right now. Your hazard report is saved locally — click Retry AI Analysis or continue in Manual Safety Mode.";
+  }
+
+  // Items 21-24 & 26-27 helpers: Visible touchscreen timestamp & empty-input button state
+  function formatVisibleTimestamp(dateObj = new Date()) {
+    const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `Today at ${hh}:${mm}`;
+  }
+
+  function syncAnalyzeButtonEmptyState(text, btn) {
+    if (!btn) return false;
+    const isEmpty = !String(text || "").trim();
+    if (btn.classList) btn.classList.toggle("is-empty-disabled", isEmpty);
+    if (typeof btn.setAttribute === "function") btn.setAttribute("aria-disabled", String(isEmpty));
+    return isEmpty;
   }
 
   let activeRetryCountdownId = null;

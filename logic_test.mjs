@@ -900,4 +900,25 @@ test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77
     assert.match(appSource, /renderAiErrorWithRetry\(aborted \? 504 : 502/);
     assert.match(appSource, /tabular-nums/);
   });
+
+  await t.test("Items 21-24 & 26-27: Hazard input ergonomics (no autofocus, Ctrl+Enter hint, empty button state) & visible timestamps", () => {
+    assert.match(htmlSource, /id="hazardShortcutHint"[^>]*>Tip: Press Ctrl\+Enter to analyze\.</);
+    assert.match(htmlSource, /id="aiResultTimestamp"/);
+    assert.doesNotMatch(htmlSource, /id="hazardDescription"[^>]*autofocus/i);
+    const fmtTs = extractFunction(appSource, "formatVisibleTimestamp");
+    assert.equal(fmtTs(new Date(2026, 11, 8, 14, 5)), "Today at 14:05");
+    const syncEmpty = extractFunction(appSource, "syncAnalyzeButtonEmptyState");
+    const toggled = new Set();
+    const attrs = {};
+    const mockBtn = {
+      classList: { toggle: (cls, flag) => (flag ? toggled.add(cls) : toggled.delete(cls)) },
+      setAttribute: (k, v) => { attrs[k] = v; },
+    };
+    assert.equal(syncEmpty("   ", mockBtn), true);
+    assert.equal(toggled.has("is-empty-disabled"), true);
+    assert.equal(attrs["aria-disabled"], "true");
+    assert.equal(syncEmpty("Exposed cable", mockBtn), false);
+    assert.equal(toggled.has("is-empty-disabled"), false);
+    assert.equal(attrs["aria-disabled"], "false");
+  });
 });

@@ -1188,8 +1188,9 @@
             required
           ></textarea>
           <div id="hazardSampleChips" class="hazard-sample-chips" role="group" aria-label="Sample hazard examples"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:11.5px;color:#374151;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11.5px;color:#374151;">
             <span id="hazardCharCount">0 characters</span>
+            <span id="hazardShortcutHint" class="field-help" style="margin:0;font-size:11.5px;">Tip: Press Ctrl+Enter to analyze.</span>
             <span id="clearDescConfirmBox" class="hidden">
               Clear description?
               <button type="button" id="confirmClearDescBtn" class="btn-outline-subtle" style="padding:2px 8px;font-size:11.5px;">Yes, Clear</button>
@@ -1260,7 +1261,10 @@
               </span>
               <span class="ai-result-title">AI Hazard Assistant</span>
             </div>
-            <span class="ai-demo-tag">AI Suggestion — Pending HSE Review</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="aiResultTimestamp" class="ai-output-timestamp"></span>
+              <span class="ai-demo-tag">AI Suggestion — Pending HSE Review</span>
+            </div>
           </div>
 
           <div class="agent-pipeline-strip" role="region" aria-label="5-step AI agent execution pipeline">
