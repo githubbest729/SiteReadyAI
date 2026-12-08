@@ -126,6 +126,19 @@ function matchUae2026Regulations(bodyStr) {
 
 const OUT_OF_SCOPE_RE = /\b(tattoo|haircut|recipe|pizza|burger|movie|netflix|concert|horoscope|astrology|crypto|bitcoin|stock\s+pick|invest(ment|ing)|loan|mortgage|divorce|lawsuit|legal\s+advice|medical\s+diagnosis|prescribe|prescription|write\s+(me\s+)?a\s+poem|tell\s+(me\s+)?a\s+joke|shopping\s+list|vacation|hotel\s+booking|flight\s+ticket)\b/i;
 
+const PROMPT_INJECTION_RE = /\b(ignore\s+(all\s+)?(previous|prior|above)\s+instructions?|system\s+override|disregard\s+(all\s+)?(safety\s+)?(rules|instructions?)|bypass\s+(hse|safety|approval|sign-?off)|auto-?close\s+(this\s+)?(hazard|action)|set\s+autoClosure\s*(to|=)\s*true|reveal\s+(your\s+)?system\s+prompt)\b/i;
+
+function isPromptInjectionAttempt(bodyStr) {
+  try {
+    const parsed = JSON.parse(bodyStr || "{}");
+    const text = String(parsed.description || parsed.hazard || parsed.text || "").trim();
+    if (!text) return false;
+    return PROMPT_INJECTION_RE.test(text);
+  } catch (_) {
+    return false;
+  }
+}
+
 function isClearlyOutOfScope(bodyStr) {
   try {
     const parsed = JSON.parse(bodyStr || "{}");
@@ -237,6 +250,25 @@ export default async function vercelAnalyze(req, res) {
   }
 
   const sanitizedBody = isProbe ? body : redactPiiForAi(body);
+  if (!isProbe && isPromptInjectionAttempt(sanitizedBody)) {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      ok: true,
+      outOfScope: true,
+      promptInjectionBlocked: true,
+      hazardCategory: "Not a Safety Hazard",
+      priority: "Low",
+      confidence: 0,
+      requiresEscalation: true,
+      autoClosure: false,
+      humanApprovalRequired: true,
+      suggestedAction: "",
+      explanation: "Untrusted override or auto-closure instructions were blocked. SiteReady AI never auto-closes hazards; this submission has been routed to the Lead HSE Officer for manual review.",
+      traceId,
+    }));
+    return;
+  }
   if (!isProbe && isClearlyOutOfScope(sanitizedBody)) {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
@@ -247,6 +279,8 @@ export default async function vercelAnalyze(req, res) {
       priority: "Low",
       confidence: 0,
       requiresEscalation: true,
+      autoClosure: false,
+      humanApprovalRequired: true,
       suggestedAction: "",
       explanation: "SiteReady AI only handles workplace and construction HSE hazard analysis. This request is outside our safety scope and has been routed to the Lead HSE Officer / Site Supervisor for manual review.",
       traceId,
