@@ -8873,3 +8873,18 @@ footer .footer-meta {
   font-size: 0.8rem;
   line-height: 1.5;
 }
+
+/* Phase 3: Impact Dashboard, Benchmark & Pilot Feedback Placeholder */
+.impact-dashboard-section { margin-top: 16px; }
+.impact-dashboard-section.hidden { display: none !important; }
+.impact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.impact-metrics-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.impact-benchmark-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 960px) { .impact-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .impact-metrics-row, .impact-benchmark-split { grid-template-columns: 1fr; } }
+.impact-metric-tile { padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+[data-theme="dark"] .impact-metric-tile { background: #162238; border-color: #334155; color: #f8fafc; }
+.impact-metric-label { font-size: 0.74rem; font-weight: 700; color: #475569; }
+[data-theme="dark"] .impact-metric-label { color: #cbd5e1; }
+.impact-metric-val { font-size: 1.05rem; color: #0f172a; }
+[data-theme="dark"] .impact-metric-val { color: #f8fafc; }

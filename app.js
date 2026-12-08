@@ -2513,6 +2513,8 @@ function screenHazardInput(text) {
     correctiveActionsSection.classList.toggle("is-standalone", isActions);
     const autonomyOverviewEl = document.getElementById("boundedAutonomyOverviewSection");
     if (autonomyOverviewEl) autonomyOverviewEl.classList.toggle("hidden", !isOverview);
+    const impactOverviewEl = document.getElementById("impactDashboardSection");
+    if (impactOverviewEl) impactOverviewEl.classList.toggle("hidden", !isOverview);
 
     analyticsSection.classList.toggle("hidden", !isAnalytics);
     agentCommandCenterSection.classList.toggle("hidden", !isAgent);
@@ -2578,6 +2580,7 @@ function screenHazardInput(text) {
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
       if (cardMeta[i]) el.textContent = cardMeta[i];
     });
+    if (typeof renderImpactDashboard === "function") renderImpactDashboard();
     const summaryEl = document.getElementById("summaryGrid");
     if (summaryEl) summaryEl.setAttribute("aria-label", "Safety summary metrics. " + summaryScopeText(c.demoRecords, demoModeOn));
 
@@ -5613,6 +5616,7 @@ function screenHazardInput(text) {
         } else {
           if (statusEl) statusEl.textContent = "Autonomous check complete — awaiting HSE Officer review.";
           renderAgentResponse(data);
+          if (typeof recordMeasuredAgentRun === "function") recordMeasuredAgentRun(data);
           if (typeof appendAgentActivityFeed === "function") {
             appendAgentActivityFeed({
               tag: "Live Agent",
@@ -6024,6 +6028,7 @@ function screenHazardInput(text) {
               const data = await res.json();
               pills.forEach((p) => p.classList.add("is-done"));
               if (detailEl) detailEl.textContent = `Live /api/agent (${preset.shortLabel}): ${data.summary}`;
+              if (typeof recordMeasuredAgentRun === "function") recordMeasuredAgentRun(data);
               appendAgentActivityFeed({
                 tag: "Live Agent (/api/agent)",
                 text: data.summary || "Live agent run completed; queued for HSE Officer approval.",
@@ -6053,6 +6058,62 @@ function screenHazardInput(text) {
       });
     }
   })();
+
+  // Phase 3: Impact Dashboard (no fabricated data; separates estimates & measured timings)
+  const measuredAgentRuns = [];
+  function recordMeasuredAgentRun(res) {
+    if (!res || !Array.isArray(res.tool_trace)) return;
+    const totalMs = res.tool_trace.reduce((s, x) => s + (Number(x && x.durationMs) || 0), 0);
+    const m = String(res.summary || "").match(/estimatedManualMinutesSaved=(\d+)m/);
+    measuredAgentRuns.push({ totalMs, estMin: m ? Number(m[1]) : Math.max(1, 45 - Math.ceil(totalMs / 60000)) });
+    renderImpactDashboard();
+  }
+  function computeImpactMetrics(opts) {
+    const cfg = opts || {};
+    const hs = cfg.hazardsList || [], as = cfg.actionsList || [], logs = cfg.agentLogList || [], demoOn = !!cfg.demoOn, runs = cfg.runs || [];
+    const liveH = hs.filter((h) => h && !h.isDemo), liveA = as.filter((a) => a && !a.isDemo);
+    const scH = demoOn && !liveH.length ? hs.filter(Boolean) : liveH;
+    const scA = demoOn && !liveA.length ? as.filter(Boolean) : liveA;
+    const usingSampleScope = Boolean(demoOn && !liveH.length && scH.some((h) => h.isDemo));
+    const hMap = new Map(scH.map((h) => [String(h.id || ""), h]));
+    const deltas = [];
+    scA.forEach((a) => {
+      const h = hMap.get(String(a.hazardId || ""));
+      const t0 = Date.parse((h && (h.createdAt || h.reportedAt)) || ""), t1 = Date.parse(a.approvedAt || a.createdAt || "");
+      if (Number.isFinite(t0) && Number.isFinite(t1) && t1 >= t0) deltas.push((t1 - t0) / 60000);
+    });
+    const avgApprovalDisplay = deltas.length ? `${(deltas.reduce((s, v) => s + v, 0) / deltas.length).toFixed(1)} min` : "No data yet";
+    const triagedCount = scH.filter((h) => Boolean(h.aiAnalyzed || h.aiCategory || h.analysisMode || h.suggestedAction || h.category)).length;
+    const overdueFlagged = logs.filter((e) => e && !e.isDemo && (e.tool === "flagOverdueActions" || e.tool === "checkOverdueActions" || /overdue/i.test(String(e.summary || e.message || e.detail || "")))).length;
+    const validRuns = runs.filter((r) => r && Number.isFinite(r.totalMs));
+    return {
+      usingSampleScope,
+      avgApprovalDisplay,
+      triagedCount,
+      triagedDisplay: triagedCount > 0 ? String(triagedCount) : "No data yet",
+      overdueFlagged,
+      overdueDisplay: overdueFlagged > 0 ? String(overdueFlagged) : "No data yet",
+      estimatedSavedDisplay: validRuns.length ? `${validRuns.reduce((s, r) => s + (Number(r.estMin) || 44), 0)} min saved (${validRuns.length})` : "No data yet",
+      measuredDurationDisplay: validRuns.length ? `${Math.round(validRuns.reduce((s, r) => s + r.totalMs, 0) / validRuns.length)} ms avg (${validRuns.length})` : "No data yet",
+    };
+  }
+  function renderImpactDashboard() {
+    const avgEl = document.getElementById("impactAvgApprovalTime"), triEl = document.getElementById("impactAutoTriagedCount"), ovEl = document.getElementById("impactOverdueFlaggedCount");
+    if (!avgEl || !triEl || !ovEl) return;
+    const m = computeImpactMetrics({ hazardsList: hazards, actionsList: correctiveActions, agentLogList: typeof agentExecutionLog !== "undefined" ? agentExecutionLog : [], demoOn: !!demoModeOn, runs: measuredAgentRuns });
+    const badge = document.getElementById("impactDataScopeBadge");
+    if (badge) badge.textContent = m.usingSampleScope ? "Sample Data" : "Live Workspace";
+    avgEl.textContent = m.avgApprovalDisplay;
+    const avgMeta = document.getElementById("impactAvgApprovalMeta");
+    if (avgMeta) avgMeta.textContent = m.usingSampleScope && m.avgApprovalDisplay !== "No data yet" ? "Sample Data • from timestamps" : "Computed from real timestamps";
+    triEl.textContent = m.triagedDisplay;
+    const triMeta = document.getElementById("impactAutoTriagedMeta");
+    if (triMeta) triMeta.textContent = m.usingSampleScope && m.triagedCount > 0 ? "Sample Data • AI/rule analyzed" : "AI or rule-engine analyzed";
+    ovEl.textContent = m.overdueDisplay;
+    const estEl = document.getElementById("impactEstimatedSaved"), measEl = document.getElementById("impactMeasuredDuration");
+    if (estEl) estEl.textContent = m.estimatedSavedDisplay;
+    if (measEl) measEl.textContent = m.measuredDurationDisplay;
+  }
 
   let activeRetryCountdownId = null;
 

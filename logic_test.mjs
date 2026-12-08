@@ -966,3 +966,58 @@ test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries,
     assert.match(htmlSource, /SAMPLE DATA/);
   });
 });
+
+test("17. Phase 3 Impact Dashboard (Metrics, Empty States, Benchmark & Pilot Feedback)", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const computeImpact = extractFunction(appSource, "computeImpactMetrics");
+
+  await t.test("Overview includes Impact section, Benchmark card with 45-min label, and Pilot Feedback (Coming Soon) placeholder", () => {
+    assert.match(htmlSource, /id="impactDashboardSection"/);
+    assert.match(htmlSource, /id="impactAvgApprovalTime"/);
+    assert.match(htmlSource, /id="impactAutoTriagedCount"/);
+    assert.match(htmlSource, /id="impactOverdueFlaggedCount"/);
+    assert.match(htmlSource, /id="impactBenchmarkCard"/);
+    assert.match(htmlSource, /Estimate — assumes a 45-minute manual baseline/);
+    assert.match(htmlSource, /id="pilotFeedbackPlaceholderCard"/);
+    assert.match(htmlSource, /Pilot Feedback \(Coming Soon\)/);
+  });
+
+  await t.test("Clean pilot / Demo Mode off excludes demo records and returns 'No data yet' with zero stale sample metrics", () => {
+    const out = computeImpact({
+      hazardsList: [{ id: "H1", isDemo: true, aiAnalyzed: true, createdAt: "2026-12-08T10:00:00Z" }],
+      actionsList: [{ hazardId: "H1", isDemo: true, approvedAt: "2026-12-08T10:15:00Z" }],
+      agentLogList: [{ tool: "flagOverdueActions", isDemo: true }],
+      demoOn: false,
+      runs: [],
+    });
+    assert.equal(out.usingSampleScope, false);
+    assert.equal(out.avgApprovalDisplay, "No data yet");
+    assert.equal(out.triagedDisplay, "No data yet");
+    assert.equal(out.overdueDisplay, "No data yet");
+    assert.equal(out.estimatedSavedDisplay, "No data yet");
+    assert.equal(out.measuredDurationDisplay, "No data yet");
+  });
+
+  await t.test("Computes real approval duration, auto-triaged count, log-only overdue flags, and separate estimated vs measured timings", () => {
+    const out = computeImpact({
+      hazardsList: [
+        { id: "H-LIVE-1", isDemo: false, aiAnalyzed: true, createdAt: "2026-12-08T10:00:00Z" },
+        { id: "H-LIVE-2", isDemo: false, aiAnalyzed: true, createdAt: "2026-12-08T10:05:00Z" },
+      ],
+      actionsList: [
+        { hazardId: "H-LIVE-1", isDemo: false, approvedAt: "2026-12-08T10:10:00Z" },
+      ],
+      agentLogList: [
+        { tool: "flagOverdueActions", summary: "Flagged 1 overdue action" },
+      ],
+      demoOn: true,
+      runs: [{ totalMs: 240, estMin: 44 }],
+    });
+    assert.equal(out.usingSampleScope, false);
+    assert.equal(out.avgApprovalDisplay, "10.0 min");
+    assert.equal(out.triagedCount, 2);
+    assert.equal(out.overdueFlagged, 1);
+    assert.match(out.estimatedSavedDisplay, /44 min saved/);
+    assert.match(out.measuredDurationDisplay, /240 ms avg/);
+  });
+});

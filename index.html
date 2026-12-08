@@ -773,6 +773,60 @@
           </article>
         </section>
 
+        <!-- Phase 3: Impact Dashboard, Benchmark & Pilot Feedback Placeholder (Overview) -->
+        <section id="impactDashboardSection" class="impact-dashboard-section" aria-label="Impact Dashboard">
+          <div class="impact-grid">
+            <article id="impactMetricsCard" class="table-card autonomy-card">
+              <div class="autonomy-card-header" style="margin-bottom:8px;">
+                <div>
+                  <h2 class="table-card-title" style="margin:0;">Impact</h2>
+                  <p id="impactScopeSubtitle" class="table-card-subtitle" style="margin:2px 0 0;">Computed from workspace records and agent logs.</p>
+                </div>
+                <span id="impactDataScopeBadge" class="badge">Live Workspace</span>
+              </div>
+              <div class="impact-metrics-row">
+                <div class="impact-metric-tile">
+                  <span class="impact-metric-label">Avg. Report → Approved Action</span>
+                  <strong id="impactAvgApprovalTime" class="impact-metric-val">No data yet</strong>
+                  <span id="impactAvgApprovalMeta" class="field-help" style="margin:0;">Computed from real timestamps</span>
+                </div>
+                <div class="impact-metric-tile">
+                  <span class="impact-metric-label">Hazards Auto-Triaged</span>
+                  <strong id="impactAutoTriagedCount" class="impact-metric-val">No data yet</strong>
+                  <span id="impactAutoTriagedMeta" class="field-help" style="margin:0;">AI or rule-engine analyzed</span>
+                </div>
+                <div class="impact-metric-tile">
+                  <span class="impact-metric-label">Overdue Flagged by Agent/Monitor</span>
+                  <strong id="impactOverdueFlaggedCount" class="impact-metric-val">No data yet</strong>
+                  <span id="impactOverdueFlaggedMeta" class="field-help" style="margin:0;">From agent &amp; monitor logs only</span>
+                </div>
+              </div>
+            </article>
+
+            <article id="impactBenchmarkCard" class="table-card autonomy-card" aria-label="Triage Benchmark">
+              <h2 class="table-card-title" style="margin:0 0 4px;">Benchmark</h2>
+              <p class="table-card-subtitle" style="margin:0 0 10px;">Estimate — assumes a 45-minute manual baseline</p>
+              <div class="impact-benchmark-split">
+                <div class="impact-metric-tile">
+                  <span class="impact-metric-label">Estimated Time Saved (Estimate)</span>
+                  <strong id="impactEstimatedSaved" class="impact-metric-val">No data yet</strong>
+                  <span class="field-help" style="margin:0;">Estimate — assumes a 45-minute manual baseline per check</span>
+                </div>
+                <div class="impact-metric-tile">
+                  <span class="impact-metric-label">Measured Agent Run Duration (Measured)</span>
+                  <strong id="impactMeasuredDuration" class="impact-metric-val">No data yet</strong>
+                  <span id="impactMeasuredMeta" class="field-help" style="margin:0;">Recorded separately from live /api/agent runs</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article id="pilotFeedbackPlaceholderCard" class="table-card autonomy-card" style="margin-top:12px;" aria-label="Pilot Feedback">
+            <h2 class="table-card-title" style="margin:0 0 4px;">Pilot Feedback (Coming Soon)</h2>
+            <p class="table-card-subtitle" style="margin:0;">Verified field outcomes and HSE Officer feedback from active pilot deployments will be published here once pilot evaluations conclude. No fabricated metrics or testimonials are displayed.</p>
+          </article>
+        </section>
+
         <!-- ===================================================================
              4. SAFETY ANALYTICS VIEW (Live Breakdown from Current Demo Records)
              =================================================================== -->
