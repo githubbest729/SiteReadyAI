@@ -8230,6 +8230,86 @@ footer .footer-meta {
   border-color: #334155;
 }
 
+/* Agentic Workflow Panel (/api/agent) — zero-CLS, 320px-safe, dark-mode ready */
+.autonomous-agent-panel {
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+[data-theme="dark"] .autonomous-agent-panel {
+  background: #162238;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.autonomous-agent-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.autonomous-agent-controls input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.autonomous-agent-controls button {
+  min-height: 44px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+  .autonomous-agent-controls button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.autonomous-agent-output {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+[data-theme="dark"] .autonomous-agent-output {
+  background: #111c30;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.autonomous-hitl-gate {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+}
+
+.autonomous-hitl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.autonomous-hitl-actions button {
+  min-height: 44px;
+}
+
 /* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
@@ -9138,4 +9218,84 @@ footer .footer-meta {
   background: #162238;
   color: #f8fafc;
   border-color: #334155;
+}
+
+/* Agentic Workflow Panel (/api/agent) — zero-CLS, 320px-safe, dark-mode ready */
+.autonomous-agent-panel {
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+[data-theme="dark"] .autonomous-agent-panel {
+  background: #162238;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.autonomous-agent-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.autonomous-agent-controls input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.autonomous-agent-controls button {
+  min-height: 44px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+  .autonomous-agent-controls button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.autonomous-agent-output {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+[data-theme="dark"] .autonomous-agent-output {
+  background: #111c30;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.autonomous-hitl-gate {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+}
+
+.autonomous-hitl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.autonomous-hitl-actions button {
+  min-height: 44px;
 }

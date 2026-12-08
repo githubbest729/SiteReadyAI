@@ -729,4 +729,15 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
     assert.ok(out.clarifying_questions.length >= 1);
     assert.equal(out.needs_human_approval, true);
   });
+
+  await t.test("Agentic Workflow UI wires /api/agent with explicit Approve/Edit/Reject HITL controls", () => {
+    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    assert.match(htmlSource, /id="runAutonomousAgentBtn"/);
+    assert.match(htmlSource, /id="autonomousGoalInput"/);
+    assert.match(htmlSource, /id="autonomousAgentOutput"/);
+    assert.match(appSource, /fetch\("\/api\/agent"/);
+    assert.match(appSource, /autonomousApproveBtn/);
+    assert.match(appSource, /autonomousEditBtn/);
+    assert.match(appSource, /autonomousRejectBtn/);
+  });
 });
