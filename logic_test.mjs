@@ -861,4 +861,14 @@ test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77
     assert.match(appSource, /Checking permits & regulations/);
     assert.match(appSource, /function renderWithSkeletonIfSlow\(/);
   });
+
+  await t.test("Items 53 & 56: Offline/Reconnected toasts & 4000ms 'Still working...' timer with finally cleanup", () => {
+    assert.match(appSource, /window\.addEventListener\("offline"/);
+    assert.match(appSource, /You are offline\. AI analysis is paused\./);
+    assert.match(appSource, /window\.addEventListener\("online"/);
+    assert.match(appSource, /Reconnected\. AI analysis is available\./);
+    assert.match(appSource, /Still working\.\.\./);
+    assert.match(appSource, /clearTimeout\(slowAiTimer\)/);
+    assert.match(appSource, /clearTimeout\(slowAgentTimer\)/);
+  });
 });

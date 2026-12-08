@@ -5572,6 +5572,16 @@ function screenHazardInput(text) {
       skel.setAttribute("aria-hidden", "true");
       outputEl.appendChild(skel);
       outputEl.classList.remove("hidden");
+      const slowAgentTimer = setTimeout(() => {
+        if (statusEl) {
+          statusEl.textContent = "";
+          const sp2 = document.createElement("span");
+          sp2.className = "inline-spinner";
+          sp2.setAttribute("aria-hidden", "true");
+          statusEl.appendChild(sp2);
+          statusEl.appendChild(document.createTextNode("Still working... checking permits & regulations."));
+        }
+      }, 4000);
       try {
         const res = await fetch("/api/agent", {
           method: "POST",
@@ -5594,6 +5604,7 @@ function screenHazardInput(text) {
       } catch (_err) {
         if (statusEl) statusEl.textContent = "Autonomous agent endpoint is currently offline. Your local records remain safe in Manual Safety Mode.";
       } finally {
+        clearTimeout(slowAgentTimer);
         runBtn.disabled = false;
       }
     });
@@ -5788,7 +5799,16 @@ function screenHazardInput(text) {
           clearTimeout(timer);
         });
     }
-    if (typeof window !== "undefined") window.renderWithSkeletonIfSlow = renderWithSkeletonIfSlow;
+    if (typeof window !== "undefined") {
+      window.renderWithSkeletonIfSlow = renderWithSkeletonIfSlow;
+      // Item 53: Clear offline / reconnected status toasts (CLS: 0)
+      window.addEventListener("offline", () => {
+        showToast("You are offline. AI analysis is paused.", "info");
+      });
+      window.addEventListener("online", () => {
+        showToast("Reconnected. AI analysis is available.", "success");
+      });
+    }
     const probModal = document.getElementById("aiProblemModal");
     const closeProbBtn = document.getElementById("closeAiProblemModalBtn");
     const probForm = document.getElementById("aiProblemForm");
@@ -7082,6 +7102,17 @@ function screenHazardInput(text) {
     const payload = buildOutboundAiPayload(reportText, location, reporter);
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+    const slowAiTimer = setTimeout(() => {
+      const badge = document.getElementById("aiModeBadge");
+      if (badge) {
+        badge.textContent = "";
+        const sp = document.createElement("span");
+        sp.className = "inline-spinner";
+        sp.setAttribute("aria-hidden", "true");
+        badge.appendChild(sp);
+        badge.appendChild(document.createTextNode("Still working..."));
+      }
+    }, 4000);
     try {
       const res = await fetch(endpoint.url, {
         method: "POST",
@@ -7102,6 +7133,8 @@ function screenHazardInput(text) {
       const aborted = !!(err && err.name === "AbortError");
       aiFailReason = aiFailureReason({ aborted: aborted, networkError: !aborted });
       return null;
+    } finally {
+      clearTimeout(slowAiTimer);
     }
   }
 
