@@ -491,3 +491,39 @@ test("9. UX Error Handling: Branded 404.html & Human-Readable Retry Messages", a
     assert.match(appSource, /id = "retryAiAnalysisBtn"/);
   });
 });
+
+test("10. Security & Validation Hardening (Upload Limits, Link Safety & CSP)", async (t) => {
+  await t.test("validateUploadedAttachment rejects SVG/executables & >5MB files while accepting valid JPEG/PNG/WebP/PDF", () => {
+    const validateUpload = extractFunction(appSource, "validateUploadedAttachment");
+    const badSvg = validateUpload({ type: "image/svg+xml", size: 1024 }, false);
+    const badSize = validateUpload({ type: "image/jpeg", size: 6 * 1024 * 1024 }, false);
+    const goodImg = validateUpload({ type: "image/webp", size: 500 * 1024 }, false);
+    const goodPdf = validateUpload({ type: "application/pdf", size: 1024 * 1024 }, true);
+    assert.equal(badSvg.ok, false);
+    assert.match(badSvg.message, /Unsupported file type/i);
+    assert.equal(badSize.ok, false);
+    assert.match(badSize.message, /5 MB/i);
+    assert.equal(goodImg.ok, true);
+    assert.equal(goodPdf.ok, true);
+  });
+
+  await t.test("all target=_blank external links in index.html & app.js include rel=noopener noreferrer", () => {
+    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    const combined = htmlSource + "\n" + appSource;
+    const blankLinks = combined.match(/<a\b[^>]*target=["']_blank["'][^>]*>/gi) || [];
+    assert.ok(blankLinks.length > 0, "Expected at least one external target=_blank link");
+    for (const tag of blankLinks) {
+      assert.match(tag, /rel=["'][^"']*noopener[^"']*noreferrer[^"']*["']/i, `Missing rel=noopener noreferrer on: ${tag}`);
+    }
+  });
+
+  await t.test("vercel.json configures Content-Security-Policy without breaking /api/analyze, /api/tts, or SW", () => {
+    const vercelCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "vercel.json"), "utf8"));
+    const allHeaders = (vercelCfg.headers || []).flatMap((h) => h.headers || []);
+    const csp = allHeaders.find((h) => h.key === "Content-Security-Policy");
+    assert.ok(csp && csp.value, "Expected Content-Security-Policy header in vercel.json");
+    assert.match(csp.value, /default-src 'self'/);
+    assert.match(csp.value, /worker-src 'self'/);
+    assert.match(csp.value, /object-src 'none'/);
+  });
+});

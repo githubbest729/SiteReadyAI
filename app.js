@@ -4013,6 +4013,30 @@ function screenHazardInput(text) {
     }
   }
 
+  function validateUploadedAttachment(file, allowPdf = false) {
+    if (!file) return { ok: false, message: "No file selected." };
+    const allowedTypes = allowPdf
+      ? ["image/jpeg", "image/png", "image/webp", "application/pdf"]
+      : ["image/jpeg", "image/png", "image/webp"];
+    const mime = String(file.type || "").toLowerCase();
+    if (!allowedTypes.includes(mime)) {
+      return {
+        ok: false,
+        message: allowPdf
+          ? "Unsupported file type. Please upload a JPEG, PNG, WebP image, or PDF document."
+          : "Unsupported file type. Please upload a JPEG, PNG, or WebP photo (SVG and executables are blocked).",
+      };
+    }
+    const maxBytes = 5 * 1024 * 1024;
+    if (Number(file.size) > maxBytes) {
+      return {
+        ok: false,
+        message: "File exceeds the 5 MB size limit. Please compress or choose a smaller file.",
+      };
+    }
+    return { ok: true };
+  }
+
   const verifyAfterPhotoInput = document.getElementById("verifyAfterPhoto");
   if (verifyAfterPhotoInput) {
     verifyAfterPhotoInput.addEventListener("change", () => {
@@ -4020,7 +4044,16 @@ function screenHazardInput(text) {
       const previewEl = document.getElementById("verifyAfterPhotoPreview");
       if (!file) {
         pendingAfterPhotoDataUrl = "";
-        if (previewEl) { previewEl.innerHTML = ""; previewEl.classList.add("hidden"); }
+        if (previewEl) { previewEl.textContent = ""; previewEl.classList.add("hidden"); }
+        updateVerifyGateUi();
+        return;
+      }
+      const uploadCheck = validateUploadedAttachment(file, false);
+      if (!uploadCheck.ok) {
+        verifyAfterPhotoInput.value = "";
+        pendingAfterPhotoDataUrl = "";
+        if (previewEl) { previewEl.textContent = ""; previewEl.classList.add("hidden"); }
+        showToast(uploadCheck.message, "error");
         updateVerifyGateUi();
         return;
       }
