@@ -4874,7 +4874,7 @@ function screenHazardInput(text) {
   }
 
   function getActiveRegionPreset() {
-    let regionId = "uae-adosh";
+    let regionId = "dubai-dm";
     try {
       const sel = document.getElementById("regionPresetSelect");
       if (sel && sel.value) regionId = sel.value;
@@ -4887,9 +4887,9 @@ function screenHazardInput(text) {
       return window.getSiteReadyRegionPreset(regionId);
     }
     return {
-      regionId: "uae-adosh",
-      shortLabel: "UAE / GCC",
-      hazardAnalysisTerm: "OSH-CMP / RAMS",
+      regionId: "dubai-dm",
+      shortLabel: "Dubai / DM",
+      hazardAnalysisTerm: "RAMS / Method Statement",
       dataResidency: {
         cloudLabelEn: "UAE / Regional Cloud",
         cloudLabelAr: "سحابة الإمارات / إقليمية",
@@ -5292,7 +5292,7 @@ function screenHazardInput(text) {
     });
   })();
 
-  // v110: Region-Aware Sample Hazard Chips (Onboarding items 105, 106)
+  // v110: Region-Aware Sample Hazard Chips (Onboarding items 105, 106; Phase 2 Dubai default)
   function getRegionSampleHazards(regionId) {
     if (regionId === "us-osha") {
       return [
@@ -5301,10 +5301,17 @@ function screenHazardInput(text) {
         { label: "Trenching (1926.651)", text: "Unshored 6 ft trench excavation near main access road with loose spoil pile (OSHA 1926.651)." },
       ];
     }
+    if (regionId === "uae-adosh") {
+      return [
+        { label: "Exposed cable & PPE (ADOSH-SF)", text: "Exposed 400V electrical cable near Tower B generator, missing PPE (ADOSH-SF — clause to be verified)." },
+        { label: "Unprotected edge (ADOSH-SF)", text: "Unprotected slab edge on Level 4 podium without guardrails or toe-board (ADOSH-SF — clause to be verified)." },
+        { label: "Blocked exit (ADOSH-SF)", text: "Blocked emergency exit corridor on Ground Floor with stacked formwork (ADOSH-SF — clause to be verified)." },
+      ];
+    }
     return [
-      { label: "Exposed cable & PPE (CoP 47.0)", text: "Exposed 400V electrical cable near Tower B generator, missing PPE (ADOSH-SF CoP 47.0)." },
-      { label: "Unprotected edge (CoP 23.0)", text: "Unprotected slab edge on Level 4 podium without guardrails or toe-board (ADOSH-SF CoP 23.0)." },
-      { label: "Blocked exit (Dubai Res. 112)", text: "Blocked emergency exit corridor on Ground Floor with stacked formwork (Dubai Res. 112/2026)." },
+      { label: "Unprotected edge (Dubai Decree 19/2025)", text: "Unprotected podium slab edge on Level 4 without edge protection (Dubai Decree No. 19 of 2025)." },
+      { label: "Exposed cable & PPE (Dubai DM)", text: "Exposed 400V electrical cable near Tower B generator, missing PPE (Dubai Municipality Code of Construction Safety Practice — clause to be verified)." },
+      { label: "Crane lift readiness (Dubai DM)", text: "Tower B crane lift setup near pedestrian corridor — verify permit & rigging (Dubai Decree No. 19 of 2025)." },
     ];
   }
 
@@ -5927,9 +5934,10 @@ function screenHazardInput(text) {
     return isEmpty;
   }
 
-  // Phase 1: Bounded Autonomy Overview — Activity Feed, Step Trace & Transparent Sample Demo Flow
+  // Phase 1 & Phase 2: Bounded Autonomy Overview — Activity Feed, Step Trace & Live-or-Sample Demo Flow
   function buildSampleAgentFlowResult(regionId) {
     const isUs = regionId === "us-osha";
+    const isAdosh = regionId === "uae-adosh";
     return {
       isSampleDemo: true,
       needs_human_approval: true,
@@ -5939,13 +5947,17 @@ function screenHazardInput(text) {
         "2. Plan: Lookup regulations -> verify working_at_height permit -> draft CAPA -> request HSE gate",
         isUs
           ? "3. Tool Checks: OSHA 29 CFR 1926.501 matched; working_at_height permit flagged for verification"
-          : "3. Tool Checks: ADOSH-SF CoP 23.0 matched; working_at_height permit checked",
+          : isAdosh
+            ? "3. Tool Checks: ADOSH-SF matched (clause to be verified); working_at_height permit checked"
+            : "3. Tool Checks: Dubai Decree No. (19) of 2025 matched; working_at_height permit checked",
         "4. Draft Output: Install compliant guardrails & toe-boards; restrict slab edge access",
         "5. Human HSE Gate: Queued for mandatory HSE Officer Approve / Edit / Reject sign-off (autoClosure: false)",
       ],
       feedText: isUs
-        ? "Detected unprotected Level 4 edge (OSHA 1926.501), drafted guardrail CAPA, and queued for Safety Manager sign-off."
-        : "Detected unprotected Level 4 edge (ADOSH CoP 23.0), drafted guardrail CAPA, and queued for HSE Officer sign-off.",
+        ? "Sample Data: Detected unprotected Level 4 edge (OSHA 1926.501), drafted guardrail CAPA, and queued for Safety Manager sign-off."
+        : isAdosh
+          ? "Sample Data: Detected unprotected Level 4 edge (ADOSH-SF), drafted guardrail CAPA, and queued for HSE Officer sign-off."
+          : "Sample Data: Detected unprotected Level 4 edge (Dubai Decree No. 19 of 2025), drafted guardrail CAPA, and queued for HSE Officer sign-off.",
     };
   }
 
@@ -5990,19 +6002,54 @@ function screenHazardInput(text) {
     const detailEl = document.getElementById("sampleAgentTraceDetail");
     const pills = Array.from(document.querySelectorAll("#sampleAgentTraceBox .sample-trace-pill"));
     if (demoBtn) {
-      demoBtn.addEventListener("click", () => {
+      demoBtn.addEventListener("click", async () => {
         const preset = getActiveRegionPreset();
+        const sampleGoal = "Tower B crane lift & Level 4 edge readiness check";
+        const canCallLiveAgent = typeof fetch === "function" &&
+          typeof window !== "undefined" &&
+          /^https?:$/.test(window.location.protocol) &&
+          navigator.onLine !== false &&
+          aiMode === "live";
+
+        if (canCallLiveAgent) {
+          demoBtn.disabled = true;
+          if (detailEl) detailEl.textContent = "Calling live /api/agent…";
+          try {
+            const res = await fetch("/api/agent", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ goal: sampleGoal, regionId: preset.regionId, context: { site: "tower-b", trigger: "demo_button" } }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              pills.forEach((p) => p.classList.add("is-done"));
+              if (detailEl) detailEl.textContent = `Live /api/agent (${preset.shortLabel}): ${data.summary}`;
+              appendAgentActivityFeed({
+                tag: "Live Agent (/api/agent)",
+                text: data.summary || "Live agent run completed; queued for HSE Officer approval.",
+                ts: formatVisibleTimestamp(new Date()),
+              });
+              showToast("Live /api/agent flow complete — queued for HSE Officer approval.", "success");
+              return;
+            }
+          } catch (_e) {
+            // Fall through cleanly to labelled Sample Data run
+          } finally {
+            demoBtn.disabled = false;
+          }
+        }
+
         const flow = buildSampleAgentFlowResult(preset.regionId);
         pills.forEach((p) => p.classList.add("is-done"));
         if (detailEl) {
-          detailEl.textContent = `SAMPLE DEMO (Not Live Backend Telemetry): ${flow.stages.join(" → ")}`;
+          detailEl.textContent = `Sample Data (Offline / No Live API Key): ${flow.stages.join(" → ")}`;
         }
         appendAgentActivityFeed({
-          tag: "Sample Demo Flow",
+          tag: "Sample Data",
           text: flow.feedText,
           ts: formatVisibleTimestamp(new Date()),
         });
-        showToast("Sample Agent Flow complete — queued for HSE Officer approval (autoClosure: false).", "info");
+        showToast("Sample Agent Flow complete (Sample Data) — queued for HSE Officer approval.", "info");
       });
     }
   })();
@@ -8040,7 +8087,16 @@ function screenHazardInput(text) {
     agentScheduleTimer = null;
     if (on) {
       agentScheduleTimer = setInterval(() => {
-        runAgentCycleWithAi().then(() => renderAgentCommandCenter());
+        runAgentCycleWithAi().then((res) => {
+          renderAgentCommandCenter();
+          if (res && res.followupsQueued > 0 && typeof appendAgentActivityFeed === "function") {
+            appendAgentActivityFeed({
+              tag: "60s Monitor Cycle",
+              text: `Queued ${res.followupsQueued} overdue/escalation follow-up(s) for manual HSE Officer review.`,
+              ts: formatVisibleTimestamp(new Date()),
+            });
+          }
+        });
       }, AGENT_SCHEDULE_INTERVAL_MS);
     }
     agentStatusState.nextCycleAt = on ? new Date(Date.now() + AGENT_SCHEDULE_INTERVAL_MS).toISOString() : null;
@@ -8333,9 +8389,16 @@ function screenHazardInput(text) {
     }
     aiAutoProbePending = true;
     renderAiModeBadge();
+    const probeBadgeTimer = setTimeout(() => {
+      if (aiAutoProbePending && aiMode !== "live") {
+        aiAutoProbePending = false;
+        renderAiModeBadge();
+      }
+    }, 3000);
     runAiConnectionProbe()
       .catch(() => {})
       .finally(() => {
+        clearTimeout(probeBadgeTimer);
         aiAutoProbePending = false;
         renderAiModeBadge();
         renderAgentProbeStatus();

@@ -70,8 +70,14 @@ const US_OSHA_1926_KB = [
   { id: "OSHA-1926.20", titleEn: "OSHA 29 CFR 1926.20 — General Safety & Health Provisions (JHA)", titleAr: "معيار OSHA 1926.20 — الأحكام العامة للسلامة والصحة المهنية", ptw: "Job Hazard Analysis (JHA) & Competent Person Sign-Off", re: /.*/ },
 ];
 
+const DUBAI_DM_KB = [
+  { id: "DM-Decree-19-2025", titleEn: "Dubai Decree No. (19) of 2025 — Concerning Safety in Construction Work", titleAr: "مرسوم دبي رقم (19) لسنة 2025 بشأن السلامة في أعمال البناء", ptw: "Permit-to-Work & HSE Officer Sign-Off", re: /\b(height|fall|guardrail|scaffold|crane|lifting|electrical|cable|excavat|trench|fire|permit|ptw)\b/i },
+  { id: "DM-CCSP", titleEn: "Dubai Municipality Code of Construction Safety Practice (specific clause numbers to be verified)", titleAr: "دليل بلدية دبي للسلامة في أعمال البناء (أرقام البنود قيد التحقق)", ptw: "HSE Officer Inspection & Sign-Off", re: /.*/ },
+];
+
 const REGION_AI_CONTEXT_ALLOWLIST = {
-  "uae-adosh": "Jurisdiction: UAE (ADOSH-SF CoPs v4.1 Feb 2026 & Dubai Res. 112/2026). Cite applicable CoPs and require manual HSE Officer sign-off.",
+  "dubai-dm": "Jurisdiction: Dubai, UAE (Dubai Decree No. (19) of 2025 Concerning Safety in Construction Work & Dubai Municipality Code of Construction Safety Practice; mark unverified clause numbers 'to be verified'). Require manual HSE Officer sign-off.",
+  "uae-adosh": "Jurisdiction: Abu Dhabi, UAE (ADOSH-SF Codes of Practice; mark unverified clause numbers 'to be verified'). Require manual HSE Officer sign-off.",
   "us-osha": "Jurisdiction: United States (OSHA 29 CFR 1926 Construction Standards & JHA). Cite applicable 1926 subparts and require manual Competent Person / Safety Manager sign-off.",
 };
 
@@ -83,7 +89,7 @@ function resolveRegionId(bodyStr) {
       return candidate;
     }
   } catch (_) {}
-  return "uae-adosh";
+  return "dubai-dm";
 }
 
 function matchUae2026Regulations(bodyStr) {
@@ -95,6 +101,32 @@ function matchUae2026Regulations(bodyStr) {
     text = String(parsed.description || parsed.hazard || parsed.text || "");
     hasPhoto = Boolean(parsed.photoDataUrl || parsed.hasPhoto || parsed.evidenceName);
   } catch (_) {}
+
+  if (regionId === "dubai-dm") {
+    const citations = DUBAI_DM_KB.map((c) => ({
+      code: c.id,
+      titleEn: c.titleEn,
+      titleAr: c.titleAr,
+      ptw: c.ptw,
+    }));
+    const visualObservations = hasPhoto
+      ? [{
+          observation: `Photo evidence attached for ${citations[0].code} review — verify edge protection, PPE, scaffold/cable integrity, and Dubai site controls.`,
+          confidence: 0.78,
+          suggestedCoP: citations[0].code,
+          requiresHumanConfirm: true,
+        }]
+      : [];
+    return {
+      citations,
+      suggestedPtw: citations[0].ptw,
+      methodStatementDraft: `Isolate hazard zone, brief crew under ${citations[0].code} (Dubai Municipality framework — specific clause numbers to be verified), apply controls, and obtain manual HSE Officer verification before resuming work.`,
+      visualObservations,
+      visionCheck: hasPhoto
+        ? { photoAttached: true, status: "Visual evidence received — confirm edge protection, PPE, and site controls during HSE review." }
+        : { photoAttached: false, status: "Text-only triage; attach site photo for visual verification." },
+    };
+  }
 
   if (regionId === "us-osha") {
     const matched = US_OSHA_1926_KB.filter((c) => c.id !== "OSHA-1926.20" && c.re.test(text));

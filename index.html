@@ -6,19 +6,19 @@
   <title>SiteReady AI | Construction Safety Management</title>
   <meta
     name="description"
-    content="Log site hazards, draft corrective actions, and verify closure against UAE ADOSH-SF rules."
+    content="Dubai construction safety workspace with a Bounded Autonomous Agent — log hazards, draft corrective actions, and verify closure with mandatory HSE Officer sign-off."
   />
   <link rel="canonical" href="https://sitereadyai.vercel.app/" />
   <link rel="alternate" hreflang="en" href="https://sitereadyai.vercel.app/" />
   <link rel="alternate" hreflang="x-default" href="https://sitereadyai.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="SiteReady AI | Construction Safety Management" />
-  <meta property="og:description" content="Log site hazards, draft corrective actions, and verify closure against UAE ADOSH-SF rules." />
+  <meta property="og:description" content="Dubai construction safety workspace with a Bounded Autonomous Agent — log hazards, draft corrective actions, and verify closure with mandatory HSE Officer sign-off." />
   <meta property="og:url" content="https://sitereadyai.vercel.app/" />
   <meta property="og:image" content="https://sitereadyai.vercel.app/docs/overview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SiteReady AI | Construction Safety Management" />
-  <meta name="twitter:description" content="Log site hazards, draft corrective actions, and verify closure against UAE ADOSH-SF rules." />
+  <meta name="twitter:description" content="Dubai construction safety workspace with a Bounded Autonomous Agent — log hazards, draft corrective actions, and verify closure with mandatory HSE Officer sign-off." />
   <meta name="twitter:image" content="https://sitereadyai.vercel.app/docs/overview.png" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
@@ -72,7 +72,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=112" />
+  <link rel="stylesheet" href="styles.css?v=113" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -239,7 +239,7 @@
           <div>
             <h1 id="pageTitle" class="page-title">Site Safety Overview</h1>
             <p id="pageSubtitle" class="page-subtitle">
-              Log site hazards, draft corrective actions, and verify closure against UAE ADOSH-SF rules.
+              Dubai construction safety workspace with a Bounded Autonomous Agent — log hazards, draft corrective actions, and verify closure with mandatory HSE Officer sign-off.
             </p>
           </div>
 
@@ -496,7 +496,7 @@
              1. OVERVIEW COMMAND-CENTER KPIs (3 High-Signal Inbox Metrics)
              =================================================================== -->
         <div class="dataset-badge-row">
-          <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span>
+          <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">SAMPLE DATA</span>
         </div>
         <section id="summaryGrid" class="summary-grid summary-grid--4col" aria-label="Safety summary metrics">
           <article class="stat-card">
@@ -512,8 +512,8 @@
                 </svg>
               </span>
             </div>
-            <div id="openHazardsCount" class="stat-value">—</div>
-            <div class="stat-meta">Open hazard reports</div>
+            <div id="openHazardsCount" class="stat-value">2</div>
+            <div class="stat-meta"><span class="demo-only">Sample Data &bull; </span>Open hazard reports</div>
           </article>
 
           <article class="stat-card">
@@ -526,8 +526,8 @@
                 </svg>
               </span>
             </div>
-            <div id="inProgressCount" class="stat-value">—</div>
-            <div class="stat-meta">Corrective actions in progress</div>
+            <div id="inProgressCount" class="stat-value">1</div>
+            <div class="stat-meta"><span class="demo-only">Sample Data &bull; </span>Corrective actions in progress</div>
           </article>
 
           <article class="stat-card">
@@ -540,8 +540,8 @@
                 </svg>
               </span>
             </div>
-            <div id="overdueActionsCount" class="stat-value">—</div>
-            <div class="stat-meta stat-meta--alert">Corrective actions past due</div>
+            <div id="overdueActionsCount" class="stat-value">1</div>
+            <div class="stat-meta stat-meta--alert"><span class="demo-only">Sample Data &bull; </span>Corrective actions past due</div>
           </article>
 
           <article class="stat-card">
@@ -554,8 +554,8 @@
                 </svg>
               </span>
             </div>
-            <div id="resolvedCount" class="stat-value">—</div>
-            <div class="stat-meta stat-meta--positive">Corrective actions verified closed</div>
+            <div id="resolvedCount" class="stat-value">1</div>
+            <div class="stat-meta stat-meta--positive"><span class="demo-only">Sample Data &bull; </span>Corrective actions verified closed</div>
           </article>
         </section>
 
@@ -1114,8 +1114,9 @@
                 </div>
                 <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <label for="regionPresetSelect" class="form-label" style="margin:0;font-size:12px;">Region &amp; Standard:</label>
-                  <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset" title="Switch jurisdiction and safety standard (UAE ADOSH-SF or US OSHA 29 CFR 1926)">
-                    <option value="uae-adosh" selected>UAE / GCC (ADOSH-SF v4.1 &amp; Dubai Res. 112/2026)</option>
+                  <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset" title="Switch jurisdiction and safety standard (Dubai Municipality, Abu Dhabi ADOSH-SF, or US OSHA 29 CFR 1926)">
+                    <option value="dubai-dm" selected>Dubai, UAE (Dubai Municipality Safety Framework)</option>
+                    <option value="uae-adosh">Abu Dhabi, UAE (ADOSH-SF CoPs)</option>
                     <option value="us-osha">United States (OSHA 29 CFR 1926 + JHA)</option>
                   </select>
                   <label for="dataResidencySelect" class="form-label" style="margin:0;font-size:12px;">Data Residency:</label>
@@ -1968,8 +1969,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=112" defer></script>
-  <script src="app.js?v=112" defer></script>
+  <script src="region-presets.js?v=113" defer></script>
+  <script src="app.js?v=113" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

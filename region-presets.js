@@ -1,15 +1,42 @@
 /**
  * Canonical Region & Regulatory Preset configuration for SiteReady AI.
- * Decouples UAE/GCC assumptions so the same build can serve other jurisdictions
- * without rewriting the app or changing the /api/analyze response schema.
+ * Default preset: "dubai-dm" (Dubai Municipality Safety Framework).
+ * Also selectable: "uae-adosh" (Abu Dhabi ADOSH-SF) and "us-osha" (US OSHA 29 CFR 1926).
  */
 (function initSiteReadyRegionPresets(root) {
   const REGION_PRESETS = {
+    "dubai-dm": {
+      regionId: "dubai-dm",
+      label: "Dubai, UAE (Dubai Municipality Safety Framework)",
+      shortLabel: "Dubai / DM",
+      standard: "Dubai Decree No. (19) of 2025 Concerning Safety in Construction Work & Dubai Municipality Code of Construction Safety Practice (specific clause numbers to be verified)",
+      hazardAnalysisTerm: "RAMS / Method Statement",
+      correctiveActionTerm: "Corrective Action (CAPA)",
+      permitTerm: "Permit-to-Work (PTW)",
+      signOffRole: "HSE Officer",
+      locale: "en-AE",
+      supportedLocales: ["en", "ar"],
+      defaultDirection: "ltr",
+      dataResidency: {
+        id: "uae-regional",
+        cloudLabelEn: "UAE / Regional Cloud",
+        cloudLabelAr: "سحابة الإمارات / إقليمية",
+        localLabelEn: "Offline / Local Only",
+        localLabelAr: "محلي فقط / غير متصل",
+      },
+      sampleMeta: {
+        defaultSiteName: "Dubai Marina Tower — Zone B",
+        defaultLocation: "Level 4 Podium Edge",
+        sampleOfficer: "Lead HSE Officer",
+      },
+      aiContextBlock:
+        "Jurisdiction: Dubai, UAE (Dubai Decree No. (19) of 2025 Concerning Safety in Construction Work & Dubai Municipality Code of Construction Safety Practice; mark unverified clause numbers 'to be verified'). Never auto-close hazards; require manual HSE Officer sign-off.",
+    },
     "uae-adosh": {
       regionId: "uae-adosh",
-      label: "UAE / GCC (ADOSH-SF v4.1 & Dubai Res. 112/2026)",
-      shortLabel: "UAE / GCC",
-      standard: "ADOSH-SF CoPs v4.1 (Feb 2026) & Dubai Municipality Res. 112/2026",
+      label: "Abu Dhabi, UAE (ADOSH-SF CoPs)",
+      shortLabel: "UAE / ADOSH",
+      standard: "ADOSH-SF Codes of Practice (specific v4.1 clause numbers to be verified)",
       hazardAnalysisTerm: "OSH-CMP / RAMS",
       correctiveActionTerm: "Corrective Action (CAPA)",
       permitTerm: "Permit-to-Work (PTW)",
@@ -30,7 +57,7 @@
         sampleOfficer: "Lead HSE Officer",
       },
       aiContextBlock:
-        "Jurisdiction: UAE (Abu Dhabi ADOSH-SF v4.1 Feb 2026 & Dubai Municipality Res. 112/2026). Cite applicable CoPs (21.0, 23.0, 26.0, 42.0, 44.0, 47.0, 53.1). Never auto-close hazards; require manual HSE Officer sign-off.",
+        "Jurisdiction: Abu Dhabi, UAE (ADOSH-SF Codes of Practice; mark unverified clause numbers 'to be verified'). Never auto-close hazards; require manual HSE Officer sign-off.",
     },
     "us-osha": {
       regionId: "us-osha",
@@ -57,12 +84,12 @@
         sampleOfficer: "Site Safety Manager",
       },
       aiContextBlock:
-        "Jurisdiction: United States (OSHA 29 CFR 1926 Construction Standards & JHA). Cite applicable subparts (1926.501 Fall Protection, 1926.451 Scaffolding, 1926.405 Electrical, 1926.651 Excavations, 1926.1400 Cranes, 1926.20 General Safety). Never auto-close hazards; require manual Competent Person / Safety Manager sign-off.",
+        "Jurisdiction: United States (OSHA 29 CFR 1926 Construction Standards & JHA). Cite applicable 1926 subparts (1926.501, 1926.451, 1926.405, 1926.651, 1926.1400, 1926.20). Never auto-close hazards; require manual Competent Person / Safety Manager sign-off.",
     },
   };
 
   function getSiteReadyRegionPreset(regionId) {
-    return REGION_PRESETS[regionId] || REGION_PRESETS["uae-adosh"];
+    return REGION_PRESETS[regionId] || REGION_PRESETS["dubai-dm"];
   }
 
   function formatRegionTerms(regionId, lang) {

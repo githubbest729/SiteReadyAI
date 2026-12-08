@@ -223,16 +223,19 @@ test("4. Internationalization & Region Preset Architecture (region-presets.js & 
   vm.runInNewContext(presetsSource, sandbox);
   const { getSiteReadyRegionPreset, formatRegionTerms } = sandbox.globalThis;
 
-  await t.test("resolves default uae-adosh preset and us-osha proof preset", () => {
+  await t.test("resolves default dubai-dm preset alongside uae-adosh and us-osha presets", () => {
+    const dubai = getSiteReadyRegionPreset("dubai-dm");
     const uae = getSiteReadyRegionPreset("uae-adosh");
     const us = getSiteReadyRegionPreset("us-osha");
     const fallback = getSiteReadyRegionPreset("invalid-region");
+    assert.equal(dubai.regionId, "dubai-dm");
+    assert.match(dubai.standard, /Dubai Decree No\. \(19\) of 2025/);
     assert.equal(uae.regionId, "uae-adosh");
     assert.equal(uae.hazardAnalysisTerm, "OSH-CMP / RAMS");
     assert.equal(us.regionId, "us-osha");
     assert.equal(us.hazardAnalysisTerm, "JHA (Job Hazard Analysis)");
     assert.match(us.standard, /OSHA 29 CFR 1926/);
-    assert.equal(fallback.regionId, "uae-adosh");
+    assert.equal(fallback.regionId, "dubai-dm");
   });
 
   await t.test("formatRegionTerms maps localized residency labels cleanly for EN and AR", () => {
@@ -390,16 +393,16 @@ test("7. Corner-Case Resilience (empty/punctuation, mixed EN+AR, unknown regionI
     assert.equal(/[\p{L}\p{N}]/u.test(scrubbed), true);
   });
 
-  await t.test("unknown regionId safely falls back to uae-adosh in api/analyze.mjs", () => {
+  await t.test("unknown regionId safely falls back to dubai-dm in api/analyze.mjs", () => {
     const resolveRegionId = extractFunction(apiSource, "resolveRegionId");
-    // Ensure unknown regionId returns default uae-adosh
+    // Ensure unknown regionId returns default dubai-dm
     const out = vm.runInNewContext(
-      `const REGION_AI_CONTEXT_ALLOWLIST = { "uae-adosh": "uae", "us-osha": "us" }; (${apiSource.slice(
+      `const REGION_AI_CONTEXT_ALLOWLIST = { "dubai-dm": "dm", "uae-adosh": "uae", "us-osha": "us" }; (${apiSource.slice(
         apiSource.indexOf("function resolveRegionId("),
         apiSource.indexOf("function matchUae2026Regulations(")
       )})(JSON.stringify({ regionId: "mars-colony-99" }))`
     );
-    assert.equal(out, "uae-adosh");
+    assert.equal(out, "dubai-dm");
     assert.ok(resolveRegionId);
   });
 
@@ -941,13 +944,25 @@ test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries,
 
   await t.test("buildSampleAgentFlowResult produces transparent 5-stage sample demo with HITL approval & autoClosure: false", () => {
     const buildFlow = extractFunction(appSource, "buildSampleAgentFlowResult");
+    const dubai = buildFlow("dubai-dm");
     const uae = buildFlow("uae-adosh");
     const us = buildFlow("us-osha");
-    assert.equal(uae.isSampleDemo, true);
-    assert.equal(uae.needs_human_approval, true);
-    assert.equal(uae.autoClosure, false);
-    assert.equal(uae.stages.length, 5);
+    assert.equal(dubai.isSampleDemo, true);
+    assert.equal(dubai.needs_human_approval, true);
+    assert.equal(dubai.autoClosure, false);
+    assert.equal(dubai.stages.length, 5);
+    assert.match(dubai.feedText, /Dubai Decree No\. 19 of 2025/);
     assert.match(uae.feedText, /ADOSH/);
     assert.match(us.feedText, /OSHA 1926/);
+  });
+
+  await t.test("Phase 2: 3s status resolution timer (8s timeout kept), Dubai hero/meta copy, non-blank sample metrics & live-or-sample demo", () => {
+    assert.match(appSource, /const probeBadgeTimer = setTimeout\(/);
+    assert.match(appSource, /\}, 3000\);/);
+    assert.match(appSource, /AI_TIMEOUT_MS = 8000/);
+    assert.match(appSource, /canCallLiveAgent/);
+    assert.match(htmlSource, /Dubai construction safety workspace with a Bounded Autonomous Agent/);
+    assert.match(htmlSource, /id="openHazardsCount" class="stat-value">2</);
+    assert.match(htmlSource, /SAMPLE DATA/);
   });
 });

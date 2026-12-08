@@ -21,6 +21,10 @@ const SITE_PERMITS = JSON.parse(
 );
 
 const REGULATION_INDEX = {
+  "dubai-dm": [
+    { code: "DM-Decree-19-2025", title: "Dubai Decree No. (19) of 2025 — Concerning Safety in Construction Work", ptw: "Permit-to-Work & HSE Officer Sign-Off", re: /\b(permit|ptw|height|fall|guardrail|scaffold|crane|lifting|electrical|cable|excavat|trench|fire|hot work)\b/i },
+    { code: "DM-CCSP", title: "Dubai Municipality Code of Construction Safety Practice (specific clause numbers to be verified)", ptw: "HSE Officer Inspection & Sign-Off", re: /.*/ },
+  ],
   "uae-adosh": [
     { code: "ADOSH-CoP-21.0", title: "ADOSH-SF CoP 21.0 — Permit-to-Work Systems", ptw: "Permit-to-Work (CoP 21.0)", re: /\b(permit|ptw|hot work|welding|confined space|loto|isolation)\b/i },
     { code: "ADOSH-CoP-23.0", title: "ADOSH-SF CoP 23.0 — Working at Height", ptw: "Working at Height PTW (CoP 23.0)", re: /\b(height|fall|guardrail|edge|harness|roof|slab|ladder)\b/i },
@@ -47,7 +51,7 @@ function scrubPii(text) {
 
 function normalizeRegion(regionId) {
   const id = String(regionId || "").trim();
-  return Object.prototype.hasOwnProperty.call(REGULATION_INDEX, id) ? id : "uae-adosh";
+  return Object.prototype.hasOwnProperty.call(REGULATION_INDEX, id) ? id : "dubai-dm";
 }
 
 // --- Core Tool 1: search_regulations ---
