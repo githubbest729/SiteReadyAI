@@ -8,10 +8,17 @@
  * - Deterministic exact JSON output schema:
  *   { plan: [], tool_trace: [], proposed_actions: [], needs_human_approval: false, clarifying_questions: [], summary: "" }
  */
+import fs from "node:fs";
+
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_BODY_BYTES = 16384;
 const MAX_STEPS = 5;
 const AGENT_TIMEOUT_MS = 8000;
+const MANUAL_BASELINE_MINUTES = 45;
+
+const SITE_PERMITS = JSON.parse(
+  fs.readFileSync(new URL("../data/site_permits.json", import.meta.url), "utf8")
+);
 
 const REGULATION_INDEX = {
   "uae-adosh": [
@@ -87,6 +94,49 @@ export function request_human_approval(reason, proposedAction) {
   };
 }
 
+// --- Core Tool 4: check_permit_status ---
+export function check_permit_status(siteId, permitType) {
+  const normSite = String(siteId || "tower-b").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const normPermit = String(permitType || "working_at_height").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  const siteRecord = SITE_PERMITS[normSite];
+  const permitRecord = siteRecord && siteRecord[normPermit];
+  if (!permitRecord) {
+    return {
+      tool: "check_permit_status",
+      siteId: normSite,
+      permitType: normPermit,
+      permitId: null,
+      status: "not_found",
+      expiresAt: null,
+      requiresAction: true,
+    };
+  }
+  return {
+    tool: "check_permit_status",
+    siteId: normSite,
+    permitType: normPermit,
+    permitId: permitRecord.permitId,
+    status: permitRecord.status,
+    expiresAt: permitRecord.expiresAt,
+    requiresAction: permitRecord.status !== "active",
+  };
+}
+
+function inferSiteAndPermit(goal, context) {
+  const combined = `${goal} ${context}`.toLowerCase();
+  let siteId = "tower-b";
+  if (/sector[- ]?4/.test(combined)) siteId = "sector-4";
+  else if (/al[- ]?reem/.test(combined)) siteId = "al-reem-zone-b";
+  else if (/tower[- ]?b/.test(combined)) siteId = "tower-b";
+
+  let permitType = null;
+  if (/\b(crane|lift|lifting|rigging|hoist)\b/.test(combined)) permitType = "crane_lift";
+  else if (/\b(hot\s*work|weld|welding|cutting|torch)\b/.test(combined)) permitType = "hot_work";
+  else if (/\b(height|fall|guardrail|scaffold|roof|slab\s*edge|permit|ptw|readiness)\b/.test(combined)) permitType = "working_at_height";
+
+  return { siteId, permitType };
+}
+
 function detectClarifyingQuestions(goal, context) {
   const questions = [];
   const combined = `${goal} ${context}`.trim();
@@ -102,53 +152,83 @@ function detectClarifyingQuestions(goal, context) {
 }
 
 export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS }) {
+  const runStart = Date.now();
   const safeRegion = normalizeRegion(regionId);
   const cleanGoal = scrubPii(String(goal || "").trim());
   const cleanContext = scrubPii(typeof context === "string" ? context : JSON.stringify(context || ""));
   const stepCap = Math.max(1, Math.min(MAX_STEPS, Number(maxSteps) || MAX_STEPS));
+  const { siteId, permitType } = inferSiteAndPermit(cleanGoal, cleanContext);
 
   const plan = [
     "1. Validate goal clarity and site context",
     `2. Lookup applicable safety regulations (${safeRegion})`,
-    "3. Draft corrective action without auto-closing",
-    "4. Pause and request mandatory human HSE Officer approval",
+    ...(permitType ? [`3. Verify site permit status (${siteId} / ${permitType})`] : []),
+    `${permitType ? 4 : 3}. Draft corrective action without auto-closing`,
+    `${permitType ? 5 : 4}. Pause and request mandatory human HSE Officer approval`,
   ];
   const tool_trace = [];
   const proposed_actions = [];
   const clarifying_questions = detectClarifyingQuestions(cleanGoal, cleanContext);
   let needs_human_approval = false;
   let approvalReason = "";
+  let permitIssue = null;
 
   const wantsClosureOrFinalize = /\b(close|finalize|verified closed|auto-?close|approve|sign-?off|dismiss)\b/i.test(cleanGoal);
   const isHighRisk = /\b(critical|emergency|stop-?work|electrical|cable|height|fall|fire|smoke|blast|debris|collapse|trench|crane|gas|fuel)\b/i.test(cleanGoal);
 
+  function recordStep(toolName, input, fn) {
+    const t0 = Date.now();
+    const output = fn();
+    const durationMs = Math.max(0, Date.now() - t0);
+    const stepNumber = tool_trace.length + 1;
+    tool_trace.push({ step: stepNumber, stepNumber, tool: toolName, durationMs, input, output });
+    return output;
+  }
+
   // Step 1: Regulation lookup
   if (tool_trace.length < stepCap) {
-    const regResult = search_regulations(safeRegion, `${cleanGoal} ${cleanContext}`);
-    tool_trace.push({ step: tool_trace.length + 1, tool: "search_regulations", input: { regionId: safeRegion }, output: regResult });
+    const regResult = recordStep("search_regulations", { regionId: safeRegion }, () =>
+      search_regulations(safeRegion, `${cleanGoal} ${cleanContext}`)
+    );
 
-    // Step 2: Draft corrective action (if we have enough context)
+    // Step 2 (optional): Site permit status check when permit/high-risk activity is involved
+    if (permitType && tool_trace.length < stepCap) {
+      const permitResult = recordStep("check_permit_status", { siteId, permitType }, () =>
+        check_permit_status(siteId, permitType)
+      );
+      if (permitResult.requiresAction) {
+        permitIssue = `Permit ${permitType} for ${siteId} is ${permitResult.status}`;
+        needs_human_approval = true;
+      }
+    }
+
+    // Step 3: Draft corrective action (if we have enough context)
     if (tool_trace.length < stepCap && cleanGoal.length >= 4) {
       const primaryRef = (regResult.matches[0] && regResult.matches[0].code) || "ADOSH-CoP-53.1";
-      const draftResult = draft_corrective_action(cleanGoal, primaryRef);
-      tool_trace.push({ step: tool_trace.length + 1, tool: "draft_corrective_action", input: { standardRef: primaryRef }, output: draftResult });
+      const descForDraft = permitIssue ? `${cleanGoal} (${permitIssue})` : cleanGoal;
+      const draftResult = recordStep("draft_corrective_action", { standardRef: primaryRef }, () =>
+        draft_corrective_action(descForDraft, primaryRef)
+      );
       proposed_actions.push(draftResult.action);
     }
   }
 
-  // Step 3: Mandatory human approval gate (always required for closure/finalization, high-risk, proposed actions, or step cap)
-  if (wantsClosureOrFinalize || isHighRisk || proposed_actions.length > 0 || tool_trace.length >= stepCap) {
-    approvalReason = wantsClosureOrFinalize
-      ? "Finalizing or closing a hazard/action requires mandatory manual HSE Officer verification."
-      : isHighRisk
-        ? "High-risk / critical site hazard requires immediate HSE Officer approval before action execution."
-        : tool_trace.length >= stepCap
-          ? `Reached maximum autonomous step cap (${stepCap} steps); human HSE Officer review required.`
-          : "Proposed corrective action requires mandatory HSE Officer approval before creation.";
+  // Step 4: Mandatory human approval gate (always required for permit issues, closure/finalization, high-risk, proposed actions, or step cap)
+  if (permitIssue || wantsClosureOrFinalize || isHighRisk || proposed_actions.length > 0 || tool_trace.length >= stepCap) {
+    approvalReason = permitIssue
+      ? `${permitIssue} — work cannot proceed until HSE Officer issues/renews and signs off the permit.`
+      : wantsClosureOrFinalize
+        ? "Finalizing or closing a hazard/action requires mandatory manual HSE Officer verification."
+        : isHighRisk
+          ? "High-risk / critical site hazard requires immediate HSE Officer approval before action execution."
+          : tool_trace.length >= stepCap
+            ? `Reached maximum autonomous step cap (${stepCap} steps); human HSE Officer review required.`
+            : "Proposed corrective action requires mandatory HSE Officer approval before creation.";
 
     if (tool_trace.length < stepCap) {
-      const approvalResult = request_human_approval(approvalReason, proposed_actions[0] || null);
-      tool_trace.push({ step: tool_trace.length + 1, tool: "request_human_approval", input: { reason: approvalReason }, output: approvalResult });
+      recordStep("request_human_approval", { reason: approvalReason }, () =>
+        request_human_approval(approvalReason, proposed_actions[0] || null)
+      );
     }
     needs_human_approval = true;
   }
@@ -159,9 +239,14 @@ export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS 
     approvalReason = `Reached maximum autonomous step cap (${stepCap} steps); human HSE Officer review required.`;
   }
 
+  const totalDurationMs = Math.max(0, Date.now() - runStart);
+  const stepsExecuted = tool_trace.length;
+  const estimatedManualMinutesSaved = Math.max(1, MANUAL_BASELINE_MINUTES - Math.ceil(totalDurationMs / 60000));
+  const metricsTag = `[totalDurationMs=${totalDurationMs}, stepsExecuted=${stepsExecuted}, estimatedManualMinutesSaved=${estimatedManualMinutesSaved}m vs 45m manual baseline]`;
+
   const summary = clarifying_questions.length > 0
-    ? `Drafted ${proposed_actions.length} action(s) under ${safeRegion} in ${tool_trace.length} step(s). Clarifying site details are needed, and manual HSE Officer approval is required before finalizing.`
-    : `Completed ${tool_trace.length} bounded step(s) under ${safeRegion} and proposed ${proposed_actions.length} corrective action draft(s). ${approvalReason}`;
+    ? `Drafted ${proposed_actions.length} action(s) under ${safeRegion} in ${stepsExecuted} step(s). Clarifying site details are needed, and manual HSE Officer approval is required before finalizing. ${metricsTag}`
+    : `Completed ${stepsExecuted} bounded step(s) under ${safeRegion} and proposed ${proposed_actions.length} corrective action draft(s). ${approvalReason} ${metricsTag}`;
 
   return {
     plan,

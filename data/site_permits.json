@@ -1,0 +1,16 @@
+{
+  "tower-b": {
+    "working_at_height": { "permitId": "PTW-TB-204", "status": "active", "expiresAt": "2026-12-31T18:00:00Z" },
+    "crane_lift": { "permitId": "PTW-TB-188", "status": "expired", "expiresAt": "2026-11-30T17:00:00Z" },
+    "hot_work": { "permitId": "PTW-TB-211", "status": "pending", "expiresAt": null }
+  },
+  "sector-4": {
+    "working_at_height": { "permitId": "PTW-S4-102", "status": "expired", "expiresAt": "2026-12-01T12:00:00Z" },
+    "crane_lift": { "permitId": "PTW-S4-115", "status": "active", "expiresAt": "2026-12-30T18:00:00Z" },
+    "hot_work": { "permitId": "PTW-S4-119", "status": "active", "expiresAt": "2026-12-28T18:00:00Z" }
+  },
+  "al-reem-zone-b": {
+    "working_at_height": { "permitId": "PTW-AR-301", "status": "pending", "expiresAt": null },
+    "crane_lift": { "permitId": "PTW-AR-305", "status": "active", "expiresAt": "2026-12-29T18:00:00Z" }
+  }
+}
