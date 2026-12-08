@@ -6,6 +6,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import vercelAnalyze from "./api/analyze.mjs";
 import ttsHandler from "./api/tts.mjs";
+import logErrorHandler from "./api/log-error.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const appSource = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
@@ -541,5 +542,66 @@ test("11. Performance & Code Hygiene (Images, Fonts & Shell Bundle Budget)", asy
     const totalBytes = shellFiles.reduce((sum, f) => sum + fs.statSync(path.join(__dirname, f)).size, 0);
     const totalKb = totalBytes / 1024;
     assert.ok(totalKb <= 750, `Core shell size ${totalKb.toFixed(1)} KB exceeded 750 KB budget`);
+  });
+});
+
+test("12. Observability & Rollout Controls (/api/log-error, trackEvent & isFeatureEnabled)", async (t) => {
+  await t.test("api/log-error.mjs rejects non-POST (405), rejects >4KB (413), and accepts valid scrubbed JSON (200)", async () => {
+    const resGet = createMockRes();
+    await logErrorHandler({ method: "GET", headers: {} }, resGet);
+    assert.equal(resGet.statusCode, 405);
+
+    const resBig = createMockRes();
+    await logErrorHandler({ method: "POST", headers: {}, body: JSON.stringify({ message: "X".repeat(5000) }) }, resBig);
+    assert.equal(resBig.statusCode, 413);
+
+    const resOk = createMockRes();
+    await logErrorHandler(
+      { method: "POST", headers: {}, body: JSON.stringify({ message: "TypeError in preview", version: "v104", source: "window.error" }) },
+      resOk
+    );
+    assert.equal(resOk.statusCode, 200);
+    assert.equal(resOk.getJson().ok, true);
+    assert.equal(resOk.getJson().recorded, true);
+  });
+
+  await t.test("trackEvent strips sensitive/PII keys and scrubs string values", () => {
+    const store = new Map();
+    const trackFnSrc = appSource.slice(
+      appSource.indexOf("function trackEvent("),
+      appSource.indexOf("function reportClientError(")
+    );
+    const rec = vm.runInNewContext(
+      `(${trackFnSrc})("hazard_submitted", { regionId: "us-osha", email: "a@b.com", phone: "+971501234567", tag: "Contact a@b.com" })`,
+      {
+        redactPiiForAi: appRedactPii,
+        localStorage: {
+          getItem: (k) => store.get(k) || null,
+          setItem: (k, v) => store.set(k, v),
+        },
+      }
+    );
+    assert.equal(rec.event, "hazard_submitted");
+    assert.equal(rec.meta.regionId, "us-osha");
+    assert.equal("email" in rec.meta, false);
+    assert.equal("phone" in rec.meta, false);
+    assert.match(rec.meta.tag, /\[REDACTED_EMAIL\]/);
+  });
+
+  await t.test("isFeatureEnabled honors URL overrides, localStorage overrides, and defaultEnabled", () => {
+    const ffSrc = appSource.slice(
+      appSource.indexOf("function isFeatureEnabled("),
+      appSource.indexOf("function trackEvent(")
+    );
+    const runFf = (search, storedVal, defVal) =>
+      vm.runInNewContext(`(${ffSrc})("offline_backup", ${defVal})`, {
+        window: { location: { search } },
+        URLSearchParams,
+        localStorage: { getItem: () => storedVal },
+      });
+    assert.equal(runFf("", null, true), true);
+    assert.equal(runFf("?ff_offline_backup=0", null, true), false);
+    assert.equal(runFf("", "0", true), false);
+    assert.equal(runFf("?ff_offline_backup=1", "0", false), true);
   });
 });

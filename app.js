@@ -5092,7 +5092,88 @@ function screenHazardInput(text) {
 
   const exportOfflineBackupBtn = document.getElementById("exportOfflineBackupBtn");
   if (exportOfflineBackupBtn) {
-    exportOfflineBackupBtn.addEventListener("click", exportOfflineEmergencyBackup);
+    if (!isFeatureEnabled("offline_backup", true)) {
+      exportOfflineBackupBtn.classList.add("hidden");
+    }
+    exportOfflineBackupBtn.addEventListener("click", () => {
+      trackEvent("export_backup_clicked", { regionId: getActiveRegionPreset().regionId });
+      exportOfflineEmergencyBackup();
+    });
+  }
+
+  // v104: Observability (Zero-PII Client Error Monitoring, Funnel Analytics & Feature Flags)
+  function isFeatureEnabled(featureName, defaultEnabled = true) {
+    const cleanName = String(featureName || "").replace(/[^a-z0-9_-]/gi, "").toLowerCase();
+    if (!cleanName) return Boolean(defaultEnabled);
+    try {
+      if (typeof window !== "undefined" && window.location && window.location.search) {
+        const params = new URLSearchParams(window.location.search);
+        const paramVal = params.get(`ff_${cleanName}`);
+        if (paramVal === "0" || paramVal === "false") return false;
+        if (paramVal === "1" || paramVal === "true") return true;
+      }
+    } catch (_e) {}
+    try {
+      const stored = localStorage.getItem(`siteready_ff_${cleanName}`);
+      if (stored === "0" || stored === "false") return false;
+      if (stored === "1" || stored === "true") return true;
+    } catch (_e) {}
+    return Boolean(defaultEnabled);
+  }
+
+  function trackEvent(eventName, metadata = {}) {
+    const BLOCKED_KEYS = /^(email|phone|name|passport|eid|token|password|description|text|notes)$/i;
+    const safeMeta = {};
+    if (metadata && typeof metadata === "object") {
+      Object.keys(metadata).forEach((k) => {
+        if (BLOCKED_KEYS.test(k)) return;
+        const val = metadata[k];
+        safeMeta[k] = typeof val === "string" ? redactPiiForAi(val).slice(0, 120) : val;
+      });
+    }
+    const record = {
+      event: String(eventName || "unknown").slice(0, 64),
+      ts: new Date().toISOString(),
+      meta: safeMeta,
+    };
+    try {
+      const prev = JSON.parse(localStorage.getItem("siteready_funnel_events_v1") || "[]");
+      const next = Array.isArray(prev) ? prev.slice(-99) : [];
+      next.push(record);
+      localStorage.setItem("siteready_funnel_events_v1", JSON.stringify(next));
+    } catch (_e) {}
+    return record;
+  }
+
+  function reportClientError(message, source) {
+    const payload = JSON.stringify({
+      message: redactPiiForAi(String(message || "Unexpected error").slice(0, 300)),
+      version: "v104",
+      source: String(source || "window").slice(0, 64),
+      ts: new Date().toISOString(),
+    });
+    try {
+      if (typeof window !== "undefined" && /^https?:$/.test(window.location.protocol) && navigator.onLine !== false) {
+        if (typeof navigator.sendBeacon === "function") {
+          navigator.sendBeacon("/api/log-error", new Blob([payload], { type: "application/json" }));
+        } else if (typeof fetch === "function") {
+          fetch("/api/log-error", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(() => {});
+        }
+      }
+    } catch (_e) {}
+    if (typeof showToast === "function") {
+      showToast("Something went wrong, but your local safety records are safe.", "info");
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("error", (ev) => {
+      reportClientError(ev && ev.message ? ev.message : "Script error", "window.error");
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Unhandled promise rejection";
+      reportClientError(reason, "unhandledrejection");
+    });
   }
 
   // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
