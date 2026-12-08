@@ -4777,12 +4777,25 @@ function screenHazardInput(text) {
       html: "<h3 class='info-subhead'>Direct Contact</h3>" +
         "<p><strong>Product Lead:</strong> Christian Tosita Espinosa · <a href='mailto:espinosac046@gmail.com' style='color:#06646f;text-decoration:underline;'>espinosac046@gmail.com</a></p>" +
         "<h3 class='info-subhead'>Request a 2-Week Pilot or Walkthrough</h3>" +
-        "<form id='pilotInquiryForm' style='display:flex;flex-direction:column;gap:8px;margin-top:6px;'>" +
-        "<input type='text' id='pilotNameInput' class='form-input' placeholder='Your name &amp; role (e.g., HSE Manager)' required />" +
-        "<input type='text' id='pilotCompanyInput' class='form-input' placeholder='Company, trade &amp; emirate (e.g., Civil/MEP or Facilities, Dubai / Abu Dhabi)' required />" +
-        "<input type='email' id='pilotEmailInput' class='form-input' placeholder='Work email address' required />" +
+        "<form id='pilotInquiryForm' style='display:flex;flex-direction:column;gap:8px;margin-top:6px;' novalidate>" +
+        "<label for='pilotNameInput' class='form-label' style='margin:0;font-size:12px;'>Full Name &amp; Role *</label>" +
+        "<input type='text' id='pilotNameInput' class='form-input' placeholder='Full Name &amp; Role (e.g., Ahmed Al Mansoori — HSE Manager)' autocomplete='name' required style='min-height:44px;' />" +
+        "<label for='pilotPhoneInput' class='form-label' style='margin:0;font-size:12px;'>Work Phone / WhatsApp *</label>" +
+        "<input type='tel' id='pilotPhoneInput' class='form-input' placeholder='e.g., +971 50 123 4567' autocomplete='tel' required style='min-height:44px;' />" +
+        "<label for='pilotCompanyInput' class='form-label' style='margin:0;font-size:12px;'>Company / Trade / Location *</label>" +
+        "<input type='text' id='pilotCompanyInput' class='form-input' placeholder='Company, trade &amp; city (e.g., Civil/MEP, Dubai / Abu Dhabi)' autocomplete='organization' required style='min-height:44px;' />" +
+        "<label for='pilotEmailInput' class='form-label' style='margin:0;font-size:12px;'>Work Email *</label>" +
+        "<input type='email' id='pilotEmailInput' class='form-input' placeholder='Work email address' autocomplete='email' required style='min-height:44px;' />" +
+        "<label for='pilotCallbackTimeInput' class='form-label' style='margin:0;font-size:12px;'>Preferred Callback Time</label>" +
+        "<select id='pilotCallbackTimeInput' class='form-input' aria-label='Preferred callback time' style='min-height:44px;'>" +
+        "<option value='Morning (09:00 – 12:00)'>Morning (09:00 – 12:00)</option>" +
+        "<option value='Afternoon (12:00 – 16:00)'>Afternoon (12:00 – 16:00)</option>" +
+        "<option value='Late Afternoon (16:00 – 19:00)'>Late Afternoon (16:00 – 19:00)</option>" +
+        "<option value='Anytime / WhatsApp Preferred'>Anytime / WhatsApp Preferred</option>" +
+        "</select>" +
+        "<label for='pilotNotesInput' class='form-label' style='margin:0;font-size:12px;'>Site Details / Questions (Optional)</label>" +
         "<textarea id='pilotNotesInput' class='form-input' rows='2' placeholder='Team size (50–199 or 200+ staff), active sites, or walkthrough question'></textarea>" +
-        "<button type='submit' class='btn-primary' style='min-height:40px;'>Request Pilot / Send Inquiry</button>" +
+        "<button type='submit' class='btn-primary' style='min-height:44px;'>Request Callback / Book Walkthrough</button>" +
         "<div id='pilotInquiryStatus' class='field-help hidden' role='status' aria-live='polite'></div>" +
         "</form>",
     },
@@ -4952,19 +4965,36 @@ function screenHazardInput(text) {
       form.addEventListener("submit", (ev) => {
         ev.preventDefault();
         const name = (document.getElementById("pilotNameInput")?.value || "").trim();
+        const phone = (document.getElementById("pilotPhoneInput")?.value || "").trim();
         const company = (document.getElementById("pilotCompanyInput")?.value || "").trim();
         const email = (document.getElementById("pilotEmailInput")?.value || "").trim();
+        const callbackTime = (document.getElementById("pilotCallbackTimeInput")?.value || "Anytime / WhatsApp Preferred").trim();
         const notes = (document.getElementById("pilotNotesInput")?.value || "").trim();
         const statusEl = document.getElementById("pilotInquiryStatus");
+        const phoneDigits = phone.replace(/\D/g, "");
+        if (!name || !company || !email || phoneDigits.length < 7) {
+          if (statusEl) {
+            statusEl.className = "field-help";
+            statusEl.style.color = "#b91c1c";
+            statusEl.textContent = phoneDigits.length < 7
+              ? "Please enter a valid Work Phone / WhatsApp number (at least 7 digits) along with your name, company, and email."
+              : "Please complete your Full Name, Work Phone / WhatsApp, Company, and Work Email.";
+            statusEl.classList.remove("hidden");
+          }
+          return;
+        }
         if (statusEl) {
+          statusEl.style.color = "";
           statusEl.className = "pilot-confirm-banner";
-          statusEl.textContent = "Thank you! Your request has been sent. We will contact you within 24 hours.";
+          statusEl.textContent = `Thank you, ${name}! Your callback request (${callbackTime}) has been prepared. We will contact you within 24 hours.`;
           statusEl.classList.remove("hidden");
         }
         form.reset();
-        form.querySelectorAll("input, textarea, button[type='submit']").forEach((el) => el.classList.add("hidden"));
-        const subject = encodeURIComponent(`SiteReady AI Pilot / Walkthrough Request — ${company}`);
-        const body = encodeURIComponent(`Name/Role: ${name}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`);
+        form.querySelectorAll("label, input, select, textarea, button[type='submit']").forEach((el) => el.classList.add("hidden"));
+        const subject = encodeURIComponent(`SiteReady AI Pilot / Callback Request — ${company}`);
+        const body = encodeURIComponent(
+          `Name/Role: ${name}\nPhone/WhatsApp: ${phone}\nPreferred Callback Time: ${callbackTime}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`
+        );
         window.location.href = `mailto:espinosac046@gmail.com?subject=${subject}&body=${body}`;
       });
     }

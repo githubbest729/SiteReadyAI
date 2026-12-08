@@ -288,4 +288,11 @@ test("5. Dual-Mode Read Aloud (/api/tts & Browser Speech Synthesis Fallback)", a
     assert.match(appSource, /new AbortController\(\)/);
     assert.match(appSource, /utter\.rate\s*=\s*0\.92/);
   });
+
+  await t.test("Pilot / Walkthrough callback form collects Phone/WhatsApp & Preferred Callback Time without touching /api/analyze or /api/tts", () => {
+    assert.match(appSource, /id='pilotPhoneInput'/);
+    assert.match(appSource, /id='pilotCallbackTimeInput'/);
+    assert.match(appSource, /phoneDigits\.length\s*<\s*7/);
+    assert.doesNotMatch(apiSource, /pilotPhoneInput|pilotCallbackTimeInput/);
+  });
 });
