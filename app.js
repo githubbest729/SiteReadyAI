@@ -5062,6 +5062,52 @@ function screenHazardInput(text) {
     exportOfflineBackupBtn.addEventListener("click", exportOfflineEmergencyBackup);
   }
 
+  // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
+  function formatHumanApiError(status, payload) {
+    const code = Number(status) || 0;
+    const errKey = String((payload && payload.error) || "");
+    if (code === 429 || errKey === "rate_limited" || errKey === "duplicate_submission") {
+      return "Too many rapid requests right now. Please wait a moment and click Retry AI Analysis — or open Request a Pilot for higher team throughput. Your hazard report is safely saved locally.";
+    }
+    if (code === 413 || errKey === "payload_too_large") {
+      return "This hazard report is slightly too large for the AI check (16 KB limit). Shorten the description or use Manual Safety Mode. Your report is saved locally.";
+    }
+    if (code === 502 || code === 503 || code === 504 || errKey === "timeout" || errKey === "upstream_error") {
+      return "The AI safety service is temporarily busy or unreachable. Your hazard report is saved locally — you can click Retry AI Analysis or continue in Manual Safety Mode.";
+    }
+    return "Could not complete the AI check right now. Your hazard report is saved locally — click Retry AI Analysis or continue in Manual Safety Mode.";
+  }
+
+  function renderAiErrorWithRetry(status, payload, onRetry) {
+    const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
+    if (!container) return;
+    let box = document.getElementById("aiErrorRetryBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "aiErrorRetryBox";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      box.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:8px;";
+      container.prepend(box);
+    }
+    box.innerHTML = "";
+    const msg = document.createElement("span");
+    msg.textContent = formatHumanApiError(status, payload);
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.id = "retryAiAnalysisBtn";
+    retryBtn.className = "btn-outline-subtle";
+    retryBtn.style.minHeight = "44px";
+    retryBtn.textContent = "Retry AI Analysis";
+    retryBtn.addEventListener("click", () => {
+      box.classList.add("hidden");
+      if (typeof onRetry === "function") onRetry();
+    });
+    box.appendChild(msg);
+    box.appendChild(retryBtn);
+    box.classList.remove("hidden");
+  }
+
   function openInfoTab(key) {
     const entry = INFO_CONTENT[key];
     if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;

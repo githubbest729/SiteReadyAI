@@ -472,3 +472,22 @@ test("8. Emergency / Crisis Readiness & Offline Backup Export (api/analyze.mjs &
     assert.match(appSource, /URL\.revokeObjectURL\(url\)/);
   });
 });
+
+test("9. UX Error Handling: Branded 404.html & Human-Readable Retry Messages", async (t) => {
+  await t.test("404.html exists with branded copy and Return to Site Safety Overview CTA", () => {
+    const html404 = fs.readFileSync(path.join(__dirname, "404.html"), "utf8");
+    assert.match(html404, /SiteReady AI/);
+    assert.match(html404, /Return to Site Safety Overview/);
+  });
+
+  await t.test("formatHumanApiError returns plain-English guidance for 429 & 502 without raw stack traces", () => {
+    const formatErr = extractFunction(appSource, "formatHumanApiError");
+    const msg429 = formatErr(429, { error: "rate_limited" });
+    const msg502 = formatErr(502, { error: "upstream_error" });
+    assert.match(msg429, /Retry AI Analysis/i);
+    assert.match(msg429, /Request a Pilot/i);
+    assert.doesNotMatch(msg429, /stack|Error:/i);
+    assert.match(msg502, /Manual Safety Mode/i);
+    assert.match(appSource, /id = "retryAiAnalysisBtn"/);
+  });
+});
