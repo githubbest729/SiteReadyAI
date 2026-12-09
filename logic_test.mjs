@@ -1088,4 +1088,33 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.match(htmlSource, /espinosac046@gmail\.com/);
     assert.match(appSource, /function localizeLandingView\(/);
   });
+
+  await t.test("Items 11–16 & 20: limits note, capabilities/limitations, stack, security badges, FAQ, footer, OG tags & standalone pages", () => {
+    assert.match(htmlSource, /3–5 early UAE SME construction sites/);
+    assert.match(htmlSource, /What It Never Does/);
+    assert.match(htmlSource, /id="landingCapabilities"/);
+    assert.match(htmlSource, /id="landingIntegrations"/);
+    assert.match(htmlSource, /Claude Haiku 4\.5/);
+    assert.match(htmlSource, /Gemini 2\.5 Flash/);
+    assert.match(htmlSource, /id="landingSecurity"/);
+    assert.match(htmlSource, /Strict CSP/);
+    const faqBlock = htmlSource.slice(htmlSource.indexOf('id="landingFaq"'));
+    assert.ok((faqBlock.match(/<details/g) || []).length >= 4, "FAQ needs 4 native <details>");
+    assert.match(htmlSource, /href="terms\.html"/);
+    assert.match(htmlSource, /href="privacy\.html"/);
+    assert.match(htmlSource, /href="status\.html"/);
+    assert.match(htmlSource, /No advertising or tracking cookies/);
+    assert.doesNotMatch(htmlSource, /SOC 2 (certified|compliant)|ISO 27001 (certified|compliant)/i);
+    assert.match(htmlSource, /property="og:image" content="https:\/\/sitereadyai\.vercel\.app\/og-image\.png"/);
+    assert.match(htmlSource, /property="og:type" content="website"/);
+    assert.match(htmlSource, /name="twitter:card" content="summary_large_image"/);
+    for (const f of ["terms.html", "privacy.html", "status.html", "og-image.png"]) {
+      assert.ok(fs.existsSync(path.join(__dirname, f)), `${f} must exist`);
+    }
+    const png = fs.readFileSync(path.join(__dirname, "og-image.png"));
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+    assert.match(fs.readFileSync(path.join(__dirname, "status.html"), "utf8"), /\/api\/monitor/);
+    assert.match(fs.readFileSync(path.join(__dirname, "status.html"), "utf8"), /\/api\/analyze/);
+  });
 });
