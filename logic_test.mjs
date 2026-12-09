@@ -1069,3 +1069,23 @@ test("18. Bounded Autonomous Business AI Agent (Adaptive Plan, Sample Permit Pro
     assert.match(liveEntry.tag, /Live/);
   });
 });
+
+test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, Examples, Roles & Pricing)", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  await t.test("Landing view includes headline, subheadline, CTAs, video preview, 3 sample examples, trust strip, roles & pricing", () => {
+    assert.match(htmlSource, /id="productLandingView"/);
+    assert.match(htmlSource, /Turn Site Hazard Reports Into Verified Safety Actions/);
+    assert.match(htmlSource, /Try Live Demo — No Sign-Up/);
+    assert.match(htmlSource, /Watch 25s Demo/);
+    assert.match(htmlSource, /\/demo-preview\.mp4/);
+    assert.match(htmlSource, /Sample Demo Output/);
+    assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 95 Logic Tests Passing/);
+    assert.match(htmlSource, /Pilot-to-Paid Pricing Estimates/);
+    assert.match(htmlSource, /AED 299/);
+    assert.match(htmlSource, /AED 799/);
+    assert.match(htmlSource, /espinosac046@gmail\.com/);
+    assert.match(appSource, /function localizeLandingView\(/);
+  });
+});

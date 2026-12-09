@@ -72,12 +72,183 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=113" />
+  <link rel="stylesheet" href="styles.css?v=114" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
 <body>
   <a href="#mainContent" class="skip-to-main">Skip to main content</a>
+
+  <!-- Lightweight Product Landing View (1-click switch into live interactive workspace; zero signup) -->
+  <div id="productLandingView" class="landing-view" role="region" aria-label="SiteReady AI Product Overview">
+    <header class="landing-nav">
+      <div class="landing-container landing-nav-inner">
+        <a href="#productLandingView" class="landing-brand" aria-label="SiteReady AI Home">
+          <span class="landing-brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L4.5 6.2V11.8C4.5 16.6 7.7 20.9 12 22C16.3 20.9 19.5 16.6 19.5 11.8V6.2L12 3Z" stroke="#34d399" stroke-width="2" stroke-linejoin="round" />
+              <path d="M8.8 12.3L11 14.5L15.4 9.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="landing-brand-name">SiteReady <span>AI</span></span>
+        </a>
+        <nav class="landing-nav-links" aria-label="Landing navigation">
+          <button type="button" id="landingNavDemoBtn" class="landing-nav-link">Live Demo</button>
+          <a href="#landingUseCases" class="landing-nav-link" data-l-i18n="navUseCases">Use Cases</a>
+          <a href="#landingPricing" class="landing-nav-link" data-l-i18n="navPricing">Pricing</a>
+          <button type="button" id="landingLangToggleBtn" class="landing-lang-btn" title="Toggle between English and Arabic">عربي / EN</button>
+        </nav>
+      </div>
+    </header>
+
+    <section class="landing-hero">
+      <div class="landing-container landing-hero-inner">
+        <span class="landing-eyebrow" data-l-i18n="eyebrow">Pre-Pilot Prototype · Dubai &amp; UAE Construction HSE</span>
+        <h1 id="landingHeroHeadline" class="landing-h1" data-l-i18n="heroTitle">Turn Site Hazard Reports Into Verified Safety Actions</h1>
+        <p id="landingHeroSub" class="landing-sub" data-l-i18n="heroSub">Built for UAE SME construction teams. Report hazards in English or Arabic, triage risk in seconds with AI, and require human HSE approval before any hazard closes.</p>
+        <div class="landing-cta-row">
+          <button type="button" id="landingLaunchDemoBtn" class="landing-btn-primary" data-l-i18n="ctaPrimary">Try Live Demo — No Sign-Up</button>
+          <button type="button" id="landingWatchDemoBtn" class="landing-btn-ghost" data-l-i18n="ctaSecondary">Watch 25s Demo</button>
+        </div>
+
+        <div class="landing-preview-strip" aria-label="Live workspace preview status">
+          <div class="landing-preview-badges">
+            <span class="landing-pill landing-pill--amber">Demo Mode (Sample Training Data)</span>
+            <span id="landingLiveAiBadge" class="landing-pill landing-pill--emerald">LIVE AI CONNECTED</span>
+          </div>
+          <button type="button" id="landingStripOpenBtn" class="landing-link-cta" data-l-i18n="openPreview">Open Interactive Dashboard →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="landingVideoSection" class="landing-section">
+      <div class="landing-container">
+        <h2 class="landing-h2" data-l-i18n="videoTitle">See SiteReady AI in Action (&lt;30s)</h2>
+        <p class="landing-lead" data-l-i18n="videoSub">Trigger → AI Triage → Human HSE Approval → Verified Closure.</p>
+        <div class="landing-video-frame">
+          <video id="landingDemoVideo" class="landing-video hidden" src="/demo-preview.mp4" muted loop playsinline controls preload="none"></video>
+          <div id="landingVideoFallback" class="landing-video-fallback">
+            <div class="landing-flow-steps">
+              <div class="landing-flow-step"><strong>1. Trigger</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
+              <div class="landing-flow-step"><strong>2. AI Triage</strong><span>Risk priority &amp; fix plan drafted</span></div>
+              <div class="landing-flow-step"><strong>3. Human HSE Approval</strong><span>HSE Officer approves, edits, or rejects</span></div>
+              <div class="landing-flow-step"><strong>4. Verified Closure</strong><span>Audit-ready JSON logged locally</span></div>
+            </div>
+            <p class="landing-video-note">Add <code>/demo-preview.mp4</code> to auto-play the 25s walkthrough here — or jump straight into the live app below.</p>
+            <button type="button" id="landingFallbackDemoBtn" class="landing-btn-primary">Try Live Demo — No Sign-Up</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section landing-section--alt">
+      <div class="landing-container">
+        <h2 class="landing-h2" data-l-i18n="examplesTitle">Real Example Tasks &amp; Outputs</h2>
+        <div class="landing-grid-3">
+          <article class="landing-card">
+            <span class="landing-sample-tag">Sample Demo Output</span>
+            <div class="landing-ex-label">Input</div>
+            <p class="landing-ex-in">“Exposed electrical cable at Tower Level 4 Substation”</p>
+            <div class="landing-ex-label">Output</div>
+            <p class="landing-ex-out">High Priority · Lockout/isolation action drafted · Held for HSE Officer approval</p>
+          </article>
+          <article class="landing-card">
+            <span class="landing-sample-tag">Sample Demo Output</span>
+            <div class="landing-ex-label">Input</div>
+            <p class="landing-ex-in">“Blocked emergency exit at East Wing Ground Corridor”</p>
+            <div class="landing-ex-label">Output</div>
+            <p class="landing-ex-out">High Priority · Overdue escalation flagged · Corrective action assigned</p>
+          </article>
+          <article class="landing-card">
+            <span class="landing-sample-tag">Sample Demo Output</span>
+            <div class="landing-ex-label">Input</div>
+            <p class="landing-ex-in">“Unclear or off-topic message (&lt;75% confidence)”</p>
+            <div class="landing-ex-label">Output</div>
+            <p class="landing-ex-out">Automatically escalated to human HSE review — never auto-closed</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-trust-strip" aria-label="Reliability and transparency verification">
+      <div class="landing-container">
+        <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
+        <div class="landing-trust-grid">
+          <div class="landing-trust-badge">642 Safety Gate &amp; 95 Logic Tests Passing</div>
+          <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
+          <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
+          <div class="landing-trust-badge">Aligned with Dubai Municipality &amp; ADOSH-SF Workflows</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="landingUseCases" class="landing-section">
+      <div class="landing-container">
+        <h2 class="landing-h2" data-l-i18n="rolesTitle">Built Around Every Construction Safety Role</h2>
+        <div class="landing-grid-3">
+          <article class="landing-card">
+            <h3 class="landing-h3" data-l-i18n="roleWorkers">Site Workers</h3>
+            <p class="landing-p">Report hazards in seconds from any phone browser in English or Arabic, with optional local photo evidence.</p>
+          </article>
+          <article class="landing-card">
+            <h3 class="landing-h3" data-l-i18n="roleHse">Site HSE Officers</h3>
+            <p class="landing-p">Turn messy reports into prioritized fix plans, approve closures in 1 tap, and export audit-ready JSON logs.</p>
+          </article>
+          <article class="landing-card">
+            <h3 class="landing-h3" data-l-i18n="roleOps">Ops Managers &amp; SME Owners</h3>
+            <p class="landing-p">Track open, overdue, and verified closures across sites without per-worker software fees.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="landingPricing" class="landing-section landing-section--alt">
+      <div class="landing-container">
+        <h2 class="landing-h2" data-l-i18n="pricingTitle">Pilot-to-Paid Pricing Estimates</h2>
+        <div class="landing-grid-3">
+          <article class="landing-card landing-card--highlight">
+            <span class="landing-sample-tag">Now Open</span>
+            <h3 class="landing-h3">Founding Pilot</h3>
+            <div class="landing-price">Free / Discounted</div>
+            <p class="landing-p">60-day trial for early UAE SME construction sites with direct onboarding and workflow feedback.</p>
+          </article>
+          <article class="landing-card">
+            <span class="landing-sample-tag">Est.</span>
+            <h3 class="landing-h3">Starter SaaS</h3>
+            <div class="landing-price">AED 299 <span>/ month per active site</span></div>
+            <p class="landing-p">Unlimited worker hazard reports, bilingual EN/AR intake, AI triage + offline backup rules, 1-click JSON audit export.</p>
+          </article>
+          <article class="landing-card">
+            <span class="landing-sample-tag">Planned — Post-Pilot Est.</span>
+            <h3 class="landing-h3">Multi-Site Pro</h3>
+            <div class="landing-price">AED 799 <span>/ month</span></div>
+            <p class="landing-p">Cloud sync, role-based access, cross-site analytics, and automated compliance PDFs.</p>
+          </article>
+        </div>
+        <div class="landing-pilot-cta">
+          <a href="mailto:espinosac046@gmail.com?subject=SiteReady%20AI%20UAE%20SME%20Founding%20Pilot" class="landing-btn-primary">Join our UAE SME Founding Pilot — espinosac046@gmail.com</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Lightweight 25s Demo Video Modal -->
+  <div id="landingVideoModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="landingVideoModalTitle">
+    <div class="modal-card" style="max-width:680px;padding:16px;">
+      <div class="modal-header">
+        <h2 id="landingVideoModalTitle" class="modal-title">See SiteReady AI in Action (&lt;30s)</h2>
+        <button type="button" id="closeLandingVideoModalBtn" class="modal-close-btn" aria-label="Close demo preview">×</button>
+      </div>
+      <div class="landing-video-frame" style="margin-top:10px;">
+        <video id="landingModalVideo" class="landing-video hidden" src="/demo-preview.mp4" muted loop playsinline controls preload="none"></video>
+        <div id="landingModalVideoFallback" class="landing-video-fallback">
+          <p class="landing-video-note">Trigger → AI Triage → Human HSE Approval → Verified Closure. Add <code>/demo-preview.mp4</code> or try the live workspace now:</p>
+          <button type="button" id="landingModalOpenAppBtn" class="landing-btn-primary">Try Live Demo — No Sign-Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="app-layout">
     <!-- Mobile backdrop behind slide-over sidebar -->
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
@@ -107,6 +278,7 @@
         <div class="brand-text">
           <div class="brand-name">SiteReady <span>AI</span></div>
           <div class="brand-tagline">UAE Safety Management</div>
+          <button type="button" id="backToLandingBtn" class="sidebar-landing-link" title="Return to Product Overview">← Product Overview</button>
         </div>
       </div>
 
@@ -2023,8 +2195,8 @@
     </div>
   </div>
 
-  <script src="region-presets.js?v=113" defer></script>
-  <script src="app.js?v=113" defer></script>
+  <script src="region-presets.js?v=114" defer></script>
+  <script src="app.js?v=114" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

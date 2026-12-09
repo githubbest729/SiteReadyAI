@@ -1771,6 +1771,7 @@
     const ctTitle = document.querySelector("#portfolioControlTowerCard .table-card-title");
     if (ctTitle) ctTitle.textContent = isAr ? "برج التحكم متعدد المواقع" : "Multi-Site Portfolio Control Tower";
     if (typeof renderPortfolioControlTower === "function") renderPortfolioControlTower();
+    if (typeof localizeLandingView === "function") localizeLandingView(lang);
   }
 
   function setLanguage(lang) {
@@ -6129,6 +6130,43 @@ function screenHazardInput(text) {
     if (estEl) estEl.textContent = m.estimatedSavedDisplay;
     if (measEl) measEl.textContent = m.measuredDurationDisplay;
   }
+
+  // v114: Lightweight Product Landing View controller
+  const LANDING_AR = { navUseCases: "حالات الاستخدام", navPricing: "الأسعار", eyebrow: "نموذج ما قبل التجربة الميدانية · سلامة الإنشاءات في دبي والإمارات", heroTitle: "حوّل بلاغات مخاطر الموقع إلى إجراءات سلامة موثّقة", heroSub: "مصمم لفرق الإنشاءات الصغيرة والمتوسطة في الإمارات. أبلغ عن المخاطر بالعربية أو الإنجليزية، وقيّم الخطورة بالذكاء الاصطناعي في ثوانٍ، مع اعتماد بشري إلزامي لمسؤول السلامة قبل إغلاق أي خطر.", ctaPrimary: "جرّب العرض المباشر — بدون تسجيل", ctaSecondary: "شاهد عرض 25 ثانية", openPreview: "افتح لوحة التحكم التفاعلية ←", videoTitle: "شاهد SiteReady AI أثناء العمل (أقل من 30 ثانية)", videoSub: "الإبلاغ ← الفرز بالذكاء الاصطناعي ← اعتماد مسؤول السلامة ← الإغلاق الموثّق.", examplesTitle: "أمثلة واقعية للمهام والمخرجات", trustTitle: "مصمم للموثوقية والشفافية (نموذج ما قبل التجربة الميدانية)", rolesTitle: "مصمم لكل دور في سلامة الموقع", roleWorkers: "عمال الموقع", roleHse: "مسؤولو السلامة (HSE)", roleOps: "مديرو العمليات وأصحاب الشركات", pricingTitle: "تقديرات أسعار التجربة الميدانية والاشتراك" };
+  const LANDING_EN = {};
+  function localizeLandingView(lang) {
+    const isAr = lang === "ar";
+    document.querySelectorAll("#productLandingView [data-l-i18n]").forEach((el) => {
+      const k = el.getAttribute("data-l-i18n");
+      if (!LANDING_EN[k]) LANDING_EN[k] = el.textContent;
+      el.textContent = isAr && LANDING_AR[k] ? LANDING_AR[k] : LANDING_EN[k];
+    });
+    const navDemo = document.getElementById("landingNavDemoBtn"), langBtn = document.getElementById("landingLangToggleBtn");
+    if (navDemo) navDemo.textContent = isAr ? "العرض المباشر" : "Live Demo";
+    if (langBtn) langBtn.textContent = isAr ? "EN / عربي" : "عربي / EN";
+  }
+  (function wireProductLandingView() {
+    if (!document.getElementById("productLandingView")) return;
+    const enter = () => { document.body.classList.add("workspace-active"); try { window.scrollTo(0, 0); } catch (_e) {} if (typeof renderSummaryCards === "function") renderSummaryCards(); };
+    const leave = () => { document.body.classList.remove("workspace-active"); try { window.scrollTo(0, 0); } catch (_e) {} };
+    const p = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    if (p && (p.get("app") === "1" || p.get("demo") === "1")) enter();
+    ["landingNavDemoBtn", "landingLaunchDemoBtn", "landingStripOpenBtn", "landingFallbackDemoBtn"].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener("click", enter); });
+    const backBtn = document.getElementById("backToLandingBtn"); if (backBtn) backBtn.addEventListener("click", leave);
+    const lLang = document.getElementById("landingLangToggleBtn"); if (lLang) lLang.addEventListener("click", () => { const m = document.getElementById("languageToggleBtn"); if (m) m.click(); });
+    [["landingDemoVideo", "landingVideoFallback"], ["landingModalVideo", "landingModalVideoFallback"]].forEach(([vid, fid]) => {
+      const v = document.getElementById(vid), fb = document.getElementById(fid);
+      if (!v || !fb) return;
+      v.addEventListener("loadeddata", () => { v.classList.remove("hidden"); fb.classList.add("hidden"); });
+      v.addEventListener("error", () => { v.classList.add("hidden"); fb.classList.remove("hidden"); });
+    });
+    const watchBtn = document.getElementById("landingWatchDemoBtn"), modal = document.getElementById("landingVideoModal");
+    const closeVid = () => { if (!modal) return; modal.classList.remove("open"); modal.classList.add("hidden"); modal.setAttribute("aria-hidden", "true"); const mv = document.getElementById("landingModalVideo"); if (mv && mv.pause) mv.pause(); };
+    if (watchBtn && modal) watchBtn.addEventListener("click", () => { modal.classList.remove("hidden"); modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); const mv = document.getElementById("landingModalVideo"); if (mv && mv.load) mv.load(); });
+    const cBtn = document.getElementById("closeLandingVideoModalBtn"); if (cBtn) cBtn.addEventListener("click", closeVid);
+    if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) closeVid(); });
+    const mOpen = document.getElementById("landingModalOpenAppBtn"); if (mOpen) mOpen.addEventListener("click", () => { closeVid(); enter(); });
+  })();
 
   let activeRetryCountdownId = null;
 
