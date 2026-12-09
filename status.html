@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>System Status — SiteReady AI</title>
+  <meta name="description" content="Live operational status for SiteReady AI web shell, AI triage API, safety monitor endpoint, and offline backup rules.">
+  <meta name="theme-color" content="#0f1b2d">
+  <style>
+    :root {
+      --navy: #0f1b2d;
+      --navy-soft: #1a2b42;
+      --teal: #0d7a6f;
+      --teal-dark: #095c54;
+      --teal-tint: #ecfdf5;
+      --teal-border: #a7f3d0;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-dot: #10b981;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-dot: #f59e0b;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+      --err-dot: #ef4444;
+      --neutral-bg: #f1f5f9;
+      --neutral-text: #334155;
+      --neutral-dot: #64748b;
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--teal);
+      color: #ffffff;
+      padding: 10px 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 0 0 8px 0;
+      z-index: 100;
+    }
+
+    .skip-link:focus-visible {
+      left: 0;
+      outline: 3px solid #99f6e4;
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--teal);
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--teal-dark);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .site-header {
+      background: var(--navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand:hover {
+      color: #ffffff;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--navy-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-ai {
+      color: #34d399;
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.92rem;
+    }
+
+    .header-nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .header-nav a:hover,
+    .header-nav a[aria-current="page"] {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .btn-back {
+      background: var(--teal);
+      color: #ffffff !important;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      text-decoration: none !important;
+    }
+
+    .btn-back:hover {
+      background: var(--teal-dark);
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: var(--teal-tint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3vw, 2.05rem);
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    .meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .btn-refresh {
+      appearance: none;
+      background: var(--navy);
+      color: #ffffff;
+      border: 1px solid var(--navy);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background: var(--navy-soft);
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .overall-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      margin-bottom: 24px;
+    }
+
+    .overall-banner[data-state="ok"] {
+      background: var(--ok-bg);
+      border-color: var(--teal-border);
+      color: var(--ok-text);
+    }
+
+    .overall-banner[data-state="warn"] {
+      background: var(--warn-bg);
+      border-color: #fde68a;
+      color: var(--warn-text);
+    }
+
+    .overall-banner[data-state="err"] {
+      background: var(--err-bg);
+      border-color: #fecaca;
+      color: var(--err-text);
+    }
+
+    .overall-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .overall-time {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--neutral-dot);
+      flex-shrink: 0;
+    }
+
+    [data-state="ok"] .status-dot {
+      background: var(--ok-dot);
+    }
+
+    [data-state="warn"] .status-dot {
+      background: var(--warn-dot);
+    }
+
+    [data-state="err"] .status-dot {
+      background: var(--err-dot);
+    }
+
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .service-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .service-info {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .service-name {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+
+    .service-desc {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .service-detail {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #334155;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge[data-state="ok"] {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge[data-state="warn"] {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .badge[data-state="err"] {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    h2 {
+      margin: 26px 0 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 1.12rem;
+      color: var(--navy);
+    }
+
+    .guardrails-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .guardrail-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #1e293b;
+    }
+
+    .guardrail-item strong {
+      display: block;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    .honesty-note {
+      margin: 14px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .site-footer {
+      max-width: 880px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .doc-card {
+        padding: 22px 16px;
+      }
+
+      .header-inner {
+        padding: 14px 16px;
+      }
+
+      .container,
+      .site-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .btn-refresh {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span>SiteReady <span class="brand-ai">AI</span></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Legal and site navigation">
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="status.html" aria-current="page">Status</a>
+        <a class="btn-back" href="./">Back to App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="container">
+    <section class="doc-card" aria-labelledby="statusHeading">
+      <div class="top-row">
+        <div>
+          <span class="eyebrow">Live Health Checks</span>
+          <h1 id="statusHeading">System Status</h1>
+          <p class="meta">Real-time connectivity check for SiteReady AI endpoints and fail-safe offline rules.</p>
+        </div>
+        <button id="refreshStatusBtn" class="btn-refresh" type="button">Refresh Checks</button>
+      </div>
+
+      <div id="overallBanner" class="overall-banner" data-state="neutral" role="status" aria-live="polite">
+        <span class="overall-main">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="overallText">Checking live services...</span>
+        </span>
+        <span id="lastChecked" class="overall-time">Starting probes...</span>
+      </div>
+
+      <div class="service-list">
+        <article class="service-card">
+          <div class="service-info">
+            <h2 class="service-name" style="margin:0 0 4px;padding:0;border:0;">Web Application Shell</h2>
+            <p class="service-desc">Static web workspace, bilingual EN/AR UI, and browser-local audit storage.</p>
+            <p id="detailWeb" class="service-detail">Checking browser connectivity...</p>
+          </div>
+          <span id="badgeWeb" class="badge" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="labelWeb">Checking</span>
+          </span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-info">
+            <h2 class="service-name" style="margin:0 0 4px;padding:0;border:0;">Live AI Triage API (<code>/api/analyze</code>)</h2>
+            <p class="service-desc">Zero-cost readiness probe for Claude Haiku 4.5 primary and Gemini 2.5 Flash fallback.</p>
+            <p id="detailAnalyze" class="service-detail">Waiting for probe response...</p>
+          </div>
+          <span id="badgeAnalyze" class="badge" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="labelAnalyze">Checking</span>
+          </span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-info">
+            <h2 class="service-name" style="margin:0 0 4px;padding:0;border:0;">Safety Monitor Endpoint (<code>/api/monitor</code>)</h2>
+            <p class="service-desc">Read-only health check verifying overdue-action monitoring and human-approval invariants.</p>
+            <p id="detailMonitor" class="service-detail">Waiting for health response...</p>
+          </div>
+          <span id="badgeMonitor" class="badge" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="labelMonitor">Checking</span>
+          </span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-info">
+            <h2 class="service-name" style="margin:0 0 4px;padding:0;border:0;">Deterministic Offline Backup Rules</h2>
+            <p class="service-desc">Built-in client-side safety rules that take over automatically if Wi-Fi or AI APIs fail.</p>
+            <p id="detailOffline" class="service-detail">Always available locally &middot; 8 s API fail-safe timeout enforced.</p>
+          </div>
+          <span id="badgeOffline" class="badge" data-state="ok">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="labelOffline">Standby Ready</span>
+          </span>
+        </article>
+      </div>
+
+      <h2>Verified Safety Invariants</h2>
+      <div class="guardrails-grid">
+        <div class="guardrail-item">
+          <strong>Human HSE Approval Gate</strong>
+          Hazards never auto-close; verified closure requires an authorized HSE officer sign-off.
+        </div>
+        <div class="guardrail-item">
+          <strong>Automatic Fail-Safe</strong>
+          If live AI exceeds 8 seconds or loses network access, deterministic Backup Rules keep triage running.
+        </div>
+        <div class="guardrail-item">
+          <strong>Zero-Cost Live Probes</strong>
+          Status checks hit lightweight readiness handlers without consuming model tokens or writing site data.
+        </div>
+      </div>
+
+      <noscript>
+        <p class="honesty-note">JavaScript is disabled in your browser. Enable JavaScript to run live endpoint checks against <code>/api/analyze</code> and <code>/api/monitor</code>.</p>
+      </noscript>
+
+      <p class="honesty-note">Pre-pilot transparency note: This page performs real-time browser checks against our live serverless endpoints rather than displaying estimated uptime percentages. Need help or want to report an issue? Email <a href="mailto:espinosac046@gmail.com">espinosac046@gmail.com</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 SiteReady AI &middot; No tracking cookies &mdash; essential browser storage only.</span>
+    <div class="footer-links">
+      <a href="./">Home</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="status.html">Status</a>
+      <a href="mailto:espinosac046@gmail.com">Contact</a>
+    </div>
+  </footer>
+
+  <script src="status.js" defer></script>
+</body>
+</html>

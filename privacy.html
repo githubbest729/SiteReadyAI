@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Privacy Policy — SiteReady AI</title>
+  <meta name="description" content="Plain-English Privacy Policy for SiteReady AI covering local-first storage, PII scrubbing, AI providers, optional cloud sync, and 1-click data deletion.">
+  <meta name="theme-color" content="#0f1b2d">
+  <style>
+    :root {
+      --navy: #0f1b2d;
+      --navy-soft: #1a2b42;
+      --teal: #0d7a6f;
+      --teal-dark: #095c54;
+      --teal-tint: #ecfdf5;
+      --teal-border: #a7f3d0;
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--teal);
+      color: #ffffff;
+      padding: 10px 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 0 0 8px 0;
+      z-index: 100;
+    }
+
+    .skip-link:focus-visible {
+      left: 0;
+      outline: 3px solid #99f6e4;
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--teal);
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--teal-dark);
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .site-header {
+      background: var(--navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand:hover {
+      color: #ffffff;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--navy-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-ai {
+      color: #34d399;
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.92rem;
+    }
+
+    .header-nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .header-nav a:hover,
+    .header-nav a[aria-current="page"] {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .btn-back {
+      background: var(--teal);
+      color: #ffffff !important;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      text-decoration: none !important;
+    }
+
+    .btn-back:hover {
+      background: var(--teal-dark);
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: var(--teal-tint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 3vw, 2.05rem);
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    .meta {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .summary-box {
+      background: var(--teal-tint);
+      border: 1px solid var(--teal-border);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 0 0 26px;
+      color: #064e3b;
+      font-size: 0.95rem;
+    }
+
+    .summary-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #064e3b;
+    }
+
+    h2 {
+      margin: 28px 0 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 1.15rem;
+      color: var(--navy);
+    }
+
+    h2:first-of-type {
+      margin-top: 8px;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: #1e293b;
+      overflow-wrap: anywhere;
+    }
+
+    ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: #1e293b;
+    }
+
+    li {
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      min-width: 480px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .site-footer {
+      max-width: 880px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .doc-card {
+        padding: 22px 16px;
+      }
+
+      .header-inner {
+        padding: 14px 16px;
+      }
+
+      .container,
+      .site-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span>SiteReady <span class="brand-ai">AI</span></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Legal and site navigation">
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="status.html">Status</a>
+        <a class="btn-back" href="./">Back to App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="container">
+    <article class="doc-card">
+      <span class="eyebrow">Plain-English Privacy</span>
+      <h1>Privacy Policy</h1>
+      <p class="meta">Effective Date: December 9, 2026 &middot; Applies to sitereadyai.vercel.app and the SiteReady AI web prototype</p>
+
+      <div class="summary-box" role="note">
+        <strong>Privacy at a Glance</strong>
+        SiteReady AI is local-first by default. Your hazards, photos, and audit logs stay inside your own browser until you export them, wipe them, or choose to sign in for optional cloud sync. We never run advertising trackers, never sell your data, and scrub personal identifiers before sending hazard text to AI providers.
+      </div>
+
+      <h2>1. Data Stored Locally in Your Browser (Default Mode)</h2>
+      <p>When you use SiteReady AI without signing in, your workspace runs locally in your browser's storage (<code>localStorage</code>):</p>
+      <ul>
+        <li><strong>Hazard reports &amp; corrective actions:</strong> Descriptions, site locations, priority levels, due dates, notes, and approval history.</li>
+        <li><strong>Photo evidence:</strong> Optional site photos are compressed locally (JPEG under 250 KB) and stored inside your browser. Photos are not sent to the AI text-analysis model.</li>
+        <li><strong>Preferences &amp; audit logs:</strong> Your language choice (English or Arabic), theme setting, and append-only audit log for 1-click JSON export.</li>
+        <li><strong>No public share links:</strong> Local records are private to your device and browser profile and are never published to public URLs.</li>
+      </ul>
+
+      <h2>2. Automatic Personal Data (PII) Scrubbing Before AI Calls</h2>
+      <p>When you click analyze or run a live AI safety check, only the hazard text is sent to our serverless API (<code>/api/analyze</code> or <code>/api/agent</code>). Before the text reaches an AI model, both client-side and server-side filters automatically redact common personal identifiers:</p>
+      <ul>
+        <li>UAE Emirates ID numbers (<code>784-...</code>)</li>
+        <li>Passport, worker badge, and visa ID numbers</li>
+        <li>Email addresses and phone numbers</li>
+      </ul>
+      <p>Even with automated scrubbing in place, please avoid typing worker names or personal ID numbers into hazard descriptions.</p>
+
+      <h2>3. AI Providers, Training Opt-Out &amp; Offline Rules</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>What Is Sent</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Anthropic (Claude Haiku 4.5)</td>
+              <td>Scrubbed hazard text &amp; region preset</td>
+              <td>Primary live hazard risk triage and draft corrective actions</td>
+            </tr>
+            <tr>
+              <td>Google (Gemini 2.5 Flash)</td>
+              <td>Scrubbed hazard text &amp; region preset</td>
+              <td>Automatic AI fallback if the primary model is unavailable</td>
+            </tr>
+            <tr>
+              <td>Offline Backup Rules</td>
+              <td>Nothing leaves your device</td>
+              <td>Deterministic safety triage when site Wi-Fi or AI endpoints drop</td>
+            </tr>
+            <tr>
+              <td>Supabase (Optional Sync Only)</td>
+              <td>Account email &amp; workspace records</td>
+              <td>Only used if you sign in and turn on cloud backup/sync</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>AI Training Opt-Out:</strong> SiteReady AI defaults to opted-out of AI model training and sends requests through server-side API endpoints without exposing personal account records.</p>
+
+      <h2>4. Optional Cloud Sync, Voice Input &amp; Pilot Requests</h2>
+      <ul>
+        <li><strong>Optional Cloud Sync (Supabase):</strong> Only activates if you sign in with email/password or Google OAuth. Synced records and optional uploaded evidence photos are isolated by company and user scope.</li>
+        <li><strong>Voice Input &amp; Read Aloud:</strong> Voice dictation uses your browser's built-in Web Speech API (subject to your browser vendor's speech engine). Read Aloud uses browser speech synthesis or our optional <code>/api/tts</code> endpoint with no permanent audio storage.</li>
+        <li><strong>Founding Pilot Callback Form:</strong> If you voluntarily submit a phone/WhatsApp number or callback preference to join a UAE SME pilot, we use it solely to schedule your walkthrough and never share it with third-party marketers.</li>
+        <li><strong>Error Diagnostics:</strong> Lightweight error logs (<code>/api/log-error</code>) strip sensitive fields and personal identifiers before recording technical faults.</li>
+      </ul>
+
+      <h2>5. Cookies &amp; Tracking</h2>
+      <p>SiteReady AI uses <strong>zero advertising or third-party tracking cookies</strong>. We rely solely on essential browser storage (<code>localStorage</code> and Service Worker cache for offline reliability) and optional authentication tokens if you choose to sign in.</p>
+
+      <h2>6. Security &amp; Honest Pre-Pilot Status</h2>
+      <p>We protect traffic using HTTPS, strict Content Security Policy (CSP) headers, server-side API key isolation, and hashed local supervisor passcodes (never stored in plaintext). SiteReady AI is currently a pre-pilot prototype and does not claim formal SOC 2 or ISO 27001 certification at this stage.</p>
+
+      <h2>7. Your Control &amp; 1-Click Data Deletion</h2>
+      <ul>
+        <li><strong>Inspect &amp; Export:</strong> View stored workspace data inside Settings and export your audit log as JSON at any time.</li>
+        <li><strong>Delete All My Data:</strong> Use the 1-click delete control in Settings to immediately wipe all SiteReady AI browser storage and sign out of optional cloud sync.</li>
+        <li><strong>Cloud Deletion Requests:</strong> If you signed in to optional cloud sync during a pilot and want server-side records permanently removed, email us and we will delete them promptly.</li>
+      </ul>
+
+      <h2>8. Changes &amp; Contact</h2>
+      <p>We may update this Privacy Policy as SiteReady AI moves from prototype into live pilots and production. Updates take effect when posted here with a new effective date.</p>
+      <p>Questions or data deletion requests? Contact Christian Tosita Espinosa at <a href="mailto:espinosac046@gmail.com">espinosac046@gmail.com</a>.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 SiteReady AI &middot; No tracking cookies &mdash; essential browser storage only.</span>
+    <div class="footer-links">
+      <a href="./">Home</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="status.html">Status</a>
+      <a href="mailto:espinosac046@gmail.com">Contact</a>
+    </div>
+  </footer>
+</body>
+</html>

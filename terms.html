@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Terms of Use — SiteReady AI</title>
+  <meta name="description" content="Plain-English Terms of Use for SiteReady AI, a pre-pilot construction safety compliance and hazard triage assistant.">
+  <meta name="theme-color" content="#0f1b2d">
+  <style>
+    :root {
+      --navy: #0f1b2d;
+      --navy-soft: #1a2b42;
+      --teal: #0d7a6f;
+      --teal-dark: #095c54;
+      --teal-tint: #ecfdf5;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --amber-text: #92400e;
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--teal);
+      color: #ffffff;
+      padding: 10px 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 0 0 8px 0;
+      z-index: 100;
+    }
+
+    .skip-link:focus-visible {
+      left: 0;
+      outline: 3px solid #99f6e4;
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--teal);
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--teal-dark);
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .site-header {
+      background: var(--navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand:hover {
+      color: #ffffff;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--navy-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-ai {
+      color: #34d399;
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.92rem;
+    }
+
+    .header-nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .header-nav a:hover,
+    .header-nav a[aria-current="page"] {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .btn-back {
+      background: var(--teal);
+      color: #ffffff !important;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      text-decoration: none !important;
+    }
+
+    .btn-back:hover {
+      background: var(--teal-dark);
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: var(--teal-tint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 3vw, 2.05rem);
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    .meta {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .notice-box {
+      background: var(--amber-bg);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 0 0 26px;
+      color: var(--amber-text);
+      font-size: 0.95rem;
+    }
+
+    .notice-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #78350f;
+    }
+
+    h2 {
+      margin: 28px 0 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 1.15rem;
+      color: var(--navy);
+    }
+
+    h2:first-of-type {
+      margin-top: 8px;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: #1e293b;
+      overflow-wrap: anywhere;
+    }
+
+    ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: #1e293b;
+    }
+
+    li {
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .site-footer {
+      max-width: 880px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .doc-card {
+        padding: 22px 16px;
+      }
+
+      .header-inner {
+        padding: 14px 16px;
+      }
+
+      .container,
+      .site-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span>SiteReady <span class="brand-ai">AI</span></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Legal and site navigation">
+        <a href="terms.html" aria-current="page">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="status.html">Status</a>
+        <a class="btn-back" href="./">Back to App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="container">
+    <article class="doc-card">
+      <span class="eyebrow">Pre-Pilot Terms</span>
+      <h1>Terms of Use</h1>
+      <p class="meta">Effective Date: December 9, 2026 &middot; Applies to sitereadyai.vercel.app and the SiteReady AI web prototype</p>
+
+      <div class="notice-box" role="note">
+        <strong>Safety &amp; Human-Responsibility Notice</strong>
+        SiteReady AI is a pre-pilot decision-support tool. It assists with sorting hazard reports and drafting corrective actions, but it does not replace a qualified HSE Officer, licensed engineer, emergency services, or official regulatory advice. A human HSE Officer remains solely responsible for reviewing, approving, and verifying every site safety action.
+      </div>
+
+      <h2>1. Who We Are &amp; Acceptance of Terms</h2>
+      <p>SiteReady AI is a web-based construction hazard triage and safety workflow prototype operated by its founder, Christian Tosita Espinosa. By accessing or testing SiteReady AI, you agree to these Terms of Use. If you do not agree, please do not use the service.</p>
+
+      <h2>2. What SiteReady AI Does (and Does Not Do)</h2>
+      <ul>
+        <li><strong>Decision support only:</strong> The AI agent reads submitted hazard descriptions, checks general Dubai Municipality and ADOSH-SF safety rule context, and suggests draft corrective actions.</li>
+        <li><strong>Mandatory human sign-off:</strong> SiteReady AI is designed never to auto-close a hazard. Every corrective action and verified closure requires review and approval by an authorized human safety lead.</li>
+        <li><strong>No legal or emergency substitute:</strong> In an active life-safety emergency, fire, medical incident, or immediate danger, follow your site emergency plan and contact local emergency services immediately instead of waiting on software.</li>
+      </ul>
+
+      <h2>3. Demo Mode &amp; Founding Pilot Limits</h2>
+      <ul>
+        <li><strong>Free Live Demo (No Sign-Up):</strong> Open for evaluation using sample construction records clearly labeled as Demo Data. Records are stored locally inside your browser and are subject to reasonable rate limits to prevent abuse.</li>
+        <li><strong>Founding Customer Pilots:</strong> Guided 60-day trials for early UAE SME construction teams may include optional cloud sync and custom pilot terms agreed in writing before live site rollout.</li>
+        <li><strong>Availability:</strong> Because this is a pre-pilot prototype, features, AI prompts, and pricing estimates (such as Starter SaaS or Multi-Site Pro) may change before commercial launch.</li>
+      </ul>
+
+      <h2>4. Acceptable Use</h2>
+      <p>When using SiteReady AI, you agree not to:</p>
+      <ul>
+        <li>Submit malicious prompts, automated scraping, denial-of-service traffic, or attempts to bypass safety escalations and human-approval gates.</li>
+        <li>Upload unlawful content, malware, or sensitive personal identifiers (such as Emirates IDs, passport numbers, or passwords) into free-text hazard fields.</li>
+        <li>Misrepresent Demo Mode sample data or unapproved AI drafts as certified inspection or municipality compliance documents.</li>
+      </ul>
+
+      <h2>5. AI Providers, Offline Rules &amp; Accuracy</h2>
+      <p>Live AI analysis runs through third-party model providers (Anthropic Claude Haiku 4.5 primary, with automatic Google Gemini 2.5 Flash fallback). If internet connectivity or AI endpoints are unavailable, SiteReady AI falls back to built-in offline Backup Rules.</p>
+      <p>AI outputs can occasionally be incomplete or inaccurate, especially with vague or partial descriptions. Low-confidence, high-risk, or out-of-scope inputs are flagged for human HSE review, and you must independently verify all safety instructions before acting on site.</p>
+
+      <h2>6. Your Data &amp; Privacy</h2>
+      <p>By default, records stay in your own browser storage and can be exported or deleted in one click. Only scrubbed hazard text is sent to AI providers when you run live analysis. Optional cloud sync (via Supabase) only runs if you explicitly sign in and enable it. See our <a href="privacy.html">Privacy Policy</a> for full details.</p>
+
+      <h2>7. Intellectual Property</h2>
+      <p>SiteReady AI's software, interface design, rule engine, and branding remain the property of SiteReady AI. You retain full ownership of any real hazard text, photos, or inspection logs that you enter and export.</p>
+
+      <h2>8. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>SiteReady AI is provided on an "as is" and "as available" basis during its pre-pilot phase, without warranties of any kind, whether express or implied, including fitness for a particular regulatory or safety purpose.</p>
+      <p>To the maximum extent permitted by applicable law, SiteReady AI and its operator are not liable for any workplace injury, property damage, project delay, regulatory fine, data loss, or indirect damages arising from use of—or inability to use—this prototype. Site safety supervision, permit verification, and legal compliance remain the sole responsibility of the contractor and its HSE personnel.</p>
+
+      <h2>9. Changes &amp; Contact</h2>
+      <p>We may update these Terms as SiteReady AI moves from prototype to pilot and production. Updated terms take effect when posted on this page with a revised effective date.</p>
+      <p>Questions about these Terms or our UAE SME Founding Pilot? Email <a href="mailto:espinosac046@gmail.com">espinosac046@gmail.com</a>.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 SiteReady AI &middot; No tracking cookies &mdash; essential browser storage only.</span>
+    <div class="footer-links">
+      <a href="./">Home</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="status.html">Status</a>
+      <a href="mailto:espinosac046@gmail.com">Contact</a>
+    </div>
+  </footer>
+</body>
+</html>
