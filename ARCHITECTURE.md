@@ -79,7 +79,25 @@ status: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:tru
 │  • Exportable JSON (workflow-log.json)                       │
 └──────────────────────────────────────────────────────────────┘
 ```
-
++-------------------------------------------------------------------+
+| Client Shell (EN/AR + Offline Rules + Local Storage / Supabase RLS) |
++---------------------------------+---------------------------------+
+                                  | HTTPS (PII-scrubbed payload)
+                                  v
++-------------------------------------------------------------------+
+| Vercel Serverless APIs (api/*.mjs)                                |
+|  - /api/analyze (Claude Haiku 4.5 primary, Gemini 2.5 Flash f/b) |
+|  - /api/agent   (Bounded <= 5-step ReAct safety loop)            |
+|  - /api/monitor (Read-only health & overdue escalation check)     |
+|  - /api/health  | /api/ready  | /api/version                      |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| Mandatory Human-in-the-Loop (HITL) Gate & Audit Trail             |
+|  - autoClosure: false | humanApprovalRequired: true               |
+|  - HSE Officer approves/edits/rejects & verifies closure          |
++-------------------------------------------------------------------+
 ---
 
 ## 2. Frontend Harness & Privacy Filter
@@ -309,12 +327,12 @@ An **Execution Log & Metrics** drawer shows the audit trail in real time.
 | **HTTP non-200** | Treat as failure; run rule engine |
 | **JSON parse error** | Return `{ ok:false, message, latency_ms }`; frontend falls back |
 | **Missing API key** | Clean structured error; fallback path keeps demo working |
-| **Timeout** | 15-second hard timeout on `fetch`; fallback on timeout |
+| **Timeout** | 8-second request timeout surfaces retry option and falls back cleanly |
+| **Stale cached files** | Versioned asset query strings and service worker shell updates apply fresh builds |
 | **Empty/whitespace input** | Graceful validation error; no crash |
 | **Out-of-scope prompt** | `outOfScope: true`; no fake action created; disclaimer shown |
 | **Double-click submit** | `analyzeHazardBtn.disabled` prevents duplicate analysis |
 | **Keyboard shortcut conflicts** | No global key bindings that could interfere with forms |
-| **Stale cached files** | Cache-busting query string on `app.js` (`?v=2`) applies fresh build |
 
 ---
 

@@ -1,0 +1,13 @@
+services:
+  siteready-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: siteready-ai-local
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.example
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
