@@ -184,10 +184,9 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 - Per-analysis estimated cost is driven by Claude Haiku's input/output token pricing. Typical HSE report (~200–400 tokens input, ~80–150 tokens output) lands well under $0.01 per analysis.
 - Every request records `latency_ms`, `tokenUsage`, and `estimated_cost_usd` from the endpoint so estimated vs. measured cost is always visible.
 
+
 **Measured (from evaluation run):**
 - Evaluation run 5 December 2026 against the live endpoint (`docs/metrics.json`, Vercel commit `588fa74`): **75 of 75 runs passed (100%)** across 25 scenarios x 3 runs (25/25 scenarios passing 3/3). **Average latency 2.34 s** (2,343 ms). **Average estimated cost $0.000638 per task** (estimate from token usage, not an invoice).
-- The 12 failed runs are all `hazardCategory` label mismatches, not errors or escalation misses: "Crew on the floor missing their hard hats" (3/3 returned Falling Object / Struck-by) and the three out-of-scope prompts (9/9 returned "Not Applicable"). Diesel-spill escalation passed 3/3 after the server-side fix.
-
 ---
 
 ## 11. Built vs. Planned Features & Known Limitations
@@ -232,12 +231,14 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 
 | Resource | URL |
 |---|---|
-|| **Live Judge Demo** | https://githubbest729.github.io/SiteReadyAI/  *(GitHub Pages holds latest build; see note below)* |
-| **React app (GitHub)** | https://github.com/githubbest729/SiteReadyAI |
+| **Live App (Vercel — Primary)** | https://sitereadyai.vercel.app/ |
+| **Live Demo Mirror (GitHub Pages)** | https://githubbest729.github.io/SiteReadyAI/ |
+| **System Status Page** | https://sitereadyai.vercel.app/status.html |
+| **Source Code (GitHub)** | https://github.com/githubbest729/SiteReadyAI |
 | **Serverless function source** | `netlify/functions/analyze.mjs` (shared handler) and `api/analyze.mjs` (Vercel entry point) |
 | **Evaluation harness** | `scripts/run-evaluation.mjs` |
 | **Metrics / results** | `docs/metrics.json` |
-|| **Dubai Chamber Create AI Agents** | https://www.dubaichamberdigital.com/en/create-ai-agents |
+| **Dubai Chamber Create AI Agents** | https://www.dubaichamberdigital.com/en/create-ai-agents |
 
 ---
 
@@ -245,11 +246,10 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 
 | Document | Description |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Technical architecture spec for judges (diagram, JSON schema, fallback rules, privacy, failure modes) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture, agent boundaries, backend design, environment config, and secrets management |
 | [docs/business-strategy.md](docs/business-strategy.md) | GTM plan for UAE SME construction contractors (pricing, buyer/payer, pilot) |
 | [docs/demo-playbook.md](docs/demo-playbook.md) | Live demo walkthrough + judge Q&A cheat sheet |
 | [docs/pitch-deck-script.md](docs/pitch-deck-script.md) | 5-minute competition presentation and live demo script |
 | [docs/pilot-tracker.md](docs/pilot-tracker.md) | Founding customer pilot tracker with interview notes and conversion checklist |
 | [docs/outreach-playbooks.md](docs/outreach-playbooks.md) | Lead-list cleaning rules and tailored outreach scripts |
-
 ---
