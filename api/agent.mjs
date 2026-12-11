@@ -4,11 +4,12 @@
  * Invariants:
  * - Hard step cap (MAX_STEPS = 5) + execution timeout guard (8s) so loops cannot run away.
  * - Mandatory human-in-the-loop HSE sign-off: never auto-closes or finalizes hazards/actions.
- * - Zero PII leaked to logs/traces; unknown regionId safely defaults to "uae-adosh".
+ * - Zero PII leaked to logs/traces; unknown regionId safely defaults to "dubai-dm".
  * - Deterministic exact JSON output schema:
  *   { plan: [], tool_trace: [], proposed_actions: [], needs_human_approval: false, clarifying_questions: [], summary: "" }
  */
 import fs from "node:fs";
+import { checkRateLimit } from "./rate-limit.mjs";
 
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_BODY_BYTES = 16384;
@@ -377,6 +378,31 @@ export default async function agentHandler(req, res) {
       needs_human_approval: true,
       clarifying_questions: ["What site hazard or safety goal would you like to evaluate?"],
       summary: "A hazard goal is required.",
+    }));
+    return;
+  }
+
+  const clientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
+  const rawIp = String(clientIp).split(",")[0].trim();
+  const tenantId = String(
+    (req.headers && (req.headers["x-company-id"] || req.headers["x-tenant-id"])) ||
+    parsed.companyId ||
+    parsed.tenantId ||
+    ""
+  ).trim().slice(0, 80);
+
+  const rateCheck = await checkRateLimit({ ip: rawIp, tenantId, scope: "agent" });
+  if (!rateCheck.allowed) {
+    res.statusCode = 429;
+    res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds || 60));
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      plan: [],
+      tool_trace: [],
+      proposed_actions: [],
+      needs_human_approval: true,
+      clarifying_questions: [],
+      summary: "Rate limit reached; please wait a moment and continue with manual HSE Officer review.",
     }));
     return;
   }

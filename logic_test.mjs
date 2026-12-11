@@ -8,6 +8,7 @@ import vercelAnalyze from "./api/analyze.mjs";
 import ttsHandler from "./api/tts.mjs";
 import logErrorHandler from "./api/log-error.mjs";
 import agentHandler, { runBoundedAgent, check_permit_status } from "./api/agent.mjs";
+import { checkRateLimit, _resetMemoryRateLimitForTests } from "./api/rate-limit.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const appSource = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
@@ -792,6 +793,7 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
     assert.match(out.summary, /estimatedManualMinutesSaved=/);
     assert.equal(out.proposed_actions[0].autoClosure, false);
   });
+
   await t.test("AI Transparency & Governance UI elements (Disclaimer, Draft/Review badges, Data Access & citation rel=noopener noreferrer)", () => {
     const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
     assert.match(htmlSource, /id="autonomousAiDisclaimer"/);
@@ -1116,5 +1118,95 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.equal(png.readUInt32BE(20), 630);
     assert.match(fs.readFileSync(path.join(__dirname, "status.html"), "utf8"), /\/api\/monitor/);
     assert.match(fs.readFileSync(path.join(__dirname, "status.html"), "utf8"), /\/api\/analyze/);
+  });
+});
+
+test("20. Distributed Rate Limiting & Fail-Open Resilience (api/rate-limit.mjs, api/analyze.mjs, api/agent.mjs)", async (t) => {
+  await t.test("falls back to in-memory limiter and enforces burst limit when Upstash is unconfigured", async () => {
+    _resetMemoryRateLimitForTests();
+    const r1 = await checkRateLimit({ ip: "10.0.0.1", tenantId: "co-a", scope: "test", burstLimit: 2, dailyLimit: 10, upstashUrl: "", upstashToken: "" });
+    const r2 = await checkRateLimit({ ip: "10.0.0.1", tenantId: "co-a", scope: "test", burstLimit: 2, dailyLimit: 10, upstashUrl: "", upstashToken: "" });
+    const r3 = await checkRateLimit({ ip: "10.0.0.1", tenantId: "co-a", scope: "test", burstLimit: 2, dailyLimit: 10, upstashUrl: "", upstashToken: "" });
+    assert.equal(r1.allowed, true);
+    assert.equal(r1.source, "memory");
+    assert.equal(r2.allowed, true);
+    assert.equal(r3.allowed, false);
+    assert.equal(r3.reason, "burst_limit_exceeded");
+    assert.ok(r3.retryAfterSeconds >= 1);
+    _resetMemoryRateLimitForTests();
+  });
+
+  await t.test("enforces daily per-tenant cap across different user IPs", async () => {
+    _resetMemoryRateLimitForTests();
+    const r1 = await checkRateLimit({ ip: "10.0.1.1", tenantId: "co-daily", scope: "test", burstLimit: 10, dailyLimit: 2, upstashUrl: "", upstashToken: "" });
+    const r2 = await checkRateLimit({ ip: "10.0.1.2", tenantId: "co-daily", scope: "test", burstLimit: 10, dailyLimit: 2, upstashUrl: "", upstashToken: "" });
+    const r3 = await checkRateLimit({ ip: "10.0.1.3", tenantId: "co-daily", scope: "test", burstLimit: 10, dailyLimit: 2, upstashUrl: "", upstashToken: "" });
+    assert.equal(r1.allowed, true);
+    assert.equal(r2.allowed, true);
+    assert.equal(r3.allowed, false);
+    assert.equal(r3.reason, "daily_limit_exceeded");
+    _resetMemoryRateLimitForTests();
+  });
+
+  await t.test("uses Upstash pipeline when configured and fails open to memory on Upstash timeout/500", async () => {
+    _resetMemoryRateLimitForTests();
+
+    const okFetch = async () => ({
+      ok: true,
+      json: async () => [{ result: 1 }, { result: 1 }, { result: 5 }, { result: 1 }],
+    });
+    const liveRes = await checkRateLimit({
+      ip: "10.0.2.1",
+      tenantId: "co-upstash",
+      scope: "test",
+      burstLimit: 5,
+      dailyLimit: 100,
+      upstashUrl: "https://example.upstash.io",
+      upstashToken: "test-token",
+      fetchImpl: okFetch,
+    });
+    assert.equal(liveRes.allowed, true);
+    assert.equal(liveRes.source, "upstash");
+
+    const errorFetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
+    const fallbackRes = await checkRateLimit({
+      ip: "10.0.2.1",
+      tenantId: "co-upstash",
+      scope: "test",
+      burstLimit: 5,
+      dailyLimit: 100,
+      upstashUrl: "https://example.upstash.io",
+      upstashToken: "test-token",
+      fetchImpl: errorFetch,
+    });
+    assert.equal(fallbackRes.allowed, true);
+    assert.equal(fallbackRes.source, "memory");
+    _resetMemoryRateLimitForTests();
+  });
+
+  await t.test("/api/agent returns 429 with Retry-After and needs_human_approval: true when rate-limited", async () => {
+    _resetMemoryRateLimitForTests();
+    const prevBurst = process.env.RATE_LIMIT_BURST_PER_MIN;
+    process.env.RATE_LIMIT_BURST_PER_MIN = "1";
+    try {
+      const req = {
+        method: "POST",
+        headers: { "x-forwarded-for": "10.0.9.9" },
+        body: JSON.stringify({ goal: "Exposed live cable near Tower B panel", regionId: "dubai-dm" }),
+      };
+      const res1 = createMockRes();
+      await agentHandler(req, res1);
+      assert.equal(res1.statusCode, 200);
+
+      const res2 = createMockRes();
+      await agentHandler(req, res2);
+      assert.equal(res2.statusCode, 429);
+      assert.ok(Number(res2.getHeader("retry-after")) >= 1);
+      assert.equal(res2.getJson().needs_human_approval, true);
+    } finally {
+      if (prevBurst === undefined) delete process.env.RATE_LIMIT_BURST_PER_MIN;
+      else process.env.RATE_LIMIT_BURST_PER_MIN = prevBurst;
+      _resetMemoryRateLimitForTests();
+    }
   });
 });

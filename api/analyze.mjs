@@ -17,14 +17,12 @@
  * - Async Queue Hook: set AI_QUEUE_WEBHOOK_URL (optional) to offload burst/timeout jobs.
  */
 import { handler } from "../netlify/functions/analyze.mjs";
+import { checkRateLimit } from "./rate-limit.mjs";
 
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_BODY_BYTES = 16384;
 const SERVER_TIMEOUT_MS = 9000;
-const RATE_LIMIT_WINDOW_MS = 60000;
-const RATE_LIMIT_MAX = 60;
 const DUPLICATE_WINDOW_MS = 2000;
-const ipBuckets = new Map();
 const recentSubmissions = new Map();
 
 function isEmptyOrPunctuationOnly(bodyStr) {
@@ -228,39 +226,15 @@ function redactPiiForAi(text) {
     .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
 }
 
-async function checkRateLimit(ip) {
-  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL || "";
-  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN || "";
-  if (upstashUrl && upstashToken) {
-    try {
-      const key = `sr:rl:${ip}:${Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS)}`;
-      const res = await fetch(`${upstashUrl.replace(/\/$/, "")}/incr/${encodeURIComponent(key)}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${upstashToken}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const count = Number(data && data.result) || 1;
-        if (count === 1) {
-          fetch(`${upstashUrl.replace(/\/$/, "")}/expire/${encodeURIComponent(key)}/60`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${upstashToken}` },
-          }).catch(() => {});
-        }
-        return count <= RATE_LIMIT_MAX;
-      }
-    } catch (_) {
-      // Safe fallback to per-instance memory limiter if Upstash is unreachable
-    }
-  }
-  const now = Date.now();
-  const entry = ipBuckets.get(ip);
-  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
-    ipBuckets.set(ip, { windowStart: now, count: 1 });
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= RATE_LIMIT_MAX;
+function extractTenantId(req, bodyStr) {
+  const headerTenant = req.headers && (req.headers["x-company-id"] || req.headers["x-tenant-id"]);
+  if (headerTenant) return String(headerTenant).trim().slice(0, 80);
+  try {
+    const parsed = JSON.parse(bodyStr || "{}");
+    const bodyTenant = parsed.companyId || parsed.tenantId || parsed.siteId;
+    if (bodyTenant) return String(bodyTenant).trim().slice(0, 80);
+  } catch (_) {}
+  return "";
 }
 
 async function readBody(req) {
@@ -311,12 +285,27 @@ export default async function vercelAnalyze(req, res) {
 
   const isProbe = body.includes('"probe"');
   const clientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
-  if (!isProbe && !(await checkRateLimit(String(clientIp).split(",")[0].trim()))) {
-    res.statusCode = 429;
-    res.setHeader("Retry-After", "60");
-    res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ ok: false, error: "rate_limited", traceId, fallbackRecommended: true, message: "The AI assistant is temporarily busy or at capacity right now. Your hazard report has been saved locally so no work is lost." }));
-    return;
+  const rawIp = String(clientIp).split(",")[0].trim();
+  const tenantId = isProbe ? "" : extractTenantId(req, body);
+  if (!isProbe) {
+    const rateCheck = await checkRateLimit({ ip: rawIp, tenantId, scope: "analyze" });
+    if (!rateCheck.allowed) {
+      res.statusCode = 429;
+      res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds || 60));
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({
+        ok: false,
+        error: "rate_limited",
+        reason: rateCheck.reason || "burst_limit_exceeded",
+        limitSource: rateCheck.source || "memory",
+        traceId,
+        fallbackRecommended: true,
+        autoClosure: false,
+        humanApprovalRequired: true,
+        message: "The AI assistant is temporarily busy or at capacity right now. Your hazard report has been saved locally so no work is lost.",
+      }));
+      return;
+    }
   }
 
   const sanitizedBody = isProbe ? body : redactPiiForAi(body);
@@ -334,7 +323,7 @@ export default async function vercelAnalyze(req, res) {
     }));
     return;
   }
-  if (!isProbe && isDuplicateRapidSubmission(String(clientIp).split(",")[0].trim(), sanitizedBody)) {
+  if (!isProbe && isDuplicateRapidSubmission(rawIp, sanitizedBody)) {
     res.statusCode = 429;
     res.setHeader("Retry-After", "2");
     res.setHeader("Content-Type", "application/json");
@@ -433,9 +422,16 @@ export default async function vercelAnalyze(req, res) {
     return;
   }
   let responseBody = result.body || "";
+  let usageMeta = {};
   if (result.statusCode === 200 && responseBody) {
     try {
       const parsed = JSON.parse(responseBody);
+      if (parsed && parsed.provider) usageMeta.provider = parsed.provider;
+      if (parsed && parsed.usage && typeof parsed.usage === "object") {
+        usageMeta.inputTokens = Number(parsed.usage.input_tokens ?? parsed.usage.promptTokenCount ?? 0) || 0;
+        usageMeta.outputTokens = Number(parsed.usage.output_tokens ?? parsed.usage.candidatesTokenCount ?? 0) || 0;
+        usageMeta.cacheReadTokens = Number(parsed.usage.cache_read_input_tokens ?? 0) || 0;
+      }
       if (parsed && parsed.mode === "probe") {
         parsed.commitSha = process.env.VERCEL_GIT_COMMIT_SHA || "local";
         parsed.deploymentEnv = process.env.VERCEL_ENV || "local";
@@ -454,7 +450,7 @@ export default async function vercelAnalyze(req, res) {
       }
     } catch (_) {}
   }
-  console.log(JSON.stringify({ event: "analyze_done", traceId, statusCode: result.statusCode, latencyMs: Date.now() - startMs, isProbe }));
+  console.log(JSON.stringify({ event: "analyze_done", traceId, statusCode: result.statusCode, latencyMs: Date.now() - startMs, isProbe, ...usageMeta }));
   res.statusCode = result.statusCode;
   res.setHeader("Content-Type", "application/json");
   res.end(responseBody);
