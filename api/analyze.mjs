@@ -18,6 +18,7 @@
  */
 import { handler } from "../netlify/functions/analyze.mjs";
 import { checkRateLimit } from "./rate-limit.mjs";
+import { GoogleGenAI } from "@google/genai";
 
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_BODY_BYTES = 16384;
@@ -245,6 +246,24 @@ async function readBody(req) {
   for await (const chunk of req) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
   return Buffer.concat(chunks).toString("utf8");
 }
+const GEMINI_COMPLIANCE_INSTRUCTION = [
+  "You are a construction compliance and safety assistant for UAE and Dubai projects.",
+  "Return structured steps, required checks, and verification points.",
+  "State clearly when a detail is not in the provided context or requires official sign-off.",
+].join(" ");
+
+async function runGeminiSafetyGuidance(promptText) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Missing GEMINI_API_KEY");
+  }
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const interaction = await ai.interactions.create({
+    model: "gemini-3.5-flash-lite",
+    system_instruction: GEMINI_COMPLIANCE_INSTRUCTION,
+    input: promptText,
+  });
+  return interaction.output_text ?? "";
+}
 
 export default async function vercelAnalyze(req, res) {
   const origin = req.headers && typeof req.headers.origin === "string" ? req.headers.origin : "";
@@ -357,7 +376,7 @@ export default async function vercelAnalyze(req, res) {
     }));
     return;
   }
-  if (!isProbe && isCrisisEmergency(sanitizedBody)) {
+if (!isProbe && isCrisisEmergency(sanitizedBody)) {
     const reg = matchUae2026Regulations(sanitizedBody);
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
@@ -383,6 +402,7 @@ export default async function vercelAnalyze(req, res) {
     }));
     return;
   }
+
   if (!isProbe && isClearlyOutOfScope(sanitizedBody)) {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
@@ -401,6 +421,7 @@ export default async function vercelAnalyze(req, res) {
     }));
     return;
   }
+
   let result;
   try {
     result = await Promise.race([
@@ -408,6 +429,39 @@ export default async function vercelAnalyze(req, res) {
       new Promise((_, reject) => setTimeout(() => reject(new Error("Serverless analysis timeout (9s)")), SERVER_TIMEOUT_MS)),
     ]);
   } catch (err) {
+    let promptText = "";
+    try {
+      const parsed = JSON.parse(sanitizedBody || "{}");
+      promptText = String(parsed.description || parsed.hazard || parsed.text || parsed.prompt || "").trim();
+    } catch (_) {}
+
+    if (promptText) {
+      try {
+        const guidance = await runGeminiSafetyGuidance(promptText);
+        const reg = matchUae2026Regulations(sanitizedBody);
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify({
+          ok: true,
+          provider: "gemini-3.5-flash-lite",
+          fallbackUsed: true,
+          guidance,
+          suggestedAction: guidance,
+          regulatoryCitations: reg.citations,
+          suggestedPtw: reg.suggestedPtw,
+          methodStatementDraft: reg.methodStatementDraft,
+          visualObservations: reg.visualObservations,
+          visionCheck: reg.visionCheck,
+          autoClosure: false,
+          humanApprovalRequired: true,
+          traceId,
+        }));
+        return;
+      } catch (geminiErr) {
+        console.error("Gemini fallback failed:", geminiErr);
+      }
+    }
+
     const isTimeout = err && /timeout/i.test(err.message || "");
     res.statusCode = isTimeout ? 504 : 502;
     res.setHeader("Content-Type", "application/json");
@@ -421,6 +475,43 @@ export default async function vercelAnalyze(req, res) {
     }));
     return;
   }
+
+  const isUpstreamFailure = !result || result.statusCode >= 500;
+  if (isUpstreamFailure) {
+    let promptText = "";
+    try {
+      const parsed = JSON.parse(sanitizedBody || "{}");
+      promptText = String(parsed.reportText || parsed.description || parsed.hazard || parsed.text || parsed.prompt || "").trim();
+    } catch (_) {}
+
+    if (promptText) {
+      try {
+        const guidance = await runGeminiSafetyGuidance(promptText);
+        const reg = matchUae2026Regulations(sanitizedBody);
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify({
+          ok: true,
+          provider: "gemini-3.5-flash-lite",
+          fallbackUsed: true,
+          guidance,
+          suggestedAction: guidance,
+          regulatoryCitations: reg.citations,
+          suggestedPtw: reg.suggestedPtw,
+          methodStatementDraft: reg.methodStatementDraft,
+          visualObservations: reg.visualObservations,
+          visionCheck: reg.visionCheck,
+          autoClosure: false,
+          humanApprovalRequired: true,
+          traceId,
+        }));
+        return;
+      } catch (geminiErr) {
+        console.error("Gemini fallback failed:", geminiErr);
+      }
+    }
+  }
+
   let responseBody = result.body || "";
   let usageMeta = {};
   if (result.statusCode === 200 && responseBody) {

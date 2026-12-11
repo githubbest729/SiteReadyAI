@@ -14,5 +14,8 @@
     "test:logic": "node --test logic_test.mjs",
     "verify:e2e": "node scripts/verify-live-e2e.mjs",
     "eval": "node scripts/run-evaluation.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0"
   }
 }
