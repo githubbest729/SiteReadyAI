@@ -1077,14 +1077,14 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
 
   await t.test("Landing view includes headline, subheadline, CTAs, video preview, 3 sample examples, trust strip, roles & pricing", () => {
     assert.match(htmlSource, /id="productLandingView"/);
-    assert.match(htmlSource, /Turn Site Hazard Reports Into Verified Safety Actions/);
+    assert.match(htmlSource, /Spot Site Hazards Fast\. Let a Safety Officer Approve Every Fix\./);
     assert.match(htmlSource, /Try Live Demo — No Sign-Up/);
     assert.match(htmlSource, /Watch 25s Demo/);
     assert.match(htmlSource, /\/demo-preview\.mp4/);
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
     assert.match(htmlSource, /642 Safety Gate &amp; 95 Logic Tests Passing/);
-    assert.match(htmlSource, /Pilot-to-Paid Pricing Estimates/);
+    assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
     assert.match(htmlSource, /espinosac046@gmail\.com/);
@@ -1092,14 +1092,14 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
   });
 
   await t.test("Items 11–16 & 20: limits note, capabilities/limitations, stack, security badges, FAQ, footer, OG tags & standalone pages", () => {
-    assert.match(htmlSource, /3–5 early UAE SME construction sites/);
+    assert.match(htmlSource, /3–5 early (?:UAE )?small-to-medium UAE build sites/);
     assert.match(htmlSource, /What It Never Does/);
     assert.match(htmlSource, /id="landingCapabilities"/);
     assert.match(htmlSource, /id="landingIntegrations"/);
     assert.match(htmlSource, /Claude Haiku 4\.5/);
     assert.match(htmlSource, /Gemini 2\.5 Flash/);
     assert.match(htmlSource, /id="landingSecurity"/);
-    assert.match(htmlSource, /Strict CSP/);
+    assert.match(htmlSource, /Encrypted Connection &amp; No Ads/);
     const faqBlock = htmlSource.slice(htmlSource.indexOf('id="landingFaq"'));
     assert.ok((faqBlock.match(/<details/g) || []).length >= 4, "FAQ needs 4 native <details>");
     assert.match(htmlSource, /href="terms\.html"/);
