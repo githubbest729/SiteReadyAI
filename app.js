@@ -921,30 +921,30 @@
     "Verified Closed",
   ];
 
-  const VIEW_META = {
+const VIEW_META = {
     Overview: {
       title: "Site Safety Overview",
-      subtitle: "Monitor hazards and corrective actions across your construction site.",
+      subtitle: "See open hazards, fix progress, and safety officer approvals in one place.",
     },
     "Hazard Reports": {
       title: "Hazard Reports",
-      subtitle: "Search, filter, and launch AI hazard analysis on reported site hazards.",
+      subtitle: "Search hazards, filter by urgency, and run a quick safety check.",
     },
     "Corrective Actions": {
       title: "Corrective Actions",
-      subtitle: "Assign responsible roles, manage due dates, and complete manual HSE closure verification.",
+      subtitle: "Assign fix owners, track due dates, and let a safety officer verify closure.",
     },
     "Safety Analytics": {
       title: "Safety Analytics",
-      subtitle: "Live safety breakdowns calculated from your current site records.",
+      subtitle: "Simple charts built from your current site records.",
     },
     "Agent Command Center": {
-      title: "AI Agent Command Center",
-      subtitle: "Real tool execution, escalation queue, and HSE follow-ups. All decisions require manual human approval.",
+      title: "AI Safety Helper",
+      subtitle: "Check rules, review alerts, and queue items for a safety officer to approve.",
     },
     Settings: {
       title: "Workspace Settings",
-      subtitle: "Configure active site details, default SLA targets, local storage, and optional Supabase cloud sync (RLS).",
+      subtitle: "Set your site name, fix time targets, browser storage, and optional cloud backup.",
     },
   };
 
@@ -5015,7 +5015,7 @@ function screenHazardInput(text) {
     return Boolean(lowConf || analysis.requiresEscalation || unknownCat);
   }
 
-  function renderLowConfidenceWarning(analysis) {
+ function renderLowConfidenceWarning(analysis) {
     const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
     if (!container) return;
     let banner = document.getElementById("lowConfidenceWarningBanner");
@@ -5029,7 +5029,7 @@ function screenHazardInput(text) {
         banner.style.cssText = "margin:8px 0;padding:8px 12px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:12.5px;line-height:1.45;";
         container.prepend(banner);
       }
-      banner.textContent = "Manual HSE Officer review required: this hazard has low AI confidence, an unknown category, or an active escalation trigger. Verify on site before creating corrective actions.";
+      banner.textContent = "Safety officer check needed: the AI is unsure, the topic is unclear, or an alert triggered. Check the site before creating a fix.";
       banner.classList.remove("hidden");
       if (approveBtn) {
         approveBtn.style.opacity = "0.78";
@@ -5044,7 +5044,7 @@ function screenHazardInput(text) {
     }
     renderEmergencyStopWorkBanner(analysis);
   }
-
+  
   // v101: Emergency / Stop-Work Banner & Single-File Offline Emergency Backup Export
   function renderEmergencyStopWorkBanner(analysis) {
     const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
@@ -6132,7 +6132,25 @@ function screenHazardInput(text) {
   }
 
   // v114: Lightweight Product Landing View controller
-  const LANDING_AR = { navUseCases: "حالات الاستخدام", navPricing: "الأسعار", eyebrow: "نموذج ما قبل التجربة الميدانية · سلامة الإنشاءات في دبي والإمارات", heroTitle: "حوّل بلاغات مخاطر الموقع إلى إجراءات سلامة موثّقة", heroSub: "مصمم لفرق الإنشاءات الصغيرة والمتوسطة في الإمارات. أبلغ عن المخاطر بالعربية أو الإنجليزية، وقيّم الخطورة بالذكاء الاصطناعي في ثوانٍ، مع اعتماد بشري إلزامي لمسؤول السلامة قبل إغلاق أي خطر.", ctaPrimary: "جرّب العرض المباشر — بدون تسجيل", ctaSecondary: "شاهد عرض 25 ثانية", openPreview: "افتح لوحة التحكم التفاعلية ←", videoTitle: "شاهد SiteReady AI أثناء العمل (أقل من 30 ثانية)", videoSub: "الإبلاغ ← الفرز بالذكاء الاصطناعي ← اعتماد مسؤول السلامة ← الإغلاق الموثّق.", examplesTitle: "أمثلة واقعية للمهام والمخرجات", trustTitle: "مصمم للموثوقية والشفافية (نموذج ما قبل التجربة الميدانية)", rolesTitle: "مصمم لكل دور في سلامة الموقع", roleWorkers: "عمال الموقع", roleHse: "مسؤولو السلامة (HSE)", roleOps: "مديرو العمليات وأصحاب الشركات", pricingTitle: "تقديرات أسعار التجربة الميدانية والاشتراك" };
+  const LANDING_AR = {
+    navUseCases: "لمن هذا التطبيق",
+    navPricing: "الخطط",
+    eyebrow: "عرض تجريبي للسلامة · لفرق البناء في الإمارات",
+    heroTitle: "ارصد مخاطر الموقع بسرعة. واجعل مسؤول السلامة يعتمد كل إصلاح.",
+    heroSub: "سجّل المخاطر بالعربية أو الإنجليزية، واحصل على ترتيب سريع للخطورة بالذكاء الاصطناعي، مع اعتماد مسؤول السلامة قبل إغلاق أي خطر.",
+    ctaPrimary: "جرّب العرض المباشر — بدون تسجيل",
+    ctaSecondary: "شاهد عرض 25 ثانية",
+    openPreview: "افتح لوحة التحكم التفاعلية ←",
+    videoTitle: "شاهد SiteReady AI أثناء العمل (أقل من 30 ثانية)",
+    videoSub: "الإبلاغ ← الفرز بالذكاء الاصطناعي ← اعتماد مسؤول السلامة ← الإغلاق الموثّق.",
+    examplesTitle: "أمثلة سريعة للمدخلات والنتائج",
+    trustTitle: "مصمم للوضوح والاعتمادية (عرض تجريبي)",
+    rolesTitle: "كيف يستخدم كل دور SiteReady AI",
+    roleWorkers: "عمال الموقع",
+    roleHse: "مسؤولو السلامة (HSE)",
+    roleOps: "المديرون وأصحاب الأعمال",
+    pricingTitle: "تقديرات التجربة والخطط المستقبلية"
+  };
   const LANDING_EN = {};
   function localizeLandingView(lang) {
     const isAr = lang === "ar";
@@ -6167,7 +6185,7 @@ function screenHazardInput(text) {
     if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) closeVid(); });
     const mOpen = document.getElementById("landingModalOpenAppBtn"); if (mOpen) mOpen.addEventListener("click", () => { closeVid(); enter(); });
   })();
-
+  
   let activeRetryCountdownId = null;
 
   function startRetryCountdown(retryBtn, seconds, setIntervalFn = setInterval, clearIntervalFn = clearInterval) {
