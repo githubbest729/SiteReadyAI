@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="styles.css?v=114" />
 <link rel="stylesheet" href="transitions.css?v=115" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <a href="#mainContent" class="skip-to-main">Skip to main content</a>
@@ -1553,6 +1554,7 @@ By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-09">Decemb
 <input type="password" id="cloudPasswordInput" class="form-input" placeholder="Enter your password" aria-label="Cloud account password" autocomplete="current-password" />
 </div>
 <div id="signInErrorMsg" class="signin-error-msg hidden" role="alert" aria-live="assertive"></div>
+<div id="turnstileWidget" class="cf-turnstile" data-sitekey="PASTE_YOUR_CLOUDFLARE_SITE_KEY_HERE" data-theme="auto" style="margin:6px 0;"></div>
 <button type="button" id="cloudSignInBtn" class="btn-primary signin-primary-btn">Sign In</button>
 <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle signin-primary-btn" style="display: none;">Sign Out</button>
 </div>

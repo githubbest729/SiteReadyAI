@@ -215,6 +215,39 @@
     }
   }
 
+  function isTurnstileConfigured() {
+    const widget = document.getElementById("turnstileWidget");
+    if (!widget) return false;
+    const key = (widget.getAttribute("data-sitekey") || "").trim();
+    return Boolean(key && key !== "PASTE_YOUR_CLOUDFLARE_SITE_KEY_HERE" && typeof window.turnstile !== "undefined");
+  }
+
+  function getTurnstileToken() {
+    const widget = document.getElementById("turnstileWidget");
+    if (!widget) return "";
+    const key = (widget.getAttribute("data-sitekey") || "").trim();
+    if (!key || key === "PASTE_YOUR_CLOUDFLARE_SITE_KEY_HERE") return "";
+    const hiddenInput = widget.querySelector('input[name="cf-turnstile-response"]');
+    if (hiddenInput && hiddenInput.value) return hiddenInput.value.trim();
+    if (typeof window.turnstile !== "undefined" && typeof window.turnstile.getResponse === "function") {
+      try {
+        return String(window.turnstile.getResponse("#turnstileWidget") || window.turnstile.getResponse() || "").trim();
+      } catch (_e) {
+        return "";
+      }
+    }
+    return "";
+  }
+
+  function resetTurnstileWidget() {
+    if (typeof window.turnstile === "undefined" || typeof window.turnstile.reset !== "function") return;
+    try {
+      window.turnstile.reset("#turnstileWidget");
+    } catch (_e) {
+      try { window.turnstile.reset(); } catch (_e2) {}
+    }
+  }
+
   async function handleCloudSignIn() {
     const email = (cloudEmailInput && cloudEmailInput.value.trim()) || "";
     const password = (cloudPasswordInput && cloudPasswordInput.value.trim()) || "";
@@ -226,6 +259,14 @@
       showToast(check.error, "error");
       return;
     }
+    const captchaToken = getTurnstileToken();
+    if (isTurnstileConfigured() && !captchaToken) {
+      const isAr = document.documentElement.lang === "ar";
+      const msg = isAr ? "يرجى إكمال التحقق الأمني أولاً." : "Please complete the security check above before signing in.";
+      showSignInError(msg);
+      showToast(msg, "error");
+      return;
+    }
     showSignInError("");
     const prevBtnText = cloudSignInBtn ? cloudSignInBtn.textContent : "Sign In";
     if (cloudSignInBtn) {
@@ -233,7 +274,7 @@
       cloudSignInBtn.textContent = "Signing in…";
     }
     try {
-      const result = await signInWithEmail(email, password);
+      const result = await signInWithEmail(email, password, captchaToken);
       if (result.error) {
         showSignInError("Sign-in failed: " + result.error);
         showToast("Cloud sign-in failed: " + result.error, "error");
@@ -247,6 +288,7 @@
         showToast("Signed in to Supabase Cloud. Loading your data...", "success");
       }
     } finally {
+      resetTurnstileWidget();
       if (cloudSignInBtn) {
         cloudSignInBtn.disabled = false;
         cloudSignInBtn.textContent = prevBtnText;
@@ -670,15 +712,16 @@
      -------------------------------------------------------------------------- */
   
   // Sign in with email + password (requires Supabase auth enabled)
-  async function signInWithEmail(email, password) {
+  async function signInWithEmail(email, password, captchaToken) {
     if (!supabaseClient || !supabaseClient.auth) {
       return { error: "Cloud backend not available", user: null };
     }
     try {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password,
-      });
+      const payload = { email, password };
+      if (captchaToken) {
+        payload.options = { captchaToken };
+      }
+      const { data, error } = await supabaseClient.auth.signInWithPassword(payload);
       if (error) return { error: error.message, user: null };
       currentAuthUser = data.user;
       cloudSyncStatus = markCloudSynced();
