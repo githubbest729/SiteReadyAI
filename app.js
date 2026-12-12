@@ -311,7 +311,62 @@
     }
   }
 
-  async function loadAndSyncCloudData() {
+  let authSessionCheckTimer = null;
+  let authSessionCheckInFlight = false;
+
+  function isLikelyNetworkAuthFailure(err) {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+    const msg = String((err && err.message) || err || "").toLowerCase();
+    return msg.includes("failed to fetch") || msg.includes("network") || msg.includes("timeout");
+  }
+
+  async function revalidateActiveCloudSession() {
+    if (authSessionCheckInFlight) return;
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    if (!isCloudAuthenticated() || !supabaseClient || !supabaseClient.auth) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+    authSessionCheckInFlight = true;
+    try {
+      const { data, error } = await supabaseClient.auth.getUser();
+      if (error || !data || !data.user) {
+        if (error && isLikelyNetworkAuthFailure(error)) {
+          cloudSyncStatus = "error";
+          renderCloudAuthStatus();
+          return;
+        }
+        await handleCloudSignOut();
+        showToast("Cloud session expired or was revoked. Local browser data remains safe.", "info");
+      }
+    } catch (err) {
+      if (!isLikelyNetworkAuthFailure(err)) {
+        await handleCloudSignOut();
+        showToast("Cloud session expired or was revoked. Local browser data remains safe.", "info");
+      } else {
+        cloudSyncStatus = "error";
+        renderCloudAuthStatus();
+      }
+    } finally {
+      authSessionCheckInFlight = false;
+    }
+  }
+
+  function startCloudSessionWatch() {
+    if (authSessionCheckTimer) return;
+    authSessionCheckTimer = setInterval(() => {
+      revalidateActiveCloudSession();
+    }, 3 * 60 * 1000);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          revalidateActiveCloudSession();
+        }
+      });
+    }
+  }
+
+
+ async function loadAndSyncCloudData() {
     if (!isCloudAuthenticated()) return;
     try {
       cloudSyncStatus = "syncing";
@@ -327,8 +382,10 @@
       }
       const obBoxDone = document.getElementById("companyOnboardingBox");
       if (obBoxDone) obBoxDone.classList.add("hidden");
-      const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
-      const cloudActions = await loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
+      const [cloudHazards, cloudActions] = await Promise.all([
+        loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0),
+        loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0)
+      ]);
       if (cloudHazards && cloudHazards.length > 0) {
         hazards = mergeById(hazards, cloudHazards.map(h => ({
           id: h.id,
@@ -388,7 +445,6 @@
       ? "Last sync: " + lastCloudSyncAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       : "Last sync: pending";
   }
-
   function deriveAuthDisplayName(user) {
     if (!user) return "";
     const meta = user.user_metadata || {};
@@ -2185,6 +2241,24 @@ function screenHazardInput(text) {
       liveFeedTimer = null;
     }
     renderLiveFacts();
+  }
+
+  let afterPaintScheduled = false;
+  function runAfterInitialPaint(fn) {
+    const invoke = () => {
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(() => setTimeout(fn, 0));
+      } else {
+        setTimeout(fn, 0);
+      }
+    };
+    if (typeof document !== "undefined" && document.readyState === "complete") {
+      invoke();
+    } else if (typeof window !== "undefined") {
+      window.addEventListener("load", invoke, { once: true });
+    } else {
+      invoke();
+    }
   }
 
   function escapeHtml(text) {
