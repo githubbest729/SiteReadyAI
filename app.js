@@ -219,14 +219,14 @@
     const widget = document.getElementById("turnstileWidget");
     if (!widget) return false;
     const key = (widget.getAttribute("data-sitekey") || "").trim();
-    return Boolean(key && key !== "PASTE_YOUR_CLOUDFLARE_SITE_KEY_HERE" && typeof window.turnstile !== "undefined");
+    return Boolean(key && key !== "0x4AAAAAAGr5PKmeSOW5wu1S" && typeof window.turnstile !== "undefined");
   }
 
   function getTurnstileToken() {
     const widget = document.getElementById("turnstileWidget");
     if (!widget) return "";
     const key = (widget.getAttribute("data-sitekey") || "").trim();
-    if (!key || key === "PASTE_YOUR_CLOUDFLARE_SITE_KEY_HERE") return "";
+    if (!key || key === "0x4AAAAAAGr5PKmeSOW5wu1S") return "";
     const hiddenInput = widget.querySelector('input[name="cf-turnstile-response"]');
     if (hiddenInput && hiddenInput.value) return hiddenInput.value.trim();
     if (typeof window.turnstile !== "undefined" && typeof window.turnstile.getResponse === "function") {
