@@ -1,7 +1,15 @@
 // Lightweight Markdown representation of https://sitereadyai.vercel.app/
 // Served only when a client negotiates `Accept: text/markdown` via vercel.json rewrite.
 
-const MARKDOWN_BODY = `# SiteReady AI — Autonomous HSE Safety Operations Agent
+const MARKDOWN_BODY = `---
+agent:
+  endpoint: "https://sitereadyai.vercel.app/.well-known/search?q={query}"
+  method: "GET"
+  instructions: "Query construction HSE capabilities, governance rules, API endpoints, and compliance docs using GET /.well-known/search?q={query}. All hazard actions require human HSE Officer approval (autoClosure: false)."
+  documentation: "https://sitereadyai.vercel.app/llms.txt"
+---
+
+# SiteReady AI — Autonomous HSE Safety Operations Agent
 
 > Governed Business AI Agent for construction HSE operations in the UAE & beyond — autonomous hazard triage, permit & regulation tool actions, continuous monitoring, and mandatory human HSE Officer sign-off (\`autoClosure: false\`).
 

@@ -68,6 +68,10 @@
   ],
   "rewrites": [
     {
+      "source": "/.well-known/search",
+      "destination": "/api/search"
+    },
+    {
       "source": "/",
       "has": [
         {
