@@ -8517,4 +8517,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 .landing-price span{font-size:.8rem;font-weight:500;color:#64748b}
 .landing-pilot-cta{margin-top:18px;text-align:center}
 .sidebar-landing-link{margin-top:4px;padding:0;background:0 0;border:0;color:#94a3b8;font-size:.74rem;cursor:pointer;text-align:start}
+.password-field-wrap{display:flex;align-items:center;gap:6px;width:100%}
+.password-field-wrap .form-input{flex:1;min-width:0}
+.password-toggle-btn{min-height:44px;min-width:60px;padding:0 10px;flex-shrink:0;font-size:.82rem;font-weight:600}
 @media (max-width:767px){.landing-grid-3,.landing-trust-grid,.landing-flow-steps{grid-template-columns:1fr}.landing-video-frame{aspect-ratio:auto}.landing-cta-row button,.landing-pilot-cta a{width:100%}}

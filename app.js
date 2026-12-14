@@ -86,6 +86,16 @@
   const cloudAuthStatus = document.getElementById("cloudAuthStatus");
   const cloudEmailInput = document.getElementById("cloudEmailInput");
   const cloudPasswordInput = document.getElementById("cloudPasswordInput");
+  const toggleCloudPasswordBtn = document.getElementById("toggleCloudPasswordBtn");
+  if (toggleCloudPasswordBtn && cloudPasswordInput) {
+    toggleCloudPasswordBtn.addEventListener("click", () => {
+      const showing = cloudPasswordInput.type === "text";
+      cloudPasswordInput.type = showing ? "password" : "text";
+      toggleCloudPasswordBtn.setAttribute("aria-pressed", showing ? "false" : "true");
+      toggleCloudPasswordBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      toggleCloudPasswordBtn.textContent = showing ? "Show" : "Hide";
+    });
+  }
   const cloudSignInBtn = document.getElementById("cloudSignInBtn");
   const cloudSignOutBtn = document.getElementById("cloudSignOutBtn");
   const sidebarAuthBtn = document.getElementById("sidebarAuthBtn");
@@ -506,6 +516,8 @@
       }
       if (cloudEmailInput) cloudEmailInput.style.display = "none";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "none";
+      const togglePwBtnHide = document.getElementById("toggleCloudPasswordBtn");
+      if (togglePwBtnHide) togglePwBtnHide.style.display = "none";
       if (cloudSyncIndicator) {
         if (cloudSyncStatus === "synced") {
           cloudSyncIndicator.textContent = "☁️ Synced";
@@ -530,6 +542,8 @@
       updateAuthChrome(null, typeof accessGranted !== "undefined" && Boolean(accessGranted));
       if (cloudEmailInput) cloudEmailInput.style.display = "";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "";
+      const togglePwBtnShow = document.getElementById("toggleCloudPasswordBtn");
+      if (togglePwBtnShow) togglePwBtnShow.style.display = "";
       if (cloudSyncIndicator) {
         cloudSyncIndicator.textContent = "Local mode (saved in this browser)";
         cloudSyncIndicator.style.color = "#64748b";

@@ -96,7 +96,7 @@
 <h2 class="landing-h2" data-l-i18n="videoTitle">See SiteReady AI in Action (&lt;30s)</h2>
 <p class="landing-lead" data-l-i18n="videoSub">Trigger → Autonomous Agent Triage &amp; Tool Checks → Governed Human HSE Approval → Verified Closure.</p>
 <div class="landing-video-frame">
-<video id="landingDemoVideo" class="landing-video hidden" src="/demo-preview.mp4" muted loop playsinline controls preload="none"></video>
+<video id="landingDemoVideo" class="landing-video hidden" src="/demo-preview.mp4" poster="/og-image.png" muted loop playsinline controls preload="none"><track kind="captions" src="" srclang="en" label="English captions" /></video>
 <div id="landingVideoFallback" class="landing-video-fallback">
 <div class="landing-flow-steps">
 <div class="landing-flow-step"><strong>1. Trigger</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
@@ -303,7 +303,7 @@
 <button type="button" id="closeLandingVideoModalBtn" class="modal-close-btn" aria-label="Close demo preview">×</button>
 </div>
 <div class="landing-video-frame" style="margin-top:10px;">
-<video id="landingModalVideo" class="landing-video hidden" src="/demo-preview.mp4" muted loop playsinline controls preload="none"></video>
+<video id="landingModalVideo" class="landing-video hidden" src="/demo-preview.mp4" poster="/og-image.png" muted loop playsinline controls preload="none"><track kind="captions" src="" srclang="en" label="English captions" /></video>
 <div id="landingModalVideoFallback" class="landing-video-fallback">
 <p class="landing-video-note">Trigger → AI Triage → Human HSE Approval → Verified Closure. Add <code>/demo-preview.mp4</code> or try the live workspace now:</p>
 <button type="button" id="landingModalOpenAppBtn" class="landing-btn-primary">Try Live Demo — No Sign-Up</button>
@@ -1561,7 +1561,10 @@ By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-09">Decemb
 </div>
 <div class="form-group">
 <label for="cloudPasswordInput" class="form-label">Password</label>
+<div class="password-field-wrap">
 <input type="password" id="cloudPasswordInput" class="form-input" placeholder="Enter your password" aria-label="Cloud account password" autocomplete="current-password" />
+<button type="button" id="toggleCloudPasswordBtn" class="btn-outline-subtle password-toggle-btn" aria-label="Show password" aria-pressed="false" aria-controls="cloudPasswordInput">Show</button>
+</div>
 </div>
 <div id="signInErrorMsg" class="signin-error-msg hidden" role="alert" aria-live="assertive"></div>
 <div id="turnstileWidget" class="cf-turnstile" data-sitekey="0x4AAAAAAGr5PKmeSOW5wu1S" data-theme="auto" style="margin:6px 0;"></div>
