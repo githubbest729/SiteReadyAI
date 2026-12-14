@@ -2,9 +2,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg)](README.md#agent-identity)
-[![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-059669.svg)](https://githubbest729.github.io/SiteReadyAI/)
+[![Live Agent](https://img.shields.io/badge/Live_Agent-sitereadyai.vercel.app-059669.svg)](https://sitereadyai.vercel.app/)
+[![GitHub Pages Mirror](https://img.shields.io/badge/Mirror-GitHub_Pages-0f766e.svg)](https://githubbest729.github.io/SiteReadyAI/)
 
-> **Demo:** the static GitHub Pages build is the demo URL: https://githubbest729.github.io/SiteReadyAI/
+> **Live Autonomous HSE Safety Operations Agent:** [https://sitereadyai.vercel.app/](https://sitereadyai.vercel.app/) (governed Business AI Agent for construction HSE operations — autonomous hazard triage, permit & regulation tool actions, continuous monitoring, and mandatory human HSE Officer approval)
+> **Static Mirror (GitHub Pages):** https://githubbest729.github.io/SiteReadyAI/
 > **Vercel Production Verification:** live headers, `x-vercel-id` proofs, 75/75 benchmark, commit `1d55cc9` (`deploymentEnv: "production"`) proof, and Demo-Mode-OFF E2E check in [`docs/vercel-verification.md`](docs/vercel-verification.md) — reproduce live in one command with `node scripts/verify-live-e2e.mjs`.
 > **Jury Pack:** [Championship Submission Evidence Pack](docs/submission-evidence-pack.md) · [12-Section AI Agent Business Canvas & Agent Card](docs/agent-card-and-canvas.md) · [Judge 60-Second Test & Verification Guide](docs/demo-playbook.md#judge-60-second-test--verification-guide)
 >
