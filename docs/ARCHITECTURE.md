@@ -27,7 +27,7 @@ SiteReady AI uses **Node.js ESM Serverless Functions** deployed on Vercel (`api/
 We intentionally chose a **Modular Serverless Monolith** (single repository, isolated stateless endpoints) rather than distributed microservices.
 
 - **Stateless Endpoints:**
-  - `/api/analyze` — Live hazard triage (Anthropic Claude Haiku 4.5 primary, automatic Google Gemini 2.5 Flash fallback) + zero-cost readiness probe.
+  - `/api/analyze` — Live hazard triage (Anthropic Claude Haiku 4.5 primary, automatic Google Gemini 3.5 Flash-Lite fallback) + zero-cost readiness probe.
   - `/api/agent` — Bounded 5-step safety reasoning check with permit/regulation lookups and mandatory human approval output.
   - `/api/monitor` — Read-only health check and scheduled Vercel Cron overdue escalation check (notify-only, never mutates or auto-closes records).
   - `/api/tts` — Optional text-to-speech endpoint with graceful browser `speechSynthesis` fallback.

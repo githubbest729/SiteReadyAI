@@ -86,7 +86,7 @@ status: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:tru
                                   v
 +-------------------------------------------------------------------+
 | Vercel Serverless APIs (api/*.mjs)                                |
-|  - /api/analyze (Claude Haiku 4.5 primary, Gemini 2.5 Flash f/b) |
+|  - /api/analyze (Claude Haiku 4.5 primary, Gemini 3.5 Flash-Lite f/b) |
 |  - /api/agent   (Bounded <= 5-step ReAct safety loop)            |
 |  - /api/monitor (Read-only health & overdue escalation check)     |
 |  - /api/health  | /api/ready  | /api/version                      |

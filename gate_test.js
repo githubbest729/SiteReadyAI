@@ -2367,8 +2367,8 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v36 Analyze probe: attaches commitSha and deploymentEnv from Vercel env", analyzeAdapterSrc.includes('process.env.VERCEL_GIT_COMMIT_SHA || "local"') && analyzeAdapterSrc.includes('process.env.VERCEL_ENV || "local"'));
   }
 
-  // ── v37: zero-cost probe & automatic Gemini 2.5 Flash fallback ──
-  console.log("\nv37: zero-cost probe & automatic Gemini 2.5 Flash fallback");
+  // ── v37: zero-cost probe & automatic Gemini 3.5 Flash-Lite fallback ──
+  console.log("\nv37: zero-cost probe & automatic Gemini 3.5 Flash-Lite fallback");
   {
     const { default: vercelAnalyzeV37 } = await import(new URL("./api/analyze.mjs", import.meta.url).href);
     const makeResV37 = () => ({ statusCode: 200, headers: {}, body: "", setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, end(b) { this.body = b === undefined ? "" : String(b); } });
@@ -2414,7 +2414,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const fbRes = makeResV37();
     await vercelAnalyzeV37({ method: "POST", headers: {}, body: JSON.stringify({ reportText: "Exposed electrical cable near generator" }) }, fbRes);
     const fbBody = JSON.parse(fbRes.body);
-    await assert("v37 Fallback: HTTP 403 from Anthropic falls back to Gemini 2.5 Flash", fbRes.statusCode === 200 && fbBody.ok === true && fbBody.model === "gemini-3.5-flash-lite" && fbBody.provider === "gemini" && fbBody.analysis.hazardCategory === "Electrical Hazard" && calledUrls.some((u) => u.includes("gemini-3.5-flash-lite:generateContent")));
+    await assert("v37 Fallback: HTTP 403 from Anthropic falls back to Gemini 3.5 Flash-Lite", fbRes.statusCode === 200 && fbBody.ok === true && fbBody.model === "gemini-3.5-flash-lite" && fbBody.provider === "gemini" && fbBody.analysis.hazardCategory === "Electrical Hazard" && calledUrls.some((u) => u.includes("gemini-3.5-flash-lite:generateContent")));
 
     // Restore globals/env
     globalThis.fetch = origFetch;
