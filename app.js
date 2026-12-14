@@ -9271,12 +9271,16 @@ function screenHazardInput(text) {
       });
     }
     if (closeGuideBtnEl) closeGuideBtnEl.addEventListener("click", stopSpeech);
-    window.addEventListener("resize", () => {
-      if (tourOpen) positionTourOverlay(false);
-    });
-    window.addEventListener("scroll", () => {
-      if (tourOpen) positionTourOverlay(false);
-    }, { passive: true });
+    let tourPosRafId = null;
+    function scheduleTourReposition() {
+      if (!tourOpen || tourPosRafId !== null) return;
+      tourPosRafId = requestAnimationFrame(() => {
+        tourPosRafId = null;
+        if (tourOpen) positionTourOverlay(false);
+      });
+    }
+    window.addEventListener("resize", scheduleTourReposition);
+    window.addEventListener("scroll", scheduleTourReposition, { passive: true });
     document.addEventListener("keydown", (e) => {
       if (tourOpen && e.key === "Escape") closeGuidedTour();
     });

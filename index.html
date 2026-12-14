@@ -1078,7 +1078,7 @@ Export Corrective Actions CSV
 <div id="companyOnboardingBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
 <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Create Your Isolated Company Workspace</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-<input type="text" id="newCompanyNameInput" class="form-input" placeholder="Company or Project Name (e.g., Emirates Civil &amp; MEP Contracting LLC)" style="flex:1;min-width:180px;" />
+<input type="text" id="newCompanyNameInput" class="form-input" aria-label="Company or Project Name" placeholder="Company or Project Name (e.g., Emirates Civil &amp; MEP Contracting LLC)" style="flex:1;min-width:180px;" />
 <button type="button" id="createCompanyWorkspaceBtn" class="btn-primary" style="min-height:38px;">Create Workspace</button>
 </div>
 <div id="companyOnboardingStatus" class="field-help hidden" role="status" aria-live="polite" style="margin-top:6px;"></div>
@@ -1086,7 +1086,7 @@ Export Corrective Actions CSV
 <div id="teamInviteBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
 <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Invite Team Member (Owner)</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-<input type="email" id="inviteEmailInput" class="form-input" placeholder="teammate@company.ae" style="flex:1;min-width:160px;" />
+<input type="email" id="inviteEmailInput" class="form-input" aria-label="Team member email address" placeholder="teammate@company.ae" style="flex:1;min-width:160px;" />
 <select id="inviteRoleSelect" class="form-input" aria-label="Team member role" style="width:auto;min-width:120px;">
 <option value="hse">HSE Officer (hse)</option>
 <option value="inspector">Inspector (inspector)</option>
@@ -1345,7 +1345,7 @@ Create Corrective Action
 <input type="file" id="hazardEvidence" class="form-input photo-dropzone-input" accept="image/*" capture="environment" />
 <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Stored locally on device for HSE reference — typed hazard text drives AI triage (max 250 KB).</span>
 </div>
-<img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
+<img id="hazardEvidencePreview" class="evidence-preview hidden" width="320" height="200" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
 </div>
 <div class="modal-actions">
 <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
