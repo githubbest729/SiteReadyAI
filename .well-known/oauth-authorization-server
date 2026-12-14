@@ -16,20 +16,22 @@
   "op_policy_uri": "https://sitereadyai.vercel.app/privacy.html",
   "op_tos_uri": "https://sitereadyai.vercel.app/terms.html",
   "agent_auth": {
+    "skill": "https://sitereadyai.vercel.app/.well-known/agent-skills/index.json",
     "registration_policy": "disabled-read-only-public",
     "registration_required": false,
     "register_uri": null,
-    "identity_types": [
+    "identity_types_supported": [
       "anonymous-readonly",
       "human-hse-officer",
       "human-site-supervisor"
     ],
-    "credential_types": [
+    "credential_types_supported": [
       "none",
       "local-passcode",
       "supabase-session"
     ],
-    "claim_url": null,
+    "claim_uri": null,
+    "revocation_uri": null,
     "revocation_url": null,
     "human_approval_required": true,
     "auto_closure": false,
