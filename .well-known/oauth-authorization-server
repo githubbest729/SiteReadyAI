@@ -30,6 +30,23 @@
       "local-passcode",
       "supabase-session"
     ],
+    "identity_assertion": {
+      "assertion_types_supported": [],
+      "credential_types_supported": [
+        "local-passcode",
+        "supabase-session"
+      ]
+    },
+    "service_auth": {
+      "supported": false,
+      "credential_types_supported": []
+    },
+    "anonymous": {
+      "credential_types_supported": [
+        "none"
+      ]
+    },
+    "identity_endpoint": null,
     "claim_uri": null,
     "revocation_uri": null,
     "revocation_url": null,

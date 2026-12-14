@@ -26,11 +26,14 @@ SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Age
 - **Third-Party OAuth / Dynamic Client Registration:** Not offered. SiteReady AI does not expose a public OAuth 2.0 authorization server or dynamic client registration endpoint for external agents.
 
 ## 4. Agent Registration
-- **Agent Registration Policy:** External or automated agent self-registration is **disabled** (`registration_required: false`; no public or automated registration or OAuth token endpoints exist).
+- **Agent Registration Policy:** External or automated agent self-registration is **disabled** (`registration_required: false`; no `/agent/identity`, automated registration, or token-minting endpoints exist).
 - **`skill`:** `https://sitereadyai.vercel.app/.well-known/agent-skills/index.json`
 - **`register_uri`:** `null` (none — automated agent registration and dynamic client registration are disabled).
 - **`identity_types_supported`:** `["anonymous-readonly", "human-site-supervisor", "human-hse-officer"]` (open read-only access to public discovery and documentation endpoints; workspace/HSE mutations require human identity).
 - **`credential_types_supported`:** `["none", "local-passcode", "supabase-session"]` (no API keys or agent tokens are issued; supervisor access codes are stored as browser-local salted hashes, and optional cloud sync uses authenticated human Supabase sessions).
+- **`identity_assertion`:** `assertion_types_supported: []`, `credential_types_supported: ["local-passcode", "supabase-session"]` (no external automated agent assertion tokens are accepted; human operators authenticate via local passcode unlock or Supabase workspace session).
+- **`service_auth`:** `supported: false`, `credential_types_supported: []` (no machine-to-machine API keys, `/agent/identity`, or token-minting endpoints are exposed).
+- **`anonymous`:** `credential_types_supported: ["none"]` (read-only access to public discovery, search, and documentation endpoints without credentials).
 - **`claim_uri` & `revocation_uri` (`revocation_url`):** `claim_uri: null`, `revocation_uri: null`, `revocation_url: null`. Because no external agent credentials or tokens are minted, no claim flow exists; locking the session (**Lock Session**), signing out (**Sign Out**), or clearing workspace data (**Settings → Delete All My Data & Account**) immediately revokes active human local/session access.
 - **Read-Only Discovery & Reference Access:** Autonomous agents may read all public discovery, search, and documentation endpoints (`/llms.txt`, `/auth.md`, `/.well-known/*`, `/api/health`, `/api/ready`) without registering.
 - **Human-in-the-Loop (HITL) Governance:** Workspace and HSE mutations require supervisor access codes or authenticated human sessions, with mandatory human-in-the-loop HSE Officer approval before any action is created or closed (`autoClosure: false`, `humanApprovalRequired: true`).
