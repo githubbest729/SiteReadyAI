@@ -1,5 +1,8 @@
 {
   "issuer": "https://sitereadyai.vercel.app",
+  "poppy_domains": [
+    "sitereadyai.vercel.app"
+  ],
   "service_documentation": "https://sitereadyai.vercel.app/auth.md",
   "scopes_supported": [
     "public:read",

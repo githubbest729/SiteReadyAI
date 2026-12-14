@@ -7,7 +7,19 @@
     "privacy_policy": "https://sitereadyai.vercel.app/privacy.html",
     "terms_of_service": "https://sitereadyai.vercel.app/terms.html"
   },
+  "auth": {
+    "issuer": "https://sitereadyai.vercel.app",
+    "poppy_domains": [
+      "sitereadyai.vercel.app"
+    ],
+    "mode": "public-read-human-governed-write",
+    "registration_required": false,
+    "documentation": "https://sitereadyai.vercel.app/auth.md",
+    "authorization_server_metadata": "https://sitereadyai.vercel.app/.well-known/oauth-authorization-server",
+    "protected_resource_metadata": "https://sitereadyai.vercel.app/.well-known/oauth-protected-resource"
+  },
   "web": {
+    "url": "https://sitereadyai.vercel.app/",
     "public_access": true,
     "registration_required": false,
     "auth_documentation": "https://sitereadyai.vercel.app/auth.md",
@@ -16,28 +28,38 @@
   "apis": [
     {
       "name": "hazard-triage",
-      "endpoint": "https://sitereadyai.vercel.app/api/analyze",
+      "type": "rest",
+      "url": "https://sitereadyai.vercel.app/api/analyze",
       "method": "POST",
       "auth": "none",
+      "description": "Structured construction hazard triage with outbound PII redaction, prompt-injection screening, and deterministic safety fallback (autoClosure: false).",
       "documentation": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md"
     },
     {
       "name": "bounded-hse-agent",
-      "endpoint": "https://sitereadyai.vercel.app/api/agent",
+      "type": "rest",
+      "url": "https://sitereadyai.vercel.app/api/agent",
       "method": "POST",
       "auth": "none",
+      "description": "Bounded multi-step HSE safety operations agent (max 5 steps) with regulation lookup, site permit checks, corrective action drafting, and mandatory human HSE approval.",
       "documentation": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json"
     }
   ],
   "agent": {
     "name": "SiteReady AI",
     "mode": "bounded-autonomous",
+    "protocols": [
+      "https",
+      "http+json",
+      "markdown"
+    ],
     "human_in_the_loop_required": true,
     "auto_closure": false,
     "api_catalog": "https://sitereadyai.vercel.app/.well-known/api-catalog",
     "mcp_server_card": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json",
     "auth": {
       "type": "none",
+      "issuer": "https://sitereadyai.vercel.app",
       "documentation": "https://sitereadyai.vercel.app/auth.md",
       "protected_resource_metadata": "https://sitereadyai.vercel.app/.well-known/oauth-protected-resource"
     }

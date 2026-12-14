@@ -24,3 +24,9 @@ SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Age
 - **Site Supervisor Passcode (Local):** Protects local record mutations in the browser (demo code `1234` in Demo Mode).
 - **Optional Cloud Sync (Supabase Auth):** Human HSE officers may optionally sign in via email/password or Google OAuth inside the web workspace to sync records to Supabase with Row-Level Security (RLS).
 - **Third-Party OAuth / Dynamic Client Registration:** Not offered. SiteReady AI does not expose a public OAuth 2.0 authorization server or dynamic client registration endpoint for external agents.
+
+## 4. Agent Registration
+- **Automated Self-Registration:** External or automated agent self-registration is **not enabled** (`registration_required: false`; there is no automated agent registration URI or dynamic client registration endpoint).
+- **Read-Only Discovery & Reference Access:** Autonomous agents may read all public discovery, search, and documentation endpoints (`/llms.txt`, `/auth.md`, `/.well-known/*`, `/api/health`, `/api/ready`) without registering or obtaining credentials.
+- **Human-Governed Operational & HSE Actions:** Any persistent workspace record mutation, corrective action approval, or hazard closure requires human-governed authentication (Site Supervisor local passcode unlock or an authenticated Supabase workspace session) and mandatory human-in-the-loop HSE Officer approval (`autoClosure: false`, `humanApprovalRequired: true`).
+
