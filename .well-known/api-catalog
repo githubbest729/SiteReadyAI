@@ -1,0 +1,46 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://sitereadyai.vercel.app/api/analyze",
+      "service-desc": [
+        {
+          "href": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
+          "type": "text/markdown"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://sitereadyai.vercel.app/llms.txt",
+          "type": "text/plain"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://sitereadyai.vercel.app/api/health",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://sitereadyai.vercel.app/api/agent",
+      "service-desc": [
+        {
+          "href": "https://sitereadyai.vercel.app/docs/agent-card-and-canvas.md",
+          "type": "text/markdown"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://sitereadyai.vercel.app/auth.md",
+          "type": "text/markdown"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://sitereadyai.vercel.app/status.html",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

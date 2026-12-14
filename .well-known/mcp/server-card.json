@@ -1,0 +1,46 @@
+{
+  "serverInfo": {
+    "name": "SiteReady AI",
+    "version": "2.0.0",
+    "description": "Governed Business AI Agent for construction HSE safety operations — autonomous hazard triage, regulation & permit tool checks, monitoring, and mandatory human HSE Officer sign-off (autoClosure: false)."
+  },
+  "transport": {
+    "type": "http",
+    "endpoint": "https://sitereadyai.vercel.app/api/agent"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "authentication": {
+    "required": false,
+    "type": "none",
+    "documentation": "https://sitereadyai.vercel.app/auth.md"
+  },
+  "tools": [
+    {
+      "name": "search_regulations",
+      "description": "Look up regional construction HSE regulations and standards (Dubai Municipality, UAE ADOSH-SF, US OSHA 29 CFR 1926) for a hazard category."
+    },
+    {
+      "name": "check_permit_status",
+      "description": "Check site permit status (crane_lift, hot_work, working_at_height) and flag expired, pending, or missing permits for HSE review."
+    },
+    {
+      "name": "draft_corrective_action",
+      "description": "Draft a structured corrective action plan with priority and assigned role without auto-closing or bypassing HSE approval."
+    },
+    {
+      "name": "request_human_approval",
+      "description": "Pause autonomous execution and queue a mandatory human HSE Officer approval gate (autoClosure: false)."
+    }
+  ]
+}

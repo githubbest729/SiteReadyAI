@@ -9279,4 +9279,45 @@ function screenHazardInput(text) {
       if (tourOpen && e.key === "Escape") closeGuidedTour();
     });
   })();
+
+  // Guarded Browser WebMCP tool registration (read-only / draft-only; never auto-closes)
+  (function registerWebMcpTools() {
+    try {
+      const ctx = (typeof document !== "undefined" && document.modelContext && typeof document.modelContext.registerTool === "function")
+        ? document.modelContext
+        : (typeof navigator !== "undefined" && navigator.modelContext && typeof navigator.modelContext.registerTool === "function" ? navigator.modelContext : null);
+      if (!ctx) return;
+      ctx.registerTool({
+        name: "get_safety_overview",
+        description: "Return current SiteReady AI safety overview counts (read-only; respects Demo Mode and HITL rules).",
+        inputSchema: { type: "object", properties: {} },
+        execute: async () => {
+          const openEl = document.getElementById("openHazardsCount");
+          const closedEl = document.getElementById("closedActionsCount");
+          return {
+            demoModeOn: Boolean(demoModeOn),
+            openHazards: openEl ? openEl.textContent : "0",
+            verifiedClosed: closedEl ? closedEl.textContent : "0",
+            autoClosure: false,
+            humanApprovalRequired: true
+          };
+        }
+      });
+      ctx.registerTool({
+        name: "draft_hazard_triage",
+        description: "Generate a local deterministic safety triage draft without creating or closing records (mandatory HSE Officer sign-off required).",
+        inputSchema: {
+          type: "object",
+          properties: { description: { type: "string", description: "Construction site hazard description" } },
+          required: ["description"]
+        },
+        execute: async (args) => {
+          const text = String((args && args.description) || "").trim();
+          const scrubbed = typeof redactPiiForAi === "function" ? redactPiiForAi(text) : text;
+          const draft = typeof runRuleBasedAnalysis === "function" ? runRuleBasedAnalysis(scrubbed) : { category: "General Site Safety Hazard", priority: "Medium" };
+          return { ...draft, autoClosure: false, humanApprovalRequired: true };
+        }
+      });
+    } catch (_webMcpErr) {}
+  })();
 })();

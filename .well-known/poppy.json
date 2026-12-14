@@ -1,0 +1,23 @@
+{
+  "protocol_version": "0.1",
+  "organization": {
+    "name": "SiteReady AI",
+    "domain": "sitereadyai.vercel.app",
+    "url": "https://sitereadyai.vercel.app/",
+    "privacy_policy": "https://sitereadyai.vercel.app/privacy.html",
+    "terms_of_service": "https://sitereadyai.vercel.app/terms.html"
+  },
+  "web": {
+    "public_access": true,
+    "registration_required": false,
+    "auth_documentation": "https://sitereadyai.vercel.app/auth.md"
+  },
+  "agent": {
+    "name": "SiteReady AI",
+    "mode": "bounded-autonomous",
+    "human_in_the_loop_required": true,
+    "auto_closure": false,
+    "api_catalog": "https://sitereadyai.vercel.app/.well-known/api-catalog",
+    "mcp_server_card": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json"
+  }
+}

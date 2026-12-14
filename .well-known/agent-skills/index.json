@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agentskills.io/schemas/index/v0.2.0.json",
+  "skills": [
+    {
+      "name": "hse-hazard-triage",
+      "type": "skill-md",
+      "description": "Construction site hazard triage, bilingual EN/AR safety workflows, and mandatory human HSE approval gates.",
+      "url": "https://sitereadyai.vercel.app/llms.txt",
+      "digest": "sha256:fa0550f073d5a6ea07a3849a67e94702b17949af782671e65b2c446542561b73"
+    },
+    {
+      "name": "bounded-agent-architecture",
+      "type": "skill-md",
+      "description": "Bounded autonomous HSE agent architecture, PII redaction, Upstash/in-memory rate limits, and offline deterministic fallback rules.",
+      "url": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
+      "digest": "sha256:db6fcf01e5bf89dbf453988ce68ca50f6dd5cdb17c195a6fa3e022679457a5e7"
+    },
+    {
+      "name": "agent-auth-and-access",
+      "type": "skill-md",
+      "description": "Public access policy, rate-limit behavior, local-first storage, and optional human workspace sign-in documentation.",
+      "url": "https://sitereadyai.vercel.app/auth.md",
+      "digest": "sha256:9366f0335f173d0b40ee2945c85888b42949b427d3106463afd1807118faed8b"
+    }
+  ]
+}

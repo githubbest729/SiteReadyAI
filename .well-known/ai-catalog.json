@@ -1,0 +1,45 @@
+{
+  "specVersion": "1.0",
+  "host": "sitereadyai.vercel.app",
+  "entries": [
+    {
+      "id": "urn:air:sitereadyai.vercel.app:doc:llms",
+      "type": "text/markdown",
+      "url": "https://sitereadyai.vercel.app/llms.txt",
+      "representativeQueries": [
+        "What does SiteReady AI do for construction HSE safety?",
+        "How does SiteReady AI enforce human-in-the-loop HSE approval?",
+        "Does SiteReady AI support bilingual English and Arabic hazard reporting?"
+      ]
+    },
+    {
+      "id": "urn:air:sitereadyai.vercel.app:doc:architecture",
+      "type": "text/markdown",
+      "url": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
+      "representativeQueries": [
+        "How is the SiteReady AI bounded autonomous agent architected?",
+        "How does SiteReady AI handle PII redaction and offline fallback?",
+        "What rate limiting and safety guardrails protect /api/analyze and /api/agent?"
+      ]
+    },
+    {
+      "id": "urn:air:sitereadyai.vercel.app:doc:auth",
+      "type": "text/markdown",
+      "url": "https://sitereadyai.vercel.app/auth.md",
+      "representativeQueries": [
+        "Does SiteReady AI require registration or OAuth for agents?",
+        "How do agents access SiteReady AI discovery and health endpoints?",
+        "How does local-first storage vs optional Supabase sign-in work?"
+      ]
+    },
+    {
+      "id": "urn:air:sitereadyai.vercel.app:page:status",
+      "type": "text/html",
+      "url": "https://sitereadyai.vercel.app/status.html",
+      "representativeQueries": [
+        "What is the current operational status of SiteReady AI?",
+        "Are SiteReady AI hazard triage and agent endpoints online?"
+      ]
+    }
+  ]
+}
