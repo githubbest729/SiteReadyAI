@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import { checkRateLimit } from "./rate-limit.mjs";
 
-const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
+const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app", "https://claude.ai"];
 const MAX_BODY_BYTES = 16384;
 const MAX_STEPS = 5;
 const AGENT_TIMEOUT_MS = 8000;
@@ -304,10 +304,105 @@ async function readBody(req) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+const MCP_TOOLS = [
+  {
+    name: "triage_site_hazard",
+    description: "Run the bounded multi-step SiteReady AI HSE triage agent (max 5 steps) on a construction site hazard goal. Scrubs PII, checks regulations and permits, drafts corrective actions, and always requires human HSE Officer approval (autoClosure: false).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        goal: { type: "string", description: "Construction site hazard description or safety goal (EN or AR)." },
+        regionId: { type: "string", description: "Optional jurisdiction preset: dubai-dm, uae-adosh, or us-osha." },
+        siteId: { type: "string", description: "Optional site identifier for permit lookup (e.g. site-dubai-marina)." },
+      },
+      required: ["goal"],
+    },
+  },
+  {
+    name: "search_regulations",
+    description: "Look up regional construction HSE regulations and standards (Dubai Municipality, UAE ADOSH-SF, US OSHA 29 CFR 1926) for a hazard category.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        regionId: { type: "string", description: "Jurisdiction preset: dubai-dm, uae-adosh, or us-osha." },
+        hazardType: { type: "string", description: "Hazard keyword or description (e.g. electrical cable, working at height, crane lift)." },
+      },
+      required: ["hazardType"],
+    },
+  },
+  {
+    name: "check_permit_status",
+    description: "Check site permit status (crane_lift, hot_work, working_at_height) and flag expired, pending, or missing permits for HSE review.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        siteId: { type: "string", description: "Site identifier (e.g. site-dubai-marina, site-abu-dhabi-reem)." },
+        permitType: { type: "string", description: "Permit type: crane_lift, hot_work, or working_at_height." },
+      },
+      required: ["permitType"],
+    },
+  },
+  {
+    name: "draft_corrective_action",
+    description: "Draft a structured corrective action plan with priority and controls without auto-closing or bypassing HSE approval (autoClosure: false).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        hazardDesc: { type: "string", description: "Construction site hazard description." },
+        standardRef: { type: "string", description: "Applicable regulation code (e.g. DM-Decree-19-2025, ADOSH-CoP-47.0, OSHA-1926.501)." },
+      },
+      required: ["hazardDesc"],
+    },
+  },
+  {
+    name: "request_human_approval",
+    description: "Pause autonomous execution and queue a mandatory human HSE Officer approval gate (autoClosure: false).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        reason: { type: "string", description: "Why human HSE Officer sign-off is required." },
+        proposedAction: { type: "object", description: "Drafted corrective action awaiting HSE Officer approval." },
+      },
+      required: ["reason"],
+    },
+  },
+];
+
+function executeMcpTool(name, rawArgs) {
+  const args = rawArgs && typeof rawArgs === "object" ? rawArgs : {};
+  let data;
+  if (name === "triage_site_hazard") {
+    const goal = String(args.goal || args.description || "").trim();
+    if (!goal) throw new Error("Missing required argument: goal");
+    const context = args.siteId ? { siteId: String(args.siteId) } : {};
+    data = runBoundedAgent({ goal, regionId: args.regionId, context });
+  } else if (name === "search_regulations" || name === "lookup_hse_regulation") {
+    data = search_regulations(args.regionId, args.hazardType || args.query || "");
+  } else if (name === "check_permit_status") {
+    data = check_permit_status(args.siteId, args.permitType);
+  } else if (name === "draft_corrective_action") {
+    const hazardDesc = String(args.hazardDesc || args.description || "").trim();
+    if (!hazardDesc) throw new Error("Missing required argument: hazardDesc");
+    data = draft_corrective_action(hazardDesc, args.standardRef);
+  } else if (name === "request_human_approval") {
+    const reason = String(args.reason || "Mandatory HSE Officer approval required.").trim();
+    data = request_human_approval(reason, args.proposedAction || null);
+  } else {
+    return null;
+  }
+  return {
+    ...data,
+    autoClosure: false,
+    needs_human_approval: true,
+    humanApprovalRequired: true,
+  };
+}
+
 export default async function agentHandler(req, res) {
   const origin = req.headers && typeof req.headers.origin === "string" ? req.headers.origin : "";
   if (ALLOWED_ORIGINS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Mcp-Session-Id, Mcp-Protocol-Version");
+  res.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Vary", "Origin");
 
@@ -363,6 +458,107 @@ export default async function agentHandler(req, res) {
       needs_human_approval: true,
       clarifying_questions: ["Please provide a valid JSON payload with a hazard goal."],
       summary: "Invalid JSON payload.",
+    }));
+    return;
+  }
+
+  // MCP Streamable HTTP JSON-RPC 2.0 handler (for Claude custom connectors & MCP clients)
+  if (parsed && parsed.jsonrpc === "2.0") {
+    const method = String(parsed.method || "");
+    const hasId = Object.prototype.hasOwnProperty.call(parsed, "id") && parsed.id !== undefined;
+
+    if (method === "notifications/initialized" || !hasId) {
+      res.statusCode = 202;
+      res.end();
+      return;
+    }
+
+    const mcpClientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
+    const mcpRawIp = String(mcpClientIp).split(",")[0].trim();
+    const mcpTenantId = String((req.headers && (req.headers["x-company-id"] || req.headers["x-tenant-id"])) || "").trim().slice(0, 80);
+    const mcpRate = await checkRateLimit({ ip: mcpRawIp, tenantId: mcpTenantId, scope: "agent" });
+    if (!mcpRate.allowed) {
+      res.statusCode = 429;
+      res.setHeader("Retry-After", String(mcpRate.retryAfterSeconds || 60));
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({
+        jsonrpc: "2.0",
+        id: parsed.id,
+        error: {
+          code: -32029,
+          message: "Rate limit reached; please wait a moment and continue with manual HSE Officer review.",
+        },
+      }));
+      return;
+    }
+
+    res.setHeader("Content-Type", "application/json");
+    if (method === "initialize") {
+      res.statusCode = 200;
+      res.end(JSON.stringify({
+        jsonrpc: "2.0",
+        id: parsed.id,
+        result: {
+          protocolVersion: "2025-06-18",
+          capabilities: { tools: {} },
+          serverInfo: { name: "SiteReady AI", version: "2.0.0" },
+        },
+      }));
+      return;
+    }
+    if (method === "ping") {
+      res.statusCode = 200;
+      res.end(JSON.stringify({ jsonrpc: "2.0", id: parsed.id, result: {} }));
+      return;
+    }
+    if (method === "tools/list") {
+      res.statusCode = 200;
+      res.end(JSON.stringify({
+        jsonrpc: "2.0",
+        id: parsed.id,
+        result: { tools: MCP_TOOLS },
+      }));
+      return;
+    }
+    if (method === "tools/call") {
+      const toolName = String((parsed.params && parsed.params.name) || "").trim();
+      const toolArgs = (parsed.params && parsed.params.arguments) || {};
+      try {
+        const result = executeMcpTool(toolName, toolArgs);
+        if (!result) {
+          res.statusCode = 200;
+          res.end(JSON.stringify({
+            jsonrpc: "2.0",
+            id: parsed.id,
+            error: { code: -32602, message: `Unknown tool: ${toolName}` },
+          }));
+          return;
+        }
+        res.statusCode = 200;
+        res.end(JSON.stringify({
+          jsonrpc: "2.0",
+          id: parsed.id,
+          result: {
+            content: [{ type: "text", text: JSON.stringify(result) }],
+            structuredContent: result,
+          },
+        }));
+        return;
+      } catch (err) {
+        res.statusCode = 200;
+        res.end(JSON.stringify({
+          jsonrpc: "2.0",
+          id: parsed.id,
+          error: { code: -32602, message: String(err && err.message ? err.message : "Invalid tool arguments") },
+        }));
+        return;
+      }
+    }
+    res.statusCode = 200;
+    res.end(JSON.stringify({
+      jsonrpc: "2.0",
+      id: parsed.id,
+      error: { code: -32601, message: `Method not found: ${method}` },
     }));
     return;
   }
