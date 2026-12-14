@@ -39,33 +39,35 @@
           currentAuthUser = session?.user || null;
           // Deferred so app state (declared further down this IIFE) is initialised before use
           setTimeout(() => {
-            if (currentAuthUser) {
-              console.log("Supabase auth:", event, currentAuthUser.id);
-              cloudSyncStatus = "syncing";
-              resetGoogleSignInBtn();
-              closeSignInModal();
-              if (window.location.hash && (window.location.hash.includes("access_token=") || window.location.hash.includes("refresh_token="))) {
-                window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            try {
+              if (currentAuthUser) {
+                cloudSyncStatus = "syncing";
+                resetGoogleSignInBtn();
+                closeSignInModal();
+                if (window.location.hash && (window.location.hash.includes("access_token=") || window.location.hash.includes("refresh_token="))) {
+                  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+                }
+                renderCloudAuthStatus();
+                // Restores cloud records on page reload / reopen, and on a fresh sign-in
+                if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+                  loadAndSyncCloudData();
+                }
+              } else {
+                cloudSyncStatus = "offline";
+                if (event === "SIGNED_OUT") {
+                  // Drop cloud-derived view and return to the local browser copy
+                  hazards = loadHazards();
+                  correctiveActions = loadCorrectiveActions();
+                  hazardLogs = loadHazardLogs();
+                  renderHazardsTable();
+                  renderCorrectiveActions();
+                  renderSummaryCards();
+                  renderLiveFacts();
+                }
+                renderCloudAuthStatus();
               }
-              renderCloudAuthStatus();
-              // Restores cloud records on page reload / reopen, and on a fresh sign-in
-              if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
-                loadAndSyncCloudData();
-              }
-            } else {
-              console.log("Supabase auth: user signed out");
+            } catch (_authStateErr) {
               cloudSyncStatus = "offline";
-              if (event === "SIGNED_OUT") {
-                // Drop cloud-derived view and return to the local browser copy
-                hazards = loadHazards();
-                correctiveActions = loadCorrectiveActions();
-                hazardLogs = loadHazardLogs();
-                renderHazardsTable();
-                renderCorrectiveActions();
-                renderSummaryCards();
-                renderLiveFacts();
-              }
-              renderCloudAuthStatus();
             }
           }, 0);
         });
