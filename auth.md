@@ -1,4 +1,4 @@
-# SiteReady AI — Agent Access & Authentication
+# SiteReady AI — Auth.md (Agent Access & Authentication)
 
 SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Agent** for construction HSE safety operations with mandatory human-in-the-loop (HITL) approval (`autoClosure: false`, `humanApprovalRequired: true`).
 

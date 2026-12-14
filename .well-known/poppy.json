@@ -10,14 +10,36 @@
   "web": {
     "public_access": true,
     "registration_required": false,
-    "auth_documentation": "https://sitereadyai.vercel.app/auth.md"
+    "auth_documentation": "https://sitereadyai.vercel.app/auth.md",
+    "search_endpoint": "https://sitereadyai.vercel.app/.well-known/search?q={query}"
   },
+  "apis": [
+    {
+      "name": "hazard-triage",
+      "endpoint": "https://sitereadyai.vercel.app/api/analyze",
+      "method": "POST",
+      "auth": "none",
+      "documentation": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md"
+    },
+    {
+      "name": "bounded-hse-agent",
+      "endpoint": "https://sitereadyai.vercel.app/api/agent",
+      "method": "POST",
+      "auth": "none",
+      "documentation": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json"
+    }
+  ],
   "agent": {
     "name": "SiteReady AI",
     "mode": "bounded-autonomous",
     "human_in_the_loop_required": true,
     "auto_closure": false,
     "api_catalog": "https://sitereadyai.vercel.app/.well-known/api-catalog",
-    "mcp_server_card": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json"
+    "mcp_server_card": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json",
+    "auth": {
+      "type": "none",
+      "documentation": "https://sitereadyai.vercel.app/auth.md",
+      "protected_resource_metadata": "https://sitereadyai.vercel.app/.well-known/oauth-protected-resource"
+    }
   }
 }

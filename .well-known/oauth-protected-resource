@@ -1,0 +1,13 @@
+{
+  "resource": "https://sitereadyai.vercel.app",
+  "resource_name": "SiteReady AI — Autonomous HSE Safety Operations Agent",
+  "authorization_servers": [
+    "https://sitereadyai.vercel.app"
+  ],
+  "scopes_supported": [
+    "public:read",
+    "hse:triage:draft"
+  ],
+  "bearer_methods_supported": [],
+  "resource_documentation": "https://sitereadyai.vercel.app/auth.md"
+}

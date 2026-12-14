@@ -57,6 +57,19 @@
       ]
     },
     {
+      "source": "/.well-known/(oauth-authorization-server|openid-configuration|oauth-protected-resource)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
       "source": "/auth.md",
       "headers": [
         {
