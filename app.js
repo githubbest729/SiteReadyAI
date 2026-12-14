@@ -1023,7 +1023,7 @@
 const VIEW_META = {
     Overview: {
       title: "Site Safety Overview",
-      subtitle: "See open hazards, fix progress, and safety officer approvals in one place.",
+      subtitle: "Autonomous safety operations agent — monitor open hazards, tool-drafted actions, and governed HSE approvals in one place.",
     },
     "Hazard Reports": {
       title: "Hazard Reports",
@@ -6294,14 +6294,14 @@ function screenHazardInput(text) {
   const LANDING_AR = {
     navUseCases: "لمن هذا التطبيق",
     navPricing: "الخطط",
-    eyebrow: "عرض تجريبي للسلامة · لفرق البناء في الإمارات",
+    eyebrow: "وكيل ذكاء اصطناعي محكوم للأعمال · عمليات السلامة المهنية في الإنشاءات",
     heroTitle: "ارصد مخاطر الموقع بسرعة. واجعل مسؤول السلامة يعتمد كل إصلاح.",
-    heroSub: "سجّل المخاطر بالعربية أو الإنجليزية، واحصل على ترتيب سريع للخطورة بالذكاء الاصطناعي، مع اعتماد مسؤول السلامة قبل إغلاق أي خطر.",
+    heroSub: "وكيل عمليات سلامة ذاتي لفرق البناء في الإمارات — يفرز المخاطر بالعربية والإنجليزية، ويجري فحوصات التصاريح واللوائح، ويراقب المخاطر المتأخرة، ويصعّد الحالات لاعتماد مسؤول السلامة البشري.",
     ctaPrimary: "جرّب العرض المباشر — بدون تسجيل",
     ctaSecondary: "شاهد عرض 25 ثانية",
     openPreview: "افتح لوحة التحكم التفاعلية ←",
     videoTitle: "شاهد SiteReady AI أثناء العمل (أقل من 30 ثانية)",
-    videoSub: "الإبلاغ ← الفرز بالذكاء الاصطناعي ← اعتماد مسؤول السلامة ← الإغلاق الموثّق.",
+    videoSub: "الإبلاغ ← فرز الوكيل الذاتي وفحص الأدوات ← اعتماد مسؤول السلامة المحكوم ← الإغلاق الموثّق.",
     examplesTitle: "أمثلة سريعة للمدخلات والنتائج",
     trustTitle: "مصمم للوضوح والاعتمادية (عرض تجريبي)",
     rolesTitle: "كيف يستخدم كل دور SiteReady AI",
