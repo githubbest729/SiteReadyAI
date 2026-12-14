@@ -5245,7 +5245,7 @@ function screenHazardInput(text) {
   }
 
   function trackEvent(eventName, metadata = {}) {
-    const BLOCKED_KEYS = /^(email|phone|name|passport|eid|token|password|description|text|notes)$/i;
+    const BLOCKED_KEYS = /^(email|phone|name|passport|eid|token|password|description|text|notes|hazard|location|details|prompt|input|output|body|message)$/i;
     const safeMeta = {};
     if (metadata && typeof metadata === "object") {
       Object.keys(metadata).forEach((k) => {
@@ -5264,6 +5264,11 @@ function screenHazardInput(text) {
       const next = Array.isArray(prev) ? prev.slice(-99) : [];
       next.push(record);
       localStorage.setItem("siteready_funnel_events_v1", JSON.stringify(next));
+    } catch (_e) {}
+    try {
+      if (typeof window !== "undefined" && typeof window.gtag === "function" && navigator.onLine !== false) {
+        window.gtag("event", record.event, safeMeta);
+      }
     } catch (_e) {}
     return record;
   }
@@ -5288,6 +5293,43 @@ function screenHazardInput(text) {
       showToast("Something went wrong, but your local safety records are safe.", "info");
     }
   }
+
+  function resolveGa4MeasurementId() {
+    let raw = "";
+    try {
+      if (typeof window !== "undefined" && window.SITEREADY_CONFIG && window.SITEREADY_CONFIG.ga4MeasurementId) {
+        raw = String(window.SITEREADY_CONFIG.ga4MeasurementId);
+      } else if (typeof document !== "undefined") {
+        const meta = document.querySelector('meta[name="siteready-ga4-id"]');
+        if (meta && meta.content) raw = String(meta.content);
+      }
+      if (!raw && typeof localStorage !== "undefined") {
+        raw = String(localStorage.getItem("siteready_ga4_id") || "");
+      }
+    } catch (_e) {}
+    const id = raw.trim();
+    return /^G-[A-Z0-9]{6,16}$/i.test(id) ? id : "";
+  }
+
+  (function initOptionalGa4() {
+    const gaId = resolveGa4MeasurementId();
+    if (!gaId || typeof window === "undefined" || typeof document === "undefined") return;
+    if (!/^https?:$/.test(window.location.protocol) || navigator.onLine === false) return;
+    if (document.querySelector('script[data-siteready-ga4="1"]')) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", gaId, {
+      anonymize_ip: true,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    s.setAttribute("data-siteready-ga4", "1");
+    document.head.appendChild(s);
+  })();
 
   if (typeof window !== "undefined") {
     window.addEventListener("error", (ev) => {
