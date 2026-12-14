@@ -3,6 +3,8 @@
   "poppy_domains": [
     "sitereadyai.vercel.app"
   ],
+  "token_endpoint": "https://sitereadyai.vercel.app/api/health",
+  "revocation_endpoint": "https://sitereadyai.vercel.app/api/health",
   "service_documentation": "https://sitereadyai.vercel.app/auth.md",
   "scopes_supported": [
     "public:read",
