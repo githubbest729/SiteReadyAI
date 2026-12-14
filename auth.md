@@ -26,9 +26,9 @@ SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Age
 - **Third-Party OAuth / Dynamic Client Registration:** Not offered. SiteReady AI does not expose a public OAuth 2.0 authorization server or dynamic client registration endpoint for external agents.
 
 ## 4. Agent Registration
-- **Agent Registration Policy:** External or automated agent self-registration is **disabled** (`registration_required: false`; no `/agent/identity`, automated registration, or token-minting endpoints exist).
+- **Agent Registration Flow & Policy:** Agent registration for external automated self-service is **not enabled** (`registration_required: false`; no `/agent/identity` or token-minting endpoints exist). Agents inspect this policy at `register_uri` (`https://sitereadyai.vercel.app/auth.md`), access public discovery and reference endpoints read-only via the `anonymous` flow, and route any operational HSE hazard or corrective action request through human-governed authentication with mandatory human approval and no unauthenticated auto-closure (`autoClosure: false`, `humanApprovalRequired: true`).
 - **`skill`:** `https://sitereadyai.vercel.app/.well-known/agent-skills/index.json`
-- **`register_uri`:** `null` (none — automated agent registration and dynamic client registration are disabled).
+- **`register_uri`:** `https://sitereadyai.vercel.app/auth.md` (canonical human-reviewed agent registration and access policy URL; automated dynamic client registration is disabled).
 - **`identity_types_supported`:** `["anonymous-readonly", "human-site-supervisor", "human-hse-officer"]` (open read-only access to public discovery and documentation endpoints; workspace/HSE mutations require human identity).
 - **`credential_types_supported`:** `["none", "local-passcode", "supabase-session"]` (no API keys or agent tokens are issued; supervisor access codes are stored as browser-local salted hashes, and optional cloud sync uses authenticated human Supabase sessions).
 - **`identity_assertion`:** `assertion_types_supported: []`, `credential_types_supported: ["local-passcode", "supabase-session"]` (no external automated agent assertion tokens are accepted; human operators authenticate via local passcode unlock or Supabase workspace session).

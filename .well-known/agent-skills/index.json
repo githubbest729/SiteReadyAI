@@ -20,7 +20,7 @@
       "type": "skill-md",
       "description": "Public access policy, rate-limit behavior, local-first storage, and optional human workspace sign-in documentation.",
       "url": "https://sitereadyai.vercel.app/auth.md",
-      "digest": "sha256:2879d0125da6e31ac0d328ed7964ca4cf8b48d298ed19fb91baaa13be6f87d5f"
+      "digest": "sha256:7b5d41d90a4b77eb174ff0aadb882acc8a455b5de3cb49fb88826ef37ca7fa32"
     }
   ]
 }

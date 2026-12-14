@@ -21,7 +21,7 @@
     "skill": "https://sitereadyai.vercel.app/.well-known/agent-skills/index.json",
     "registration_policy": "disabled-read-only-public",
     "registration_required": false,
-    "register_uri": null,
+    "register_uri": "https://sitereadyai.vercel.app/auth.md",
     "identity_types_supported": [
       "anonymous-readonly",
       "human-hse-officer",
