@@ -26,7 +26,11 @@ SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Age
 - **Third-Party OAuth / Dynamic Client Registration:** Not offered. SiteReady AI does not expose a public OAuth 2.0 authorization server or dynamic client registration endpoint for external agents.
 
 ## 4. Agent Registration
-- **Automated Self-Registration:** External or automated agent self-registration is **not enabled** (`registration_required: false`; there is no automated agent registration URI or dynamic client registration endpoint).
-- **Read-Only Discovery & Reference Access:** Autonomous agents may read all public discovery, search, and documentation endpoints (`/llms.txt`, `/auth.md`, `/.well-known/*`, `/api/health`, `/api/ready`) without registering or obtaining credentials.
-- **Human-Governed Operational & HSE Actions:** Any persistent workspace record mutation, corrective action approval, or hazard closure requires human-governed authentication (Site Supervisor local passcode unlock or an authenticated Supabase workspace session) and mandatory human-in-the-loop HSE Officer approval (`autoClosure: false`, `humanApprovalRequired: true`).
+- **Agent Registration Policy:** External or automated agent self-registration is **disabled** (`registration_required: false`, `self_serve_registration: false`).
+- **`register_uri`:** `null` (none — no automated agent registration or dynamic client registration endpoint is exposed).
+- **`identity_types`:** `anonymous-readonly` (for public discovery/reference reads), `human-site-supervisor` (local passcode unlock), and `human-hse-officer` (authenticated workspace session).
+- **`credential_types`:** `none` (public read-only discovery), `local-passcode` (browser-local salted hash), and `supabase-session` (optional human cloud sync). No external agent API keys or OAuth client secrets are minted.
+- **Claim & Revocation Policy (`claim_url` / `revocation_url`):** `null` / `null` — because no external agent credentials are issued, there is no claim flow. Human sessions can be revoked immediately via in-app **Sign Out**, **Lock Session**, or **Settings → Delete All My Data & Account**.
+- **Read-Only Discovery & Reference Access:** Autonomous agents may read all public discovery, search, and documentation endpoints (`/llms.txt`, `/auth.md`, `/.well-known/*`, `/api/health`, `/api/ready`) without registering.
+- **Human-in-the-Loop (HITL) Gate:** Every persistent workspace mutation, corrective action approval, and hazard closure requires human-governed authentication and mandatory human HSE Officer sign-off (`autoClosure: false`, `humanApprovalRequired: true`).
 
