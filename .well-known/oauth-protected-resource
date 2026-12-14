@@ -8,6 +8,8 @@
     "public:read",
     "hse:triage:draft"
   ],
-  "bearer_methods_supported": [],
+  "bearer_methods_supported": [
+    "header"
+  ],
   "resource_documentation": "https://sitereadyai.vercel.app/auth.md"
 }
