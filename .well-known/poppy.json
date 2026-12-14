@@ -49,9 +49,21 @@
     "name": "SiteReady AI",
     "mode": "bounded-autonomous",
     "protocols": [
-      "https",
-      "http+json",
-      "markdown"
+      {
+        "type": "mcp",
+        "endpoint": "https://sitereadyai.vercel.app/api/agent",
+        "description": "Bounded multi-step HSE safety operations agent over HTTP+JSON (max 5 steps) with regulation lookup, site permit checks, corrective action drafting, and mandatory human HSE Officer approval (autoClosure: false, humanApprovalRequired: true)."
+      },
+      {
+        "type": "http-json",
+        "endpoint": "https://sitereadyai.vercel.app/api/analyze",
+        "description": "Structured construction hazard triage endpoint with outbound PII redaction, prompt-injection screening, and deterministic safety fallback (autoClosure: false, humanApprovalRequired: true)."
+      },
+      {
+        "type": "markdown-search",
+        "endpoint": "https://sitereadyai.vercel.app/.well-known/search?q={query}",
+        "description": "Read-only Markdown search endpoint for SiteReady AI HSE capabilities, governance rules, manifests, and compliance documentation."
+      }
     ],
     "human_in_the_loop_required": true,
     "auto_closure": false,
