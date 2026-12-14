@@ -68,21 +68,6 @@
   ],
   "rewrites": [
     {
-      "source": "/.well-known/search",
-      "destination": "/api/search"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "header",
-          "key": "accept",
-          "value": "(.*)text/markdown(.*)"
-        }
-      ],
-      "destination": "/api/markdown"
-    },
-    {
       "source": "/favicon.ico",
       "destination": "/assets/favicon.svg"
     }
