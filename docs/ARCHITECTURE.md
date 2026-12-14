@@ -57,10 +57,10 @@ Configuration adapts automatically across three environments without code edits:
 - Secrets are read strictly via `process.env` inside server-side functions; automated gate tests verify zero API keys exist in frontend source files.
 - `.env.example` documents required keys with placeholder values only, while `.gitignore` blocks local `.env` files from being committed.
 
-## 7. Optional Custom-Domain DNS-AID & DNSSEC Reference
-Authoritative DNS records and DNSSEC zone signing are managed at the DNS provider/registrar level—not inside application source files—and are not configurable on Vercel's shared `*.vercel.app` subdomain. If a custom domain with full DNS zone and DNSSEC control is ever attached to `https://sitereadyai.vercel.app/`, publish the following at the authoritative DNS zone:
-
-- **DNS-AID Records (`SVCB` / `HTTPS`, per `draft-mozleywilliams-dnsop-dnsaid` & RFC 9460):**
-  - `_index._agents.<custom-domain>` — `SVCB` / `HTTPS` record in `ServiceMode` (priority >= 1) advertising `alpn="h2,h3"` and endpoint metadata pointing to the site's agent discovery index (`/.well-known/ai-catalog.json` / `/.well-known/api-catalog`).
-  - `_a2a._agents.<custom-domain>` — `SVCB` / `HTTPS` record in `ServiceMode` advertising `alpn="h2,h3"` and endpoint parameters pointing to the bounded HSE agent endpoint (`/api/agent` and `/.well-known/mcp/server-card.json`).
-- **DNSSEC Signing:** Enable DNSSEC signing on the authoritative DNS zone (e.g., Cloudflare DNS or Route 53) and publish the corresponding `DS` record at the domain registrar so validating resolvers return authenticated (`AD=1`) answers.
+## 7. DNS-AID (Custom Domain Setup)
+- **Why `sitereadyai.vercel.app` Cannot Publish DNS-AID or DNSSEC Directly:** `sitereadyai.vercel.app` sits on Vercel's shared `vercel.app` DNS zone (`ns1.vercel-dns-3.com`). Application repositories and Vercel project settings cannot add authoritative `SVCB`/`HTTPS`/`TXT` records or enable DNSSEC signing (`AD: true`) on the shared `vercel.app` zone.
+- **Custom Domain DNS-AID Records (`SVCB` / `HTTPS`, per `draft-mozleywilliams-dnsop-dnsaid` & RFC 9460):** Once a custom domain is attached and hosted on a DNS provider that supports `SVCB`/`HTTPS` records and DNSSEC (such as Cloudflare DNS or AWS Route 53), publish `ServiceMode` (priority `>= 1`) records at the authoritative zone:
+  - `_index._agents.<domain>` — `SVCB` / `HTTPS` record with `alpn="h2,h3"` and endpoint parameters pointing to the domain's agent discovery index (`/.well-known/ai-catalog.json` / `/.well-known/api-catalog`).
+  - `_a2a._agents.<domain>` — `SVCB` / `HTTPS` record with `alpn="h2,h3"` and endpoint parameters pointing to the bounded HSE agent endpoint (`/api/agent`).
+  - `_mcp._agents.<domain>` — `SVCB` / `HTTPS` record with `alpn="h2,h3"` and endpoint parameters pointing to the MCP server card (`/.well-known/mcp/server-card.json`) and HTTP transport (`/api/agent`).
+- **DNSSEC Activation:** Enable DNSSEC signing on the authoritative DNS zone and publish the generated `DS` record at the domain registrar so validating resolvers return authenticated (`AD: true`) answers.
