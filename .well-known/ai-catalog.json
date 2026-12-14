@@ -1,11 +1,17 @@
 {
   "specVersion": "1.0",
-  "host": "sitereadyai.vercel.app",
+  "host": {
+    "hostname": "sitereadyai.vercel.app",
+    "displayName": "SiteReady AI",
+    "url": "https://sitereadyai.vercel.app/"
+  },
   "entries": [
     {
-      "id": "urn:air:sitereadyai.vercel.app:doc:llms",
+      "identifier": "urn:air:sitereadyai.vercel.app:doc:llms",
+      "displayName": "SiteReady AI Product & HSE Workflow Overview",
       "type": "text/markdown",
       "url": "https://sitereadyai.vercel.app/llms.txt",
+      "description": "Concise overview of SiteReady AI construction hazard triage, bilingual EN/AR workflows, and mandatory human HSE approval gates.",
       "representativeQueries": [
         "What does SiteReady AI do for construction HSE safety?",
         "How does SiteReady AI enforce human-in-the-loop HSE approval?",
@@ -13,9 +19,11 @@
       ]
     },
     {
-      "id": "urn:air:sitereadyai.vercel.app:doc:architecture",
+      "identifier": "urn:air:sitereadyai.vercel.app:doc:architecture",
+      "displayName": "Bounded Autonomous Agent Architecture",
       "type": "text/markdown",
       "url": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
+      "description": "Technical architecture for the bounded HSE safety agent, outbound PII redaction, rate limits, and offline fallback.",
       "representativeQueries": [
         "How is the SiteReady AI bounded autonomous agent architected?",
         "How does SiteReady AI handle PII redaction and offline fallback?",
@@ -23,9 +31,11 @@
       ]
     },
     {
-      "id": "urn:air:sitereadyai.vercel.app:doc:auth",
+      "identifier": "urn:air:sitereadyai.vercel.app:doc:auth",
+      "displayName": "Agent Access & Authentication Policy",
       "type": "text/markdown",
       "url": "https://sitereadyai.vercel.app/auth.md",
+      "description": "Public access policy, rate-limit behavior, local-first storage, and optional human workspace sign-in rules.",
       "representativeQueries": [
         "Does SiteReady AI require registration or OAuth for agents?",
         "How do agents access SiteReady AI discovery and health endpoints?",
@@ -33,9 +43,22 @@
       ]
     },
     {
-      "id": "urn:air:sitereadyai.vercel.app:page:status",
+      "identifier": "urn:air:sitereadyai.vercel.app:mcp:server-card",
+      "displayName": "SiteReady AI MCP Server Card",
+      "type": "application/json",
+      "url": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json",
+      "description": "SEP-1649 server card describing SiteReady AI HTTP transport, capabilities, and bounded HSE tools.",
+      "representativeQueries": [
+        "What MCP tools does SiteReady AI expose?",
+        "What is the SiteReady AI agent HTTP transport endpoint?"
+      ]
+    },
+    {
+      "identifier": "urn:air:sitereadyai.vercel.app:page:status",
+      "displayName": "SiteReady AI Service Status",
       "type": "text/html",
       "url": "https://sitereadyai.vercel.app/status.html",
+      "description": "Public operational status page for SiteReady AI safety triage and agent endpoints.",
       "representativeQueries": [
         "What is the current operational status of SiteReady AI?",
         "Are SiteReady AI hazard triage and agent endpoints online?"
