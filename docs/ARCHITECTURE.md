@@ -56,3 +56,11 @@ Configuration adapts automatically across three environments without code edits:
 - All third-party credentials (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `CRON_SECRET`, webhook URLs) are stored exclusively in **Vercel Environment Variables** and **GitHub Actions Secrets**.
 - Secrets are read strictly via `process.env` inside server-side functions; automated gate tests verify zero API keys exist in frontend source files.
 - `.env.example` documents required keys with placeholder values only, while `.gitignore` blocks local `.env` files from being committed.
+
+## 7. Optional Custom-Domain DNS-AID & DNSSEC Reference
+Authoritative DNS records and DNSSEC zone signing are managed at the DNS provider/registrar level—not inside application source files—and are not configurable on Vercel's shared `*.vercel.app` subdomain. If a custom domain with full DNS zone and DNSSEC control is ever attached to `https://sitereadyai.vercel.app/`, publish the following at the authoritative DNS zone:
+
+- **DNS-AID Records (`SVCB` / `HTTPS`, per `draft-mozleywilliams-dnsop-dnsaid` & RFC 9460):**
+  - `_index._agents.<custom-domain>` — `SVCB` / `HTTPS` record in `ServiceMode` (priority >= 1) advertising `alpn="h2,h3"` and endpoint metadata pointing to the site's agent discovery index (`/.well-known/ai-catalog.json` / `/.well-known/api-catalog`).
+  - `_a2a._agents.<custom-domain>` — `SVCB` / `HTTPS` record in `ServiceMode` advertising `alpn="h2,h3"` and endpoint parameters pointing to the bounded HSE agent endpoint (`/api/agent` and `/.well-known/mcp/server-card.json`).
+- **DNSSEC Signing:** Enable DNSSEC signing on the authoritative DNS zone (e.g., Cloudflare DNS or Route 53) and publish the corresponding `DS` record at the domain registrar so validating resolvers return authenticated (`AD=1`) answers.
