@@ -3462,6 +3462,7 @@ function screenHazardInput(text) {
     descriptionInput.value =
       "Exposed 415V electrical cable near main diesel generator at Tower B.";
     locationInput.value = "Tower , Level 4 Generator Compound";
+    descriptionInput.dispatchEvent(new Event("input", { bubbles: true }));
     analyzeHazardBtn.classList.remove("hidden");
     aiBarHint.innerHTML =
       "<strong>AI Hazard Assistant:</strong> Demo electrical hazard loaded — click Analyze Hazard.";
@@ -3932,6 +3933,7 @@ function screenHazardInput(text) {
         descriptionInput.value = hazard.hazard;
         locationInput.value = hazard.location;
         prioritySelect.value = hazard.priority;
+        descriptionInput.dispatchEvent(new Event("input", { bubbles: true }));
         analyzeHazardBtn.classList.remove("hidden");
         aiBarHint.innerHTML =
           "<strong>AI Hazard Assistant:</strong> Ready to analyze this reported hazard.";

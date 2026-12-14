@@ -184,19 +184,26 @@
     const aiResultCard = document.getElementById("aiResultCard");
     let analyzeSkeleton = null;
 
+    let lastAnalyzeLoading = false;
     function syncAnalyzeSkeleton() {
       if (!analyzeBtn || !aiResultCard) return;
       const labelText = (analyzeLabel ? analyzeLabel.textContent : analyzeBtn.textContent) || "";
       const isLoading = analyzeBtn.disabled && /analyz|check|scrub|load|running/i.test(labelText);
+      if (isLoading === lastAnalyzeLoading) return;
+      lastAnalyzeLoading = isLoading;
 
       if (isLoading) {
-        if (analyzeLabel) analyzeLabel.classList.add("sr-shimmer-text");
+        if (analyzeLabel && !analyzeLabel.classList.contains("sr-shimmer-text")) {
+          analyzeLabel.classList.add("sr-shimmer-text");
+        }
         if (!analyzeSkeleton) {
           analyzeSkeleton = createSkeleton("Redacting PII & checking UAE safety rules…");
           aiResultCard.parentNode.insertBefore(analyzeSkeleton, aiResultCard);
         }
       } else {
-        if (analyzeLabel) analyzeLabel.classList.remove("sr-shimmer-text");
+        if (analyzeLabel && analyzeLabel.classList.contains("sr-shimmer-text")) {
+          analyzeLabel.classList.remove("sr-shimmer-text");
+        }
         if (analyzeSkeleton) {
           analyzeSkeleton.remove();
           analyzeSkeleton = null;
@@ -207,10 +214,15 @@
     if (analyzeBtn) {
       new MutationObserver(syncAnalyzeSkeleton).observe(analyzeBtn, {
         attributes: true,
-        childList: true,
-        subtree: true,
-        characterData: true
+        attributeFilter: ["disabled"]
       });
+      if (analyzeLabel) {
+        new MutationObserver(syncAnalyzeSkeleton).observe(analyzeLabel, {
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      }
     }
 
     // Smooth reveal when AI result card or Autonomous output appears

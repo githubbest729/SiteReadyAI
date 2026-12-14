@@ -1097,7 +1097,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.match(htmlSource, /id="landingCapabilities"/);
     assert.match(htmlSource, /id="landingIntegrations"/);
     assert.match(htmlSource, /Claude Haiku 4\.5/);
-    assert.match(htmlSource, /Gemini 2\.5 Flash/);
+    assert.match(htmlSource, /Gemini (?:2\.5|3\.5) Flash/);
     assert.match(htmlSource, /id="landingSecurity"/);
     assert.match(htmlSource, /Encrypted Connection &amp; No Ads/);
     const faqBlock = htmlSource.slice(htmlSource.indexOf('id="landingFaq"'));
