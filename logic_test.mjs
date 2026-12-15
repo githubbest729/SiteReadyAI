@@ -1079,11 +1079,11 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.match(htmlSource, /id="productLandingView"/);
     assert.match(htmlSource, /Spot Site Hazards Fast\. Let a Safety Officer Approve Every Fix\./);
     assert.match(htmlSource, /Try Live Demo — No Sign-Up/);
-    assert.match(htmlSource, /Watch 25s Demo/);
-    assert.match(htmlSource, /\/demo-preview\.mp4/);
+    assert.match(htmlSource, /Interactive 4-Step Tour/);
+    assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 114 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 116 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1392,6 +1392,24 @@ test("23. Pricing Currency (AED) & AI Analysis Cap Consistency", async (t) => {
       assert.ok(!/\\?\$599/.test(src), `${label} must not mix USD $599 with AED 799 Multi-Site Pro`);
     }
     assert.ok(!htmlSource.includes("Unlimited hazard notes,"), "Starter plan must clarify Unlimited manual hazard logging vs. 2,000 AI analyses cap");
+  });
+});
+
+test("24. Public Footer Hygiene & No Unshipped Video Developer Notes", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const evidenceSource = fs.readFileSync(path.join(__dirname, "docs", "submission-evidence-pack.md"), "utf8");
+  const hasRootMp4 = fs.existsSync(path.join(__dirname, "demo-preview.mp4"));
+  const hasPublicMp4 = fs.existsSync(path.join(__dirname, "public", "demo-preview.mp4"));
+
+  await t.test("public footers omit internal/competition links and index.html omits raw /demo-preview.mp4 notes when asset is absent", () => {
+    for (const forbidden of ["submission-evidence-pack", "pitch-deck", "pilot-tracker", "outreach-playbooks"]) {
+      assert.ok(!htmlSource.includes(forbidden), `index.html must not link to internal/competition doc: ${forbidden}`);
+    }
+    if (!hasRootMp4 && !hasPublicMp4) {
+      assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not expose raw /demo-preview.mp4 when file is absent");
+      assert.ok(!/Add\s+<code>\/demo-preview\.mp4<\/code>/i.test(htmlSource), "index.html must not expose developer placeholder video note");
+    }
+    assert.ok(!/\[INSERT\s+[^\]]+\]/i.test(evidenceSource), "docs/submission-evidence-pack.md must not contain [INSERT ...] placeholders");
   });
 });
 

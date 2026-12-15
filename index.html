@@ -111,7 +111,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <p id="landingHeroSub" class="landing-sub" data-l-i18n="heroSub">An autonomous safety operations agent for UAE construction teams — triages EN/AR hazards, runs permit &amp; regulation tool checks, monitors overdue risks, and routes governed escalations for mandatory human HSE approval.</p>
 <div class="landing-cta-row">
 <button type="button" id="landingLaunchDemoBtn" class="landing-btn-primary" data-l-i18n="ctaPrimary">Try Live Demo — No Sign-Up</button>
-<button type="button" id="landingWatchDemoBtn" class="landing-btn-ghost" data-l-i18n="ctaSecondary">Watch 25s Demo</button>
+<button type="button" id="landingWatchDemoBtn" class="landing-btn-ghost" data-l-i18n="ctaSecondary">Interactive 4-Step Tour</button>
 </div>
 <div class="landing-preview-strip" aria-label="Live workspace preview status">
 <div class="landing-preview-badges">
@@ -128,7 +128,6 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <h2 class="landing-h2" data-l-i18n="videoTitle">See SiteReady AI in Action (&lt;30s)</h2>
 <p class="landing-lead" data-l-i18n="videoSub">Trigger → Autonomous Agent Triage &amp; Tool Checks → Governed Human HSE Approval → Verified Closure.</p>
 <div class="landing-video-frame">
-<video id="landingDemoVideo" class="landing-video hidden" src="/demo-preview.mp4" poster="/og-image.png" muted loop playsinline controls preload="none"><track kind="captions" src="" srclang="en" label="English captions" /></video>
 <div id="landingVideoFallback" class="landing-video-fallback">
 <div class="landing-flow-steps">
 <div class="landing-flow-step"><strong>1. Trigger</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
@@ -136,7 +135,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-flow-step"><strong>3. Human HSE Approval</strong><span>HSE Officer approves, edits, or rejects</span></div>
 <div class="landing-flow-step"><strong>4. Verified Closure</strong><span>Audit-ready JSON logged locally</span></div>
 </div>
-<p class="landing-video-note">Add <code>/demo-preview.mp4</code> to auto-play the 25s walkthrough here — or jump straight into the live app below.</p>
+<p class="landing-video-note">Explore the interactive 4-step HSE workflow directly in your browser — no sign-up required.</p>
 <button type="button" id="landingFallbackDemoBtn" class="landing-btn-primary">Try Live Demo — No Sign-Up</button>
 </div>
 </div>
@@ -176,7 +175,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 114 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 116 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Aligned with Dubai Municipality &amp; ADOSH-SF Workflows</div>
@@ -335,9 +334,14 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <button type="button" id="closeLandingVideoModalBtn" class="modal-close-btn" aria-label="Close demo preview">×</button>
 </div>
 <div class="landing-video-frame" style="margin-top:10px;">
-<video id="landingModalVideo" class="landing-video hidden" src="/demo-preview.mp4" poster="/og-image.png" muted loop playsinline controls preload="none"><track kind="captions" src="" srclang="en" label="English captions" /></video>
 <div id="landingModalVideoFallback" class="landing-video-fallback">
-<p class="landing-video-note">Trigger → AI Triage → Human HSE Approval → Verified Closure. Add <code>/demo-preview.mp4</code> or try the live workspace now:</p>
+<div class="landing-flow-steps">
+<div class="landing-flow-step"><strong>1. Trigger</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
+<div class="landing-flow-step"><strong>2. AI Triage</strong><span>Risk priority &amp; fix plan drafted</span></div>
+<div class="landing-flow-step"><strong>3. Human HSE Approval</strong><span>HSE Officer approves, edits, or rejects</span></div>
+<div class="landing-flow-step"><strong>4. Verified Closure</strong><span>Audit-ready JSON logged locally</span></div>
+</div>
+<p class="landing-video-note">Walk through the governed HSE workflow live in your browser with sample construction-site data:</p>
 <button type="button" id="landingModalOpenAppBtn" class="landing-btn-primary">Try Live Demo — No Sign-Up</button>
 </div>
 </div>
@@ -1569,7 +1573,6 @@ By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-09">Decemb
 <a href="terms.html" style="color:#06646f;text-decoration:underline;">Terms</a> ·
 <a href="privacy.html" style="color:#06646f;text-decoration:underline;">Privacy</a> ·
 <a href="status.html" style="color:#06646f;text-decoration:underline;">Status</a> ·
-<a href="./docs/submission-evidence-pack.md" style="color:#06646f;text-decoration:underline;">Evidence Pack</a> ·
 <a href="./llms.txt" style="color:#06646f;text-decoration:underline;">llms.txt</a>
 </p>
 </footer>
