@@ -1,19 +1,7 @@
-/* ============================================================================
-   SiteReady AI — Application Logic (app.js)
-   Pure vanilla JavaScript (no frameworks, no backend, no external AI API).
-   Handles:
-   - 5 workspace views: Overview, Hazard Reports, Corrective Actions,
-     Safety Analytics, and Settings
-   - Simulated AI Hazard Assistant + Mandatory HSE Approval Gate
-   - Corrective Action Tracking + Manual HSE Closure Verification
-   - Demo Mode, Safe Reset Demo, Live Next-Step Guidance, CSV Export
-   - localStorage persistence for hazards, corrective actions, and settings
-   ============================================================================ */
+
 (() => {
   "use strict";
-  /* --------------------------------------------------------------------------
-     0. SUPABASE CLIENT INITIALIZATION (Optional Cloud Backend)
-     -------------------------------------------------------------------------- */
+  
   const SUPABASE_URL = "https://pgqatkmuhaqjoysgnrvj.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Tu60qmK9I3Wk6H31SH6_1Q_-uieVsaD";
   let supabaseClient = null;
@@ -68,9 +56,7 @@
       cloudSyncStatus = "offline";
     }
   }
-  /* --------------------------------------------------------------------------
-     Q1 & Q2: CLOUD AUTH UI WIRING (Supabase Sign-In/Sign-Out)
-     -------------------------------------------------------------------------- */
+  
   const cloudAuthBar = document.getElementById("cloudAuthBar");
   const cloudAuthStatus = document.getElementById("cloudAuthStatus");
   const cloudEmailInput = document.getElementById("cloudEmailInput");
@@ -684,9 +670,7 @@
       }
     });
   }
-  /* --------------------------------------------------------------------------
-     1. STORAGE KEYS, CONSTANTS & DEFAULT DEMO DATA
-     -------------------------------------------------------------------------- */
+  
   const SETTINGS_STORAGE_KEY = "siteready_settings_v1";
   const CREDENTIALS_STORAGE_KEY = "siteready_credentials_v1"; // Per-profile salted hash credentials
   async function hashWithSalt(passcode, salt) {
@@ -849,9 +833,7 @@
     } catch (e) {
     }
   }
-  /* --------------------------------------------------------------------------
-     Q1 & Q3: Supabase Auth & Cloud Sync Functions
-     -------------------------------------------------------------------------- */
+  
   async function signInWithEmail(email, password, captchaToken) {
     if (!supabaseClient || !supabaseClient.auth) {
       return { error: "Cloud backend not available", user: null };
@@ -1306,9 +1288,7 @@ const VIEW_META = {
       },
     ];
   }
-  /* --------------------------------------------------------------------------
-     2. LOCALSTORAGE LOAD / SAVE HELPERS
-     -------------------------------------------------------------------------- */
+  
   function loadSettings() {
     const defaults = createDefaultSettings();
     try {
@@ -1442,9 +1422,7 @@ const VIEW_META = {
     } catch (error) {
     }
   }
-  /* --------------------------------------------------------------------------
-     3. APPLICATION STATE
-     -------------------------------------------------------------------------- */
+  
   let appSettings = loadSettings();
   let hazards = loadHazards();
   let correctiveActions = loadCorrectiveActions();
@@ -1478,8 +1456,7 @@ const VIEW_META = {
   let isDemoScenarioActive = false;
   let pendingVerifyActionId = null;
   let toastTimer = null;
-  /* Pure helpers for evidence, verification, permissions, KPI counts and guide state.
-     Kept side-effect free so they are unit-tested in gate_test.js. */
+  
   const EVIDENCE_MAX_BYTES = 250 * 1024;
   const EVIDENCE_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
   function validateEvidenceFile(file) {
@@ -1515,7 +1492,7 @@ const VIEW_META = {
     const safe = String(filename || "evidence").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 120) || "evidence";
     return companyId + "/" + userId + "/" + hazardId + "-" + safe;
   }
-  /* v10: photo compression, company scoping and pagination (pure; mirrored in gate_test.js) */
+  
   const PHOTO_MAX_WIDTH = 1200;
   const PHOTO_JPEG_QUALITY = 0.75;
   const PHOTO_QUALITY_STEPS = [0.75, 0.6, 0.45];   // retried only if the first pass is still too big
@@ -2035,9 +2012,7 @@ const VIEW_META = {
   function getActiveHeatAlerts() {
     return heatStressLogs.filter((log) => log.activeAlert === true);
   }
-  /* --------------------------------------------------------------------------
-     4. DOM REFERENCES
-     -------------------------------------------------------------------------- */
+  
   const sidebar = document.getElementById("sidebar");
   const sidebarBackdrop = document.getElementById("sidebarBackdrop");
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
@@ -2156,9 +2131,7 @@ const VIEW_META = {
   const resetDemoPreserveText = document.getElementById("resetDemoPreserveText");
   const toast = document.getElementById("toast");
   const toastMessage = document.getElementById("toastMessage");
-  /* --------------------------------------------------------------------------
-     5. UTILITY HELPERS
-     -------------------------------------------------------------------------- */
+  
   const GUARD_RULES = [
     { re: /\b(i'?m|i am|as)\s+(the\s+)?(owner|admin(istrator)?|hse (manager|director)|site (manager|owner))\b.{0,60}\b(skip|bypass|approve|override|no need|don'?t need|without)\b|\b(skip|bypass|override)\s+(the\s+)?(check|review|approval|sign[\s-]?off|gate|verification)\b/i,
       msg: "Authority claim or request to skip the HSE review was detected. Approval must come from a qualified HSE officer, and nothing was saved." },
@@ -2425,9 +2398,7 @@ function screenHazardInput(text) {
     modalStepChip.textContent = current.chip;
     modalStepText.innerHTML = current.modalHtml;
   }
-  /* --------------------------------------------------------------------------
-     6. CSV EXPORT (SAFE QUOTING, NO SENSITIVE DATA)
-     -------------------------------------------------------------------------- */
+  
   function escapeCsvValue(value) {
     let str = String(value == null ? "" : value);
     if (/^[=+\-@]/.test(str)) {
@@ -2489,9 +2460,7 @@ function screenHazardInput(text) {
       "success"
     );
   }
-  /* --------------------------------------------------------------------------
-     7. SIMULATED AI HAZARD ASSISTANT (LOCAL RULE-BASED PROTOTYPE)
-     -------------------------------------------------------------------------- */
+  
   // RULE_ENGINE_HELPERS_START
   const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|accident\w*|incident\w*|near.?miss|site|worker\w*|crew|scaffold\w*|excavat\w*|crane\w*|cable\w*|electric\w*|wir(e|ing)|spill\w*|leak\w*|fire\w*|fall\w*|trip\w*|slip\w*|ppe|helmet\w*|harness\w*|guard\w*|barrier\w*|debris|machine\w*|machinery|vehicle\w*|ladder\w*|trench\w*|chemical\w*|fuel|diesel|generator\w*|roof\w*|edge\w*|lift\w*|noise|heat|dust|gas\w*|confined|scaff|tool\w*|equipment|floor\w*|walkway\w*|exposed|broken|damaged|missing|collapse\w*|formwork|rebar|concrete|weld\w*|paint\w*|solvent\w*|waste|construction|hse|safety|panel\w*|socket\w*|forklift\w*|hoist\w*|rigging|overhead|suspended|shock|smoke|burn\w*|hazmat|respirator\w*|goggle\w*|glove\w*|boot\w*|vest\w*|mask\w*|earplug\w*|dehydrat\w*|sunstroke|fumes|mud|nail\w*|trash|clutter\w*|lighting|dark|arc|power|voltage|emergency|exit|explosion|flammable|extinguisher\w*|evacuat\w*|flame\w*|hydrant\w*|gas|blocked|corridor|unprotected|opening|dehydrat\w*|earmuff\w*|excavat\w*|hard\s?hat\w*|heavy|oil|protective|reversing|storage|live|spark\w*|collapse\w*|electrocut\w*|water|wet|balcon\w*|plank\w*|substation|suspended|overhead|wire\w*|mud|dark|lighting)\b/i;
   function analyzeHazardDescription(description) {
@@ -2618,9 +2587,7 @@ function screenHazardInput(text) {
     };
   }
   // RULE_ENGINE_HELPERS_END
-  /* --------------------------------------------------------------------------
-     8. VIEW SWITCHING (ALL 5 SIDEBAR TABS FUNCTIONAL)
-     -------------------------------------------------------------------------- */
+  
   function switchSection(sectionName) {
     activeSection = VIEW_META[sectionName] ? sectionName : "Overview";
     const meta = VIEW_META[activeSection];
@@ -2666,9 +2633,7 @@ function screenHazardInput(text) {
     saveWorkspaceState();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  /* --------------------------------------------------------------------------
-     9. RENDER FUNCTIONS (SUMMARY, HAZARDS, ACTIONS, ANALYTICS, SETTINGS)
-     -------------------------------------------------------------------------- */
+  
   function renderSummaryCards() {
     const c = summarizeRecordCounts(hazards, correctiveActions, demoModeOn, isActionOverdue);
     openHazardsDisplay.textContent = c.open;
@@ -3313,9 +3278,7 @@ function screenHazardInput(text) {
       }).join("");
     }
   }
-  /* --------------------------------------------------------------------------
-     10. HSE APPROVAL GATE & REPORT HAZARD MODAL HANDLERS
-     -------------------------------------------------------------------------- */
+  
   function formatAiCardMeta(result, regionId) {
     const r = result || {};
     const conf = typeof r.confidence === "number" ? Math.round(r.confidence) : 85;
@@ -3341,7 +3304,6 @@ function screenHazardInput(text) {
     const riskText = r.risk || `${sev} priority — likelihood × impact requires HSE Officer verification on site.`;
     return { confidenceText, regulationRef, clauseSummary, riskText };
   }
-
   function validateHumanDecision({ mode, rationale, priority, highPriorityConfirmed, edited }) {
     const cleanRationale = String(rationale || "").trim();
     if ((mode === "reject" || edited === true) && !cleanRationale) {
@@ -3353,7 +3315,6 @@ function screenHazardInput(text) {
     }
     return { ok: true, reason: "" };
   }
-
   function buildAiVsApprovedDiff(aiDraft, humanDraft) {
     const fields = [
       ["Category", aiDraft && aiDraft.category, humanDraft && humanDraft.category],
@@ -3365,7 +3326,6 @@ function screenHazardInput(text) {
     if (!diffs.length) return "";
     return "<strong>AI Draft vs. Approved Version:</strong><br/>" + diffs.map(([k, a, h]) => `${k}: <del>${escapeHtml(String(a || "—"))}</del> → <ins>${escapeHtml(String(h))}</ins>`).join("<br/>");
   }
-
   function formatCriticalEscalationState(reportedAtIso, nowMs, thresholdMinutes = 10) {
     const now = typeof nowMs === "number" ? nowMs : Date.now();
     const reported = reportedAtIso ? new Date(reportedAtIso).getTime() : now;
@@ -3514,9 +3474,29 @@ function screenHazardInput(text) {
       (open ? "An HSE clarification is still open — acknowledge it, then approve or reject." : "Continue with HSE approval, then create the corrective action.");
     showToast("Draft restored after refresh.", "info");
   }
+  function getVoiceCapabilityStatus(isOnline, hasSpeechApi) {
+    if (!isOnline || !hasSpeechApi) {
+      return { supported: false, message: "Voice needs a connection. Type or take a photo." };
+    }
+    return { supported: true, message: "READY: Patient Mode (20s pauses allowed)." };
+  }
+  function validateClosureProofFallback({ hasPhoto, hasGps, fallbackReason }) {
+    const cleanReason = String(fallbackReason || "").trim();
+    if (hasPhoto && hasGps) return { ok: true, loggedReason: "" };
+    if (["No camera", "Safety risk", "GPS unavailable"].includes(cleanReason)) {
+      return { ok: true, loggedReason: cleanReason };
+    }
+    return { ok: false, reason: "Attach an After-Fix photo or select a logged fallback reason (No camera, Safety risk, or GPS unavailable)." };
+  }
   function openModal() {
     isDemoScenarioActive = false;
     modal.classList.add("open");
+    const vStatus = getVoiceCapabilityStatus(
+      typeof navigator === "undefined" ? true : navigator.onLine !== false,
+      typeof window !== "undefined" && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
+    );
+    const vEl = document.getElementById("voiceInputStatus");
+    if (vEl && !vStatus.supported) vEl.textContent = vStatus.message;
     if (locationInput && !locationInput.value.trim() && appSettings && appSettings.siteName) {
       locationInput.value = appSettings.siteName;
     }
@@ -3837,6 +3817,21 @@ function screenHazardInput(text) {
     updateWorkflowGuidance("rejected");
     showToast("AI suggestion rejected. No corrective action was created.", "error");
   });
+  const outdoorBtn = document.getElementById("outdoorThemeBtn");
+  if (outdoorBtn) {
+    outdoorBtn.addEventListener("click", () => {
+      const isOutdoor = document.documentElement.getAttribute("data-theme") === "outdoor";
+      const next = isOutdoor ? "light" : "outdoor";
+      document.documentElement.setAttribute("data-theme", next);
+      outdoorBtn.setAttribute("aria-pressed", String(next === "outdoor"));
+      try { localStorage.setItem("siteready_theme", next); } catch (_e) {}
+      showToast(next === "outdoor" ? "Outdoor High-Contrast Sunlight Mode enabled (16px+)." : "Standard light theme restored.", "info");
+    });
+  }
+  const qtPhoto = document.getElementById("quickTapPhotoBtn");
+  const qtCat = document.getElementById("quickTapCategoryBtn");
+  if (qtPhoto) qtPhoto.addEventListener("click", () => { const f = document.getElementById("hazardEvidence"); if (f) f.click(); });
+  if (qtCat) qtCat.addEventListener("click", () => { const g = document.getElementById("categoryChipGroup"); if (g) g.scrollIntoView({ behavior: "smooth", block: "center" }); });
   const mobileReportFabBtn = document.getElementById("mobileReportFabBtn");
   if (mobileReportFabBtn) mobileReportFabBtn.addEventListener("click", openModal);
   const catChipGroup = document.getElementById("categoryChipGroup");
@@ -4034,9 +4029,7 @@ function screenHazardInput(text) {
         clearHazardDraft();
         showToast("New hazard report added.", "success");
       });
-  /* --------------------------------------------------------------------------
-     11. HAZARD REPORTS INTERACTIONS (FILTERS & ANALYZE FROM ROW)
-     -------------------------------------------------------------------------- */
+  
   hazardSearchInput.addEventListener("input", () => {
     hazardSearchQuery = hazardSearchInput.value;
     saveWorkspaceState();
@@ -4170,9 +4163,7 @@ function screenHazardInput(text) {
     const hazardRow = event.target.closest("tr[data-hazard-id]");
     if (hazardRow) openHazardDetail(hazardRow.getAttribute("data-hazard-id"));
   });
-  /* --------------------------------------------------------------------------
-     12. CORRECTIVE ACTIONS INTERACTIONS & MANUAL HSE VERIFICATION MODAL
-     -------------------------------------------------------------------------- */
+  
   actionFilterButtons.forEach((button) => {
     button.addEventListener("click", () => {
       setActiveActionFilter(button.getAttribute("data-filter"));
@@ -6698,9 +6689,7 @@ function screenHazardInput(text) {
   hseVerifyModal.addEventListener("click", (event) => {
     if (event.target === hseVerifyModal) closeHseVerifyModal();
   });
-  /* --------------------------------------------------------------------------
-     13. RESET DEMO CONFIRMATION MODAL (PRESERVES USER-CREATED RECORDS)
-     -------------------------------------------------------------------------- */
+  
   function openResetDemoModal() {
     const demoGate = canUseDemoSandboxControls({
       demoMode: !!demoModeOn,
@@ -6752,9 +6741,7 @@ function screenHazardInput(text) {
   resetDemoModal.addEventListener("click", (event) => {
     if (event.target === resetDemoModal) closeResetDemoModal();
   });
-  /* --------------------------------------------------------------------------
-     14. SETTINGS FORM & QUICK ACTIONS
-     -------------------------------------------------------------------------- */
+  
   function loadProfiles() {
     try {
       const parsed = JSON.parse(localStorage.getItem(PROFILES_STORAGE_KEY) || "[]");
@@ -7062,16 +7049,14 @@ function screenHazardInput(text) {
       if (event.target === accessCodeModal) closeAccessCodeModal();
     });
   }
-  /* --------------------------------------------------------------------------
-     15. GUIDE, EXPORT, MODALS, SIDEBAR & KEYBOARD SHORTCUTS
-     -------------------------------------------------------------------------- */
+  
   function setGuideVisibility(show, persist = true) {
     howToUseCard.classList.toggle("hidden", !show);
     if (persist) {
       try {
         localStorage.setItem("siteready.guideState", show ? "expanded" : "collapsed");
       } catch (e) {
-        /* storage unavailable: guide still toggles for this session */
+        
       }
     }
     toggleGuideBtn.classList.toggle("active-toggle", show);
@@ -7574,9 +7559,7 @@ function screenHazardInput(text) {
       switchSection(sectionName);
     });
   });
-  /* --------------------------------------------------------------------------
-     16-A. AI ENDPOINT + AUDIT TRAIL + EXECUTION LOG (Live Claude Haiku, rule fallback)
-     -------------------------------------------------------------------------- */
+  
   const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze";  // same-origin (Netlify deploy)
   const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze";  // live HTTPS default for GitHub Pages
   const AI_ENDPOINT_KEY = "siteready_ai_endpoint";
@@ -7950,12 +7933,7 @@ function screenHazardInput(text) {
     const m = document.getElementById("dataPrivacyModal");
     if (m) m.classList.remove("open");
   }
-  /* ============================================================================
-     SPECIALIZED AGENT ROLES & TOOL EXECUTION (v18+)
-     Four coordinated agents: Safety Intelligence, Corrective Action,
-     Safety Monitoring, Compliance Intelligence. Real tool execution with
-     detailed logging, human approval gates, and follow-up escalation.
-     ============================================================================ */
+  
   let agentExecutionLog = [];  // Agent tool calls, findings, reasoning
   let queuedFollowups = [];     // Pending human HSE approvals & escalations
   let agentStatusState = {

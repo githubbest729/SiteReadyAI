@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 183 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 187 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2409,6 +2409,56 @@ test("44. Batch B: Meaningful Human Control, AI Calibration Cues & Critical Haza
     assert.equal(expiredEsc.escalated, true);
   });
 });
+
+test("45. Section 7 Honest Signalling & Section 8 Outdoor Sunlight Mode, 3-Tap Flow & Capability Honesty", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("Section 7: static Enforced badges replaced by honest Local Policy Gate (Browser) and AI Service fallback status", () => {
+    assert.ok(!htmlSource.includes(">Enforced<"), "Static Enforced badges must be replaced with honest Local Policy Gate labels");
+    assert.match(htmlSource, /Local Policy Gate \(Browser\)/);
+    assert.match(htmlSource, /AI Service: Ready \/ Offline Fallback/);
+    assert.match(htmlSource, /Site Permits DB \(Mocked Sample Fixtures in Demo Mode\)/);
+  });
+
+  await t.test("Section 8: [data-theme='outdoor'] enforces 16px minimum text & high contrast alongside 3-Tap Quick Report", () => {
+    assert.match(htmlSource, /id="outdoorThemeBtn"[^>]*>Outdoor \(Sunlight\)</);
+    assert.match(cssSource, /\[data-theme="outdoor"\][^}]*font-size:16px/);
+    assert.match(htmlSource, /id="quickThreeTapBar"/);
+    assert.match(htmlSource, /1\. Take Photo/);
+    assert.match(htmlSource, /2\. Pick Category/);
+    assert.match(htmlSource, /3\. Send Report/);
+  });
+
+  await t.test("Section 8: offline/unsupported voice shows honest fallback and closure accepts logged fallback reason", () => {
+    const getVoice = new Function(`${extractFn("getVoiceCapabilityStatus")}\nreturn getVoiceCapabilityStatus;`)();
+    assert.equal(getVoice(false, true).supported, false);
+    assert.match(getVoice(false, true).message, /Voice needs a connection\. Type or take a photo\./);
+    assert.equal(getVoice(true, false).supported, false);
+
+    const valClose = new Function(`${extractFn("validateClosureProofFallback")}\nreturn validateClosureProofFallback;`)();
+    assert.equal(valClose({ hasPhoto: false, hasGps: false, fallbackReason: "" }).ok, false);
+    assert.equal(valClose({ hasPhoto: false, hasGps: false, fallbackReason: "No camera" }).ok, true);
+    assert.equal(valClose({ hasPhoto: true, hasGps: false, fallbackReason: "GPS unavailable" }).ok, true);
+    assert.match(htmlSource, /id="verifyFallbackReasonSelect"/);
+  });
+});
+
 
 
 
