@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.match(htmlSource, /\/demo-preview\.mp4/);
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 109 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 112 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1316,3 +1316,59 @@ test("21. Pilot Access Hardening, Worker Intake, Separation of Duties & Server R
     assert.match(sqlSource, /verified_by is distinct from reported_by/i);
   });
 });
+
+test("22. Cross-Surface PII Redaction Parity & Copy Consistency", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const privacySource = fs.readFileSync(path.join(__dirname, "privacy.html"), "utf8");
+  const agentCardSource = fs.readFileSync(path.join(__dirname, "docs", "agent-card-and-canvas.md"), "utf8");
+  const agentApiSource = fs.readFileSync(path.join(__dirname, "api", "agent.mjs"), "utf8");
+  const ttsApiSource = fs.readFileSync(path.join(__dirname, "api", "tts.mjs"), "utf8");
+  const logErrorApiSource = fs.readFileSync(path.join(__dirname, "api", "log-error.mjs"), "utf8");
+
+  const sample = "Contact ali.hassan@site.ae or +971 50 555 1234. EID 784-1988-1234567-1, Passport No: AB123456, Badge ID: EMP-4421, Employee ID 99812, Visa No. V987654 near 1200mm slab edge.";
+
+  await t.test("client (app.js) and all server endpoints scrub all 6 claimed PII types identically", () => {
+    const appRedact = extractFunction(appSource, "redactPiiForAi");
+    const analyzeRedact = extractFunction(apiSource, "redactPiiForAi");
+    const agentRedact = extractFunction(agentApiSource, "scrubPii");
+    const ttsRedact = extractFunction(ttsApiSource, "scrubPii");
+    const logErrRedact = extractFunction(logErrorApiSource, "scrubPii");
+
+    for (const [label, fn] of [
+      ["app.js redactPiiForAi", appRedact],
+      ["api/analyze.mjs", analyzeRedact],
+      ["api/agent.mjs", agentRedact],
+      ["api/tts.mjs", ttsRedact],
+      ["api/log-error.mjs", logErrRedact],
+    ]) {
+      const out = fn(sample);
+      assert.ok(!out.includes("ali.hassan@site.ae"), `${label} must redact email`);
+      assert.ok(!out.includes("555 1234"), `${label} must redact phone`);
+      assert.ok(!out.includes("784-1988-1234567-1"), `${label} must redact UAE Emirates ID`);
+      assert.ok(!out.includes("AB123456"), `${label} must redact labeled passport`);
+      assert.ok(!out.includes("EMP-4421"), `${label} must redact labeled badge`);
+      assert.ok(!out.includes("99812"), `${label} must redact labeled employee ID`);
+      assert.ok(!out.includes("V987654"), `${label} must redact labeled visa`);
+      assert.ok(out.includes("1200mm slab edge"), `${label} must preserve construction measurements`);
+    }
+
+    assert.match(appSource, /function redactOutboundPii\(text\)\s*\{\s*return redactPiiForAi\(text\);\s*\}/);
+  });
+
+  await t.test("Landing page, Privacy Policy, Dashboard Data & Sync, and Agent Card describe identical PII scope", () => {
+    for (const [name, src] of [
+      ["Landing page (index.html)", htmlSource],
+      ["Privacy Policy (privacy.html)", privacySource],
+      ["Agent Card (docs/agent-card-and-canvas.md)", agentCardSource],
+    ]) {
+      assert.match(src, /Emirates ID/i, `${name} must mention Emirates IDs`);
+      assert.match(src, /passport/i, `${name} must mention passport numbers`);
+      assert.match(src, /badge/i, `${name} must mention badge IDs`);
+      assert.match(src, /visa/i, `${name} must mention visa numbers`);
+    }
+    assert.ok(!htmlSource.includes("Phone numbers and email addresses are redacted before analysis."), "Dashboard Data & Sync must not claim only phone & email");
+    assert.ok(!htmlSource.includes("Phone numbers and email addresses are automatically redacted"), "Governance modal must not claim only phone & email");
+    assert.ok(!agentCardSource.includes("Phone numbers (`[PHONE]`) and emails (`[EMAIL]`) are redacted before leaving the browser"), "Agent Card must not claim only phone & email");
+  });
+});
+

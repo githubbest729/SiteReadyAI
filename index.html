@@ -176,7 +176,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 109 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 112 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Aligned with Dubai Municipality &amp; ADOSH-SF Workflows</div>
@@ -252,7 +252,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 </article>
 </div>
 <div id="landingSecurity" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;" aria-label="Security and privacy safeguards">
-<div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Personal Info Removed</strong><br />Hides IDs, phone numbers &amp; emails.</div>
+<div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Personal Info Removed</strong><br />Scrubs emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers.</div>
 <div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Saved in Browser + 1-Click Wipe</strong><br />Keeps data local; erase anytime.</div>
 <div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>No AI Model Training</strong><br />Hazard checks aren't used to train AI.</div>
 <div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Encrypted Connection &amp; No Ads</strong><br />Demo stage (no SOC 2/ISO yet).</div>
@@ -297,7 +297,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div style="display:flex;flex-direction:column;gap:10px;max-width:780px;margin:0 auto;">
 <details class="landing-card" style="padding:14px 16px;">
 <summary style="cursor:pointer;font-weight:700;font-size:0.95rem;">Where is my site data saved, and how is it protected?</summary>
-<p class="landing-p" style="margin:10px 0 0;">By default, your records stay in your browser, with 1-click download and 1-click wipe. Before anything goes to AI, personal details like Emirates IDs, phone numbers, and emails are removed—and optional Supabase cloud sync stays off unless you sign in.</p>
+<p class="landing-p" style="margin:10px 0 0;">By default, your records stay in your browser, with 1-click download and 1-click wipe. Before anything goes to AI, personal details (emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers) are automatically redacted—and optional Supabase cloud sync stays off unless you sign in.</p>
 </details>
 <details class="landing-card" style="padding:14px 16px;">
 <summary style="cursor:pointer;font-weight:700;font-size:0.95rem;">Can the AI make mistakes?</summary>
@@ -1110,7 +1110,7 @@ Export Corrective Actions CSV
 <li><strong>Production Infrastructure:</strong> Designed for Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Verified Closed restricted to authorized HSE roles).</li>
 <li><strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).</li>
 <li><strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.</li>
-<li><strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.</li>
+<li><strong>Outbound AI Privacy:</strong> Emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers are redacted before analysis.</li>
 </ul>
 <div id="companyOnboardingBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
 <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Create Your Isolated Company Workspace</div>
@@ -1638,7 +1638,7 @@ By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-09">Decemb
 </div>
 <div class="modal-body governance-modal-body">
 <p><strong>Human-in-the-Loop Guarantee:</strong> AI drafts hazard classifications and recommended corrective actions, but never auto-approves or auto-closes any record. Every corrective action requires explicit HSE Officer approval before creation and manual verification before closure.</p>
-<p><strong>Privacy &amp; PII Redaction:</strong> Phone numbers and email addresses are automatically redacted from outbound AI payloads before leaving the browser. Operational site data stays in local browser storage by default, with optional <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Row-Level Security (RLS)</a> <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Supabase</a> cloud sync.</p>
+<p><strong>Privacy &amp; PII Redaction:</strong> Emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers are automatically redacted from outbound AI payloads before leaving the browser. Operational site data stays in local browser storage by default, with optional <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Row-Level Security (RLS)</a> <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Supabase</a> cloud sync.</p>
 <p><strong>Field-Ready Manual Safety Mode:</strong> If site connectivity drops or the live AI endpoint times out after 8 seconds, Manual Safety Mode activates automatically so field reporting and HSE approvals continue without interruption.</p>
 </div>
 </div>

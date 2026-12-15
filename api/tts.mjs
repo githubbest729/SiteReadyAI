@@ -39,6 +39,7 @@ function scrubPii(text) {
   return String(text || "")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted email]")
     .replace(/\b784[- ]?\d{4}[- ]?\d{7}[- ]?\d\b/g, "[redacted id]")
+    .replace(/\b(passport|emirates\s*id|eid|badge|employee\s*id|visa)\s*(?:no\.?|num(?:ber)?|id)?\s*[:#-]?\s*[A-Z0-9-]{5,18}\b/gi, "$1 [redacted id]")
     .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[redacted phone]");
 }
 

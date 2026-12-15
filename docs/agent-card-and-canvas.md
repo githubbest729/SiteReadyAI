@@ -36,7 +36,7 @@ SiteReady AI is a lightweight, offline-capable HSE hazard triage and corrective-
 1. **Mandatory Human-in-the-Loop Governance:** AI never auto-approves or auto-closes; every action requires explicit HSE Officer approval and manual closure verification.
 2. **Fail-Safe 8-Second Manual Safety Mode + Offline PWA:** If the live AI endpoint or site internet drops, a deterministic rule engine and Service Worker shell keep field reporting 100% operational.
 3. **Dual-Provider Zero-Cost Probe & Fallback:** Primary Anthropic Claude Haiku 4.5 with automatic Google Gemini fallback (`gemini-3.5-flash-lite`) and zero-cost health probes.
-4. **Privacy-First Outbound PII Redaction:** Phone numbers (`[PHONE]`) and emails (`[EMAIL]`) are redacted before leaving the browser; operational records stay local or in RLS-isolated Supabase tables.
+4. **Privacy-First Outbound PII Redaction:** Emails, phone numbers, UAE Emirates IDs (`784-...`), and labeled passport, badge/employee & visa numbers are redacted on both client and server before analysis; operational records stay local or in RLS-isolated Supabase tables.
 
 ### 8. Competitors
 | Competitor | Strengths | Gaps SiteReady AI Exploits |
@@ -81,7 +81,7 @@ Classify construction-site hazard reports into 9 canonical HSE categories, asses
 - **Scheduled:** Automatic 60-second browser check (when dashboard is open) + daily server-side Vercel Cron (`GET /api/monitor` at `0 6 * * *`).
 
 ### 3. Step-by-Step Workflow
-`Trigger (Hazard Report) → Client PII Redaction ([PHONE]/[EMAIL]) → POST /api/analyze (Primary Claude Haiku 4.5 / Automatic Gemini Fallback / 8s Manual Safety Mode) → Deterministic Normalization & Escalation Rules (normalizeAnalysis + HIGH_RISK_RE) → Mandatory Human HSE Approval Gate (Approve / Edit / Reject) → Corrective Action Created → Mandatory Human HSE Closure Verification (Verified Closed + Audit Log)`.
+`Trigger (Hazard Report) → Client & Server PII Redaction (emails, phones, UAE Emirates IDs, labeled passport/badge/visa numbers) → POST /api/analyze (Primary Claude Haiku 4.5 / Automatic Gemini Fallback / 8s Manual Safety Mode) → Deterministic Normalization & Escalation Rules (normalizeAnalysis + HIGH_RISK_RE) → Mandatory Human HSE Approval Gate (Approve / Edit / Reject) → Corrective Action Created → Mandatory Human HSE Closure Verification (Verified Closed + Audit Log)`.
 
 ### 4. Tools & Integrations
 - `POST /api/analyze` (`analyze`, `probe`, `agent_cycle`, `escalation_check`)
@@ -109,7 +109,7 @@ Single supervised AI agent with deterministic guardrails and automatic multi-tie
 - **Network offline / 8-second timeout / total API failure:** Automatically switches to **Manual Safety Mode** with visible status badge and local rule engine; typed draft and photo remain preserved on device.
 
 ### 9. Data Handling
-- Outbound `/api/analyze` payloads redact phone numbers (`[PHONE]`) and email addresses (`[EMAIL]`) before leaving the browser; original text stays intact locally for the HSE officer.
+- Outbound `/api/analyze`, `/api/agent`, `/api/tts`, and `/api/log-error` payloads redact emails, phone numbers, UAE Emirates IDs, and labeled passport, badge/employee & visa numbers on both client and server; original text stays intact locally for the HSE officer.
 - API keys (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `CRON_SECRET`) live strictly in server-side environment variables and are never shipped to the client.
 - Operational records stay in browser `localStorage` by default, with optional per-user RLS-protected Supabase sync.
 

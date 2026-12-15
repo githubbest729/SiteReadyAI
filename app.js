@@ -5158,7 +5158,7 @@ function screenHazardInput(text) {
     return String(text || "")
       .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
       .replace(/\b784[- ]?\d{4}[- ]?\d{7}[- ]?\d\b/g, "[REDACTED_EID]")
-      .replace(/\b(passport|emirates\s*id|eid|badge|visa)\s*[:#-]?\s*[A-Z0-9-]{5,18}\b/gi, "$1: [REDACTED_ID]")
+      .replace(/\b(passport|emirates\s*id|eid|badge|employee\s*id|visa)\s*(?:no\.?|num(?:ber)?|id)?\s*[:#-]?\s*[A-Z0-9-]{5,18}\b/gi, "$1: [REDACTED_ID]")
       .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
   }
 
@@ -7803,12 +7803,7 @@ function screenHazardInput(text) {
   // Outbound whitelist: ONLY the hazard text, location and a display name leave the browser.
   // Site/inspector IDs, the access code, SLA settings, records and audit data are never sent.
   function redactOutboundPii(text) {
-    return String(text || "")
-      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[EMAIL]")
-      .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,4}\b/g, (m) => {
-        const digits = m.replace(/\D/g, "");
-        return digits.length >= 7 ? "[PHONE]" : m;
-      });
+    return redactPiiForAi(text);
   }
   function buildOutboundAiPayload(reportText, location, reporter) {
     return {

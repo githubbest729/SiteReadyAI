@@ -7,7 +7,7 @@ SiteReady AI is a construction site safety management workspace and bounded auto
   - Detect and classify site hazard descriptions submitted in English or Arabic.
   - Check regional regulation context and site permit status across a bounded ReAct loop (hard cap of 5 steps).
   - Draft prioritized corrective actions and flag overdue High/Critical items for review.
-  - Scrub personal identifiers (Emirates IDs, passport/visa IDs, emails, phone numbers) before outbound AI calls.
+  - Scrub personal identifiers (emails, phone numbers, UAE Emirates IDs, and labeled passport, badge/employee & visa numbers) on both client and server before outbound AI calls.
 - **Hard Boundaries (Human-in-the-Loop Gate):**
   - `autoClosure: false` and `humanApprovalRequired: true` are strictly enforced across client and server code.
   - A qualified human HSE Officer must explicitly Approve, Edit, or Reject every draft action and manually verify closure on site.
@@ -21,7 +21,7 @@ SiteReady AI uses **Node.js ESM Serverless Functions** deployed on Vercel (`api/
 - **Why Node.js Serverless over a long-running Express/FastAPI/NestJS server:**
   - Zero always-on server maintenance and automatic HTTPS + strict Content Security Policy (CSP) headers via `vercel.json`.
   - Low-latency stateless execution with built-in scale-to-zero cost control suitable for pre-pilot and SME deployments.
-  - Shared JavaScript/ESM validation and PII redaction rules between backend handlers and the 751-test automated suite.
+  - Shared JavaScript/ESM validation and PII redaction rules between backend handlers and the 754-test automated suite.
 
 ## 3. Architecture Decision: Modular Serverless Monolith
 We intentionally chose a **Modular Serverless Monolith** (single repository, isolated stateless endpoints) rather than distributed microservices.
