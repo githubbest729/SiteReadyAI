@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 179 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 183 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1984,10 +1984,10 @@ test("37. Streamlined AI Card Meta, Mutually Exclusive Buttons, Unified Priority
     assert.ok(!htmlSource.includes("Mandatory HSE Review:"), "Duplicate Mandatory HSE Review banner must be consolidated");
     const fmt = new Function(`${extractFn("formatAiCardMeta")}\nreturn formatAiCardMeta;`)();
     const high = fmt({ confidence: 84, severity: "High", permitRequired: "Working at Height" }, "uae-adosh");
-    assert.match(high.confidenceText, /84%.*75%/);
+    assert.match(high.confidenceText, /Medium.*84%/);
     assert.match(high.regulationRef, /ADOSH-SF.*Reference Only/);
     const low = fmt({ confidence: 62, severity: "Medium" }, "dubai-dm");
-    assert.match(low.confidenceText, /62%.*manual HSE review/i);
+    assert.match(low.confidenceText, /Low.*62%.*Manual Review Required/i);
     assert.match(low.regulationRef, /Dubai Municipality.*Reference Only/);
   });
 
@@ -2349,6 +2349,67 @@ test("43. Gestalt Principles, Role-Based Needs-Decision Inbox & Unified Awaiting
     assert.deepEqual(sorted.map((x) => x.id), ["h3", "h2", "h1"], "Must sort by Priority (Critical -> Low) then longest wait time");
   });
 });
+
+test("44. Batch B: Meaningful Human Control, AI Calibration Cues & Critical Hazard Escalation Controls", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("Reject/Edit require rationale, High/Critical approval requires #confirmHighPriorityCheckbox, and edits render #aiVsApprovedDiff", () => {
+    assert.match(htmlSource, /id="decisionRationaleInput"[^>]*required/);
+    assert.match(htmlSource, /id="confirmHighPriorityCheckbox"/);
+    assert.match(htmlSource, /id="aiVsApprovedDiff"/);
+    assert.match(htmlSource, /id="sodIdentityBar"/);
+
+    const validateDec = new Function(`${extractFn("validateHumanDecision")}\nreturn validateHumanDecision;`)();
+    assert.equal(validateDec({ mode: "reject", rationale: "" }).ok, false, "Reject must block blank rationale");
+    assert.equal(validateDec({ mode: "approve", rationale: "", edited: true, priority: "Medium", highPriorityConfirmed: true }).ok, false, "Edited approve must block blank rationale");
+    assert.equal(validateDec({ mode: "approve", rationale: "Verified", priority: "Critical", highPriorityConfirmed: false, edited: false }).ok, false, "Critical approve must require independent priority checkbox");
+    assert.equal(validateDec({ mode: "approve", rationale: "Verified", priority: "Critical", highPriorityConfirmed: true, edited: true }).ok, true);
+
+    const buildDiff = new Function("escapeHtml", `${extractFn("buildAiVsApprovedDiff")}\nreturn buildAiVsApprovedDiff;`)((s) => s);
+    const diffHtml = buildDiff({ priority: "Medium", action: "Place cone" }, { priority: "Critical", action: "Lockout 415V panel" });
+    assert.match(diffHtml, /AI Draft vs\. Approved Version/);
+    assert.match(diffHtml, /<del>Medium<\/del> → <ins>Critical<\/ins>/);
+  });
+
+  await t.test("AI Analysis card displays High/Medium/Low confidence tiers, UAE regulation clause reference (Reference Only), and AI vs Edited provenance", () => {
+    assert.match(htmlSource, /id="aiClauseDetails"/);
+    assert.match(htmlSource, /View Clause/);
+    const fmt = new Function(`${extractFn("formatAiCardMeta")}\nreturn formatAiCardMeta;`)();
+    assert.match(fmt({ confidence: 91 }, "uae-adosh").confidenceText, /Confidence: High \(91%/);
+    assert.match(fmt({ confidence: 79 }, "dubai-dm").confidenceText, /Confidence: Medium \(79%/);
+    assert.match(fmt({ confidence: 60 }, "dubai-dm").confidenceText, /Confidence: Low \(60%.*Manual Review Required/);
+    assert.match(fmt({ confidence: 90 }, "uae-adosh").clauseSummary, /ADOSH-SF CoP \(Reference Only\)/);
+  });
+
+  await t.test("Critical awaiting-approval hazards display queue wait time, Escalates in countdown, and Stop Work / Keep Clear controls", () => {
+    assert.match(htmlSource, /id="criticalEscalationBanner"/);
+    assert.match(htmlSource, /id="stopWorkBannerBtn"[^>]*>Stop Work \/ Keep Clear</);
+    assert.match(htmlSource, /id="callSiteHseLink"[^>]*>Call Site HSE</);
+    const fmtEsc = new Function(`${extractFn("formatCriticalEscalationState")}\nreturn formatCriticalEscalationState;`)();
+    const now = Date.now();
+    const activeEsc = fmtEsc(new Date(now - 5 * 60000).toISOString(), now, 10);
+    assert.equal(activeEsc.waitLabel, "5 min in queue");
+    assert.match(activeEsc.countdownLabel, /Escalates in: 05:00 if unacknowledged — notifies HSE Manager/);
+    const expiredEsc = fmtEsc(new Date(now - 12 * 60000).toISOString(), now, 10);
+    assert.equal(expiredEsc.escalated, true);
+  });
+});
+
 
 
 

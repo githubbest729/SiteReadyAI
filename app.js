@@ -3319,20 +3319,70 @@ function screenHazardInput(text) {
   function formatAiCardMeta(result, regionId) {
     const r = result || {};
     const conf = typeof r.confidence === "number" ? Math.round(r.confidence) : 85;
-    const confidenceText = conf >= 75
-      ? `${conf}% (≥ 75% auto-triage threshold)`
-      : `${conf}% (< 75% — flagged for mandatory manual HSE review)`;
+    const confidenceText = conf >= 85
+      ? `Confidence: High (${conf}% ≥ 85%)`
+      : conf >= 75
+        ? `Confidence: Medium (${conf}% — 75–84%)`
+        : `Confidence: Low (${conf}% < 75% — Manual Review Required)`;
     const regRaw = r.regulationReference || r.regulation || "";
     const permitRaw = r.permitRequired ? ` · Permit: ${r.permitRequired}` : "";
     const defaultReg = regionId === "us-osha"
       ? "OSHA 29 CFR 1926 (Reference Only)"
       : regionId === "dubai-dm"
-        ? "Dubai Municipality Decree 19/2025 & Res. 112/2026 (Reference Only)"
-        : "ADOSH-SF Abu Dhabi CoP (Reference Only)";
+        ? "Dubai Municipality Decree 19/2025 & Safety Guide (Reference Only)"
+        : "ADOSH-SF CoP Abu Dhabi (Reference Only)";
     const regulationRef = regRaw ? `${regRaw}${permitRaw} (Reference Only)` : `${defaultReg}${permitRaw}`;
+    const clauseSummary = regionId === "dubai-dm"
+      ? "Dubai Municipality Decree 19/2025 & 2026 Construction Safety Guide (Reference Only): requires immediate hazard isolation, PTW verification for high-risk work, and competent HSE sign-off."
+      : regionId === "us-osha"
+        ? "OSHA 29 CFR 1926 (Reference Only): requires hazard abatement, fall/electrical protection, and competent-person inspection."
+        : "ADOSH-SF CoP (Reference Only): requires risk assessment, permit-to-work controls, and Element 8 close-out verification by an authorized HSE Officer.";
     const sev = String(r.severity || r.priority || "Medium");
     const riskText = r.risk || `${sev} priority — likelihood × impact requires HSE Officer verification on site.`;
-    return { confidenceText, regulationRef, riskText };
+    return { confidenceText, regulationRef, clauseSummary, riskText };
+  }
+
+  function validateHumanDecision({ mode, rationale, priority, highPriorityConfirmed, edited }) {
+    const cleanRationale = String(rationale || "").trim();
+    if ((mode === "reject" || edited === true) && !cleanRationale) {
+      return { ok: false, reason: "Please enter an HSE rationale before rejecting or saving edits." };
+    }
+    const isHighOrCrit = priority === "High" || priority === "Critical";
+    if (mode === "approve" && isHighOrCrit && !highPriorityConfirmed) {
+      return { ok: false, reason: "Please check Independent Priority Confirmation for High/Critical reports before approving." };
+    }
+    return { ok: true, reason: "" };
+  }
+
+  function buildAiVsApprovedDiff(aiDraft, humanDraft) {
+    const fields = [
+      ["Category", aiDraft && aiDraft.category, humanDraft && humanDraft.category],
+      ["Priority", aiDraft && aiDraft.priority, humanDraft && humanDraft.priority],
+      ["Action", aiDraft && aiDraft.action, humanDraft && humanDraft.action],
+      ["Role", aiDraft && aiDraft.role, humanDraft && humanDraft.role],
+    ];
+    const diffs = fields.filter(([, a, h]) => h && String(a || "").trim() !== String(h || "").trim());
+    if (!diffs.length) return "";
+    return "<strong>AI Draft vs. Approved Version:</strong><br/>" + diffs.map(([k, a, h]) => `${k}: <del>${escapeHtml(String(a || "—"))}</del> → <ins>${escapeHtml(String(h))}</ins>`).join("<br/>");
+  }
+
+  function formatCriticalEscalationState(reportedAtIso, nowMs, thresholdMinutes = 10) {
+    const now = typeof nowMs === "number" ? nowMs : Date.now();
+    const reported = reportedAtIso ? new Date(reportedAtIso).getTime() : now;
+    const elapsedMs = Math.max(0, now - (isNaN(reported) ? now : reported));
+    const waitMinutes = Math.floor(elapsedMs / 60000);
+    const remainingMs = Math.max(0, thresholdMinutes * 60000 - elapsedMs);
+    const remSec = Math.ceil(remainingMs / 1000);
+    const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+    const ss = String(remSec % 60).padStart(2, "0");
+    return {
+      waitMinutes,
+      waitLabel: `${waitMinutes} min in queue`,
+      countdownLabel: remainingMs > 0
+        ? `Escalates in: ${mm}:${ss} if unacknowledged — notifies HSE Manager`
+        : "Escalated — HSE Manager notified",
+      escalated: remainingMs <= 0,
+    };
   }
   function setHseApprovalState(state) {
     aiApprovalState = state;
@@ -3710,6 +3760,25 @@ function screenHazardInput(text) {
       showToast(sod.reason, "error");
       return;
     }
+    const decRatEl = document.getElementById("decisionRationaleInput");
+    const decErrEl = document.getElementById("decisionRationaleError");
+    const highConfEl = document.getElementById("confirmHighPriorityCheckbox");
+    const isEdited = !hseEditBox.classList.contains("hidden") || Boolean(document.getElementById("humanEditedTag") && !document.getElementById("humanEditedTag").classList.contains("hidden"));
+    const curPriority = (prioritySelect && prioritySelect.value) || (lastAiAnalysis && lastAiAnalysis.severity) || "Medium";
+    const decCheck = validateHumanDecision({
+      mode: "approve",
+      rationale: decRatEl ? decRatEl.value : "",
+      priority: curPriority,
+      highPriorityConfirmed: !highConfEl || highConfEl.checked || (document.getElementById("highPriorityConfirmRow") && document.getElementById("highPriorityConfirmRow").classList.contains("hidden")),
+      edited: isEdited,
+    });
+    if (!decCheck.ok) {
+      if (decErrEl) { decErrEl.textContent = decCheck.reason; decErrEl.classList.remove("hidden"); }
+      showToast(decCheck.reason, "error");
+      return;
+    }
+    if (decErrEl) decErrEl.classList.add("hidden");
+    if (hseRationaleInput && decRatEl) hseRationaleInput.value = decRatEl.value;
     const actionPayload = (lastAiAnalysis.recommendedActions || lastAiAnalysis.action) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     const candidateText = !hseEditBox.classList.contains("hidden")
       ? hseEditTextarea.value.trim()
@@ -3739,6 +3808,16 @@ function screenHazardInput(text) {
   rejectSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
     if (!requireAccess()) return;
+    const decRatEl = document.getElementById("decisionRationaleInput");
+    const decErrEl = document.getElementById("decisionRationaleError");
+    const rejCheck = validateHumanDecision({ mode: "reject", rationale: decRatEl ? decRatEl.value : "" });
+    if (!rejCheck.ok) {
+      if (decErrEl) { decErrEl.textContent = rejCheck.reason; decErrEl.classList.remove("hidden"); }
+      if (decRatEl) decRatEl.focus();
+      showToast(rejCheck.reason, "error");
+      return;
+    }
+    if (decErrEl) decErrEl.classList.add("hidden");
     if (rejectSuggestionBtn.getAttribute("data-confirm-reject") !== "armed") {
       rejectSuggestionBtn.setAttribute("data-confirm-reject", "armed");
       rejectSuggestionBtn.textContent = "Confirm Reject";
@@ -3994,6 +4073,27 @@ function screenHazardInput(text) {
     list.innerHTML = items.length
       ? items.slice(0, 5).map((it) => `<li class="agent-feed-item"><strong>[${escapeHtml(it.priority)}]</strong> ${escapeHtml(it.title)} — ${escapeHtml(it.location)}</li>`).join("")
       : '<li class="agent-feed-item">No pending items waiting for your HSE decision.</li>';
+    const critBanner = document.getElementById("criticalEscalationBanner");
+    const critItem = items.find((i) => i.priority === "Critical");
+    if (critBanner) {
+      critBanner.classList.toggle("hidden", !critItem);
+      if (critItem) {
+        const esc = formatCriticalEscalationState(critItem.reportedAt, Date.now(), 10);
+        const wEl = document.getElementById("criticalQueueWait");
+        const cEl = document.getElementById("criticalEscalationCountdown");
+        if (wEl) wEl.textContent = esc.waitLabel;
+        if (cEl) cEl.textContent = esc.countdownLabel;
+      }
+    }
+  }
+  const stopWorkBtn = document.getElementById("stopWorkBannerBtn");
+  if (stopWorkBtn) {
+    stopWorkBtn.addEventListener("click", () => {
+      const active = stopWorkBtn.getAttribute("aria-pressed") !== "true";
+      stopWorkBtn.setAttribute("aria-pressed", String(active));
+      stopWorkBtn.textContent = active ? "STOP WORK ACTIVE — Keep Clear" : "Stop Work / Keep Clear";
+      showToast(active ? "Stop Work / Keep Clear alert activated for this site." : "Stop Work alert cleared.", active ? "error" : "info");
+    });
   }
   const filterOverdueEl = document.getElementById("filterOverdueOnly");
   if (filterOverdueEl) filterOverdueEl.addEventListener("change", renderHazardsTable);
@@ -4010,8 +4110,17 @@ function screenHazardInput(text) {
     el.addEventListener("change", () => {
       const tag = document.getElementById("humanEditedTag");
       if (tag) {
-        tag.textContent = "Edited by " + ((appSettings && appSettings.officerName) || "HSE Officer");
+        tag.textContent = "Edited by " + ((appSettings && appSettings.officerName) || "HSE Officer") + " · Last Edited: " + new Date().toLocaleTimeString();
         tag.classList.remove("hidden");
+      }
+      const diffEl = document.getElementById("aiVsApprovedDiff");
+      if (diffEl && lastAiAnalysis) {
+        const htmlDiff = buildAiVsApprovedDiff(
+          { category: aiCategory ? aiCategory.textContent : "", priority: lastAiAnalysis.severity || lastAiAnalysis.priority, action: aiAction ? aiAction.textContent : "", role: aiRole ? aiRole.textContent : "" },
+          { category: manualCategoryEl ? manualCategoryEl.value : "", priority: prioritySelect ? prioritySelect.value : "", action: hseEditTextarea ? hseEditTextarea.value : "", role: manualRoleEl ? manualRoleEl.value : "" }
+        );
+        diffEl.innerHTML = htmlDiff;
+        diffEl.classList.toggle("hidden", !htmlDiff);
       }
     });
   });
