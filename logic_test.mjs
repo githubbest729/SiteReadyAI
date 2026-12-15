@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.match(htmlSource, /\/demo-preview\.mp4/);
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 112 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 114 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1369,6 +1369,29 @@ test("22. Cross-Surface PII Redaction Parity & Copy Consistency", async (t) => {
     assert.ok(!htmlSource.includes("Phone numbers and email addresses are redacted before analysis."), "Dashboard Data & Sync must not claim only phone & email");
     assert.ok(!htmlSource.includes("Phone numbers and email addresses are automatically redacted"), "Governance modal must not claim only phone & email");
     assert.ok(!agentCardSource.includes("Phone numbers (`[PHONE]`) and emails (`[EMAIL]`) are redacted before leaving the browser"), "Agent Card must not claim only phone & email");
+  });
+});
+
+test("23. Pricing Currency (AED) & AI Analysis Cap Consistency", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const agentCardSource = fs.readFileSync(path.join(__dirname, "docs", "agent-card-and-canvas.md"), "utf8");
+  const evidenceSource = fs.readFileSync(path.join(__dirname, "docs", "submission-evidence-pack.md"), "utf8");
+  const llmsSource = fs.readFileSync(path.join(__dirname, "llms.txt"), "utf8");
+
+  await t.test("index.html, Agent Card, Evidence Pack, and llms.txt align on AED 299 / AED 799 and 2,000 AI analyses/site/month cap", () => {
+    for (const [label, src] of [
+      ["index.html", htmlSource],
+      ["docs/agent-card-and-canvas.md", agentCardSource],
+      ["docs/submission-evidence-pack.md", evidenceSource],
+      ["llms.txt", llmsSource],
+    ]) {
+      assert.match(src, /AED 299/, `${label} must state AED 299 Starter pricing`);
+      assert.match(src, /AED 799/, `${label} must state AED 799 Multi-Site Pro pricing`);
+      assert.match(src, /2,000 AI analyses\/site\/month/, `${label} must state the 2,000 AI analyses/site/month cap`);
+      assert.ok(!/\\?\$299/.test(src), `${label} must not mix USD $299 with AED pricing`);
+      assert.ok(!/\\?\$599/.test(src), `${label} must not mix USD $599 with AED 799 Multi-Site Pro`);
+    }
+    assert.ok(!htmlSource.includes("Unlimited hazard notes,"), "Starter plan must clarify Unlimited manual hazard logging vs. 2,000 AI analyses cap");
   });
 });
 

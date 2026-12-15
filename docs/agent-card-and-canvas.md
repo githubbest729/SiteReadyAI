@@ -14,7 +14,7 @@ Construction sites across the UAE rely on WhatsApp photos, paper checklists, and
 ### 2. Market Opportunity (UAE Construction TAM / SAM / SOM)
 - **TAM (`[Assumed]`):** ~\$140B+ active UAE construction & infrastructure pipeline across 4,500+ licensed contracting firms and MEP subcontractors in Abu Dhabi, Dubai, and Northern Emirates.
 - **SAM (`[Assumed]`):** ~1,200 mid-to-large UAE Tier-1/Tier-2 main contractors and EPC firms subject to ADOSH-SF / Dubai Municipality HSE reporting (~3,500 active project sites).
-- **SOM (`[Assumed]`, 12–24 months):** 25–60 active construction sites (10–25 contracting companies) at \$299–\$599/site/month = **\$90K–\$360K ARR**.
+- **SOM (`[Assumed]`, 12–24 months):** 25–60 active construction sites (10–25 contracting companies) at planned post-pilot estimates of **AED 299/site/month** (Starter, 1 site) or **AED 799/month** (Multi-Site Pro, up to 3 sites) = **AED 90K–AED 215K ARR**.
 
 ### 3. Solution
 SiteReady AI is a lightweight, offline-capable HSE hazard triage and corrective-action workspace. Site supervisors report hazards in plain English (with optional photo evidence); a serverless AI agent classifies the hazard into 9 canonical HSE categories, assigns severity and corrective steps, and forces mandatory human HSE Officer review before any action is created or closed.
@@ -47,7 +47,7 @@ SiteReady AI is a lightweight, offline-capable HSE hazard triage and corrective-
 
 ### 9. Concrete 12-Month Go-To-Market Plan
 - **Months 1–3 (Design Partners, Budget `[Assumed]`: \$1,500):** Onboard 3–5 UAE contractor pilot sites via direct HSE Manager outreach (LinkedIn + Dubai Chamber / ADOSH-SF practitioner networks); measure weekly hazard-to-closure turnaround.
-- **Months 4–6 (Paid Conversion, Budget `[Assumed]`: \$3,500):** Convert pilots to \$299/site/month; publish 2 anonymized UAE site case studies; partner with 2 local HSE consultancies as referral channels (15% rev-share).
+- **Months 4–6 (Paid Conversion, Budget `[Assumed]`: \$3,500):** Convert pilots to **AED 299/site/month** (Starter) or **AED 799/month** (Multi-Site Pro, up to 3 sites); publish 2 anonymized UAE site case studies; partner with 2 local HSE consultancies as referral channels (15% rev-share).
 - **Months 7–12 (Scale, Budget `[Assumed]`: \$8,000):** Target 25–40 paid sites via Arabic/English field onboarding kits, ISO 45001 audit-export templates, and regional construction expos (Big 5 Global Dubai).
 
 ### 10. Commercial Model & Profitability (`[Tested]` vs `[Assumed]`)
@@ -56,7 +56,7 @@ SiteReady AI is a lightweight, offline-capable HSE hazard triage and corrective-
   - Fallback Google Gemini (`gemini-3.5-flash-lite`, `scripts/verify-live-e2e.mjs`): **\$0.00 / task** on free tier (avg latency ~1,145 ms).
   - Zero-cost `/api/analyze` probe: **\$0.00 / probe**.
 - **Unit Economics (`[Assumed]`):**
-  - Pricing: **\$299 / site / month** (unlimited site users, up to 2,000 AI analyses/site/month).
+  - Planned Post-Pilot Pricing (`[Assumed]`): **AED 299 / site / month** (Starter, 1 active site) or **AED 799 / month** (Multi-Site Pro, up to 3 active sites) — unlimited manual hazard logging & site users, up to **2,000 AI analyses/site/month**.
   - Estimated monthly AI + retry cost per active site (assuming 500 hazards/mo × 1.15 retry factor × \$0.000638): **~\$0.37 / site / month**.
   - Hosting & database (Vercel Pro + Supabase Pro amortized across 25 sites): **~\$2.00 / site / month**.
   - **Gross Margin (`[Assumed]`):** **>98%** before support/sales overhead.

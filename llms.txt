@@ -9,6 +9,7 @@ SiteReady AI helps UAE construction-site safety officers log hazards, generate s
 - **Mandatory Human-in-the-Loop Gate:** AI drafts recommendations only; a safety officer must approve, edit, or reject before any corrective action is created or closed.
 - **Corrective Action Tracking:** Assign responsible roles, monitor due dates and overdue flags, and require manual HSE closure verification.
 - **Bilingual & Offline-Ready:** Supports English and Arabic (RTL) with local browser storage and optional Supabase cloud sync.
+- **Planned Post-Pilot Pricing & Limits (Indicative):** Free Live Demo (no sign-up, browser-local sample data, rate-limited at 30 req/min burst / 200 req/day); Founding Pilot (60-day trial); Starter **AED 299/month** (1 active site) and Multi-Site Pro **AED 799/month** (up to 3 active sites) — unlimited manual hazard logging, up to **2,000 AI analyses/site/month**.
 
 ## Key Links
 - [Live Web App](https://sitereadyai.vercel.app/)
