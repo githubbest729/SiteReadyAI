@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 131 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 134 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1675,4 +1675,37 @@ test("30. Idempotent 60-Second Browser Monitoring & Follow-Up Deduplication", as
     assert.match(agentCardSource, /deduplicate pending follow-ups/i);
   });
 });
+
+test("31. B2B Operator Transparency, Support/Refund/Privacy SLAs & Structured Contact Channels", async (t) => {
+  const termsSource = fs.readFileSync(path.join(__dirname, "terms.html"), "utf8");
+  const privacySource = fs.readFileSync(path.join(__dirname, "privacy.html"), "utf8");
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  await t.test("terms.html and privacy.html disclose operator identity, pre-commercial status, and Support/Billing/Privacy SLAs", () => {
+    for (const [label, src] of [["terms.html", termsSource], ["privacy.html", privacySource]]) {
+      assert.match(src, /Christian Tosita Espinosa \(ChristechVA\)/, `${label} must name operator Christian Tosita Espinosa (ChristechVA)`);
+      assert.match(src, /pre-commercial Founding Pilot/i, `${label} must state pre-commercial Founding Pilot status`);
+      assert.match(src, /trade-license registration details will be published(?:\s+on this page)?\s+prior to/i, `${label} must state trade-license publication before paid billing`);
+      assert.match(src, /24 hours,\s*Mon&ndash;Fri/i, `${label} must state 24-hour Mon–Fri support SLA`);
+      assert.match(src, /same-day acknowledgment/i, `${label} must state same-day critical/security incident acknowledgment`);
+      assert.match(src, /5 business days/i, `${label} must state 5-business-day refund review SLA`);
+      assert.match(src, /14-day/i, `${label} must state 14-day refund window`);
+      assert.match(src, /14 days/i, `${label} must state 14-day privacy/cloud deletion SLA`);
+      assert.match(src, /Support &amp; Pilot Onboarding/, `${label} must label Support & Pilot Onboarding channel`);
+      assert.match(src, /Billing &amp; Refunds/, `${label} must label Billing & Refunds channel`);
+      assert.match(src, /Privacy &amp; Data Deletion/, `${label} must label Privacy & Data Deletion channel`);
+    }
+  });
+
+  await t.test("index.html displays honest pre-pilot operator status and separated Support, Billing & Privacy channels with SLAs", () => {
+    assert.match(htmlSource, /Christian Tosita Espinosa \(ChristechVA\)/);
+    assert.match(htmlSource, /Pre-commercial Founding Pilot/);
+    assert.match(htmlSource, /trade-license details published prior to paid billing/i);
+    assert.match(htmlSource, /Support &amp; Pilot Onboarding \(24h Mon–Fri\)/);
+    assert.match(htmlSource, /Billing &amp; Refunds \(5 biz days \/ 14d window\)/);
+    assert.match(htmlSource, /Privacy &amp; Data Deletion \(14d SLA\)/);
+    assert.match(htmlSource, /No automated card billing during the free Live Demo or Founding Pilot/);
+  });
+});
+
 
