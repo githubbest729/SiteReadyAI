@@ -170,7 +170,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 154 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 158 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -441,7 +441,7 @@ Settings
 <p id="pageSubtitle" class="page-subtitle">UAE construction safety workspace with a Bounded Autonomous Agent — AI safety operations agent for autonomous hazard triage, tool actions, monitoring, and governed escalation with mandatory HSE Officer sign-off.</p>
 </div>
 <div class="page-actions">
-<button type="button" id="languageToggleBtn" class="btn-outline-subtle language-toggle" title="Toggle between English and Arabic"><span id="languageToggleLabel">عربي / EN</span></button>
+<button type="button" id="languageToggleBtn" class="btn-outline-subtle language-toggle" aria-label="Interface Language (EN / عربي)" title="Interface Language (EN / عربي)"><span id="languageToggleLabel">عربي / EN</span></button>
 <button type="button" id="openHelpDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard" title="Open SiteReady AI quick guide (Shortcut: ?)">? Help</button>
 <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Demo &amp; Setup controls">Demo &amp; Setup</button>
 <button type="button" id="openModalBtn" class="btn-primary">
@@ -750,17 +750,14 @@ Load Demo Scenario
 <div class="table-card-title">Corrective Actions</div>
 <p class="table-card-subtitle">Track assigned corrective actions, overdue dates, and manual HSE closure verification.</p>
 </div>
-<div class="actions-controls">
+<div class="actions-controls" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
 <div class="filter-group" role="group" aria-label="Filter corrective actions">
 <button type="button" class="filter-btn active" data-filter="All">All</button>
 <button type="button" class="filter-btn" data-filter="Open">Open</button>
 <button type="button" class="filter-btn" data-filter="In Progress">In Progress</button>
 <button type="button" class="filter-btn" data-filter="Closed">Closed</button>
 </div>
-<button type="button" id="exportCsvBtn" class="btn-outline-subtle">
-<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" /><polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" /><line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" /></svg>
-Export Corrective Actions CSV
-</button>
+<div class="export-controls-group" role="group" aria-label="Corrective action export tools" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
 <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Audit Pack PDF template">
 <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification — Reference Only)</option>
 <option value="dubai-decree-19">Dubai Municipality (Decree 19/2025 &amp; Res. 112/2026 — Reference Only, Not Certified)</option>
@@ -774,8 +771,13 @@ Export Corrective Actions CSV
 <option value="cop-compliance-matrix">Feature-to-CoP / Dubai Guide Compliance Matrix</option>
 <option value="agentic-oversight-brief">One-Page &quot;Agentic AI with Human Oversight&quot; Brief</option>
 </select>
-<button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Export Audit Pack (PDF)</button>
+<button type="button" id="exportAuditPackPdfBtn" class="btn-primary" style="min-height:36px;padding:6px 12px;font-size:12.5px;">Export Audit Pack (PDF)</button>
+<button type="button" id="exportCsvBtn" class="btn-outline-subtle">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" /><polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" /><line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" /></svg>
+Export Corrective Actions CSV
+</button>
 <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">CMMS Export &amp; Webhook</button>
+</div>
 <span id="actionCountBadge" class="count-pill">4 actions</span>
 </div>
 </div>
@@ -859,18 +861,18 @@ Export Corrective Actions CSV
 <div class="impact-metrics-row">
 <div class="impact-metric-tile">
 <span class="impact-metric-label">Avg. Report → Approved Action</span>
-<strong id="impactAvgApprovalTime" class="impact-metric-val">No data yet</strong>
-<span id="impactAvgApprovalMeta" class="field-help" style="margin:0;">Computed from real timestamps</span>
+<strong id="impactAvgApprovalTime" class="impact-metric-val">Awaiting HSE approval</strong>
+<span id="impactAvgApprovalMeta" class="field-help" style="margin:0;">Populates once an HSE Officer approves a hazard and drafts an action.</span>
 </div>
 <div class="impact-metric-tile">
 <span class="impact-metric-label">Hazards Auto-Triaged</span>
-<strong id="impactAutoTriagedCount" class="impact-metric-val">No data yet</strong>
-<span id="impactAutoTriagedMeta" class="field-help" style="margin:0;">AI or rule-engine analyzed</span>
+<strong id="impactAutoTriagedCount" class="impact-metric-val">Awaiting first triage</strong>
+<span id="impactAutoTriagedMeta" class="field-help" style="margin:0;">Populates after hazards are reported and triaged — tap + Report New Hazard or Load Demo Scenario.</span>
 </div>
 <div class="impact-metric-tile">
 <span class="impact-metric-label">Overdue Flagged by Agent/Monitor</span>
-<strong id="impactOverdueFlaggedCount" class="impact-metric-val">No data yet</strong>
-<span id="impactOverdueFlaggedMeta" class="field-help" style="margin:0;">From agent &amp; monitor logs only</span>
+<strong id="impactOverdueFlaggedCount" class="impact-metric-val">0 overdue flagged</strong>
+<span id="impactOverdueFlaggedMeta" class="field-help" style="margin:0;">Logs every AI triage, approval, and overdue check automatically.</span>
 </div>
 </div>
 </article>
@@ -880,13 +882,13 @@ Export Corrective Actions CSV
 <div class="impact-benchmark-split">
 <div class="impact-metric-tile">
 <span class="impact-metric-label">Estimated Time Saved (Estimate)</span>
-<strong id="impactEstimatedSaved" class="impact-metric-val">No data yet</strong>
-<span class="field-help" style="margin:0;">Estimate — assumes a 45-minute manual baseline per check</span>
+<strong id="impactEstimatedSaved" class="impact-metric-val">Awaiting first AI run</strong>
+<span class="field-help" style="margin:0;">Populates after running Analyze Hazard or the Agent check (45-min manual baseline).</span>
 </div>
 <div class="impact-metric-tile">
 <span class="impact-metric-label">Measured Agent Run Duration (Measured)</span>
-<strong id="impactMeasuredDuration" class="impact-metric-val">No data yet</strong>
-<span id="impactMeasuredMeta" class="field-help" style="margin:0;">Recorded separately from live /api/agent runs</span>
+<strong id="impactMeasuredDuration" class="impact-metric-val">Awaiting first AI run</strong>
+<span id="impactMeasuredMeta" class="field-help" style="margin:0;">Populates after live /api/agent runs — tap + Report New Hazard to run a check.</span>
 </div>
 </div>
 </article>
@@ -1107,7 +1109,7 @@ Export Corrective Actions CSV
 </div>
 </div>
 <div class="settings-actions">
-<button type="button" id="settingsExportCsvBtn" class="btn-outline-subtle">Export Corrective Actions CSV</button>
+<span class="field-help" style="margin:0;">CSV, Audit Pack PDF, and CMMS exports are available directly in the Corrective Actions header.</span>
 </div>
 <div class="settings-sync-panel" aria-label="Data and sync status">
 <h3 class="info-subhead" style="margin-top:0;">Data &amp; Sync Status</h3>
@@ -1212,7 +1214,7 @@ Export Corrective Actions CSV
 <div class="capture-voice-bar">
 <label for="hazardDescription" class="form-label" style="margin:0;">Hazard description</label>
 <div class="capture-voice-controls">
-<select id="captureLangSelect" class="form-input capture-lang-select" aria-label="Hazard capture language">
+<select id="captureLangSelect" class="form-input capture-lang-select" aria-label="Voice Input and Read-Aloud language (en-US / ar-AE)" title="Voice Input &amp; Read-Aloud (en-US / ar-AE)">
 <option value="en-US">English (en-US)</option>
 <option value="ar-AE">العربية (ar-AE)</option>
 </select>

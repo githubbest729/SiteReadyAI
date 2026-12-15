@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 154 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 158 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2011,6 +2011,73 @@ test("37. Streamlined AI Card Meta, Mutually Exclusive Buttons, Unified Priority
     }
   });
 });
+
+test("38. Actionable Empty States, Single CSV Export, Arabic Offline Triage & Arabic-Safe Audit Pack PDF", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const apiAnalyzeSource = fs.readFileSync(path.join(__dirname, "netlify", "functions", "analyze.mjs"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("empty states in index.html explain what populates them with actionable guidance instead of bare 'No data yet'", () => {
+    assert.ok(!htmlSource.includes(">No data yet<"), "index.html must not render bare 'No data yet' placeholders");
+    assert.match(htmlSource, /Populates once an HSE Officer approves a hazard and drafts an action/);
+    assert.match(htmlSource, /Populates after hazards are reported and triaged/);
+    assert.match(htmlSource, /Logs every AI triage, approval, and overdue check automatically/);
+  });
+
+  await t.test("only one Export Corrective Actions CSV control exists (duplicate removed from Governance) and language controls are clearly labeled", () => {
+    const csvMatches = htmlSource.match(/Export Corrective Actions CSV/g) || [];
+    assert.equal(csvMatches.length, 1, `Expected exactly 1 'Export Corrective Actions CSV' control, found ${csvMatches.length}`);
+    assert.ok(!htmlSource.includes('id="settingsExportCsvBtn"'), "Duplicate #settingsExportCsvBtn must be removed from Governance");
+    assert.match(htmlSource, /aria-label="Interface Language \(EN \/ عربي\)"/);
+    assert.match(htmlSource, /aria-label="Voice Input and Read-Aloud language \(en-US \/ ar-AE\)"/);
+  });
+
+  await t.test("offline triage classifies Arabic high-risk hazards accurately and buildAuditPackHtml preserves Arabic with dir='auto' and Arabic fonts", () => {
+    const arCtx = appSource.match(/const AR_SAFETY_CONTEXT_RE = [^;]+;/);
+    const arConn = appSource.match(/const AR_CONNECTOR_RE = [^;]+;/);
+    const wpCtx = appSource.match(/const WORKPLACE_CONTEXT_RE = [^;]+;/);
+    assert.ok(arCtx && arConn && wpCtx, "Expected Arabic & workplace regexes in app.js");
+    const runner = new Function(
+      `${arCtx[0]}\n${arConn[0]}\n${wpCtx[0]}\n${extractFn("isVagueHazardInput")}\n${extractFn("analyzeHazardDescription")}\nreturn { isVague: isVagueHazardInput, analyze: analyzeHazardDescription };`
+    )();
+    const arHazard = "كابل كهربائي مكشوف في الموقع";
+    assert.equal(runner.isVague(arHazard), false, "Arabic electrical hazard must not be flagged as vague");
+    const triaged = runner.analyze(arHazard);
+    assert.equal(triaged.category, "Electrical Hazard");
+    assert.ok(triaged.priority === "High" || triaged.priority === "Critical", `Expected High/Critical, got ${triaged.priority}`);
+    assert.match(apiAnalyzeSource, /كهرباء/);
+
+    const buildAuditPackHtml = new Function(
+      "escapeHtml", "formatUaeGstTimestamp", "matchClientUae2026Cop", "auditEvents", "document",
+      `${extractFn("buildAuditPackHtml")}\nreturn buildAuditPackHtml;`
+    )(
+      (s) => String(s || ""),
+      () => ({ gstLabel: "2026-12-15 18:10 GST" }),
+      () => ({ code: "ADOSH-SF", ptw: "Electrical PTW" }),
+      [],
+      { documentElement: { lang: "ar" } }
+    );
+    const pdfHtml = buildAuditPackHtml("adosh-sf", [{ hazardDescription: arHazard, suggestedAction: "فصل التيار الكهربائي", siteLocation: "برج ب", priority: "Critical", status: "Awaiting HSE Review" }], { siteName: "Al Maryah Tower", officerName: "Tariq" });
+    assert.ok(pdfHtml.includes(arHazard), "Audit pack HTML must preserve Arabic hazard text");
+    assert.match(pdfHtml, /Noto Sans Arabic/);
+    assert.match(pdfHtml, /dir="auto"/);
+  });
+});
+
 
 
 

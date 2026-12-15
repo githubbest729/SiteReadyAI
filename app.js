@@ -2066,6 +2066,13 @@ const VIEW_META = {
     if (typeof localizeLandingView === "function") localizeLandingView(lang);
   }
 
+  let userCustomizedVoiceLang = false;
+  function syncVoiceLocaleWithUiLang(lang) {
+    const sel = typeof document !== "undefined" ? document.getElementById("captureLangSelect") : null;
+    if (!sel || userCustomizedVoiceLang) return;
+    sel.value = lang === "ar" ? "ar-AE" : "en-US";
+  }
+
   function setLanguage(lang) {
     if (lang === "ar" || lang === "en") {
       currentLanguage = lang;
@@ -2073,6 +2080,7 @@ const VIEW_META = {
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       localStorage.setItem("siteready_language", lang);
       applyRtlUiLocalization(lang);
+      syncVoiceLocaleWithUiLang(lang);
       return true;
     }
     return false;
@@ -2306,11 +2314,15 @@ const VIEW_META = {
       msg: "Input starts with a system-command pattern." },
   ];
 
+  const AR_SAFETY_CONTEXT_RE = /(كهرباء|كهربائي|كابل|سلك|أسلاك|صعق|مولد|لوحة\s*كهرب|سقوط|ارتفاع|سقالة|سقالات|حافة|حاجز|حزام\s*أمان|سلم|حريق|نار|شرر|لحام|دخان|مخرج\s*طوارئ|طفاية|حفر|حفرة|انهيار|مكان\s*محصور|خزان|نفق|حرارة|إجهاد\s*حراري|ضربة\s*شمس|كيماوي|كيميائي|تسرب|انسكاب|وقود|ديزل|رافعة|معدات|آليات|خوذة|معدات\s*وقاية|مكشوف|خطر|مخاطر|موقع|عامل|عمال|سلامة)/;
+  const AR_CONNECTOR_RE = /(في|على|بالقرب|عند|بدون|لا\s*يوجد|مفقود|مكسور|تالف|مكشوف|متسرب|مسدود|مرتفع|خطير)/;
+
   function isVagueHazardInput(text) {
   const t = String(text || "").trim();
   if (!t) return false;
+  if (AR_SAFETY_CONTEXT_RE.test(t) && t.split(/\s+/).filter(Boolean).length >= 3) return false;
   const words = t.split(/\s+/).filter(Boolean);
-  return words.length < 4 || !/[.!?]$|\b(is|are|was|were|has|have|near|on|at|in|by|under|over|without|no|missing|broken|leaking)\b/i.test(t);
+  return words.length < 4 || !([/[.!?]$/.test(t), /\b(is|are|was|were|has|have|near|on|at|in|by|under|over|without|no|missing|broken|leaking)\b/i.test(t), AR_CONNECTOR_RE.test(t)].some(Boolean));
 }
 
 function screenHazardInput(text) {
@@ -2667,7 +2679,7 @@ function screenHazardInput(text) {
   function analyzeHazardDescription(description) {
     const text = description.toLowerCase();
 
-    if (!WORKPLACE_CONTEXT_RE.test(text)) {
+    if (!WORKPLACE_CONTEXT_RE.test(text) && !AR_SAFETY_CONTEXT_RE.test(description)) {
       return {
         category: "Out of Scope \u2014 Needs Clarification",
         priority: "Medium",
@@ -2681,8 +2693,8 @@ function screenHazardInput(text) {
       };
     }
 
-    if (/\b(electric\w*|cable\w*|wire\w*|wiring|generator\w*|voltage|substation|panel\w*|shock|power|socket\w*)\b/.test(text)) {
-      const isCritical = /\b(live|spark\w*|arc|wet|water|smoke|burn\w*|electrocut\w*)\b/.test(text);
+    if (/\b(electric\w*|cable\w*|wire\w*|wiring|generator\w*|voltage|substation|panel\w*|shock|power|socket\w*)\b/.test(text) || /(كهرباء|كهربائي|كابل|سلك|أسلاك|صعق|مولد|لوحة\s*كهرب)/.test(description)) {
+      const isCritical = /\b(live|spark\w*|arc|wet|water|smoke|burn\w*|electrocut\w*)\b/.test(text) || /(صعق|شرر|دخان|حريق|ماء|مبلل|مكشوف)/.test(description);
       return {
         category: "Electrical Hazard",
         priority: isCritical ? "Critical" : "High",
@@ -2696,8 +2708,8 @@ function screenHazardInput(text) {
       };
     }
 
-    if (/\b(fire|exit\w*|emergency|evacuat\w*|extinguisher\w*|smoke|flammable|gas leak|hydrant\w*|blocked corridor)\b/.test(text)) {
-      const isCritical = /\b(fire|smoke|gas leak|flame\w*|explosion)\b/.test(text);
+    if (/\b(fire|exit\w*|emergency|evacuat\w*|extinguisher\w*|smoke|flammable|gas leak|hydrant\w*|blocked corridor)\b/.test(text) || /(حريق|نار|شرر|لحام|دخان|مخرج\s*طوارئ|طفاية)/.test(description)) {
+      const isCritical = /\b(fire|smoke|gas leak|flame\w*|explosion)\b/.test(text) || /(حريق|نار|دخان|انفجار|تسرب\s*غاز)/.test(description);
       return {
         category: "Fire & Emergency Access Hazard",
         priority: isCritical ? "Critical" : "High",
@@ -2709,8 +2721,8 @@ function screenHazardInput(text) {
       };
     }
 
-    if (/\b(scaffold\w*|ladder\w*|barrier\w*|guardrail\w*|edge\w*|harness\w*|fall\w*|height\w*|roof\w*|plank\w*|opening\w*|balcon\w*)\b/.test(text)) {
-      const isCritical = /\b(collapse|no harness|unprotected edge|missing safety barrier|missing barrier|floor opening)\b/.test(text);
+    if (/\b(scaffold\w*|ladder\w*|barrier\w*|guardrail\w*|edge\w*|harness\w*|fall\w*|height\w*|roof\w*|plank\w*|opening\w*|balcon\w*)\b/.test(text) || /(سقوط|ارتفاع|سقالة|سقالات|حافة|حاجز|حزام\s*أمان|سلم)/.test(description)) {
+      const isCritical = /\b(collapse|no harness|unprotected edge|missing safety barrier|missing barrier|floor opening)\b/.test(text) || /(انهيار|بدون\s*حزام|حافة\s*مكشوفة|بدون\s*حاجز)/.test(description);
       return {
         category: "Working at Height / Fall Hazard",
         priority: isCritical ? "Critical" : "High",
@@ -2722,7 +2734,7 @@ function screenHazardInput(text) {
       };
     }
 
-    if (/\b(confined space\w*|manhole\w*|silo\w*|sewer\w*|tank entry|oxygen deficien\w*|no ventilation)\b/.test(text)) {
+    if (/\b(confined space\w*|manhole\w*|silo\w*|sewer\w*|tank entry|oxygen deficien\w*|no ventilation)\b/.test(text) || /(مكان\s*محصور|حفر|حفرة|انهيار|خزان|نفق)/.test(description)) {
       return {
         category: "Confined Space Hazard",
         priority: "Critical",
@@ -4613,6 +4625,9 @@ function screenHazardInput(text) {
   // ── Phase 2: Bilingual Voice Input (Web Speech API) & Offline Sync Queue ──
   const OFFLINE_QUEUE_KEY = "siteready_offline_queue_v1";
   const captureLangSelect = document.getElementById("captureLangSelect");
+  if (captureLangSelect) {
+    captureLangSelect.addEventListener("change", () => { userCustomizedVoiceLang = true; });
+  }
   const voiceInputBtn = document.getElementById("voiceInputBtn");
   const voiceInputStatus = document.getElementById("voiceInputStatus");
   const offlineQueueBanner = document.getElementById("offlineQueueBanner");
@@ -5133,8 +5148,8 @@ function screenHazardInput(text) {
       const gps = a.verification && a.verification.gpsLocation ? escapeHtml(a.verification.gpsLocation) : "—";
       const ts = a.verification && a.verification.gstTimestamp ? escapeHtml(a.verification.gstTimestamp) : "—";
       return `<tr>
-        <td>${escapeHtml(a.hazardDescription || "")}<br/><small>${escapeHtml(a.suggestedAction || "")}</small><br/><small><strong>${escapeHtml(cop.code)}</strong> · ${escapeHtml(cop.ptw)}</small></td>
-        <td>${escapeHtml(a.siteLocation || "")}</td>
+        <td dir="auto">${escapeHtml(a.hazardDescription || "")}<br/><small dir="auto">${escapeHtml(a.suggestedAction || "")}</small><br/><small><strong>${escapeHtml(cop.code)}</strong> · ${escapeHtml(cop.ptw)}</small></td>
+        <td dir="auto">${escapeHtml(a.siteLocation || "")}</td>
         <td>${escapeHtml(a.priority || "")}</td>
         <td>${escapeHtml(a.status || "")}</td>
         <td>${thumb}</td>
@@ -5143,13 +5158,13 @@ function screenHazardInput(text) {
     }).join("");
     return `<!DOCTYPE html><html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8" /><title>${escapeHtml(title)}</title>
       <style>
-        body { font-family: Arial, sans-serif; color: #0d1526; margin: 24px; }
+        body { font-family: 'Noto Sans Arabic', 'Tahoma', 'Segoe UI', Arial, sans-serif; color: #0d1526; margin: 24px; }
         h1 { font-size: 18px; margin: 0 0 6px; }
         .meta { font-size: 12px; color: #414b59; margin-bottom: 16px; }
         .kpis { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; }
         .kpi { padding: 8px 12px; border: 1px solid #dde2e8; border-radius: 6px; }
         table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        th, td { border: 1px solid #dde2e8; padding: 8px; text-align: left; vertical-align: top; }
+        th, td { border: 1px solid #dde2e8; padding: 8px; text-align: start; vertical-align: top; unicode-bidi: plaintext; }
         th { background: #f6f7f9; }
         .worm { margin-top: 14px; font-size: 11.5px; color: #414b59; padding: 8px 10px; background: #f6f7f9; border: 1px solid #dde2e8; border-radius: 6px; }
         .signoff { margin-top: 28px; display: flex; gap: 40px; font-size: 12px; }
@@ -7214,7 +7229,7 @@ function screenHazardInput(text) {
     showToast("Workspace settings restored to defaults.", "info");
   });
 
-  settingsExportCsvBtn.addEventListener("click", exportCorrectiveActionsCsv);
+  if (settingsExportCsvBtn) settingsExportCsvBtn.addEventListener("click", exportCorrectiveActionsCsv);
 
   // ── Site Supervisor Access Code Gate wiring ──
   function openAccessCodeModal() {
