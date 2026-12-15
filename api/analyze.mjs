@@ -238,12 +238,28 @@ function extractTenantId(req, bodyStr) {
   return "";
 }
 
-async function readBody(req) {
+async function readBody(req, maxBytes = MAX_BODY_BYTES) {
   if (req.body !== undefined && req.body !== null) {
-    return typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    const str = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    if (Buffer.byteLength(str, "utf8") > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    return str;
   }
   const chunks = [];
-  for await (const chunk of req) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  let totalBytes = 0;
+  for await (const chunk of req) {
+    const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    chunks.push(buf);
+  }
   return Buffer.concat(chunks).toString("utf8");
 }
 const GEMINI_COMPLIANCE_INSTRUCTION = [
@@ -290,8 +306,14 @@ export default async function vercelAnalyze(req, res) {
 
   let body = "";
   try {
-    body = await readBody(req);
-  } catch (_) {
+    body = await readBody(req, MAX_BODY_BYTES);
+  } catch (err) {
+    if (err && err.code === "PAYLOAD_TOO_LARGE") {
+      res.statusCode = 413;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ ok: false, error: "payload_too_large", traceId, fallbackRecommended: true, message: "Request payload exceeds 16 KB limit." }));
+      return;
+    }
     body = "";
   }
 
@@ -302,7 +324,22 @@ export default async function vercelAnalyze(req, res) {
     return;
   }
 
-  const isProbe = body.includes('"probe"');
+  let parsedForProbe = null;
+  try {
+    parsedForProbe = JSON.parse(body || "{}");
+  } catch (_) {
+    parsedForProbe = null;
+  }
+  const isProbe = Boolean(
+    parsedForProbe &&
+    typeof parsedForProbe === "object" &&
+    parsedForProbe.action === "probe" &&
+    !parsedForProbe.description &&
+    !parsedForProbe.hazard &&
+    !parsedForProbe.text &&
+    !parsedForProbe.reportText &&
+    !parsedForProbe.prompt
+  );
   const clientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
   const rawIp = String(clientIp).split(",")[0].trim();
   const tenantId = isProbe ? "" : extractTenantId(req, body);

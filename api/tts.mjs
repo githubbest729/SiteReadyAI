@@ -3,16 +3,35 @@
  * Accepts { text, lang, voice }, validates & caps input, keeps API keys strictly
  * server-side, and returns audio/mpeg or a clean 503 fallback signal when unconfigured.
  */
+import { checkRateLimit } from "./rate-limit.mjs";
+
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_TEXT_CHARS = 1500;
+const MAX_TTS_BODY_BYTES = 8192;
 const ALLOWED_VOICES = new Set(["alloy", "echo", "fable", "onyx", "nova", "shimmer"]);
 
-async function readBody(req) {
+async function readBody(req, maxBytes = MAX_TTS_BODY_BYTES) {
   if (req.body !== undefined && req.body !== null) {
-    return typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    const str = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    if (Buffer.byteLength(str, "utf8") > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    return str;
   }
   const chunks = [];
-  for await (const chunk of req) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  let totalBytes = 0;
+  for await (const chunk of req) {
+    const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    chunks.push(buf);
+  }
   return Buffer.concat(chunks).toString("utf8");
 }
 
@@ -42,11 +61,33 @@ export default async function ttsHandler(req, res) {
     return;
   }
 
+  const clientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
+  const rawIp = String(clientIp).split(",")[0].trim();
+  const rateCheck = await checkRateLimit({ ip: rawIp, scope: "tts" });
+  if (!rateCheck.allowed) {
+    res.statusCode = 429;
+    res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds || 60));
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      ok: false,
+      error: "rate_limited",
+      fallbackRecommended: true,
+      message: "Too many TTS requests right now. Using browser speech synthesis fallback.",
+    }));
+    return;
+  }
+
   let parsed = {};
   try {
-    const raw = await readBody(req);
+    const raw = await readBody(req, MAX_TTS_BODY_BYTES);
     parsed = JSON.parse(raw || "{}");
-  } catch (_) {
+  } catch (err) {
+    if (err && err.code === "PAYLOAD_TOO_LARGE") {
+      res.statusCode = 413;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ ok: false, error: "payload_too_large", fallbackRecommended: true, message: "Request payload exceeds 8 KB limit." }));
+      return;
+    }
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ ok: false, error: "invalid_json", fallbackRecommended: true }));

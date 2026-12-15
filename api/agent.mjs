@@ -295,12 +295,28 @@ export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS 
   };
 }
 
-async function readBody(req) {
+async function readBody(req, maxBytes = MAX_BODY_BYTES) {
   if (req.body !== undefined && req.body !== null) {
-    return typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    const str = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    if (Buffer.byteLength(str, "utf8") > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    return str;
   }
   const chunks = [];
-  for await (const chunk of req) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  let totalBytes = 0;
+  for await (const chunk of req) {
+    const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    chunks.push(buf);
+  }
   return Buffer.concat(chunks).toString("utf8");
 }
 
@@ -427,8 +443,21 @@ export default async function agentHandler(req, res) {
 
   let raw = "";
   try {
-    raw = await readBody(req);
-  } catch (_) {
+    raw = await readBody(req, MAX_BODY_BYTES);
+  } catch (err) {
+    if (err && err.code === "PAYLOAD_TOO_LARGE") {
+      res.statusCode = 413;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({
+        plan: [],
+        tool_trace: [],
+        proposed_actions: [],
+        needs_human_approval: true,
+        clarifying_questions: [],
+        summary: "Request payload exceeds 16 KB limit.",
+      }));
+      return;
+    }
     raw = "";
   }
   if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {

@@ -7,17 +7,43 @@
  * - Safe read-only GET health check when called without an invalid Authorization header.
  * - Never auto-approves, edits, or closes any corrective action (humanApprovalRequired: true).
  */
+import crypto from "node:crypto";
 import { sendEscalationAlert } from "../netlify/functions/escalation-alert.mjs";
 
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const CRON_SCHEDULE = "0 6 * * *";
+const MAX_MONITOR_BODY_BYTES = 65536;
 
-async function readBody(req) {
+function safeBearerEquals(authHeader, secret) {
+  if (!authHeader || !secret) return false;
+  const expected = `Bearer ${secret}`;
+  const a = crypto.createHash("sha256").update(String(authHeader)).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+async function readBody(req, maxBytes = MAX_MONITOR_BODY_BYTES) {
   if (req.body !== undefined && req.body !== null) {
-    return typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    const str = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    if (Buffer.byteLength(str, "utf8") > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    return str;
   }
   const chunks = [];
-  for await (const chunk of req) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  let totalBytes = 0;
+  for await (const chunk of req) {
+    const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    chunks.push(buf);
+  }
   return Buffer.concat(chunks).toString("utf8");
 }
 
@@ -54,7 +80,34 @@ export default async function vercelMonitor(req, res) {
 
   const cronSecret = process.env.CRON_SECRET || "";
   const authHeader = (req.headers && (req.headers.authorization || req.headers.Authorization)) || "";
-  const hasValidCronAuth = cronSecret && authHeader === `Bearer ${cronSecret}`;
+  const hasValidCronAuth = safeBearerEquals(authHeader, cronSecret);
+
+  if (process.env.VERCEL_ENV === "production" && !cronSecret) {
+    if (req.method === "POST") {
+      res.statusCode = 503;
+      res.end(JSON.stringify({
+        ok: false,
+        error: "cron_secret_unconfigured",
+        message: "CRON_SECRET must be configured in production.",
+        autoClosure: false,
+        humanApprovalRequired: true,
+      }));
+      return;
+    }
+    res.statusCode = 200;
+    res.end(JSON.stringify({
+      ok: true,
+      mode: "health",
+      schedule: CRON_SCHEDULE,
+      timestamp: new Date().toISOString(),
+      commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
+      deploymentEnv: process.env.VERCEL_ENV || "local",
+      cronSecretProtected: false,
+      autoClosure: false,
+      humanApprovalRequired: true,
+    }));
+    return;
+  }
 
   if (cronSecret) {
     if (req.method === "POST" && !hasValidCronAuth) {
@@ -88,10 +141,15 @@ export default async function vercelMonitor(req, res) {
   let items = [];
   if (req.method === "POST") {
     try {
-      const raw = await readBody(req);
+      const raw = await readBody(req, MAX_MONITOR_BODY_BYTES);
       const parsed = raw ? JSON.parse(raw) : {};
       if (Array.isArray(parsed.items)) items = parsed.items;
-    } catch (_) {
+    } catch (err) {
+      if (err && err.code === "PAYLOAD_TOO_LARGE") {
+        res.statusCode = 413;
+        res.end(JSON.stringify({ ok: false, error: "payload_too_large", message: "Request body exceeds 64 KB limit." }));
+        return;
+      }
       res.statusCode = 400;
       res.end(JSON.stringify({ ok: false, error: "invalid_payload", message: "Request body must be valid JSON." }));
       return;

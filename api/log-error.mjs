@@ -3,15 +3,33 @@
  * Accepts scrubbed client error metadata (zero PII), validates payload size (<= 4 KB),
  * logs structured JSON, and returns 200.
  */
+import { checkRateLimit } from "./rate-limit.mjs";
+
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_ERROR_BYTES = 4096;
 
-async function readBody(req) {
+async function readBody(req, maxBytes = MAX_ERROR_BYTES) {
   if (req.body !== undefined && req.body !== null) {
-    return typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    const str = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    if (Buffer.byteLength(str, "utf8") > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    return str;
   }
   const chunks = [];
-  for await (const chunk of req) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  let totalBytes = 0;
+  for await (const chunk of req) {
+    const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > maxBytes) {
+      const err = new Error("payload_too_large");
+      err.code = "PAYLOAD_TOO_LARGE";
+      throw err;
+    }
+    chunks.push(buf);
+  }
   return Buffer.concat(chunks).toString("utf8");
 }
 
@@ -41,10 +59,27 @@ export default async function logErrorHandler(req, res) {
     return;
   }
 
+  const clientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
+  const rawIp = String(clientIp).split(",")[0].trim();
+  const rateCheck = await checkRateLimit({ ip: rawIp, scope: "log_error" });
+  if (!rateCheck.allowed) {
+    res.statusCode = 429;
+    res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds || 60));
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ ok: false, error: "rate_limited" }));
+    return;
+  }
+
   let raw = "";
   try {
-    raw = await readBody(req);
-  } catch (_) {
+    raw = await readBody(req, MAX_ERROR_BYTES);
+  } catch (err) {
+    if (err && err.code === "PAYLOAD_TOO_LARGE") {
+      res.statusCode = 413;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ ok: false, error: "payload_too_large" }));
+      return;
+    }
     raw = "";
   }
   if (Buffer.byteLength(raw, "utf8") > MAX_ERROR_BYTES) {
