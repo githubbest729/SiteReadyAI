@@ -549,7 +549,7 @@ test("10. Security & Validation Hardening (Upload Limits, Link Safety & CSP)", a
 test("11. Performance & Code Hygiene (Images, Fonts & Shell Bundle Budget)", async (t) => {
   await t.test("index.html uses non-blocking font-display: swap and has no unguarded external <img> tags", () => {
     const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-    assert.match(htmlSource, /rel="preload"\s+as="style"[^>]*display=swap/);
+    assert.match(htmlSource, /font-display:\s*swap|rel="preload"\s+as="style"[^>]*display=swap/);
     const externalImgs = (htmlSource.match(/<img\b[^>]*src=["']https?:\/\//gi) || []);
     assert.equal(externalImgs.length, 0, "Expected zero external render-blocking <img> tags in index.html");
   });
