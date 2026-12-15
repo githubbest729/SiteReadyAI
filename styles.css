@@ -872,7 +872,7 @@ textarea {
 }
 
 .toolbar-search:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--accent-green);
   box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
 }
@@ -1178,7 +1178,7 @@ textarea {
 .inline-input:focus,
 .inline-date:focus,
 .inline-status-select:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--accent-green);
   box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
 }
@@ -1633,7 +1633,7 @@ textarea {
 
 .form-input:focus,
 .form-select:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--accent-green);
   box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
 }
@@ -1874,7 +1874,7 @@ textarea {
 }
 
 .hse-edit-textarea:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--accent-green);
   box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
 }
@@ -3337,7 +3337,7 @@ select:focus,
 .hse-edit-textarea:focus {
   border-color: var(--text-navy);
   box-shadow: 0 0 0 3px rgba(15, 30, 54, 0.12);
-  outline: none;
+  outline: 2px solid transparent;
 }
 
 textarea,
@@ -5960,7 +5960,7 @@ table.actions-table td:nth-child(5) {
 }
 
 #signInModal .signin-cloud-form .form-input:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: #087e8b;
   box-shadow: 0 0 0 3px rgba(8, 126, 139, 0.16);
 }
@@ -7823,7 +7823,7 @@ footer .footer-meta {
 
 .skip-to-main {
   position: fixed;
-  top: -100px;
+  top: 12px;
   left: 12px;
   z-index: 15000;
   padding: 10px 16px;
@@ -7837,7 +7837,9 @@ footer .footer-meta {
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
-  transition: top 0.15s ease;
+  transform: translateY(-160%);
+  opacity: 0;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 [dir="rtl"] .skip-to-main {
@@ -7846,7 +7848,8 @@ footer .footer-meta {
 }
 
 .skip-to-main:focus-visible {
-  top: 12px;
+  transform: translateY(0);
+  opacity: 1;
   outline: 3px solid #38bdf8;
   outline-offset: 2px;
 }
@@ -8521,3 +8524,5 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 .password-field-wrap .form-input{flex:1;min-width:0}
 .password-toggle-btn{min-height:44px;min-width:60px;padding:0 10px;flex-shrink:0;font-size:.82rem;font-weight:600}
 @media (max-width:767px){.landing-grid-3,.landing-trust-grid,.landing-flow-steps{grid-template-columns:1fr}.landing-video-frame{aspect-ratio:auto}.landing-cta-row button,.landing-pilot-cta a{width:100%}}
+.toolbar-search:focus-visible,.inline-input:focus-visible,.inline-date:focus-visible,.inline-status-select:focus-visible,.form-input:focus-visible,.form-select:focus-visible,.form-textarea:focus-visible,.hse-edit-textarea:focus-visible,#signInModal .signin-cloud-form .form-input:focus-visible{outline:2px solid #087e8b;outline-offset:2px;box-shadow:0 0 0 4px rgba(8,126,139,0.28)}
+@media print{.sidebar,.mobile-topbar,.page-actions,.toolbar,.actions-controls,.modal-overlay,.guided-tour-overlay,.toast,#productLandingView,.skip-to-main,.admin-demo-drawer{display:none !important}.app-layout,.main-wrapper,.main-content{display:block !important;margin:0 !important;padding:0 !important;width:100% !important;max-width:none !important;background:#fff !important;color:#0f172a !important}.table-card,.table-responsive{box-shadow:none !important;border:1px solid #cbd5e1 !important;overflow:visible !important}.hazard-table,.actions-table{width:100% !important;border-collapse:collapse !important;font-size:11pt !important}.hazard-table tr,.actions-table tr{break-inside:avoid;page-break-inside:avoid}}

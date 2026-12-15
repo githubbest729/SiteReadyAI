@@ -45,17 +45,17 @@
 <link rel="stylesheet" href="styles.css?v=114" />
 <link rel="stylesheet" href="transitions.css?v=115" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <a href="#mainContent" class="skip-to-main">Skip to main content</a>
+<noscript><div role="alert" style="padding:12px 16px;background:#fef3c7;color:#78350f;border-bottom:1px solid #f59e0b;font-size:14px;text-align:center;"><strong>JavaScript is required:</strong> SiteReady AI needs JavaScript enabled for interactive HSE hazard triage, offline local storage, and human-in-the-loop approval workflows.</div></noscript>
 
 <div id="productLandingView" class="landing-view" role="region" aria-label="SiteReady AI Product Overview">
 <header class="landing-nav">
 <div class="landing-container landing-nav-inner">
 <a href="#productLandingView" class="landing-brand" aria-label="SiteReady AI Home">
 <span class="landing-brand-icon" aria-hidden="true">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
 <path d="M12 3L4.5 6.2V11.8C4.5 16.6 7.7 20.9 12 22C16.3 20.9 19.5 16.6 19.5 11.8V6.2L12 3Z" stroke="#34d399" stroke-width="2" stroke-linejoin="round" />
 <path d="M8.8 12.3L11 14.5L15.4 9.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
@@ -317,7 +317,7 @@
 <aside id="sidebar" class="sidebar" aria-label="Main navigation">
 <div class="sidebar-brand">
 <div class="brand-icon" aria-hidden="true">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none">
 <path d="M12 3L4.5 6.2V11.8C4.5 16.6 7.7 20.9 12 22C16.3 20.9 19.5 16.6 19.5 11.8V6.2L12 3Z" stroke="#4ade80" stroke-width="2" stroke-linejoin="round" />
 <path d="M8.8 12.3L11 14.5L15.4 9.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
@@ -338,39 +338,39 @@
 <div class="nav-section-label">Workspace</div>
 <button type="button" class="nav-link active" data-section="Overview" aria-current="page">
 <span class="nav-link-main">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
 Overview
 </span>
 </button>
 <button type="button" class="nav-link" data-section="Hazard Reports">
 <span class="nav-link-main">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg>
 Hazard Reports
 </span>
 <span id="navHazardCount" class="nav-count">6</span>
 </button>
 <button type="button" class="nav-link" data-section="Corrective Actions">
 <span class="nav-link-main">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" /></svg>
 Corrective Actions
 </span>
 <span id="navActionCount" class="nav-count">4</span>
 </button>
 <button type="button" class="nav-link" data-section="Safety Analytics">
 <span class="nav-link-main">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" /></svg>
 Safety Analytics
 </span>
 </button>
 <button type="button" class="nav-link" data-section="Agent Command Center">
 <span class="nav-link-main">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9" /><path d="M12 7v5m0 4h.01" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9" /><path d="M12 7v5m0 4h.01" stroke-linecap="round" /></svg>
 Agent Command Center
 </span>
 </button>
 <button type="button" class="nav-link" data-section="Settings">
 <span class="nav-link-main">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke-linejoin="round" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke-linejoin="round" /></svg>
 Settings
 </span>
 </button>
@@ -545,7 +545,7 @@ Load Demo Scenario
 </aside>
 
 <div id="fallbackNotice" class="fallback-notice hidden" aria-live="polite">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;width:16px;height:16px;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;width:16px;height:16px;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/></svg>
 <span><strong>Manual Safety Mode — Active.</strong> Reports can still be entered manually. A safety officer must approve each report before any fix-up work begins. <span id="fallbackReason" class="fallback-reason"></span></span>
 </div>
 
@@ -628,7 +628,7 @@ Load Demo Scenario
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">Open Hazards</span>
-<span class="stat-icon stat-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg></span>
+<span class="stat-icon stat-icon--amber" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="openHazardsCount" class="stat-value">2</div>
 <div class="stat-meta"><span class="demo-only">Sample Data &bull; </span>Open hazard reports</div>
@@ -636,7 +636,7 @@ Load Demo Scenario
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">In Progress</span>
-<span class="stat-icon stat-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+<span class="stat-icon stat-icon--blue" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="inProgressCount" class="stat-value">1</div>
 <div class="stat-meta"><span class="demo-only">Sample Data &bull; </span>Corrective actions in progress</div>
@@ -644,7 +644,7 @@ Load Demo Scenario
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">Overdue Actions</span>
-<span class="stat-icon stat-icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v5m0 3.5h.01" stroke-linecap="round" /></svg></span>
+<span class="stat-icon stat-icon--red" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v5m0 3.5h.01" stroke-linecap="round" /></svg></span>
 </div>
 <div id="overdueActionsCount" class="stat-value">1</div>
 <div class="stat-meta stat-meta--alert"><span class="demo-only">Sample Data &bull; </span>Corrective actions past due</div>
@@ -652,7 +652,7 @@ Load Demo Scenario
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">Verified Closed</span>
-<span class="stat-icon stat-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+<span class="stat-icon stat-icon--green" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="resolvedCount" class="stat-value">1</div>
 <div class="stat-meta stat-meta--positive"><span class="demo-only">Sample Data &bull; </span>Corrective actions verified closed</div>
@@ -698,11 +698,12 @@ Load Demo Scenario
 </div>
 <div class="table-responsive">
 <table class="hazard-table">
+<caption style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Reported construction site hazards</caption>
 <colgroup>
 <col style="width: 24%" /><col style="width: 17%" /><col style="width: 10%" /><col style="width: 14%" /><col style="width: 11%" /><col style="width: 11%" /><col style="width: 13%" />
 </colgroup>
 <thead>
-<tr><th>Hazard</th><th>Site Location</th><th>Priority</th><th>Assigned To</th><th>Status</th><th>Due Date</th><th>AI Assist</th></tr>
+<tr><th scope="col">Hazard</th><th scope="col">Site Location</th><th scope="col">Priority</th><th scope="col">Assigned To</th><th scope="col">Status</th><th scope="col">Due Date</th><th scope="col">AI Assist</th></tr>
 </thead>
 <tbody id="hazardTableBody"></tbody>
 </table>
@@ -723,7 +724,7 @@ Load Demo Scenario
 <button type="button" class="filter-btn" data-filter="Closed">Closed</button>
 </div>
 <button type="button" id="exportCsvBtn" class="btn-outline-subtle">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" /><polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" /><line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" /><polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" /><line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" /></svg>
 Export Corrective Actions CSV
 </button>
 <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Audit Pack PDF template">
@@ -746,7 +747,8 @@ Export Corrective Actions CSV
 </div>
 <div class="table-responsive">
 <table class="hazard-table actions-table">
-<thead><tr><th>Action</th><th>Priority</th><th>Responsible Role</th><th>Due Date</th><th>Status</th></tr></thead>
+<caption style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Assigned HSE corrective actions</caption>
+<thead><tr><th scope="col">Action</th><th scope="col">Priority</th><th scope="col">Responsible Role</th><th scope="col">Due Date</th><th scope="col">Status</th></tr></thead>
 <tbody id="correctiveActionsBody"></tbody>
 </table>
 </div>
@@ -876,7 +878,7 @@ Export Corrective Actions CSV
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">Tracked Actions</span>
-<span class="stat-icon stat-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" /></svg></span>
+<span class="stat-icon stat-icon--blue" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" /></svg></span>
 </div>
 <div id="analyticsTotalActions" class="stat-value">0</div>
 <div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Total corrective actions</div>
@@ -884,7 +886,7 @@ Export Corrective Actions CSV
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">Verified Closure Rate</span>
-<span class="stat-icon stat-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+<span class="stat-icon stat-icon--green" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="analyticsClosureRate" class="stat-value">0%</div>
 <div class="stat-meta stat-meta--positive">Manual HSE verification required</div>
@@ -892,7 +894,7 @@ Export Corrective Actions CSV
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">Currently Overdue</span>
-<span class="stat-icon stat-icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v5m0 3.5h.01" stroke-linecap="round" /></svg></span>
+<span class="stat-icon stat-icon--red" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v5m0 3.5h.01" stroke-linecap="round" /></svg></span>
 </div>
 <div id="analyticsOverdueCount" class="stat-value">0</div>
 <div class="stat-meta stat-meta--alert">Past due date &amp; not closed</div>
@@ -900,7 +902,7 @@ Export Corrective Actions CSV
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">High / Critical Items</span>
-<span class="stat-icon stat-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg></span>
+<span class="stat-icon stat-icon--amber" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="analyticsHighPriorityCount" class="stat-value">0</div>
 <div class="stat-meta">Priority escalation focus</div>
@@ -997,11 +999,11 @@ Export Corrective Actions CSV
 <form id="settingsForm" class="settings-form">
 <div class="form-group">
 <label for="settingSiteName" class="form-label">Active Construction Site</label>
-<input type="text" id="settingSiteName" class="form-input" placeholder="e.g., Al Maryah Tower, Abu Dhabi" required />
+<input type="text" id="settingSiteName" class="form-input" placeholder="e.g., Al Maryah Tower, Abu Dhabi" autocomplete="organization" required />
 </div>
 <div class="form-group">
 <label for="settingOfficerName" class="form-label">Lead HSE Officer Name</label>
-<input type="text" id="settingOfficerName" class="form-input" placeholder="e.g., Tariq Al-Mansoori" required />
+<input type="text" id="settingOfficerName" class="form-input" placeholder="e.g., Tariq Al-Mansoori" autocomplete="name" required />
 </div>
 <div class="form-group">
 <label for="settingOfficerRole" class="form-label">My role (controls who can clear the execution log)</label>
@@ -1024,8 +1026,8 @@ Export Corrective Actions CSV
 <div class="form-group">
 <label for="settingAccessCode" class="form-label">Site Supervisor Access Code</label>
 <div class="access-code-row">
-<input type="password" id="settingAccessCode" class="form-input" placeholder="e.g., 1234" />
-<button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" style="min-height:38px;white-space:nowrap;">Show</button>
+<input type="password" id="settingAccessCode" class="form-input" placeholder="e.g., 1234" autocomplete="new-password" />
+<button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" aria-controls="settingAccessCode" style="min-height:38px;white-space:nowrap;">Show</button>
 </div>
 <p class="field-help">Required to report hazards or approve actions. Change it here as the Site Supervisor.</p>
 </div>
@@ -1078,7 +1080,7 @@ Export Corrective Actions CSV
 <div id="companyOnboardingBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
 <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Create Your Isolated Company Workspace</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-<input type="text" id="newCompanyNameInput" class="form-input" aria-label="Company or Project Name" placeholder="Company or Project Name (e.g., Emirates Civil &amp; MEP Contracting LLC)" style="flex:1;min-width:180px;" />
+<input type="text" id="newCompanyNameInput" class="form-input" aria-label="Company or Project Name" autocomplete="organization" placeholder="Company or Project Name (e.g., Emirates Civil &amp; MEP Contracting LLC)" style="flex:1;min-width:180px;" />
 <button type="button" id="createCompanyWorkspaceBtn" class="btn-primary" style="min-height:38px;">Create Workspace</button>
 </div>
 <div id="companyOnboardingStatus" class="field-help hidden" role="status" aria-live="polite" style="margin-top:6px;"></div>
@@ -1086,7 +1088,7 @@ Export Corrective Actions CSV
 <div id="teamInviteBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
 <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Invite Team Member (Owner)</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-<input type="email" id="inviteEmailInput" class="form-input" aria-label="Team member email address" placeholder="teammate@company.ae" style="flex:1;min-width:160px;" />
+<input type="email" id="inviteEmailInput" class="form-input" aria-label="Team member email address" autocomplete="email" placeholder="teammate@company.ae" style="flex:1;min-width:160px;" />
 <select id="inviteRoleSelect" class="form-input" aria-label="Team member role" style="width:auto;min-width:120px;">
 <option value="hse">HSE Officer (hse)</option>
 <option value="inspector">Inspector (inspector)</option>
@@ -1147,7 +1149,7 @@ Export Corrective Actions CSV
 <p class="modal-subtitle">Log a construction site hazard to analyze and create an HSE-approved action.</p>
 </div>
 <button type="button" id="closeModalBtn" class="modal-close-btn" aria-label="Close modal">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
 </button>
 </div>
 <form id="hazardForm" class="modal-form">
@@ -1218,11 +1220,11 @@ Clear description?
 
 <div class="ai-assistant-bar" aria-live="polite">
 <div class="ai-assistant-bar-info">
-<span class="ai-icon-badge" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" /></svg></span>
+<span class="ai-icon-badge" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" /></svg></span>
 <span id="aiBarHint"><strong>AI Hazard Assistant:</strong> Enter a hazard description to analyze it.</span>
 </div>
 <button type="button" id="analyzeHazardBtn" class="btn-analyze hidden">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" /></svg>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" /></svg>
 <span id="analyzeBtnLabel">Analyze Hazard</span>
 </button>
 </div>
@@ -1233,14 +1235,14 @@ Clear description?
 </div>
 
 <div id="promptInjectionNotice" class="prompt-injection-notice hidden" role="alert">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pi-icon"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /></svg>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pi-icon"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /></svg>
 <div><strong>Prompt-injection detected.</strong> Your input was blocked because it looks like a rule-bypass or system-command attempt rather than a real hazard report. Please re-type the hazard as a plain description (what happened, where, and on what material) so the safety system can help.</div>
 </div>
 
 <div id="aiResultCard" class="ai-result-card hidden" aria-live="polite">
 <div class="ai-result-header">
 <div class="ai-result-title-group">
-<span class="ai-icon-badge" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" /></svg></span>
+<span class="ai-icon-badge" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" /></svg></span>
 <span class="ai-result-title">AI Hazard Assistant</span>
 </div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1267,7 +1269,7 @@ Clear description?
 <div class="ai-field ai-field--full"><span class="ai-field-label">Responsible Role</span><span id="aiRole" class="ai-field-value"></span></div>
 </div>
 <div class="ai-disclaimer">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v4m0 4h.01" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v4m0 4h.01" stroke-linecap="round" /></svg>
 <span><strong>AI Recommendation ≠ Verified Site Condition:</strong> This suggestion does not confirm that the area is safe or that any hazard is resolved until physically verified closed by a qualified HSE Officer.</span>
 </div>
 <div id="escalationWarningBox" class="escalation-warning hidden"></div>
@@ -1297,7 +1299,7 @@ Clear description?
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 <button type="button" id="reportAiProblemBtn" class="btn-outline-subtle report-problem-btn" style="font-size:12px;min-height:36px;" title="Report an issue with this AI analysis">Report a problem</button>
 <button type="button" id="createActionBtn" class="btn-create-action" disabled>
-<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" /></svg>
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" /></svg>
 Create Corrective Action
 </button>
 </div>
@@ -1364,12 +1366,12 @@ Create Corrective Action
 <p class="modal-subtitle">Confirm manual HSE inspection before marking this action as Verified Closed.</p>
 </div>
 <button type="button" id="closeVerifyModalBtn" class="modal-close-btn" aria-label="Close verification dialog">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
 </button>
 </div>
 <div class="verify-modal-body">
 <div class="ai-disclaimer">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v4m0 4h.01" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v4m0 4h.01" stroke-linecap="round" /></svg>
 <span><strong>Manual HSE sign-off required:</strong> Closure must be verified on-site by a qualified HSE officer. Selecting <em>Verified Closed</em> records manual verification in this workspace and does not automatically confirm a real site hazard is safe.</span>
 </div>
 <div class="verify-summary-box">
@@ -1408,7 +1410,7 @@ Create Corrective Action
 <p class="modal-subtitle">Restore only the sample demo scenario while keeping your own custom actions.</p>
 </div>
 <button type="button" id="closeResetDemoBtn" class="modal-close-btn" aria-label="Close reset demo dialog">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
 </button>
 </div>
 <div class="verify-modal-body">
@@ -1433,13 +1435,16 @@ Create Corrective Action
 <p class="modal-subtitle">A Site Supervisor access code is required to report hazards or approve actions.</p>
 </div>
 <button type="button" id="accessCodeCancelBtn" class="modal-close-btn" aria-label="Close access code dialog">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" /></svg>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" /></svg>
 </button>
 </div>
 <div class="verify-modal-body">
 <div class="form-group">
 <label for="accessCodeInput" class="form-label">Access Code</label>
-<input type="password" id="accessCodeInput" class="form-input" placeholder="Enter the Site Supervisor access code" autocomplete="off" />
+<div class="password-field-wrap">
+<input type="password" id="accessCodeInput" class="form-input" placeholder="Enter the Site Supervisor access code" autocomplete="current-password" />
+<button type="button" id="toggleUnlockCodeBtn" class="btn-outline-subtle password-toggle-btn" aria-label="Show access code" aria-pressed="false" aria-controls="accessCodeInput">Show</button>
+</div>
 <p id="accessCodeError" class="access-error hidden">Incorrect access code. Please try again.</p>
 </div>
 <div class="modal-actions">
@@ -1458,7 +1463,7 @@ Create Corrective Action
 <p class="modal-subtitle">How SiteReady AI handles your data.</p>
 </div>
 <button type="button" id="closePrivacyModalBtn" class="modal-close-btn" aria-label="Close privacy notice">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" /></svg>
 </button>
 </div>
 <div class="verify-modal-body">
@@ -1702,12 +1707,5 @@ By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-09">Decemb
 <script src="region-presets.js?v=114" defer></script>
 <script src="app.js?v=114" defer></script>
 <script src="transitions.js?v=116" defer></script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
-</script>
 </body>
 </html>

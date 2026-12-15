@@ -72,8 +72,7 @@
           }, 0);
         });
       }
-    } catch (e) {
-      console.warn("Supabase initialization failed:", e);
+    } catch (_e) {
       supabaseClient = null;
       cloudSyncStatus = "offline";
     }
@@ -96,6 +95,29 @@
       toggleCloudPasswordBtn.textContent = showing ? "Show" : "Hide";
     });
   }
+  const toggleUnlockCodeBtn = document.getElementById("toggleUnlockCodeBtn");
+  const unlockCodeInputEl = document.getElementById("accessCodeInput");
+  if (toggleUnlockCodeBtn && unlockCodeInputEl) {
+    toggleUnlockCodeBtn.addEventListener("click", () => {
+      const showing = unlockCodeInputEl.type === "text";
+      unlockCodeInputEl.type = showing ? "password" : "text";
+      toggleUnlockCodeBtn.setAttribute("aria-pressed", showing ? "false" : "true");
+      toggleUnlockCodeBtn.setAttribute("aria-label", showing ? "Show access code" : "Hide access code");
+      toggleUnlockCodeBtn.textContent = showing ? "Show" : "Hide";
+    });
+  }
+  (function ensureTurnstileLoaded() {
+    const widget = document.getElementById("turnstileWidget");
+    if (!widget) return;
+    const key = (widget.getAttribute("data-sitekey") || "").trim();
+    if (!key || key === "0x4AAAAAAGr5PKmeSOW5wu1S") return;
+    if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) return;
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
   const cloudSignInBtn = document.getElementById("cloudSignInBtn");
   const cloudSignOutBtn = document.getElementById("cloudSignOutBtn");
   const sidebarAuthBtn = document.getElementById("sidebarAuthBtn");
@@ -655,8 +677,7 @@
       const hashBuffer = await crypto.subtle.digest('SHA-256', data);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    } catch (e) {
-      console.error("Credential hashing failed", e);
+    } catch (_e) {
       return null;
     }
   }
@@ -812,8 +833,8 @@
       currentCompanyId = null;
       currentCompanyRole = null;
       cloudSyncStatus = "offline";
-    } catch (e) {
-      console.warn("Sign out error:", e);
+    } catch (_e) {
+      // Ignore sign-out cleanup errors; local session state is already cleared
     }
   }
 
@@ -869,7 +890,6 @@
     if (error) {
       cloudSyncStatus = "error";
       const msg = (error && error.message) || "Unknown error";
-      console.warn("Supabase " + label + " write failed:", error);
       showToast("Cloud save failed (" + label + "): " + msg + ". Changes are saved on this device.", "error");
     } else {
       cloudSyncStatus = markCloudSynced();
@@ -1574,7 +1594,6 @@ const VIEW_META = {
     const base = String(file.name || "photo").replace(/\.[A-Za-z0-9]+$/, "");
     const out = new File([chosen.blob], base + ".jpg", { type: "image/jpeg" });
     const message = photoCompressionMessage(beforeBytes, out.size);
-    console.log(message + " (quality " + chosen.quality + ", " + dims.width + "x" + dims.height + ")");
     return { file: out, beforeBytes: beforeBytes, afterBytes: out.size, message: message };
   }
   function dataUrlToBlob(dataUrl) {
@@ -7707,7 +7726,6 @@ function screenHazardInput(text) {
     } catch (e) {
       cloudSyncStatus = "error";
       renderCloudAuthStatus();
-      console.warn("Supabase evidence upload failed; local copy kept:", e);
       showToast("Photo kept on this device only (cloud upload failed).", "error");
     }
   }
@@ -7721,8 +7739,7 @@ function screenHazardInput(text) {
         .createSignedUrl(path, EVIDENCE_SIGNED_URL_SECONDS);
       if (error) throw error;
       return (data && data.signedUrl) || null;
-    } catch (e) {
-      console.warn("Could not create evidence preview link:", e);
+    } catch (_e) {
       return null;
     }
   }
@@ -9340,4 +9357,10 @@ function screenHazardInput(text) {
       });
     } catch (_webMcpErr) {}
   })();
+
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 })();
