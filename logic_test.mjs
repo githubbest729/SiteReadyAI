@@ -1210,3 +1210,96 @@ test("20. Distributed Rate Limiting & Fail-Open Resilience (api/rate-limit.mjs, 
     }
   });
 });
+
+test("21. Pilot Access Hardening, Worker Intake, Separation of Duties & Server RBAC", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const sqlSource = fs.readFileSync(path.join(__dirname, "supabase", "rls_rbac_approvals.sql"), "utf8");
+
+  // Extract pure helper functions from app.js for deterministic runtime testing
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    let depth = 0;
+    let i = appSource.indexOf("{", start);
+    for (; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  const weakSetMatch = appSource.match(/const WEAK_PILOT_CODES = new Set\(\[[\s\S]*?\]\);/);
+  assert.ok(weakSetMatch, "WEAK_PILOT_CODES must be defined in app.js");
+  const validatePilotAccessCode = new Function(`${weakSetMatch[0]}; return (${extractFn("validatePilotAccessCode")});`)();
+  const checkSeparationOfDuties = new Function(`return (${extractFn("checkSeparationOfDuties")});`)();
+  const getRoleControlState = new Function(`return (${extractFn("getRoleControlState")});`)();
+  const getPermissionState = new Function(`return (${extractFn("getPermissionState")});`)();
+
+  await t.test("rejects 1234/0000/1111/short codes on Clean Pilot setup and hides 1234 outside Demo Mode", () => {
+    assert.equal(validatePilotAccessCode("1234").ok, false);
+    assert.equal(validatePilotAccessCode("0000").ok, false);
+    assert.equal(validatePilotAccessCode("1111").ok, false);
+    assert.equal(validatePilotAccessCode("123456").ok, false);
+    assert.equal(validatePilotAccessCode("999999").ok, false);
+    assert.equal(validatePilotAccessCode("abc12").ok, false);
+    assert.equal(validatePilotAccessCode("SiteSafe#2026").ok, true);
+
+    const demoPerm = getPermissionState(false, false, true);
+    const pilotPerm = getPermissionState(false, false, false);
+    assert.match(demoPerm.label, /demo code: 1234/);
+    assert.ok(!pilotPerm.label.includes("1234"), "Clean Pilot badge must never expose 1234");
+    assert.ok(!htmlSource.includes("(demo code: 1234)"), "Static HTML access badge must not hardcode demo code: 1234");
+  });
+
+  await t.test("allows worker hazard intake without HSE approval code while keeping Approve/Create/Close/Wipe gated", () => {
+    const submitIdx = appSource.indexOf('hazardForm.addEventListener("submit"');
+    const submitBlock = appSource.slice(submitIdx, submitIdx + 2200);
+    assert.ok(!submitBlock.includes("requireAccess()"), "Worker hazard intake submit must not require HSE approval code");
+    assert.match(submitBlock, /status:\s*"Awaiting HSE Review"/);
+    assert.match(submitBlock, /reportedBy:\s*reporterIdentity/);
+    assert.match(submitBlock, /reporterRole:\s*reporterRole/);
+
+    const approveIdx = appSource.indexOf('approveSuggestionBtn.addEventListener("click"');
+    const createIdx = appSource.indexOf('createActionBtn.addEventListener("click"');
+    assert.ok(appSource.slice(approveIdx, approveIdx + 300).includes("if (!requireAccess()) return;"));
+    assert.ok(appSource.slice(createIdx, createIdx + 350).includes("if (!requireAccess()) return;"));
+  });
+
+  await t.test("enforces separation of duties (approver !== reporter) unless explicit override is enabled", () => {
+    const blocked = checkSeparationOfDuties({ reporter: "tariq@site.ae", approver: "TARIQ@site.ae" });
+    assert.equal(blocked.allowed, false);
+    assert.equal(blocked.reason, "A different HSE officer must approve this hazard");
+
+    const allowedDiff = checkSeparationOfDuties({ reporter: "worker@site.ae", approver: "hse@site.ae" });
+    assert.equal(allowedDiff.allowed, true);
+
+    const allowedOverride = checkSeparationOfDuties({ reporter: "tariq@site.ae", approver: "tariq@site.ae", overrideEnabled: true });
+    assert.equal(allowedOverride.allowed, true);
+  });
+
+  await t.test("locks role dropdown when cloud-signed-in and labels Demo Role Preview when signed out", () => {
+    const cloudHse = getRoleControlState(true, "hse_officer");
+    assert.equal(cloudHse.locked, true);
+    assert.equal(cloudHse.role, "Lead HSE Officer");
+
+    const cloudWorker = getRoleControlState(true, "worker");
+    assert.equal(cloudWorker.locked, true);
+    assert.equal(cloudWorker.role, "Site Supervisor");
+
+    const localDemo = getRoleControlState(false, null);
+    assert.equal(localDemo.locked, false);
+    assert.match(localDemo.label, /Demo Role Preview/);
+    assert.match(htmlSource, /Demo Role Preview \(local sandbox only — server-enforced when signed in\)/);
+  });
+
+  await t.test("Supabase RLS migration defines site_members roles, HSE approver policies, and separation of duties", () => {
+    assert.match(sqlSource, /create table if not exists public\.site_members/i);
+    assert.match(sqlSource, /'worker'.*'inspector'.*'site_supervisor'.*'hse_officer'.*'lead_hse_officer'/i);
+    assert.match(sqlSource, /review_status = 'Awaiting HSE Review'/i);
+    assert.match(sqlSource, /approved_by is distinct from reported_by/i);
+    assert.match(sqlSource, /verified_by is distinct from reported_by/i);
+  });
+});

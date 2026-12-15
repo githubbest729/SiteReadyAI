@@ -1038,7 +1038,7 @@ Export Corrective Actions CSV
 <input type="text" id="settingOfficerName" class="form-input" placeholder="e.g., Tariq Al-Mansoori" autocomplete="name" required />
 </div>
 <div class="form-group">
-<label for="settingOfficerRole" class="form-label">My role (controls who can clear the execution log)</label>
+<label for="settingOfficerRole" id="settingOfficerRoleLabel" class="form-label">Demo Role Preview (local sandbox only — server-enforced when signed in)</label>
 <select id="settingOfficerRole" class="form-input">
 <option value="Lead HSE Officer">Lead HSE Officer</option>
 <option value="HSE Inspector">HSE Inspector</option>
@@ -1058,10 +1058,10 @@ Export Corrective Actions CSV
 <div class="form-group">
 <label for="settingAccessCode" class="form-label">Site Supervisor Access Code</label>
 <div class="access-code-row">
-<input type="password" id="settingAccessCode" class="form-input" placeholder="e.g., 1234" autocomplete="new-password" />
+<input type="password" id="settingAccessCode" class="form-input" placeholder="Min 6 chars (no 1234/0000)" autocomplete="new-password" />
 <button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" aria-controls="settingAccessCode" style="min-height:38px;white-space:nowrap;">Show</button>
 </div>
-<p class="field-help">Required to report hazards or approve actions. Change it here as the Site Supervisor.</p>
+<p class="field-help">Required for HSE approvals, corrective actions, closure verification, and settings. Workers can report hazards without this code.</p>
 </div>
 <div class="form-group">
 <div class="form-label">How many days to fix each problem?</div>
@@ -1464,7 +1464,7 @@ Create Corrective Action
 <div class="modal-header">
 <div>
 <h2 id="accessModalTitle" class="modal-title">Site Supervisor Access Code</h2>
-<p class="modal-subtitle">A Site Supervisor access code is required to report hazards or approve actions.</p>
+<p class="modal-subtitle">Required to approve AI suggestions, create corrective actions, verify closure, or change workspace settings. Workers can submit hazard reports without this code.</p>
 </div>
 <button type="button" id="accessCodeCancelBtn" class="modal-close-btn" aria-label="Close access code dialog">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -1612,7 +1612,7 @@ By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-09">Decemb
 <button type="button" id="toggleSupervisorCodeBtn" class="signin-secondary-toggle" aria-expanded="false" aria-controls="supervisorCodePanel">Use Site Supervisor access code instead</button>
 <div id="supervisorCodePanel" class="supervisor-code-panel hidden">
 <div id="accessBar" class="access-bar">
-<span id="accessStatusBadge" class="access-status access-status--locked">Locked: enter access code to modify site records (demo code: 1234)</span>
+<span id="accessStatusBadge" class="access-status access-status--locked">Locked: enter access code for HSE approvals or settings</span>
 <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Enable with Access Code</button>
 </div>
 </div>

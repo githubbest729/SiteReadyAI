@@ -213,7 +213,8 @@
     const googleBtn = document.getElementById("googleSignInBtn");
     showSignInError("");
     if (!supabaseClient || !supabaseClient.auth) {
-      const msg = "Google sign-in is unavailable because Supabase Cloud is not configured or offline. Use Site Supervisor access code (1234) or continue in local-only mode.";
+      const demoHint = (typeof demoModeOn !== "undefined" && demoModeOn) ? " (demo code: 1234)" : "";
+      const msg = "Google sign-in is unavailable because Supabase Cloud is not configured or offline. Use Site Supervisor access code" + demoHint + " or continue in local-only mode.";
       showSignInError(msg);
       showToast(msg, "error");
       return;
@@ -1640,10 +1641,53 @@ const VIEW_META = {
   function isLiveEnterpriseMode(cloudAuthed, demoOn) {
     return cloudAuthed === true && demoOn === false;
   }
-  function getPermissionState(cloudAuthed, localGranted) {
+  const WEAK_PILOT_CODES = new Set([
+    "1234", "0000", "1111", "2222", "9999", "12345", "123456", "000000",
+    "111111", "654321", "999999", "password", "admin123", "qwerty", "siteready",
+  ]);
+  function validatePilotAccessCode(code) {
+    const clean = String(code || "").trim();
+    if (clean.length < 6) {
+      return { ok: false, reason: "Access code must be at least 6 characters for Clean Pilot mode." };
+    }
+    if (WEAK_PILOT_CODES.has(clean.toLowerCase()) || /^(.)\1+$/.test(clean)) {
+      return { ok: false, reason: "Default or weak codes (such as 1234, 0000, 1111, or repeated digits) are not allowed in Clean Pilot mode." };
+    }
+    return { ok: true, reason: "" };
+  }
+  function checkSeparationOfDuties(params) {
+    const p = params || {};
+    const reporter = String(p.reporter || "").trim().toLowerCase();
+    const approver = String(p.approver || "").trim().toLowerCase();
+    if (p.overrideEnabled === true) return { allowed: true, reason: "" };
+    if (reporter && approver && reporter === approver) {
+      return { allowed: false, reason: "A different HSE officer must approve this hazard" };
+    }
+    return { allowed: true, reason: "" };
+  }
+  function getRoleControlState(cloudAuthed, cloudRole) {
+    if (cloudAuthed) {
+      const r = String(cloudRole || "").toLowerCase();
+      const mapped = (r === "owner" || r === "hse" || r === "hse_officer" || r === "lead_hse_officer")
+        ? "Lead HSE Officer"
+        : (r === "inspector" ? "HSE Inspector" : "Site Supervisor");
+      return {
+        locked: true,
+        role: mapped,
+        label: "My role (server-enforced from your authenticated profile)",
+      };
+    }
+    return {
+      locked: false,
+      role: null,
+      label: "Demo Role Preview (local sandbox only — server-enforced when signed in)",
+    };
+  }
+  function getPermissionState(cloudAuthed, localGranted, isDemo) {
     if (cloudAuthed) return { mode: "editor", label: "EDITOR \u00b7 Cloud signed in (changes sync to your account)" };
     if (localGranted) return { mode: "editor", label: "EDITOR \u00b7 Site Supervisor code verified (this browser only)" };
-    return { mode: "read-only", label: "READ-ONLY \u00b7 Sign in or enter the Site Supervisor access code to make changes" };
+    const demoSuffix = isDemo === true ? " (demo code: 1234)" : "";
+    return { mode: "read-only", label: "READ-ONLY \u00b7 Workers may submit hazard reports; sign in or enter HSE access code to approve or close" + demoSuffix };
   }
   function summarizeRecordCounts(hazardList, actionList, includeDemo, isOverdue) {
     const keep = (r) => includeDemo || !r.isDemo;
@@ -2763,13 +2807,28 @@ function screenHazardInput(text) {
     sidebarOfficerAvatar.textContent = getInitials(appSettings.officerName);
   }
 
+  function syncOfficerRoleControl() {
+    const state = getRoleControlState(isCloudAuthenticated(), currentCompanyRole);
+    const labelEl = document.getElementById("settingOfficerRoleLabel");
+    if (labelEl) labelEl.textContent = state.label;
+    if (settingOfficerRole) {
+      settingOfficerRole.disabled = state.locked;
+      settingOfficerRole.setAttribute("aria-disabled", String(state.locked));
+      if (state.locked && state.role) {
+        appSettings.officerRole = state.role;
+        settingOfficerRole.value = state.role;
+      }
+    }
+  }
+
   function populateSettingsForm() {
     settingSiteId.value = appSettings.siteId;
     settingInspectorId.value = appSettings.inspectorId;
-    settingAccessCode.value = appSettings.siteAccessCode;
+    settingAccessCode.value = demoModeOn ? appSettings.siteAccessCode : "";
     settingSiteName.value = appSettings.siteName;
     settingOfficerName.value = appSettings.officerName;
     settingOfficerRole.value = appSettings.officerRole;
+    syncOfficerRoleControl();
     slaHighDaysInput.value = appSettings.slaHighDays;
     slaMediumDaysInput.value = appSettings.slaMediumDays;
     slaLowDaysInput.value = appSettings.slaLowDays;
@@ -2777,7 +2836,7 @@ function screenHazardInput(text) {
 
   function renderAccessStatus() {
     if (!accessStatusBadge) return;
-    const perm = getPermissionState(isCloudAuthenticated(), accessGranted);
+    const perm = getPermissionState(isCloudAuthenticated(), accessGranted, demoModeOn);
     document.body.dataset.permission = perm.mode;
     accessStatusBadge.textContent = perm.label;
     accessStatusBadge.className = perm.mode === "editor"
@@ -2791,6 +2850,7 @@ function screenHazardInput(text) {
         accessUnlockBtn.style.display = "";
       }
     }
+    syncOfficerRoleControl();
   }
 
   // Ask for the Site Supervisor Access Code before any modification is allowed.
@@ -3691,6 +3751,20 @@ function screenHazardInput(text) {
     if (!lastAiAnalysis) return;
     if (!requireAccess()) return;
 
+    const activeDesc = descriptionInput ? descriptionInput.value.trim() : "";
+    const matchingHazard = activeDesc ? hazards.find((h) => h.hazard === activeDesc && h.reportedBy) : null;
+    const approverIdentity = (typeof currentUser !== "undefined" && currentUser && currentUser.email) || appSettings.officerName || "";
+    const sod = checkSeparationOfDuties({
+      reporter: matchingHazard ? matchingHazard.reportedBy : "",
+      approver: approverIdentity,
+      overrideEnabled: Boolean(window.__SITEREADY_ALLOW_SELF_APPROVAL_OVERRIDE),
+    });
+    if (!sod.allowed) {
+      recordAuditEvent("hse_self_approval_blocked", { reporter: matchingHazard.reportedBy, approver: approverIdentity });
+      showToast(sod.reason, "error");
+      return;
+    }
+
     const actionPayload = (lastAiAnalysis.recommendedActions || lastAiAnalysis.action) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     const candidateText = !hseEditBox.classList.contains("hidden")
       ? hseEditTextarea.value.trim()
@@ -3855,8 +3929,6 @@ function screenHazardInput(text) {
   hazardForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    if (!requireAccess()) return;
-
     const description = descriptionInput.value.trim();
     const location = locationInput.value.trim();
     const priority = prioritySelect.value;
@@ -3878,14 +3950,22 @@ function screenHazardInput(text) {
     const manualCategory = (manualCategoryEl && manualCategoryEl.value) || "";
     const manualRole = (manualRoleEl && manualRoleEl.value.trim()) || "";
     const newHazardId = "hz-" + Date.now();
+    const isHseUnlocked = isCloudAuthenticated() || accessGranted;
+    const reporterIdentity = (typeof currentUser !== "undefined" && currentUser && currentUser.email)
+      || (isHseUnlocked ? (appSettings.officerName || "HSE Officer") : "Field Reporter");
+    const reporterRole = isCloudAuthenticated()
+      ? (getRoleControlState(true, currentCompanyRole).role || "Site Supervisor")
+      : (accessGranted ? (appSettings.officerRole || "Site Supervisor") : "Field Worker");
     hazards.unshift({
           id: newHazardId,
           reportedAt: new Date().toISOString(),
+          reportedBy: reporterIdentity,
+          reporterRole: reporterRole,
           hazard: description,
           location: location,
           priority: priority,
           assignedTo: appSettings.officerName,
-          status: "Open",
+          status: "Awaiting HSE Review",
           isDemo: isDemoScenarioActive,
           evidence: pendingEvidence || null,
           reviewTag: reviewTag,
@@ -6803,8 +6883,19 @@ function screenHazardInput(text) {
     const nextInspectorId = settingInspectorId.value.trim() || "inspector-default";
     const nextSite = settingSiteName.value.trim();
     const nextOfficer = settingOfficerName.value.trim();
-    const nextAccessCode = settingAccessCode.value.trim() || "1234";
-    const nextRole = ALLOWED_OFFICER_ROLES.indexOf(settingOfficerRole.value) !== -1 ? settingOfficerRole.value : "Site Supervisor";
+    const enteredAccessCode = settingAccessCode.value.trim();
+    if (!demoModeOn && enteredAccessCode) {
+      const codeCheck = validatePilotAccessCode(enteredAccessCode);
+      if (!codeCheck.ok) {
+        showToast(codeCheck.reason, "error");
+        return;
+      }
+    }
+    const nextAccessCode = demoModeOn ? (enteredAccessCode || "1234") : "";
+    const roleState = getRoleControlState(isCloudAuthenticated(), currentCompanyRole);
+    const nextRole = roleState.locked
+      ? roleState.role
+      : (ALLOWED_OFFICER_ROLES.indexOf(settingOfficerRole.value) !== -1 ? settingOfficerRole.value : "Site Supervisor");
     const highDays = Math.max(1, Number(slaHighDaysInput.value) || 1);
     const medDays = Math.max(1, Number(slaMediumDaysInput.value) || 3);
     const lowDays = Math.max(1, Number(slaLowDaysInput.value) || 7);
@@ -7307,8 +7398,25 @@ function screenHazardInput(text) {
       }
     }
   });
-  function triggerStartCleanPilot() {
+  async function triggerStartCleanPilot() {
     if (!window.confirm("Start Clean Pilot Mode? Sample demo records will be hidden so you can log real site hazards. You can restore demo data anytime in Admin / Demo.")) return;
+    if (!isCloudAuthenticated()) {
+      const customCode = window.prompt(
+        "Set a custom HSE Approval Access Code for Clean Pilot (minimum 6 characters; default codes like 1234, 0000, 1111 are rejected):",
+        ""
+      );
+      if (customCode === null) return;
+      const check = validatePilotAccessCode(customCode);
+      if (!check.ok) {
+        showToast(check.reason, "error");
+        return;
+      }
+      const cred = await createCredentialForProfile(appSettings.siteId, appSettings.inspectorId, customCode.trim());
+      saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
+      appSettings.siteAccessCode = "";
+      saveSettings();
+      recordAuditEvent("clean_pilot_credential_set", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
+    }
     if (demoModeOn && typeof demoModeToggleBtn !== "undefined" && demoModeToggleBtn) {
       demoModeToggleBtn.click();
     } else {
@@ -7316,8 +7424,9 @@ function screenHazardInput(text) {
       try { localStorage.setItem(DEMO_MODE_KEY, "off"); } catch (e) {}
       if (typeof renderAll === "function") renderAll();
     }
+    renderAccessStatus();
     setAdminDrawerOpen(false);
-    showToast("Clean Pilot Mode active — ready for live site hazards.", "success");
+    showToast("Clean Pilot Mode active — custom access code saved and sample data hidden.", "success");
   }
   const startCleanPilotBtn = document.getElementById("startCleanPilotBtn");
   const startCleanPilotDrawerBtn = document.getElementById("startCleanPilotDrawerBtn");
