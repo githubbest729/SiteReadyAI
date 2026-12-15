@@ -2146,12 +2146,12 @@ const VIEW_META = {
    { re: /^\s*(!|sudo\b|#!|\/\/|\/\*)/i,
    msg: "Input starts with a system-command pattern." },
   ];
-  const AR_SAFETY_CONTEXT_RE = /(كهرباء|كهربائي|كابل|سلك|أسلاك|صعق|مولد|لوحة\s*كهرب|سقوط|ارتفاع|سقالة|سقالات|حافة|حاجز|حزام\s*أمان|سلم|حريق|نار|شرر|لحام|دخان|مخرج\s*طوارئ|طفاية|حفر|حفرة|انهيار|مكان\s*محصور|خزان|نفق|حرارة|إجهاد\s*حراري|ضربة\s*شمس|كيماوي|كيميائي|تسرب|انسكاب|وقود|ديزل|رافعة|معدات|آليات|خوذة|معدات\s*وقاية|مكشوف|خطر|مخاطر|موقع|عامل|عمال|سلامة)/;
-  const AR_CONNECTOR_RE = /(في|على|بالقرب|عند|بدون|لا\s*يوجد|مفقود|مكسور|تالف|مكشوف|متسرب|مسدود|مرتفع|خطير)/;
+  const AR_SAFETY_CONTEXT_RE = /(كهرباء|كهربائي|كابل|كابلات|سلك|أسلاك|صعق|مولد|لوحة\s*كهرب|قاطع|تأريض|سقوط|ارتفاع|سقالة|سقالات|حافة|حاجز|حواجز|حزام\s*أمان|سلم|سلالم|سقف|فتحة|شرفة|حريق|نار|شرر|لحام|دخان|مخرج\s*طوارئ|طفاية|مواد\s*قابلة\s*للاشتعال|حفر|حفرة|خندق|انهيار|تربة|مكان\s*محصور|خزان|نفق|منهول|اختناق|حرارة|إجهاد\s*حراري|ضربة\s*شمس|شمس|جفاف|كيماوي|كيميائي|تسرب|انسكاب|وقود|ديزل|زيت|غاز|مذيب|رافعة|كرين|ونش|معدات|آليات|فوركلفت|شوكية|حمولة\s*معلقة|رفع|خوذة|قفازات|نظارات|حذاء\s*سلامة|سترة|معدات\s*وقاية|حماية|أرضية|ممر|عوائق|أنقاض|مخلفات|انزلاق|تعثر|إضاءة|ظلام|ضوضاء|غبار|حديد\s*تسليح|خرسانة|قوالب|مكشوف|خطر|مخاطر|موقع|عامل|عمال|سلامة|تصريح\s*عمل|عزل)/;
+  const AR_CONNECTOR_RE = /(في|على|بالقرب|عند|بدون|لا\s*يوجد|مفقود|مكسور|تالف|مكشوف|متسرب|مسدود|مرتفع|خطير|أمام|تحت|فوق|داخل|خارج)/;
   function isVagueHazardInput(text) {
   const t = String(text || "").trim();
   if (!t) return false;
-  if (AR_SAFETY_CONTEXT_RE.test(t) && t.split(/\s+/).filter(Boolean).length >= 3) return false;
+  if (AR_SAFETY_CONTEXT_RE.test(t) && t.split(/\s+/).filter(Boolean).length >= 2) return false;
   const words = t.split(/\s+/).filter(Boolean);
   return words.length < 4 || !([/[.!?]$/.test(t), /\b(is|are|was|were|has|have|near|on|at|in|by|under|over|without|no|missing|broken|leaking)\b/i.test(t), AR_CONNECTOR_RE.test(t)].some(Boolean));
 }
@@ -2559,8 +2559,8 @@ function screenHazardInput(text) {
    role: "HSE Officer",
    };
    }
-   if (/\b(crane\w*|excavation\w*|trench\w*|forklift\w*|hoist\w*|rigging|suspended load|machinery|heavy|vehicle\w*|reversing)\b/.test(text)) {
-   const isCritical = /\b(collapse|trench\w*|crane\w*|suspended load|overhead)\b/.test(text);
+   if (/\b(crane\w*|excavation\w*|trench\w*|forklift\w*|hoist\w*|rigging|suspended load|machinery|heavy|vehicle\w*|reversing)\b/.test(text) || /(رافعة|كرين|ونش|فوركلفت|شوكية|حمولة\s*معلقة|معدات|آليات|خندق|حفر)/.test(description)) {
+   const isCritical = /\b(collapse|trench\w*|crane\w*|suspended load|overhead)\b/.test(text) || /(انهيار|حمولة\s*معلقة|رافعة|كرين|خندق)/.test(description);
    return {
    category: "Heavy Equipment & Excavation Hazard",
    priority: isCritical ? "Critical" : "High",
@@ -2569,7 +2569,7 @@ function screenHazardInput(text) {
    role: "Site Supervisor",
    };
    }
-   if (/\b(ppe|helmet\w*|hard hat\w*|hardhat\w*|vest\w*|glove\w*|goggle\w*|boot\w*|mask\w*|respirator\w*|earplug\w*|earmuff\w*|ear protection|protective)\b/.test(text)) {
+   if (/\b(ppe|helmet\w*|hard hat\w*|hardhat\w*|vest\w*|glove\w*|goggle\w*|boot\w*|mask\w*|respirator\w*|earplug\w*|earmuff\w*|ear protection|protective)\b/.test(text) || /(خوذة|قفازات|نظارات|حذاء\s*سلامة|سترة|معدات\s*وقاية|حماية)/.test(description)) {
    return {
    category: "PPE Compliance Issue",
    priority: "Medium",
@@ -3966,6 +3966,14 @@ function screenHazardInput(text) {
    closeModal();
    updateWorkflowGuidance("track");
    correctiveActionsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+   showPersistentActionReceipt({
+    actionType: "Action Created (Status: Open)",
+    summary: finalActionText,
+    assignee: newAction.responsibleRole,
+    dueDate: newAction.dueDate,
+    auditId: newAction.id,
+    targetSection: "Corrective Actions",
+   });
    showToast("Approved corrective action created (Status: Open — requires HSE follow-up).", "success");
   });
   if (hazardEvidenceInput) {
@@ -4082,6 +4090,14 @@ function screenHazardInput(text) {
    saveWorkspaceState();
    renderHazardsTable();
   });
+  function formatQueueWaitingAge(reportedAtIso, nowMs) {
+   const now = typeof nowMs === "number" ? nowMs : Date.now();
+   const start = reportedAtIso ? new Date(reportedAtIso).getTime() : now;
+   const mins = Math.max(0, Math.floor((now - (isNaN(start) ? now : start)) / 60000));
+   const h = Math.floor(mins / 60);
+   const m = mins % 60;
+   return h > 0 ? `waiting ${h}h ${m}m` : `waiting ${m}m`;
+  }
   function buildNeedsDecisionQueue(hazardsList, actionsList, demoOn) {
    const rank = { Critical: 0, High: 1, Medium: 2, Low: 3 };
    const hPending = (Array.isArray(hazardsList) ? hazardsList : [])
@@ -4106,7 +4122,7 @@ function screenHazardInput(text) {
    const items = buildNeedsDecisionQueue(hazards, correctiveActions, !!demoModeOn);
    if (cnt) cnt.textContent = String(items.length);
    list.innerHTML = items.length
-   ? items.slice(0, 5).map((it) => `<li class="agent-feed-item"><strong>[${escapeHtml(it.priority)}]</strong> ${escapeHtml(it.title)} — ${escapeHtml(it.location)}</li>`).join("")
+   ? items.slice(0, 5).map((it) => `<li class="agent-feed-item"><strong>[${escapeHtml(it.priority)}]</strong> <bdi>${escapeHtml(it.title)}</bdi> — <bdi>${escapeHtml(it.location)}</bdi> <span class="field-help">(${escapeHtml(formatQueueWaitingAge(it.reportedAt, Date.now()))})</span></li>`).join("")
    : '<li class="agent-feed-item">No pending items waiting for your HSE decision.</li>';
    const critBanner = document.getElementById("criticalEscalationBanner");
    const critItem = items.find((i) => i.priority === "Critical");
@@ -4503,6 +4519,14 @@ function screenHazardInput(text) {
    updateWorkflowGuidance("complete");
    showToast("Action marked Verified Closed after manual HSE confirmation.", "success");
    }
+   showPersistentActionReceipt({
+    actionType: "Verified Closed (HSE Sign-Off)",
+    summary: action ? action.suggestedAction : "Corrective action verified closed",
+    assignee: (appSettings && appSettings.officerName) || "HSE Officer",
+    dueDate: action ? action.dueDate : "",
+    auditId: action ? action.id : ("aud-close-" + Date.now()),
+    targetSection: "Corrective Actions",
+   });
    closeHseVerifyModal();
   });
   closeVerifyModalBtn.addEventListener("click", closeHseVerifyModal);
@@ -7575,6 +7599,14 @@ function screenHazardInput(text) {
    if (resetDemoModal.classList.contains("open")) {
    closeResetDemoModal();
    } else if (hseVerifyModal.classList.contains("open")) {
+   showPersistentActionReceipt({
+    actionType: "Verified Closed (HSE Sign-Off)",
+    summary: action ? action.suggestedAction : "Corrective action verified closed",
+    assignee: (appSettings && appSettings.officerName) || "HSE Officer",
+    dueDate: action ? action.dueDate : "",
+    auditId: action ? action.id : ("aud-close-" + Date.now()),
+    targetSection: "Corrective Actions",
+   });
    closeHseVerifyModal();
    } else if (modal.classList.contains("open")) {
    closeModal();

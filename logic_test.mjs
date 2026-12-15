@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 191 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 195 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2510,6 +2510,72 @@ test("46. Bilingual Arabic/RTL First-Paint, Priority Shape+Label Encoding & Pers
     assert.match(appSource, /showPersistentActionReceipt\(/);
   });
 });
+
+test("47. Section 9 (50+ Arabic/Gulf Hazard Release Gate, :lang(ar), LTR Numerals) & Section 10 (Waiting Age & All-3 Persistent Receipts)", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("Pre-paint script checks navigator.language, :lang(ar) resets uppercase/spacing, and chart numerals stay LTR", () => {
+    assert.match(htmlSource, /navigator\.language/);
+    assert.match(cssSource, /:lang\(ar\)\{letter-spacing:0;text-transform:none;line-height:1\.6/);
+    assert.match(cssSource, /\.chart-numeral,\.stat-value,\.bar-item-value\{direction:ltr;unicode-bidi:isolate\}/);
+  });
+
+  await t.test("Arabic Coverage Release Gate: 52 distinct Arabic & mixed Gulf hazard inputs never downgrade to vague or Out of Scope", () => {
+    const arCtx = appSource.match(/const AR_SAFETY_CONTEXT_RE = [^;]+;/);
+    const arConn = appSource.match(/const AR_CONNECTOR_RE = [^;]+;/);
+    const wpCtx = appSource.match(/const WORKPLACE_CONTEXT_RE = [^;]+;/);
+    const runner = new Function(
+      `${arCtx[0]}\n${arConn[0]}\n${wpCtx[0]}\n${extractFn("isVagueHazardInput")}\n${extractFn("analyzeHazardDescription")}\nreturn { isVague: isVagueHazardInput, analyze: analyzeHazardDescription };`
+    )();
+    const arabicHazards = [
+      "كابل كهربائي مكشوف", "أسلاك كهرباء مكشوفة في الموقع", "مولد كهربائي بدون تأريض", "لوحة كهرباء مفتوحة قرب الماء",
+      "صعق كهربائي محتمل في الطابق الرابع", "سلك كهرباء تالف بجانب البوابة", "قاطع كهربائي معطل ومكشوف", "كابلات كهربائية على أرضية مبللة",
+      "سقوط عامل من ارتفاع", "سقالة غير ثابتة في البرج ب", "حافة مكشوفة بدون حاجز حماية", "عامل يعمل على ارتفاع بدون حزام أمان",
+      "سلم مكسور في منطقة العمل", "فتحة في السقف بدون غطاء أمان", "سقالات تالفة في الواجهة الشمالية", "شرفة بدون حاجز سقوط",
+      "حريق صغير قرب منطقة اللحام", "شرر لحام بجانب مواد قابلة للاشتعال", "مخرج طوارئ مسدود بالمعدات", "طفاية حريق مفقودة في الممر",
+      "دخان كثيف في غرفة المولدات", "نار مشتعلة قرب خزان الوقود", "حفرة عميقة بدون حواجز تحذير", "خندق حفر مهدد بالانهيار",
+      "انهيار تربة في منطقة الحفر", "مكان محصور بدون تهوية كافية", "دخول خزان مغلق بدون تصريح عمل", "منهول مفتوح في ممر العمال",
+      "نفق ضيق مع خطر اختناق", "إجهاد حراري للعمال في الشمس", "ضربة شمس محتملة بسبب حرارة مرتفعة", "جفاف وإجهاد حراري في الموقع",
+      "تسرب وقود ديزل قرب المولد", "انسكاب زيت على أرضية الممر", "تسرب مواد كيميائية في المخزن", "رائحة غاز قوية في القبو",
+      "انسكاب مذيب كيماوي خطير", "رافعة برجية تحمل حمولة معلقة فوق العمال", "كرين يعمل بدون مراقب إشارة", "ونش رفع تالف في البوابة 2",
+      "فوركلفت مسرع في ممر المشاة", "شوكية بدون إضاءة تحذيرية", "آليات ثقيلة تعمل قرب الحفر", "معدات ثقيلة بدون عزل المنطقة",
+      "عمال بدون خوذة سلامة", "عامل بدون قفازات حماية في اللحام", "عدم ارتداء نظارات السلامة", "معدات وقاية شخصية مفقودة للطاقم",
+      "أنقاض ومخلفات تعيق ممر الطوارئ", "أرضية زلقة مع خطر انزلاق وتعثر", "حديد تسليح مكشوف بدون أغطية حماية", "خطر مرتفع في منطقة Tower B Level 4"
+    ];
+    assert.ok(arabicHazards.length >= 50, `Expected >= 50 Arabic hazards, got ${arabicHazards.length}`);
+    for (const phrase of arabicHazards) {
+      assert.equal(runner.isVague(phrase), false, `Arabic hazard must not be flagged vague: ${phrase}`);
+      const res = runner.analyze(phrase);
+      assert.ok(!res.outOfScope, `Arabic hazard must not be Out of Scope: ${phrase}`);
+    }
+  });
+
+  await t.test("Queue waiting age formats waiting Xh Ym and showPersistentActionReceipt is wired across Approve, Create & Verified Closed", () => {
+    const fmtAge = new Function(`${extractFn("formatQueueWaitingAge")}\nreturn formatQueueWaitingAge;`)();
+    const now = Date.now();
+    assert.equal(fmtAge(new Date(now - 135 * 60000).toISOString(), now), "waiting 2h 15m");
+    assert.equal(fmtAge(new Date(now - 18 * 60000).toISOString(), now), "waiting 18m");
+    const receiptCalls = appSource.match(/showPersistentActionReceipt\(/g) || [];
+    assert.ok(receiptCalls.length >= 3, `Expected >= 3 showPersistentActionReceipt calls (Approve, Create, Verified Closed), found ${receiptCalls.length}`);
+  });
+});
+
 
 
 
