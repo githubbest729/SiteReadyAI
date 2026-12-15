@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 187 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 191 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2458,6 +2458,59 @@ test("45. Section 7 Honest Signalling & Section 8 Outdoor Sunlight Mode, 3-Tap F
     assert.match(htmlSource, /id="verifyFallbackReasonSelect"/);
   });
 });
+
+test("46. Bilingual Arabic/RTL First-Paint, Priority Shape+Label Encoding & Persistent Confirmation Receipt", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  const vercelSource = fs.readFileSync(path.join(__dirname, "vercel.json"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("index.html <head> sets Arabic RTL synchronously for /ar or ?lang=ar, CSS disables Arabic uppercase, and mixed tokens use <bdi>", () => {
+    assert.match(htmlSource, /location\.pathname\.indexOf\('\/ar'\)===0/);
+    assert.match(htmlSource, /document\.documentElement\.dir='rtl'/);
+    assert.match(vercelSource, /"source": "\/ar"/);
+    assert.match(cssSource, /\[lang="ar"\] \*,\s*\[dir="rtl"\] \*\{text-transform:none !important;letter-spacing:0 !important\}/);
+    assert.match(cssSource, /\[dir="rtl"\] \.icon-chevron\{transform:scaleX\(-1\)\}/);
+    assert.match(htmlSource, /<bdi>AED 299<\/bdi>/);
+  });
+
+  await t.test("offline triage classifies Arabic/Gulf high-risk phrases ('كابل كهربائي مكشوف', 'خطر مرتفع في منطقة العمل') as High/Critical", () => {
+    const arCtx = appSource.match(/const AR_SAFETY_CONTEXT_RE = [^;]+;/);
+    const arConn = appSource.match(/const AR_CONNECTOR_RE = [^;]+;/);
+    const wpCtx = appSource.match(/const WORKPLACE_CONTEXT_RE = [^;]+;/);
+    const runner = new Function(
+      `${arCtx[0]}\n${arConn[0]}\n${wpCtx[0]}\n${extractFn("isVagueHazardInput")}\n${extractFn("analyzeHazardDescription")}\nreturn { isVague: isVagueHazardInput, analyze: analyzeHazardDescription };`
+    )();
+    assert.equal(runner.isVague("كابل كهربائي مكشوف"), false);
+    assert.equal(runner.analyze("كابل كهربائي مكشوف").priority, "Critical");
+    assert.equal(runner.isVague("خطر مرتفع في منطقة العمل"), false);
+    assert.equal(runner.analyze("خطر مرتفع في منطقة العمل").priority, "High");
+  });
+
+  await t.test("priority badges pair distinct shape+icon SVGs with labels and #persistentActionReceipt shows audit ID and View Record", () => {
+    const getIcon = new Function(`${extractFn("getPriorityIconSvg")}\nreturn getPriorityIconSvg;`)();
+    const icons = ["Critical", "High", "Medium", "Low"].map((p) => getIcon(p));
+    assert.equal(new Set(icons).size, 4, "Each priority tier must have a distinct SVG icon");
+    assert.match(htmlSource, /id="persistentActionReceipt"/);
+    assert.match(htmlSource, /id="receiptViewRecordBtn"[^>]*>View Record</);
+    assert.match(appSource, /showPersistentActionReceipt\(/);
+  });
+});
+
 
 
 

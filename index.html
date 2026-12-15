@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<script>(function(){try{var s=new URLSearchParams(location.search).get('lang');if(location.pathname.indexOf('/ar')===0||s==='ar'||(s!=='en'&&localStorage.getItem('siteready_language')==='ar')){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}})();</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https:; font-src 'self' data: https:; frame-src 'self' https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self';" />
 <title>SiteReady AI | Autonomous HSE Safety Operations Agent</title>
 <meta name="description" content="Governed Business AI Agent for construction HSE operations — autonomous hazard triage, permit &amp; regulation tool actions, continuous monitoring, and human-approved escalation." />
@@ -165,7 +166,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 187 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 191 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -259,13 +260,13 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <article class="landing-card">
 <span class="landing-sample-tag">Est.</span>
 <h3 class="landing-h3">Starter Plan</h3>
-<div class="landing-price">AED 299 <span>/ month per active site</span></div>
+<div class="landing-price"><bdi>AED 299</bdi> <span>/ month per active site</span></div>
 <p class="landing-p">Unlimited manual hazard logging, up to 2,000 AI analyses/site/month, English &amp; Arabic intake, offline backup rules, and 1-click safety file export.</p>
 </article>
 <article class="landing-card">
 <span class="landing-sample-tag">Planned — Post-Pilot Est.</span>
 <h3 class="landing-h3">Multi-Site Pro</h3>
-<div class="landing-price">AED 799 <span>/ month</span></div>
+<div class="landing-price"><bdi>AED 799</bdi> <span>/ month</span></div>
 <p class="landing-p">Up to 3 active sites (up to 2,000 AI analyses/site/month), cloud backup, team role permissions, multi-site charts, and ready-to-share safety PDFs.</p>
 </article>
 </div>
@@ -346,7 +347,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="brand-text">
 <div class="brand-name">SiteReady <span>AI</span></div>
 <div class="brand-tagline">UAE Safety Management</div>
-<button type="button" id="backToLandingBtn" class="sidebar-landing-link" title="Return to Product Overview">← Product Overview</button>
+<button type="button" id="backToLandingBtn" class="sidebar-landing-link" title="Return to Product Overview"><svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg> Product Overview</button>
 </div>
 </div>
 <div class="site-badge">
@@ -617,12 +618,23 @@ Load Demo Scenario
 </div>
 </div>
 <div id="guideStepPager" class="guide-step-pager hidden" role="navigation" aria-label="Help step navigation">
-<button type="button" id="guidePrevStepBtn" class="btn-outline-subtle">← Previous</button>
+<button type="button" id="guidePrevStepBtn" class="btn-outline-subtle"><svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg> Previous</button>
 <span id="guideStepCounter" class="guide-step-counter" aria-live="polite">Step 1 of 4</span>
-<button type="button" id="guideNextStepBtn" class="btn-primary">Next →</button>
+<button type="button" id="guideNextStepBtn" class="btn-primary">Next <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button>
 </div>
 <p id="guideSafetyNote" class="guide-safety-note"><strong>Safety reminder:</strong> Demo Mode uses Demo Data, not live site records. Watch for 'Overdue' status badges and warning icons; real hazards always require manual on-site HSE Officer verification.</p>
 </section>
+<div id="persistentActionReceipt" class="action-receipt hidden" role="status" aria-live="polite">
+<div class="action-receipt-body">
+<strong id="receiptTitle">Action Recorded</strong>
+<span id="receiptSummary"></span>
+<span id="receiptMeta" class="field-help" style="margin:0;"></span>
+</div>
+<div class="action-receipt-actions">
+<button type="button" id="receiptViewRecordBtn" class="btn-outline-subtle">View Record</button>
+<button type="button" id="dismissActionReceiptBtn" class="modal-close-btn" aria-label="Dismiss confirmation">&times;</button>
+</div>
+</div>
 <div class="dataset-badge-row">
 <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">Demo Data</span>
 </div>
@@ -1015,7 +1027,7 @@ Export Corrective Actions CSV
 </div>
 <div id="autonomousGovernanceMeta" class="autonomous-gov-meta" style="margin-top:8px;">
 <span><strong>Data Access (Default):</strong> Site Permits DB (Mocked Sample Fixtures in Demo Mode), Regional Regulations (optional)</span>
-<span><strong>Engine (Default):</strong> SiteReady Bounded Agent (v112) — no setup required</span>
+<span><strong>Engine (Default):</strong> SiteReady Bounded Agent (<bdi>v112</bdi>) — no setup required</span>
 <button type="button" class="footer-text-link" data-info-tab="privacy" style="font-size:11.5px;padding:0;min-height:auto;">Privacy Policy</button>
 </div>
 </div>

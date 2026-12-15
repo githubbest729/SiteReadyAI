@@ -504,7 +504,7 @@ function cleanError(code, message, startTime, detail, statusCode = 500) {
 // Safety-critical wording that always needs human HSE escalation, at any severity:
 // spill/leak/diesel/fuel/chemical/hazmat, electrical, work at height, fire and emergency access, confined space.
 // Exported so gate_test.js exercises the real rule instead of a copy.
-export const HIGH_RISK_RE = /(\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b|(كهرباء|كهربائي|كابل|سلك|صعق|سقوط|ارتفاع|سقالة|حافة|حريق|نار|شرر|لحام|حفر|انهيار|مكان\s*محصور|حرارة|إجهاد\s*حراري|ضربة\s*شمس|كيماوي|رافعة|معدات))/i;
+export const HIGH_RISK_RE = /(\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b|(كهرباء|كهربائي|كابل|سلك|صعق|سقوط|ارتفاع|سقالة|حافة|حريق|نار|شرر|لحام|حفر|انهيار|مكان\s*محصور|حرارة|إجهاد\s*حراري|ضربة\s*شمس|كيماوي|رافعة|معدات|خطر\s*مرتفع))/i;
 
 // PPE-missing reports (no active falling/struck-by object) are classified as "PPE Compliance Issue".
 export const PPE_RE = /\b(hard\s*hats?|helmets?|hi[- ]?vis\w*|vests?|safety\s+glasses|goggles?|gloves?|boots?|ppe|personal\s+protective\s+equipment)\b/i;
