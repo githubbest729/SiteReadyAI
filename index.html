@@ -125,10 +125,10 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-video-frame">
 <div id="landingVideoFallback" class="landing-video-fallback">
 <div class="landing-flow-steps">
-<div class="landing-flow-step"><strong>1. Trigger</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
+<div class="landing-flow-step"><strong>1. Report (Trigger)</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
 <div class="landing-flow-step"><strong>2. AI Triage</strong><span>Risk priority &amp; fix plan drafted</span></div>
 <div class="landing-flow-step"><strong>3. Human HSE Approval</strong><span>HSE Officer approves, edits, or rejects</span></div>
-<div class="landing-flow-step"><strong>4. Verified Closure</strong><span>Audit-ready JSON logged locally</span></div>
+<div class="landing-flow-step"><strong>4. Action &amp; Verified Closure</strong><span>Action tracked &amp; verified closed</span></div>
 </div>
 <p class="landing-video-note">Explore the interactive 4-step HSE workflow directly in your browser — no sign-up required.</p>
 <button type="button" id="landingFallbackDemoBtn" class="landing-btn-primary">Try Live Demo — No Sign-Up</button>
@@ -170,7 +170,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 144 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 147 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -334,10 +334,10 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-video-frame" style="margin-top:10px;">
 <div id="landingModalVideoFallback" class="landing-video-fallback">
 <div class="landing-flow-steps">
-<div class="landing-flow-step"><strong>1. Trigger</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
+<div class="landing-flow-step"><strong>1. Report (Trigger)</strong><span>Worker logs hazard (EN/AR + photo)</span></div>
 <div class="landing-flow-step"><strong>2. AI Triage</strong><span>Risk priority &amp; fix plan drafted</span></div>
 <div class="landing-flow-step"><strong>3. Human HSE Approval</strong><span>HSE Officer approves, edits, or rejects</span></div>
-<div class="landing-flow-step"><strong>4. Verified Closure</strong><span>Audit-ready JSON logged locally</span></div>
+<div class="landing-flow-step"><strong>4. Action &amp; Verified Closure</strong><span>Action tracked &amp; verified closed</span></div>
 </div>
 <p class="landing-video-note">Walk through the governed HSE workflow live in your browser with sample construction-site data:</p>
 <button type="button" id="landingModalOpenAppBtn" class="landing-btn-primary">Try Live Demo — No Sign-Up</button>
@@ -464,7 +464,7 @@ Report New Hazard
 
 <div id="nextStepBar" class="next-step-bar hidden" aria-live="polite">
 <div class="next-step-bar-left">
-<span id="nextStepChip" class="step-chip">Step 1 of 6</span>
+<span id="nextStepChip" class="step-chip">Step 1 of 4</span>
 <span id="nextStepText"><strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.</span>
 </div>
 </div>
@@ -501,7 +501,7 @@ Report New Hazard
 <div id="readOnlyGuidanceBanner" class="readonly-guidance-banner" role="region" aria-label="Read-only workspace guidance">
 <span class="readonly-banner-left">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-linecap="round" /></svg>
-<span id="readOnlyGuidanceText">Local mode (saved in this browser, read-only). Sign in or enter a supervisor code to edit, back up, and sync site records.</span>
+<span id="readOnlyGuidanceText">Local mode (saved in this browser). Worker hazard reporting is open to all site personnel; HSE Officer sign-in or approval code is required to approve hazards, create actions, or verify closure.</span>
 </span>
 <button type="button" id="readOnlySignInBtn" class="btn-outline-subtle readonly-signin-btn">Sign In</button>
 </div>
@@ -618,39 +618,29 @@ Load Demo Scenario
 </div>
 <div id="guideStepsGrid" class="guide-steps-grid">
 <div class="guide-step is-active-step" data-step-index="0">
-<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">1</span> Step 1 — Report</span>
+<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">1</span> Step 1 — Report (Trigger)</span>
 <span class="guide-step-title">Report a Hazard</span>
-<span class="guide-step-desc">Tap <strong>+ Report New Hazard</strong> and describe what you see on site.</span>
+<span class="guide-step-desc">Tap <strong>+ Report New Hazard</strong> and describe what you see on site (open to all workers without an HSE approval code).</span>
 </div>
 <div class="guide-step" data-step-index="1">
-<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">2</span> Step 2 — Check</span>
-<span class="guide-step-title">Get a Safety Check</span>
-<span class="guide-step-desc">Tap <strong>Analyze Hazard</strong> to get a suggested category, priority, and fix.</span>
+<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">2</span> Step 2 — AI Triage</span>
+<span class="guide-step-title">AI Triage &amp; Policy Check</span>
+<span class="guide-step-desc">Tap <strong>Analyze Hazard</strong> to get a suggested category, priority, regional rule check, and draft fix.</span>
 </div>
 <div class="guide-step" data-step-index="2">
-<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">3</span> Step 3 — Approve</span>
-<span class="guide-step-title">HSE Officer Review</span>
-<span class="guide-step-desc">An HSE Officer must <strong>Approve</strong>, <strong>Edit</strong>, or <strong>Reject</strong> before any action is created.</span>
+<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">3</span> Step 3 — Human HSE Approval</span>
+<span class="guide-step-title">Human HSE Approval</span>
+<span class="guide-step-desc">An authorized HSE Officer must <strong>Approve</strong>, <strong>Edit</strong>, or <strong>Reject</strong> before any corrective action is created.</span>
 </div>
 <div class="guide-step" data-step-index="3">
-<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">4</span> Step 4 — Create</span>
-<div class="guide-step-title">Create an Action</div>
-<span class="guide-step-desc">After approval, tap <strong>Create Corrective Action</strong> to assign the fix.</span>
-</div>
-<div class="guide-step" data-step-index="4">
-<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">5</span> Step 5 — Track</span>
-<span class="guide-step-title">Track the Fix</span>
-<span class="guide-step-desc">Set the owner and due date, and watch for red overdue flags.</span>
-</div>
-<div class="guide-step" data-step-index="5">
-<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">6</span> Step 6 — Close</span>
-<span class="guide-step-title">Verify &amp; Close</span>
-<span class="guide-step-desc">Check the fix on site, then choose <strong>Verified Closed</strong> for manual HSE sign-off.</span>
+<span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">4</span> Step 4 — Action &amp; Verified Closure</span>
+<span class="guide-step-title">Action &amp; Verified Closure</span>
+<span class="guide-step-desc">Create and track the corrective action, inspect the fix on site, then select <strong>Verified Closed</strong> for manual HSE sign-off.</span>
 </div>
 </div>
 <div id="guideStepPager" class="guide-step-pager hidden" role="navigation" aria-label="Help step navigation">
 <button type="button" id="guidePrevStepBtn" class="btn-outline-subtle">← Previous</button>
-<span id="guideStepCounter" class="guide-step-counter" aria-live="polite">Step 1 of 6</span>
+<span id="guideStepCounter" class="guide-step-counter" aria-live="polite">Step 1 of 4</span>
 <button type="button" id="guideNextStepBtn" class="btn-primary">Next →</button>
 </div>
 <p id="guideSafetyNote" class="guide-safety-note"><strong>Safety reminder:</strong> Demo Mode uses sample training data, not live site records. Real hazards always require manual on-site HSE Officer verification.</p>
@@ -813,13 +803,12 @@ Export Corrective Actions CSV
 </div>
 <div id="sampleAgentTraceBox" class="sample-agent-trace" role="region" aria-label="Multi-step agent execution trace" aria-live="polite">
 <div class="sample-trace-steps">
-<span class="sample-trace-pill" data-stage="0">1. Goal</span>
-<span class="sample-trace-pill" data-stage="1">2. Plan</span>
-<span class="sample-trace-pill" data-stage="2">3. Tool Checks</span>
-<span class="sample-trace-pill" data-stage="3">4. Draft Output</span>
-<span class="sample-trace-pill sample-trace-pill--gate" data-stage="4">5. Human HSE Gate</span>
+<span class="sample-trace-pill" data-stage="0">1. Report &amp; Trigger</span>
+<span class="sample-trace-pill" data-stage="1">2. AI Triage &amp; Policy Check</span>
+<span class="sample-trace-pill sample-trace-pill--gate" data-stage="2">3. Human HSE Approval</span>
+<span class="sample-trace-pill" data-stage="3">4. Action &amp; Verified Closure</span>
 </div>
-<p id="sampleAgentTraceDetail" class="field-help" style="margin:6px 0 0;">Click <strong>Run Sample Agent Flow</strong> to preview a bounded 5-step walkthrough (labeled Sample Demo — does not alter live <code>/api/agent</code> telemetry).</p>
+<p id="sampleAgentTraceDetail" class="field-help" style="margin:6px 0 0;">Click <strong>Run Sample Agent Flow</strong> to preview a bounded 4-step walkthrough (labeled Sample Demo — does not alter live <code>/api/agent</code> telemetry).</p>
 </div>
 <ul id="agentActivityFeedList" class="agent-feed-list" aria-live="polite"></ul>
 </article>
@@ -1047,7 +1036,7 @@ Export Corrective Actions CSV
 <input type="text" id="settingOfficerName" class="form-input" placeholder="e.g., Tariq Al-Mansoori" autocomplete="name" required />
 </div>
 <div class="form-group">
-<label for="settingOfficerRole" id="settingOfficerRoleLabel" class="form-label">Demo Role Preview (local sandbox only — server-enforced when signed in)</label>
+<label for="settingOfficerRole" id="settingOfficerRoleLabel" class="form-label">Preview role (HSE approval code still required for approvals, closures, and log clearing)</label>
 <select id="settingOfficerRole" class="form-input">
 <option value="Lead HSE Officer">Lead HSE Officer</option>
 <option value="HSE Officer">HSE Officer</option>
@@ -1199,16 +1188,16 @@ Export Corrective Actions CSV
 </div>
 <form id="hazardForm" class="modal-form" method="post">
 <div id="reportFlowSteps" class="report-flow-steps" role="region" aria-label="4-step hazard reporting workflow">
-<span class="report-step report-step--active">1. Describe Hazard</span>
+<span class="report-step report-step--active">1. Report (Trigger)</span>
 <span class="report-step-sep" aria-hidden="true">→</span>
-<span class="report-step">2. AI / Rule Analysis</span>
+<span class="report-step">2. AI Triage</span>
 <span class="report-step-sep" aria-hidden="true">→</span>
-<span class="report-step">3. HSE Approval Gate</span>
+<span class="report-step">3. Human HSE Approval</span>
 <span class="report-step-sep" aria-hidden="true">→</span>
-<span class="report-step">4. Tracked Action</span>
+<span class="report-step">4. Action &amp; Verified Closure</span>
 </div>
 <div id="modalNextStep" class="modal-next-step" aria-live="polite">
-<span id="modalStepChip" class="step-chip">Step 1 of 6</span>
+<span id="modalStepChip" class="step-chip">Step 1 of 4</span>
 <span id="modalStepText">Enter a hazard description, then click <strong>Analyze Hazard</strong>.</span>
 </div>
 <div class="form-group">
@@ -1295,16 +1284,14 @@ Clear description?
 <span class="ai-demo-tag">AI Suggestion — Pending HSE Review</span>
 </div>
 </div>
-<div class="agent-pipeline-strip" role="region" aria-label="5-step AI agent execution pipeline">
-<span class="agent-pipeline-step">1. Goal Received</span>
+<div class="agent-pipeline-strip" role="region" aria-label="4-step AI agent execution pipeline">
+<span class="agent-pipeline-step">1. Report &amp; Trigger</span>
 <span class="agent-pipeline-arrow" aria-hidden="true">→</span>
-<span class="agent-pipeline-step">2. Steps &amp; Policy Check</span>
+<span class="agent-pipeline-step">2. AI Triage &amp; Policy Check</span>
 <span class="agent-pipeline-arrow" aria-hidden="true">→</span>
-<span class="agent-pipeline-step">3. Tools &amp; Site Data</span>
+<span class="agent-pipeline-step agent-pipeline-step--gate">3. Human HSE Approval</span>
 <span class="agent-pipeline-arrow" aria-hidden="true">→</span>
-<span class="agent-pipeline-step agent-pipeline-step--gate">4. HSE Approval Gate</span>
-<span class="agent-pipeline-arrow" aria-hidden="true">→</span>
-<span class="agent-pipeline-step">5. Action &amp; Log Result</span>
+<span class="agent-pipeline-step">4. Action &amp; Verified Closure</span>
 </div>
 <div class="ai-result-grid">
 <div class="ai-field"><span class="ai-field-label">Category</span><span id="aiCategory" class="ai-field-value"></span></div>
@@ -1579,7 +1566,7 @@ Create Corrective Action
 <button type="button" id="openGovernanceModalBtn" class="footer-text-link footer-gov-btn">Safety &amp; Governance</button>
 </nav>
 <p class="footer-meta" style="width:100%;text-align:center;font-size:12px;color:#414b59;margin:8px 0 0;">
-By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-15">December 15, 2026</time> · 6-stage HSE workflow · 642 passing gate tests ·
+By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-15">December 15, 2026</time> · 4-step HSE workflow · 642 passing gate tests ·
 <a href="terms.html" style="color:#06646f;text-decoration:underline;">Terms</a> ·
 <a href="privacy.html" style="color:#06646f;text-decoration:underline;">Privacy</a> ·
 <a href="status.html" style="color:#06646f;text-decoration:underline;">Status</a> ·
@@ -1734,7 +1721,7 @@ By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-15">Decemb
 <div id="guidedTourTooltip" class="guided-tour-tooltip" data-placement="center" tabindex="-1">
 <div id="guidedTourArrow" class="guided-tour-arrow" aria-hidden="true"></div>
 <div class="guided-tour-top">
-<span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 6</span>
+<span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 4</span>
 <div class="guided-tour-top-actions">
 <button type="button" id="guidedTourQuickStartBtn" class="btn-primary guided-tour-mini-btn" title="Jump straight to reporting a hazard">Quick Start</button>
 <button type="button" id="guidedTourReadBtn" class="btn-outline-subtle guided-tour-mini-btn" aria-pressed="false" title="Read this step aloud">🔊 Read Aloud</button>

@@ -944,7 +944,7 @@ test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries,
     assert.match(htmlSource, /id="sampleAgentTraceBox"/);
   });
 
-  await t.test("buildSampleAgentFlowResult produces transparent 5-stage sample demo with HITL approval & autoClosure: false", () => {
+  await t.test("buildSampleAgentFlowResult produces transparent 4-stage sample demo with HITL approval & autoClosure: false", () => {
     const buildFlow = extractFunction(appSource, "buildSampleAgentFlowResult");
     const dubai = buildFlow("dubai-dm");
     const uae = buildFlow("uae-adosh");
@@ -952,7 +952,7 @@ test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries,
     assert.equal(dubai.isSampleDemo, true);
     assert.equal(dubai.needs_human_approval, true);
     assert.equal(dubai.autoClosure, false);
-    assert.equal(dubai.stages.length, 5);
+    assert.equal(dubai.stages.length, 4);
     assert.match(dubai.feedText, /Dubai Decree No\. 19 of 2025/);
     assert.match(uae.feedText, /ADOSH/);
     assert.match(us.feedText, /OSHA 1926/);
@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 144 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 147 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1306,8 +1306,8 @@ test("21. Pilot Access Hardening, Worker Intake, Separation of Duties & Server R
 
     const localDemo = getRoleControlState(false, null, null);
     assert.equal(localDemo.locked, false);
-    assert.match(localDemo.label, /Demo Role Preview/);
-    assert.match(htmlSource, /Demo Role Preview \(local sandbox only — server-enforced when signed in\)/);
+    assert.match(localDemo.label, /Preview role \(HSE approval code still required/);
+    assert.match(htmlSource, /Preview role \(HSE approval code still required for approvals, closures, and log clearing\)/);
   });
 
   await t.test("Supabase RLS migration defines site_members roles, HSE approver policies, and separation of duties", () => {
@@ -1863,6 +1863,41 @@ test("34. Demo Sandbox Mode/Role Gating & No-JS status.html Baseline + Incident 
     assert.match(statusSource, /datetime="2026-12-05"/);
   });
 });
+
+test("35. Open Worker Hazard Reporting, Role Separation Copy & Unified 4-Step Governance Stepper", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  await t.test("workers can submit hazards into Awaiting HSE Review without supervisor code, while role copy & approval separation stay enforced", () => {
+    const submitIdx = appSource.indexOf('hazardForm.addEventListener("submit"');
+    assert.ok(submitIdx !== -1, "hazardForm submit handler must exist");
+    const submitBlock = appSource.slice(submitIdx, submitIdx + 2200);
+    assert.ok(!submitBlock.includes("requireAccess("), "Worker hazard submission must NOT require HSE supervisor approval code");
+    assert.match(submitBlock, /status:\s*"Awaiting HSE Review"/);
+    assert.match(submitBlock, /reportedBy:\s*reporterIdentity/);
+    assert.match(htmlSource, /Worker hazard reporting is open to all site personnel; HSE Officer sign-in or approval code is required to approve hazards, create actions, or verify closure\./);
+    assert.match(appSource, /Role \(server-enforced from your authenticated site profile\)/);
+    assert.match(appSource, /Preview role \(HSE approval code still required for approvals, closures, and log clearing\)/);
+  });
+
+  await t.test("zero 'Step 1 of 6', 6-step guide, or 5-step pipeline contradictions remain; all steppers use the unified 4-step model", () => {
+    assert.ok(!/Step \d+ of 6/.test(htmlSource), "index.html must not contain any 'Step X of 6' badges");
+    assert.ok(!/Step \d+ of 6/.test(appSource), "app.js must not contain any 'Step X of 6' badges");
+    assert.ok(!htmlSource.includes("5-step AI agent execution pipeline"), "index.html must not contain a 5-step pipeline");
+    assert.ok(!htmlSource.includes("6-stage HSE workflow"), "index.html must not contain '6-stage HSE workflow'");
+    assert.match(htmlSource, /id="nextStepChip" class="step-chip">Step 1 of 4</);
+    assert.match(htmlSource, /id="modalStepChip" class="step-chip">Step 1 of 4</);
+    assert.match(htmlSource, /id="guideStepCounter" class="guide-step-counter" aria-live="polite">Step 1 of 4</);
+    assert.match(htmlSource, /1\. Report \(Trigger\)/);
+    assert.match(htmlSource, /2\. AI Triage/);
+    assert.match(htmlSource, /3\. Human HSE Approval/);
+    assert.match(htmlSource, /4\. Action &amp; Verified Closure/);
+    assert.match(htmlSource, /1\. Report &amp; Trigger/);
+    assert.match(htmlSource, /2\. AI Triage &amp; Policy Check/);
+    const guideBlock = htmlSource.slice(htmlSource.indexOf('id="guideStepsGrid"'), htmlSource.indexOf('id="guideStepPager"'));
+    assert.equal((guideBlock.match(/data-step-index="\d+"/g) || []).length, 4, "How to use guide must have exactly 4 steps");
+  });
+});
+
 
 
 

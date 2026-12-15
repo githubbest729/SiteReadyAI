@@ -1781,13 +1781,13 @@ const VIEW_META = {
       return {
         locked: true,
         role: mapped,
-        label: "My role (server-enforced from your authenticated profile)",
+        label: "Role (server-enforced from your authenticated site profile)",
       };
     }
     return {
       locked: false,
       role: null,
-      label: "Demo Role Preview (local sandbox only — server-enforced when signed in)",
+      label: "Preview role (HSE approval code still required for approvals, closures, and log clearing)",
     };
   }
   function canApproveHseActions(cloudAuthed, companyRole, siteRole, localRole) {
@@ -2522,49 +2522,49 @@ function screenHazardInput(text) {
   function updateWorkflowGuidance(stage) {
     const stages = {
       report: {
-        chip: "Step 1 of 6",
+        chip: "Step 1 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.",
         modalHtml:
           "Enter a hazard description and location, then click <strong>Analyze Hazard</strong>.",
       },
       analyze: {
-        chip: "Step 2 of 6",
+        chip: "Step 2 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Click <em>Analyze Hazard</em> to run the AI Hazard Assistant.",
         modalHtml:
           "Click <strong>Analyze Hazard</strong> to generate a category, priority, and action.",
       },
       approve: {
-        chip: "Step 3 of 6",
+        chip: "Step 3 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Review the AI suggestion and click <em>Approve</em> (or <em>Edit Action</em> / <em>Reject</em>) in the HSE review step.",
         modalHtml:
           "Review the AI output, optionally click <strong>Edit Action</strong>, then click <strong>Approve</strong> (or <strong>Reject</strong>).",
       },
       rejected: {
-        chip: "Step 3 of 6",
+        chip: "Step 3 of 4",
         dashboardHtml:
           "<strong>Suggestion rejected:</strong> No action was created. Re-analyze a revised hazard or close the form.",
         modalHtml:
           "Suggestion rejected — no corrective action created. Revise the description and click <strong>Re-analyze Hazard</strong>, or close.",
       },
       create: {
-        chip: "Step 4 of 6",
+        chip: "Step 4 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Click <em>Create Corrective Action</em> to log and assign the approved action.",
         modalHtml:
           "Approved! Click <strong>Create Corrective Action</strong> below to add it to the tracker.",
       },
       track: {
-        chip: "Step 5 of 6",
+        chip: "Step 4 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> In <em>Corrective Actions</em>, update Responsible Role, Due Date, or Status (e.g., <em>In Progress</em> &rarr; <em>Awaiting HSE Review</em>).",
         modalHtml:
           "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
       },
       verify: {
-        chip: "Step 6 of 6",
+        chip: "Step 4 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Select <em>Verified Closed</em> on an action to demonstrate manual HSE officer closure verification.",
         modalHtml:
@@ -6381,15 +6381,14 @@ function screenHazardInput(text) {
       needs_human_approval: true,
       autoClosure: false,
       stages: [
-        "1. Goal: Unprotected Level 4 edge near Tower B hoist",
-        "2. Plan: Lookup regulations -> verify working_at_height permit -> draft CAPA -> request HSE gate",
+        "1. Report & Trigger: Unprotected Level 4 edge near Tower B hoist reported into Awaiting HSE Review",
         isUs
-          ? "3. Tool Checks: OSHA 29 CFR 1926.501 matched; working_at_height permit flagged for verification"
+          ? "2. AI Triage & Policy Check: OSHA 29 CFR 1926.501 matched; working_at_height permit checked; guardrail CAPA drafted"
           : isAdosh
-            ? "3. Tool Checks: ADOSH-SF matched (clause to be verified); working_at_height permit checked"
-            : "3. Tool Checks: Dubai Decree No. (19) of 2025 matched; working_at_height permit checked",
-        "4. Draft Output: Install compliant guardrails & toe-boards; restrict slab edge access",
-        "5. Human HSE Gate: Queued for mandatory HSE Officer Approve / Edit / Reject sign-off (autoClosure: false)",
+            ? "2. AI Triage & Policy Check: ADOSH-SF matched (clause to be verified); working_at_height permit checked; guardrail CAPA drafted"
+            : "2. AI Triage & Policy Check: Dubai Decree No. (19) of 2025 matched; working_at_height permit checked; guardrail CAPA drafted",
+        "3. Human HSE Approval: Queued for mandatory HSE Officer Approve / Edit / Reject sign-off (autoClosure: false)",
+        "4. Action & Verified Closure: Assigned corrective action tracked until physical on-site HSE Officer Verified Closed sign-off",
       ],
       feedText: isUs
         ? "Sample Data: Detected unprotected Level 4 edge (OSHA 1926.501), drafted guardrail CAPA, and queued for Safety Manager sign-off."
@@ -9268,15 +9267,15 @@ function screenHazardInput(text) {
 
     const TOUR_STEPS = [
       {
-        title: "Report a Hazard",
-        body: "Tap + Report New Hazard and describe what you see on site. You can also attach a site photo or dictate in English or Arabic.",
+        title: "Step 1 — Report (Trigger)",
+        body: "Tap + Report New Hazard and describe what you see on site. Any worker can report hazards without an HSE approval code, with optional photo or EN/AR voice dictation.",
         findTarget: () => document.querySelector("#openModalBtn"),
         selectors: ["#openModalBtn", "#hazardReportsSection"],
         fallbackHint: "Use the primary + Report New Hazard button at the top right to open the hazard form.",
       },
       {
-        title: "Get a Safety Check",
-        body: "Tap Analyze on a hazard report to get a suggested category, priority, and recommended fix from live AI or Manual Safety Mode.",
+        title: "Step 2 — AI Triage",
+        body: "Tap Analyze Hazard to run AI triage & policy checks for a suggested category, priority, and recommended fix (with automatic offline Backup Rules).",
         findTarget: () => {
           const btns = Array.from(document.querySelectorAll("#hazardReportsSection button"));
           return btns.find((b) => /analyz/i.test(b.textContent || "") && isVisibleElement(b)) || null;
@@ -9285,8 +9284,8 @@ function screenHazardInput(text) {
         fallbackHint: "Open + Report New Hazard or click Analyze on a hazard row to run a safety check.",
       },
       {
-        title: "HSE Officer Review",
-        body: "An HSE Officer must manually Approve, Edit, or Reject every suggestion before any corrective action is created. AI never auto-closes hazards.",
+        title: "Step 3 — Human HSE Approval",
+        body: "An authorized HSE Officer must manually Approve, Edit, or Reject every suggestion before any corrective action is created. AI never auto-closes hazards.",
         findTarget: () => {
           const selects = Array.from(document.querySelectorAll("#correctiveActionsSection .status-select"));
           return selects.find((s) => /awaiting/i.test(s.value || "") && isVisibleElement(s)) || selects.find(isVisibleElement) || null;
@@ -9295,28 +9294,8 @@ function screenHazardInput(text) {
         fallbackHint: "Human-in-the-loop HSE sign-off is always required before creating or closing actions.",
       },
       {
-        title: "Create an Action",
-        body: "After HSE approval, tap Create Corrective Action to log the fix as Open and assign it to the responsible site role.",
-        findTarget: () => document.querySelector('button.nav-link[data-section="Corrective Actions"]'),
-        selectors: ["#correctiveActionsSection .table-card-header", "#createActionBtn"],
-        fallbackHint: "Open Corrective Actions from the sidebar to review and manage newly created actions.",
-      },
-      {
-        title: "Track the Fix",
-        body: "Set the responsible owner and due date, monitor progress, and watch for red overdue flags so nothing slips.",
-        findTarget: () => {
-          const dateInput = document.querySelector('#correctiveActionsSection input[type="date"]');
-          if (isVisibleElement(dateInput)) return dateInput;
-          const overdue = document.querySelector("#correctiveActionsSection .overdue-badge");
-          if (isVisibleElement(overdue)) return overdue;
-          return null;
-        },
-        selectors: ["#correctiveActionsSection .table-card-header", 'button.nav-link[data-section="Corrective Actions"]'],
-        fallbackHint: "Open Corrective Actions to set due dates and monitor red overdue flags.",
-      },
-      {
-        title: "Verify & Close",
-        body: "Inspect the fix on site, attach After-Fix photo proof if available, and choose Verified Closed to complete manual HSE sign-off.",
+        title: "Step 4 — Action & Verified Closure",
+        body: "Create and track the corrective action with owner and due date, inspect the fix on site, and choose Verified Closed to complete manual HSE Officer sign-off.",
         findTarget: () => {
           const selects = Array.from(document.querySelectorAll("#correctiveActionsSection .status-select"));
           return selects.find((s) => /verified closed/i.test(s.value || "") && isVisibleElement(s)) || selects.find(isVisibleElement) || null;
@@ -9327,7 +9306,7 @@ function screenHazardInput(text) {
     ];
 
     let tourOpen = false;
-    let tourIdx = 0; // 0..5 = steps, 6 = completion state
+    let tourIdx = 0; // 0..3 = steps, 4 = completion state
     let isSpeaking = false;
     let isTtsLoading = false;
     let activeAudio = null;
@@ -9616,7 +9595,7 @@ function screenHazardInput(text) {
       if (isComplete) {
         tourBadge.textContent = "Tour Complete";
         tourTitle.textContent = "You're ready to report a hazard";
-        tourBody.textContent = "You've seen all 6 steps — from reporting a site hazard to mandatory manual HSE Officer sign-off. Tap below to log your first hazard or close the tour.";
+        tourBody.textContent = "You've seen all 4 steps — from reporting a site hazard to mandatory manual HSE Officer sign-off. Tap below to log your first hazard or close the tour.";
         if (tourHint) tourHint.classList.add("hidden");
         if (tourPrevBtn) tourPrevBtn.disabled = false;
         if (tourStartReportBtn) tourStartReportBtn.classList.remove("hidden");
