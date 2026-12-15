@@ -797,7 +797,7 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
   await t.test("AI Transparency & Governance UI elements (Disclaimer, Draft/Review badges, Data Access & citation rel=noopener noreferrer)", () => {
     const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
     assert.match(htmlSource, /id="autonomousAiDisclaimer"/);
-    assert.match(htmlSource, /Site Permits DB, Regional Regulations/);
+    assert.match(htmlSource, /Site Permits DB \(Mocked Sample Fixtures in Demo Mode\), Regional Regulations/);
     assert.match(htmlSource, /data-info-tab="privacy"/);
     assert.match(appSource, /AI-Generated Draft/);
     assert.match(appSource, /Needs Human Review/);
@@ -965,7 +965,7 @@ test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries,
     assert.match(appSource, /canCallLiveAgent/);
     assert.match(htmlSource, /UAE construction safety workspace with a Bounded Autonomous Agent/);
     assert.match(htmlSource, /id="openHazardsCount" class="stat-value">2</);
-    assert.match(htmlSource, /SAMPLE DATA/);
+    assert.match(htmlSource, /Demo Data/);
   });
 });
 
@@ -1064,7 +1064,7 @@ test("18. Bounded Autonomous Business AI Agent (Adaptive Plan, Sample Permit Pro
     assert.equal(runFmt(null, true), null);
     const sampleEntry = runFmt({ followupsQueued: 2 }, true);
     assert.equal(sampleEntry.isSampleData, true);
-    assert.match(sampleEntry.tag, /Sample Data/);
+    assert.match(sampleEntry.tag, /Demo Data/);
     assert.match(sampleEntry.text, /autoClosure: false/);
     const liveEntry = runFmt({ followupsQueued: 1 }, false);
     assert.equal(liveEntry.isSampleData, false);
@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 158 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 162 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1611,7 +1611,7 @@ test("29. Outbound URL SSRF Hardening, Role Gate & External Host Consent", async
 
     assert.match(htmlSource, /id="agentEndpointConsentCheckbox"/);
     assert.match(htmlSource, /id="cmmsWebhookConsentCheckbox"/);
-    assert.match(htmlSource, /Optional — leave blank to use SiteReady's built-in hosted AI \/ Demo mode/);
+    assert.match(htmlSource, /Optional — leave blank to use SiteReady's built-in hosted AI \/ Demo [mM]ode/);
     assert.match(htmlSource, /External Host Consent \(HSE Officer \/ Admin only\)/);
   });
 });
@@ -2077,6 +2077,64 @@ test("38. Actionable Empty States, Single CSV Export, Arabic Offline Triage & Ar
     assert.match(pdfHtml, /dir="auto"/);
   });
 });
+
+test("39. Per-Item Agent Feed, Collapsed Tech Config, Demo Data Vocabulary, 30-Min Field Timeout & Safety Blue CTAs", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  const agentCardSource = fs.readFileSync(path.join(__dirname, "docs", "agent-card-and-canvas.md"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("Agent Activity Feed renders per-item What AI did / What's left for HSE entries and #agentTechConfigDrawer is collapsed with mocked Permits DB label", () => {
+    assert.ok(
+      htmlSource.indexOf('id="autonomyBoundariesCard"') < htmlSource.indexOf('id="agentActivityFeedCard"'),
+      "Autonomy Boundaries card must appear before Agent Activity Feed"
+    );
+    assert.match(htmlSource, /<details id="agentTechConfigDrawer" class="advanced-sysinfo"/);
+    assert.ok(!/<details id="agentTechConfigDrawer"[^>]*\bopen\b/.test(htmlSource), "#agentTechConfigDrawer must be collapsed by default");
+    assert.match(htmlSource, /Site Permits DB \(Mocked Sample Fixtures in Demo Mode\)/);
+
+    const buildFeed = new Function(
+      "formatVisibleTimestamp",
+      `${extractFn("buildAgentFeedItemsFromRecords")}\nreturn buildAgentFeedItemsFromRecords;`
+    )(() => "18:15");
+    const items = buildFeed([{ hazard: "Exposed cable", location: "Tower B", priority: "Critical", status: "Awaiting HSE Review", isDemo: false }], [], false);
+    assert.equal(items.length, 1);
+    assert.match(items[0].text, /What AI did:/);
+    assert.match(items[0].text, /What's left for HSE Officer:/);
+  });
+
+  await t.test("Demo Data vocabulary is unified and 'red overdue flags' color-only copy is removed", () => {
+    for (const stale of ["SAMPLE DATA", '"DEMO DATA"', "Simulated Demo Data", "Sample Training Data", "red overdue flags"]) {
+      assert.ok(!htmlSource.includes(stale), `index.html must not contain stale label '${stale}'`);
+      assert.ok(!appSource.includes(stale), `app.js must not contain stale label '${stale}'`);
+    }
+    assert.match(htmlSource, /Overdue' status badges and warning icons/);
+  });
+
+  await t.test("access-code idle timeout is 30 minutes (1800000 ms) in app.js & Agent Card, and .btn-primary uses #1D4ED8", () => {
+    assert.match(appSource, /SESSION_IDLE_TIMEOUT_MS = 1800000/);
+    assert.match(agentCardSource, /30-min idle expiry/);
+    const primaryMatch = cssSource.match(/\.btn-primary\s*\{[^}]*\}/);
+    assert.ok(primaryMatch, ".btn-primary rule must exist in styles.css");
+    assert.match(primaryMatch[0], /background-color:\s*#1D4ED8/i);
+    assert.ok(!primaryMatch[0].includes("#15803D"), ".btn-primary must not share Verified Closed green #15803D");
+  });
+});
+
 
 
 

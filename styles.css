@@ -338,7 +338,7 @@ gap: 8px;
 padding: 11px 20px;
 border-radius: 10px;
 border: none;
-background-color: var(--accent-green);
+background-color: #1D4ED8;
 color: #ffffff;
 font-size: 14px;
 font-weight: 600;
@@ -348,9 +348,9 @@ transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s 
 white-space: nowrap;
 }
 .btn-primary:hover:not(:disabled) {
-background-color: var(--accent-green-hover);
+background-color: #1E40AF;
 transform: translateY(-1px);
-box-shadow: 0 4px 12px rgba(21, 128, 61, 0.24);
+box-shadow: 0 4px 12px rgba(29, 78, 216, 0.24);
 }
 .btn-primary:active:not(:disabled) {
 transform: translateY(0);

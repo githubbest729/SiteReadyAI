@@ -109,7 +109,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 </div>
 <div class="landing-preview-strip" aria-label="Live workspace preview status">
 <div class="landing-preview-badges">
-<span class="landing-pill landing-pill--amber">Sample Data Only</span>
+<span class="landing-pill landing-pill--amber">Demo Data Only</span>
 <span id="landingLiveAiBadge" class="landing-pill landing-pill--emerald">AI Ready</span>
 </div>
 <button type="button" id="landingStripOpenBtn" class="landing-link-cta" data-l-i18n="openPreview">Open Interactive Dashboard →</button>
@@ -170,7 +170,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 158 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 162 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -278,7 +278,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <p class="landing-p">Up to 3 active sites (up to 2,000 AI analyses/site/month), cloud backup, team role permissions, multi-site charts, and ready-to-share safety PDFs.</p>
 </article>
 </div>
-<p class="landing-lead" style="margin-top:16px;font-size:0.9rem;"><strong>Free Demo &amp; Trial Limits:</strong> The Live Demo needs no sign-up, saves in your browser, uses sample training data, and rate-limits AI calls (30 req/min burst, 200 req/day). The Founding Pilot is a guided 60-day trial for 3–5 early UAE small-to-medium build sites.</p>
+<p class="landing-lead" style="margin-top:16px;font-size:0.9rem;"><strong>Free Demo &amp; Trial Limits:</strong> The Interactive Sandbox Demo needs no sign-up, saves in your browser, uses Demo Data, and rate-limits AI calls (30 req/min burst, 200 req/day). The Founding Pilot is a guided 60-day trial for 3–5 early UAE small-to-medium build sites.</p>
 <p class="landing-lead" style="margin-top:8px;font-size:0.86rem;"><strong>Cancellation, Refunds &amp; Eligibility (18+):</strong> No automated card billing during the free Live Demo or Founding Pilot; cancel anytime with zero obligation. Once paid plans launch, initial charges carry a 14-day refund window (reviewed within 5 business days) and pro-rata cancellation terms documented prior to checkout. Support replies within 1 business day (24 hours, Mon–Fri). Intended for adult construction &amp; HSE professionals (18+).</p>
 <div class="landing-pilot-cta">
 <a href="mailto:espinosac046@gmail.com?subject=SiteReady%20AI%20UAE%20SME%20Founding%20Pilot" class="landing-btn-primary">Join the UAE Founding Pilot — espinosac046@gmail.com</a>
@@ -304,7 +304,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 </details>
 <details class="landing-card" style="padding:14px 16px;">
 <summary style="cursor:pointer;font-weight:700;font-size:0.95rem;">What are the limits of the free Live Demo and Founding Pilot?</summary>
-<p class="landing-p" style="margin:10px 0 0;">The Live Demo opens in one click with no sign-up, uses sample training data in your browser, and limits rapid repeat clicks. The Founding Pilot is a 60-day guided trial for 3–5 early small-to-medium UAE build sites.</p>
+<p class="landing-p" style="margin:10px 0 0;">The Interactive Sandbox Demo opens in one click with no sign-up, uses Demo Data in your browser, and limits rapid repeat clicks. The Founding Pilot is a 60-day guided trial for 3–5 early small-to-medium UAE build sites.</p>
 </details>
 </div>
 </div>
@@ -474,7 +474,7 @@ Report New Hazard
 <span class="status-item-label">Environment</span>
 <span class="status-item-val">
 <span id="envStatusDot" class="status-dot status-dot--amber" aria-hidden="true"></span>
-<span id="envStatusText" title="Showing sample training records — not live site data">Demo Mode (Sample Training Data)</span>
+<span id="envStatusText" title="Showing Demo Data — not live site records">Demo Mode (Demo Data)</span>
 </span>
 </div>
 <div id="aiStatusBar" class="status-item ai-status-bar" aria-live="polite">
@@ -643,11 +643,11 @@ Load Demo Scenario
 <span id="guideStepCounter" class="guide-step-counter" aria-live="polite">Step 1 of 4</span>
 <button type="button" id="guideNextStepBtn" class="btn-primary">Next →</button>
 </div>
-<p id="guideSafetyNote" class="guide-safety-note"><strong>Safety reminder:</strong> Demo Mode uses sample training data, not live site records. Real hazards always require manual on-site HSE Officer verification.</p>
+<p id="guideSafetyNote" class="guide-safety-note"><strong>Safety reminder:</strong> Demo Mode uses Demo Data, not live site records. Watch for 'Overdue' status badges and warning icons; real hazards always require manual on-site HSE Officer verification.</p>
 </section>
 
 <div class="dataset-badge-row">
-<span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">SAMPLE DATA</span>
+<span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">Demo Data</span>
 </div>
 <section id="summaryGrid" class="summary-grid summary-grid--4col summary-grid--5col" aria-label="Safety summary metrics">
 <article id="awaitingHseKpiCard" class="stat-card stat-card--action" role="button" tabindex="0" aria-label="Awaiting HSE Approval — click to review pending approvals">
@@ -656,7 +656,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--amber" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round" /><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="awaitingHseCount" class="stat-value">1</div>
-<div class="stat-meta stat-meta--alert"><span class="demo-only">Sample Data &bull; </span>Click to review pending approvals &rarr;</div>
+<div class="stat-meta stat-meta--alert"><span class="demo-only">Demo Data &bull; </span>Click to review pending approvals &rarr;</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -664,7 +664,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--amber" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="openHazardsCount" class="stat-value">2</div>
-<div class="stat-meta"><span class="demo-only">Sample Data &bull; </span>Open hazard reports</div>
+<div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Open hazard reports</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -672,7 +672,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--blue" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="inProgressCount" class="stat-value">1</div>
-<div class="stat-meta"><span class="demo-only">Sample Data &bull; </span>Corrective actions in progress</div>
+<div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Corrective actions in progress</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -680,7 +680,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--red" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v5m0 3.5h.01" stroke-linecap="round" /></svg></span>
 </div>
 <div id="overdueActionsCount" class="stat-value">1</div>
-<div class="stat-meta stat-meta--alert"><span class="demo-only">Sample Data &bull; </span>Corrective actions past due</div>
+<div class="stat-meta stat-meta--alert"><span class="demo-only">Demo Data &bull; </span>Corrective actions past due</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -688,7 +688,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--green" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="resolvedCount" class="stat-value">1</div>
-<div class="stat-meta stat-meta--positive"><span class="demo-only">Sample Data &bull; </span>Corrective actions verified closed</div>
+<div class="stat-meta stat-meta--positive"><span class="demo-only">Demo Data &bull; </span>Corrective actions verified closed</div>
 </article>
 </section>
 
@@ -802,26 +802,7 @@ Export Corrective Actions CSV
 </div>
 </section>
 
-<section id="boundedAutonomyOverviewSection" class="autonomy-overview-grid" aria-label="Agent Activity Feed and Autonomy Boundaries">
-<article id="agentActivityFeedCard" class="table-card autonomy-card">
-<div class="autonomy-card-header">
-<div>
-<h2 class="table-card-title" style="margin:0;">Agent Activity Feed</h2>
-<p class="table-card-subtitle" style="margin:2px 0 0;">Timestamped detections, drafts, and items queued for HSE Officer review.</p>
-</div>
-<button type="button" id="runSampleAgentFlowBtn" class="btn-primary" style="min-height:44px;" title="Walk through a sample hazard -> agent analysis -> HSE approval queue flow">Run Sample Agent Flow</button>
-</div>
-<div id="sampleAgentTraceBox" class="sample-agent-trace" role="region" aria-label="Multi-step agent execution trace" aria-live="polite">
-<div class="sample-trace-steps">
-<span class="sample-trace-pill" data-stage="0">1. Report &amp; Trigger</span>
-<span class="sample-trace-pill" data-stage="1">2. AI Triage &amp; Policy Check</span>
-<span class="sample-trace-pill sample-trace-pill--gate" data-stage="2">3. Human HSE Approval</span>
-<span class="sample-trace-pill" data-stage="3">4. Action &amp; Verified Closure</span>
-</div>
-<p id="sampleAgentTraceDetail" class="field-help" style="margin:6px 0 0;">Click <strong>Run Sample Agent Flow</strong> to preview a bounded 4-step walkthrough (labeled Sample Demo — does not alter live <code>/api/agent</code> telemetry).</p>
-</div>
-<ul id="agentActivityFeedList" class="agent-feed-list" aria-live="polite"></ul>
-</article>
+<section id="boundedAutonomyOverviewSection" class="autonomy-overview-grid" aria-label="Autonomy Boundaries and Agent Activity Feed">
 <article id="autonomyBoundariesCard" class="table-card autonomy-card" aria-label="Autonomy Boundaries">
 <h2 class="table-card-title" style="margin:0 0 4px;">Autonomy Boundaries</h2>
 <p class="table-card-subtitle" style="margin:0 0 12px;">Intentional risk governance for high-consequence construction safety — AI accelerates triage while licensed HSE Officers own every approval and closure.</p>
@@ -845,6 +826,25 @@ Export Corrective Actions CSV
 </ul>
 </div>
 </div>
+</article>
+<article id="agentActivityFeedCard" class="table-card autonomy-card">
+<div class="autonomy-card-header">
+<div>
+<h2 class="table-card-title" style="margin:0;">Agent Activity Feed</h2>
+<p class="table-card-subtitle" style="margin:2px 0 0;">Per-item breakdown showing what AI did and what remains for HSE Officer sign-off.</p>
+</div>
+<button type="button" id="runSampleAgentFlowBtn" class="btn-outline-subtle" style="min-height:44px;" title="Optional sandbox simulation walkthrough (Demo Data)">Run Sandbox Simulation (Optional)</button>
+</div>
+<div id="sampleAgentTraceBox" class="sample-agent-trace" role="region" aria-label="Multi-step agent execution trace" aria-live="polite">
+<div class="sample-trace-steps">
+<span class="sample-trace-pill" data-stage="0">1. Report &amp; Trigger</span>
+<span class="sample-trace-pill" data-stage="1">2. AI Triage &amp; Policy Check</span>
+<span class="sample-trace-pill sample-trace-pill--gate" data-stage="2">3. Human HSE Approval</span>
+<span class="sample-trace-pill" data-stage="3">4. Action &amp; Verified Closure</span>
+</div>
+<p id="sampleAgentTraceDetail" class="field-help" style="margin:6px 0 0;">Click <strong>Run Sandbox Simulation (Optional)</strong> to preview a bounded 4-step walkthrough (labeled Demo Data — does not alter live <code>/api/agent</code> telemetry).</p>
+</div>
+<ul id="agentActivityFeedList" class="agent-feed-list" aria-live="polite"></ul>
 </article>
 </section>
 
@@ -900,7 +900,7 @@ Export Corrective Actions CSV
 </section>
 
 <section id="analyticsSection" class="hidden" aria-label="Safety analytics">
-<div class="dataset-badge-row"><span id="analyticsDatasetBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span></div>
+<div class="dataset-badge-row"><span id="analyticsDatasetBadge" class="dataset-mode-badge dataset-mode-badge--demo">Demo Data</span></div>
 <div id="analyticsDecisionSupport" class="analytics-grid analytics-decision-grid"></div>
 <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Multi-Site Portfolio Control Tower">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -985,13 +985,16 @@ Export Corrective Actions CSV
 <div class="agent-options" role="region" aria-label="Agent monitoring options">
 <button type="button" id="agentScheduleToggleBtn" class="btn-outline-subtle" aria-pressed="true">Scheduled monitoring: On (every 60 s)</button>
 <p class="field-help">Server-side monitoring runs independently via Vercel Cron (/api/monitor, daily schedule) alongside optional 60-second live checks when the dashboard is open. It only queues items for HSE review and never approves or closes anything.</p>
+<details id="agentTechConfigDrawer" class="advanced-sysinfo" style="margin-top:8px;">
+<summary class="advanced-sysinfo-summary">Advanced Agent &amp; Endpoint Configuration (Optional — Technical Admin)</summary>
+<div class="advanced-sysinfo-body">
 <div class="agent-endpoint-row">
-<label for="agentEndpointInput" class="form-label">Live AI Endpoint (optional — leave blank to use SiteReady's built-in hosted AI / Demo mode)</label>
+<label for="agentEndpointInput" class="form-label">Live AI Endpoint (optional — leave blank to use SiteReady's built-in hosted AI / Demo Mode)</label>
 <div class="agent-endpoint-inputs">
 <input type="url" id="agentEndpointInput" class="form-input" placeholder="e.g., https://sitereadyai.vercel.app/api/analyze" autocomplete="off" />
 <button type="button" id="agentEndpointSaveBtn" class="btn-outline-subtle">Save endpoint</button>
 </div>
-<p class="field-help" style="margin:4px 0;">Optional — leave blank to use SiteReady's built-in hosted AI / Demo mode; no setup required for normal safety checks.</p>
+<p class="field-help" style="margin:4px 0;">Optional — leave blank to use SiteReady's built-in hosted AI / Demo Mode; no setup required for normal safety checks.</p>
 <label for="agentEndpointConsentCheckbox" class="field-help" style="display:flex;align-items:flex-start;gap:6px;margin:4px 0 6px;cursor:pointer;">
 <input type="checkbox" id="agentEndpointConsentCheckbox" style="margin-top:2px;" />
 <span><strong>External Host Consent (HSE Officer / Admin only):</strong> Configuring a custom URL transmits PII-redacted hazard payloads to that external public HTTPS host.</span>
@@ -1002,6 +1005,13 @@ Export Corrective Actions CSV
 <p id="agentProbeStatus" class="field-help" aria-live="polite"></p>
 </div>
 </div>
+<div id="autonomousGovernanceMeta" class="autonomous-gov-meta" style="margin-top:8px;">
+<span><strong>Data Access (Default):</strong> Site Permits DB (Mocked Sample Fixtures in Demo Mode), Regional Regulations (optional)</span>
+<span><strong>Engine (Default):</strong> SiteReady Bounded Agent (v112) — no setup required</span>
+<button type="button" class="footer-text-link" data-info-tab="privacy" style="font-size:11.5px;padding:0;min-height:auto;">Privacy Policy</button>
+</div>
+</div>
+</details>
 </div>
 <div id="autonomousAgentPanel" class="autonomous-agent-panel" role="region" aria-label="Bounded Autonomous Safety Check">
 <h3 class="info-subhead" style="margin:0 0 4px;">Bounded Autonomous Safety Check (Max 5 Steps)</h3>
@@ -1017,11 +1027,6 @@ Export Corrective Actions CSV
 <button type="button" id="runAutonomousAgentBtn" class="btn-primary">Run Agentic Check</button>
 </div>
 <p id="autonomousAiDisclaimer" class="field-help" style="margin:6px 0 4px;">AI outputs are drafts only and require mandatory human HSE Officer verification before any action is finalized.</p>
-<div id="autonomousGovernanceMeta" class="autonomous-gov-meta">
-<span><strong>Data Access (Default):</strong> Sample Site Permits DB, Regional Regulations (optional)</span>
-<span><strong>Engine (Default):</strong> SiteReady Bounded Agent (v112) — no setup required</span>
-<button type="button" class="footer-text-link" data-info-tab="privacy" style="font-size:11.5px;padding:0;min-height:auto;">Privacy Policy</button>
-</div>
 <div id="autonomousAgentStatus" class="field-help" aria-live="polite" style="margin-top:6px;"></div>
 <div id="autonomousAgentOutput" class="autonomous-agent-output hidden" aria-live="polite"></div>
 </div>

@@ -787,11 +787,24 @@
     return false;
   }
 
+  const SESSION_IDLE_TIMEOUT_MS = 1800000; // 30 minutes field review idle timeout
+  const SESSION_WARN_BEFORE_MS = 300000;   // warn 5 minutes before expiry
+
   function unlockSession(cred) {
     cred.accessGranted = true;
-    cred.sessionExpiresAt = new Date(Date.now() + 600000).toISOString(); // 10 minutes
+    cred.sessionExpiresAt = new Date(Date.now() + SESSION_IDLE_TIMEOUT_MS).toISOString();
     cred.failedAttempts = 0;
     cred.lockoutUntil = null;
+  }
+
+  function renewActiveSessionHeartbeat(cred) {
+    if (!cred || !cred.accessGranted || isSessionExpired(cred)) return false;
+    const remaining = new Date(cred.sessionExpiresAt).getTime() - Date.now();
+    cred.sessionExpiresAt = new Date(Date.now() + SESSION_IDLE_TIMEOUT_MS).toISOString();
+    if (remaining > 0 && remaining <= SESSION_WARN_BEFORE_MS && typeof showToast === "function") {
+      showToast("HSE review session extended for 30 minutes due to active work.", "info");
+    }
+    return true;
   }
 
   function isSessionExpired(cred) {
@@ -2915,7 +2928,7 @@ function screenHazardInput(text) {
     if (summaryEl) summaryEl.setAttribute("aria-label", "Safety summary metrics. " + summaryScopeText(c.demoRecords, demoModeOn));
 
     // Same demo-aware scope as the summary cards, so nav badges never disagree with them
-    const dsLabel = demoModeOn ? "DEMO DATA" : "LIVE";
+    const dsLabel = demoModeOn ? "Demo Data" : "LIVE";
     const dsCls = "dataset-mode-badge " + (demoModeOn ? "dataset-mode-badge--demo" : "dataset-mode-badge--live");
     ["datasetModeBadge", "analyticsDatasetBadge"].forEach((id) => {
       const b = document.getElementById(id);
@@ -3464,17 +3477,17 @@ function screenHazardInput(text) {
 
     // 1) Corrective Action Status Stacked Bar
     const statusConfig = [
-      { label: "Open", color: "#d97706" },
-      { label: "In Progress", color: "#087e8b" },
-      { label: "Awaiting HSE Review", color: "#0f1e36" },
-      { label: "Verified Closed", color: "#16a34a" },
+      { label: "Open", color: "#d97706", marker: "●" },
+      { label: "In Progress", color: "#087e8b", marker: "◐" },
+      { label: "Awaiting HSE Review", color: "#0f1e36", marker: "⧗" },
+      { label: "Verified Closed", color: "#15803d", marker: "✓" },
     ];
 
     analyticsStatusStackedBar.innerHTML = statusConfig
       .map((s) => {
         const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
         const pct = total > 0 ? (count / total) * 100 : 0;
-        return `<div class="stacked-segment" style="width:${pct}%; background-color:${s.color};" title="${escapeHtml(s.label)}: ${count}"></div>`;
+        return `<div class="stacked-segment" role="img" aria-label="${escapeHtml(s.label)}: ${count} (${Math.round(pct)}%)" style="width:${pct}%; background-color:${s.color};" title="${escapeHtml(s.label)}: ${count}"></div>`;
       })
       .join("");
 
@@ -3483,8 +3496,8 @@ function screenHazardInput(text) {
         const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
         return `
           <span class="legend-item">
-            <span class="legend-dot" style="background-color:${s.color};"></span>
-            ${escapeHtml(s.label)}: <strong>${count}</strong>
+            <span class="legend-dot" style="background-color:${s.color};" aria-hidden="true"></span>
+            <span aria-hidden="true">${s.marker}</span> ${escapeHtml(s.label)}: <strong>${count}</strong>
           </span>
         `;
       })
@@ -3522,10 +3535,10 @@ function screenHazardInput(text) {
 
     // 3) Priority Distribution
     const priorities = [
-      { label: "Critical", fillClass: "bar-fill--critical" },
-      { label: "High", fillClass: "bar-fill--red" },
-      { label: "Medium", fillClass: "bar-fill--amber" },
-      { label: "Low", fillClass: "" },
+      { label: "Critical", fillClass: "bar-fill--critical", marker: "▲" },
+      { label: "High", fillClass: "bar-fill--red", marker: "◆" },
+      { label: "Medium", fillClass: "bar-fill--amber", marker: "■" },
+      { label: "Low", fillClass: "", marker: "●" },
     ];
 
     analyticsPriorityBars.innerHTML = priorities
@@ -3535,10 +3548,10 @@ function screenHazardInput(text) {
         return `
           <div class="bar-item">
             <div class="bar-item-header">
-              <span class="bar-item-label">${p.label}</span>
+              <span class="bar-item-label"><span aria-hidden="true">${p.marker}</span> ${p.label}</span>
               <span class="bar-item-value">${count} (${pct}%)</span>
             </div>
-            <div class="bar-track">
+            <div class="bar-track" role="img" aria-label="${p.label} priority: ${count} actions (${pct}%)">
               <div class="bar-fill ${p.fillClass}" style="width:${pct}%;"></div>
             </div>
           </div>
@@ -6482,11 +6495,38 @@ function screenHazardInput(text) {
     while (list.children.length > 6) list.removeChild(list.lastChild);
   }
 
+  function buildAgentFeedItemsFromRecords(hazardsList, actionsList, demoOn) {
+    const scopedHazards = (Array.isArray(hazardsList) ? hazardsList : []).filter((h) => demoOn || !h.isDemo);
+    const scopedActions = (Array.isArray(actionsList) ? actionsList : []).filter((a) => demoOn || !a.isDemo);
+    const tag = demoOn ? "Demo Data" : "Workspace Record";
+    const items = scopedHazards.slice(0, 4).map((h) => {
+      const status = String(h.status || "Awaiting HSE Review");
+      const nextStep = status === "Verified Closed"
+        ? "Verified closed by HSE Officer."
+        : "Review draft, approve corrective action, or verify closure on site.";
+      return {
+        tag,
+        text: `${h.hazard || "Site hazard"} (${h.location || "Site"}) — What AI did: scrubbed PII, classified ${h.priority || "High"} priority & checked reference UAE rules. What's left for HSE Officer: ${nextStep}`,
+        ts: h.reportedAt ? formatVisibleTimestamp(new Date(h.reportedAt)) : formatVisibleTimestamp(new Date()),
+      };
+    });
+    if (items.length === 0 && scopedActions.length > 0) {
+      scopedActions.slice(0, 2).forEach((a) => {
+        items.push({
+          tag,
+          text: `${a.hazardDescription || "Corrective action"} — What AI did: drafted action & flagged ${a.priority || "High"} priority. What's left for HSE Officer: inspect fix and confirm Verified Closed.`,
+          ts: formatVisibleTimestamp(new Date()),
+        });
+      });
+    }
+    return items;
+  }
+
   function formatMonitorCycleFeedEntry(cycleResult, isDemoScope) {
     const queued = Number(cycleResult && cycleResult.followupsQueued) || 0;
     if (queued <= 0) return null;
     return {
-      tag: isDemoScope ? "60s Monitor · Sample Data" : "60s Monitor · Live",
+      tag: isDemoScope ? "60s Monitor · Demo Data" : "60s Monitor · Live",
       text: `Detected ${queued} overdue/escalation trigger(s) and queued for mandatory HSE Officer review (autoClosure: false).`,
       ts: formatVisibleTimestamp(new Date()),
       isSampleData: Boolean(isDemoScope),
@@ -6496,16 +6536,13 @@ function screenHazardInput(text) {
   (function wireBoundedAutonomyOverview() {
     const list = document.getElementById("agentActivityFeedList");
     if (list && list.children.length === 0) {
-      if (typeof demoModeOn !== "undefined" && demoModeOn) {
-        appendAgentActivityFeed({
-          tag: "Sample Data",
-          text: "Sample Data: Flagged overdue electrical isolation check near Tower B generator — awaiting HSE Officer review.",
-          ts: formatVisibleTimestamp(new Date()),
-        });
+      const feedItems = buildAgentFeedItemsFromRecords(hazards, correctiveActions, !!demoModeOn);
+      if (feedItems.length > 0) {
+        feedItems.forEach((entry) => appendAgentActivityFeed(entry));
       } else {
         const emptyLi = document.createElement("li");
         emptyLi.className = "agent-feed-item";
-        emptyLi.textContent = "No agent detections yet. Run a check or wait for a genuine 60s monitoring trigger.";
+        emptyLi.textContent = "Populates after hazards are reported and triaged — tap + Report New Hazard or Run Sandbox Simulation (Optional).";
         list.appendChild(emptyLi);
       }
     }
@@ -8997,7 +9034,7 @@ function screenHazardInput(text) {
       "<span class='spec-chip'><strong>Human Approval:</strong> Required</span>" +
       "<span class='spec-chip'><strong>Auto-Closure:</strong> Disabled</span>" +
       "<span class='agent-mode-pill " + (isLiveMode ? "agent-mode-pill--live" : "agent-mode-pill--sim") + "'>" + modeLabel + "</span>" +
-      (demoModeOn ? "<span class='agent-sim-badge'>Simulated Demo Data</span>" : "") +
+      (demoModeOn ? "<span class='agent-sim-badge'>Demo Data</span>" : "") +
       "</div>";
     html += "<div class='agent-workflow-grid' role='region' aria-label='5-step AI agent execution workflow'>" +
       "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>1. Trigger</span><span class='workflow-status-pill " + stepCls + "'>" + stepStatus + "</span></div><div class='wf-desc'>Hazard Received</div></div>" +

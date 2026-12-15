@@ -97,7 +97,7 @@ Classify construction-site hazard reports into 9 canonical HSE categories, asses
 Single supervised AI agent with deterministic guardrails and automatic multi-tier fallback (Live Claude Haiku 4.5 → Live Gemini 3.5 Flash Lite → Local Manual Safety Mode rule engine).
 
 ### 7. Human Approval Points
-1. **Access Control Gate:** Site Supervisor Access Code (PBKDF2-hashed per site/inspector, 3-strike 60s lockout, 10-min idle expiry) or Supabase Cloud sign-in required for mutations.
+1. **Access Control Gate:** Site Supervisor Access Code (PBKDF2-hashed per site/inspector, 3-strike 60s lockout, 30-min idle expiry with activity-heartbeat renewal and pre-expiry warning) or Supabase Cloud sign-in required for mutations.
 2. **Escalation Acknowledgment:** Mandatory **Acknowledge & Continue** when `severity` is High/Critical, `confidence < 75%`, `outOfScope === true`, or `HIGH_RISK_RE` matches.
 3. **Action Creation Gate:** Mandatory **Approve** / **Edit** / **Reject** before any corrective action is created.
 4. **Closure Verification Gate:** Mandatory **HSE Officer Verification Required** modal with closure evidence and explicit officer confirmation before status can become `Verified Closed`.
