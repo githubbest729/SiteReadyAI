@@ -885,6 +885,44 @@
     return currentAuthUser !== null;
   }
 
+  function canUseDemoSandboxControls({ demoMode, cloudAuthenticated, role }) {
+    const normalizedRole = String(role || "").trim().toLowerCase();
+    const isNonHseRole = normalizedRole === "worker" || normalizedRole === "inspector" || normalizedRole === "site supervisor";
+    if (!demoMode) {
+      return { allowed: false, reason: "Demo sandbox controls are disabled in Clean Pilot / Live mode." };
+    }
+    if (cloudAuthenticated) {
+      return { allowed: false, reason: "Demo sandbox controls are disabled in a Live Cloud Workspace." };
+    }
+    if (isNonHseRole) {
+      return { allowed: false, reason: "Demo sandbox controls are disabled for Worker / non-HSE roles." };
+    }
+    return { allowed: true, reason: "" };
+  }
+
+  function syncDemoSandboxControlsUi() {
+    const roleVal = (typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) ? appSettings.officerRole : "";
+    const gate = canUseDemoSandboxControls({
+      demoMode: !!demoModeOn,
+      cloudAuthenticated: isCloudAuthenticated(),
+      role: roleVal,
+    });
+    const summaryEl = document.getElementById("demoDevToolsSummary");
+    if (summaryEl) {
+      summaryEl.textContent = gate.allowed
+        ? "Demo Sandbox & Simulation Tools (Demo Mode Only) ▾"
+        : "Simulation & Diagnostic Tools (Demo Reset Disabled) ▾";
+    }
+    ["loadDemoBtn", "resetDemoBtn", "resetDemoDataSafeBtn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.disabled = !gate.allowed;
+      btn.setAttribute("aria-disabled", String(!gate.allowed));
+      btn.classList.toggle("hidden", !gate.allowed);
+      if (!gate.allowed) btn.title = gate.reason;
+    });
+  }
+
   // Demo banner shows only when Demo Mode is On and no cloud user is signed in
   function renderDemoMode() {
     const banner = document.getElementById("demoBanner");
@@ -897,6 +935,7 @@
       toggle.setAttribute("aria-pressed", String(demoModeOn));
       toggle.classList.toggle("active-toggle", demoModeOn);
     }
+    syncDemoSandboxControlsUi();
   }
 
   // Update UI text based on current language and direction
@@ -3645,6 +3684,15 @@ function screenHazardInput(text) {
   }
 
   function loadDemoScenario() {
+    const demoGate = canUseDemoSandboxControls({
+      demoMode: !!demoModeOn,
+      cloudAuthenticated: isCloudAuthenticated(),
+      role: (appSettings && appSettings.officerRole) || "",
+    });
+    if (!demoGate.allowed) {
+      showToast(demoGate.reason, "warning");
+      return;
+    }
     if (activeSection === "Safety Analytics" || activeSection === "Settings") {
       switchSection("Overview");
     }
@@ -6874,6 +6922,15 @@ function screenHazardInput(text) {
      13. RESET DEMO CONFIRMATION MODAL (PRESERVES USER-CREATED RECORDS)
      -------------------------------------------------------------------------- */
   function openResetDemoModal() {
+    const demoGate = canUseDemoSandboxControls({
+      demoMode: !!demoModeOn,
+      cloudAuthenticated: isCloudAuthenticated(),
+      role: (appSettings && appSettings.officerRole) || "",
+    });
+    if (!demoGate.allowed) {
+      showToast(demoGate.reason, "warning");
+      return;
+    }
     if (!requireAccess()) return;
     const demoCount = correctiveActions.filter((item) => item.isDemo === true).length;
     const userCount = correctiveActions.filter((item) => item.isDemo !== true).length;

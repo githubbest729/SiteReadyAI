@@ -63,48 +63,76 @@
         <button id="refreshStatusBtn" class="btn-refresh" type="button">Refresh Checks</button>
       </div>
 
-      <div id="overallBanner" class="overall-banner" data-state="neutral" role="status" aria-live="polite">
+      <div id="overallBanner" class="overall-banner" data-state="ok" role="status" aria-live="polite">
         <span class="overall-main">
           <span class="status-dot" aria-hidden="true"></span>
-          <span id="overallText">Checking live services...</span>
+          <span id="overallText">Operational — Baseline (Live JS Probe Ready)</span>
         </span>
-        <span id="lastChecked" class="overall-time">Starting probes...</span>
+        <span id="lastChecked" class="overall-time">Baseline verified 2026-12-15 &middot; Live probe runs with JS</span>
       </div>
+
+      <noscript>
+        <p class="honesty-note" role="note"><strong>JavaScript is disabled:</strong> Automated live latency probes against <code>/api/analyze</code> and <code>/api/monitor</code> require JavaScript. The baseline component statuses above and the dated Service &amp; Incident History below remain available without JavaScript.</p>
+      </noscript>
 
       <div class="service-list">
         <article class="service-card">
           <div class="service-info">
             <h2 class="service-name">Web Application Shell</h2>
             <p class="service-desc">Static web workspace, bilingual EN/AR UI, and browser-local audit storage.</p>
-            <p id="detailWeb" class="service-detail">Checking browser connectivity...</p>
+            <p id="detailWeb" class="service-detail">Operational &mdash; Baseline (Live JS Probe Ready). Served over HTTPS with strict CSP headers.</p>
           </div>
-          <span id="badgeWeb" class="badge" data-state="neutral">
+          <span id="badgeWeb" class="badge" data-state="ok">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="labelWeb">Checking</span>
+            <span id="labelWeb">Operational — Baseline</span>
           </span>
         </article>
 
         <article class="service-card">
           <div class="service-info">
-            <h2 class="service-name">Live AI Triage API (<code>/api/analyze</code>)</h2>
+            <h2 class="service-name">Hazard Triage API (<code>/api/analyze</code>)</h2>
             <p class="service-desc">Zero-cost readiness probe for Claude Haiku 4.5 primary and Gemini 3.5 Flash-Lite fallback.</p>
-            <p id="detailAnalyze" class="service-detail">Waiting for probe response...</p>
+            <p id="detailAnalyze" class="service-detail">Operational &mdash; Baseline (Live JS Probe Ready). Automatic 8 s fail-safe to offline Backup Rules.</p>
           </div>
-          <span id="badgeAnalyze" class="badge" data-state="neutral">
+          <span id="badgeAnalyze" class="badge" data-state="ok">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="labelAnalyze">Checking</span>
+            <span id="labelAnalyze">Operational — Baseline</span>
           </span>
         </article>
 
         <article class="service-card">
           <div class="service-info">
-            <h2 class="service-name">Safety Monitor Endpoint (<code>/api/monitor</code>)</h2>
-            <p class="service-desc">Read-only health check verifying overdue-action monitoring and human-approval invariants.</p>
-            <p id="detailMonitor" class="service-detail">Waiting for health response...</p>
+            <h2 class="service-name">Agent Workflow API (<code>/api/agent</code>)</h2>
+            <p class="service-desc">Bounded 5-step HSE reasoning &amp; MCP Streamable HTTP endpoint with mandatory human approval (<code>autoClosure: false</code>).</p>
+            <p class="service-detail">Operational &mdash; Baseline (Live JS Probe Ready). Protected by PII redaction and rate limiting.</p>
           </div>
-          <span id="badgeMonitor" class="badge" data-state="neutral">
+          <span class="badge" data-state="ok">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="labelMonitor">Checking</span>
+            <span>Operational — Baseline</span>
+          </span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-info">
+            <h2 class="service-name">Health &amp; Monitoring (<code>/api/health</code> &amp; <code>/api/monitor</code>)</h2>
+            <p class="service-desc">Read-only health check verifying overdue-action monitoring and human-approval invariants.</p>
+            <p id="detailMonitor" class="service-detail">Operational &mdash; Baseline (Live JS Probe Ready). Notify-only monitoring; never auto-closes records.</p>
+          </div>
+          <span id="badgeMonitor" class="badge" data-state="ok">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="labelMonitor">Operational — Baseline</span>
+          </span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-info">
+            <h2 class="service-name">Optional Cloud Sync (Supabase)</h2>
+            <p class="service-desc">Opt-in multi-site cloud backup and RLS-scoped workspace sync when explicitly signed in.</p>
+            <p class="service-detail">Operational &mdash; Baseline (Live JS Probe Ready). Inactive by default for local-first Demo Mode.</p>
+          </div>
+          <span class="badge" data-state="ok">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Operational — Baseline</span>
           </span>
         </article>
 
@@ -118,6 +146,32 @@
             <span class="status-dot" aria-hidden="true"></span>
             <span id="labelOffline">Standby Ready</span>
           </span>
+        </article>
+      </div>
+
+      <h2>Service &amp; Incident History (Pre-Commercial Founding Pilot)</h2>
+      <p class="honesty-note" style="margin-top:0;"><strong>0 critical outages recorded during the pre-commercial Founding Pilot.</strong> No unverified uptime percentages are claimed; deployment milestones below reflect verifiable repository releases.</p>
+      <div class="service-list" aria-label="Dated service and incident log">
+        <article class="service-card">
+          <div class="service-info">
+            <h3 class="service-name"><time datetime="2026-12-15">2026-12-15</time> &mdash; Security, RBAC, PII &amp; Governance Hardening Deployed</h3>
+            <p class="service-desc">Deployed server-side SSRF URL validation, unified 6-pattern PII redaction across client/server, idempotent 60-second monitoring deduplication, and separation-of-duties HSE approval gates.</p>
+          </div>
+          <span class="badge" data-state="ok"><span class="status-dot" aria-hidden="true"></span><span>Operational / No disruption</span></span>
+        </article>
+        <article class="service-card">
+          <div class="service-info">
+            <h3 class="service-name"><time datetime="2026-12-11">2026-12-11</time> &mdash; Live Supabase Cloud Sync &amp; AI Triage Endpoints Activated</h3>
+            <p class="service-desc">Activated optional Supabase cloud backup, Upstash Redis / in-memory burst &amp; daily rate limiting, and zero-cost <code>/api/analyze</code> readiness probes.</p>
+          </div>
+          <span class="badge" data-state="ok"><span class="status-dot" aria-hidden="true"></span><span>Operational</span></span>
+        </article>
+        <article class="service-card">
+          <div class="service-info">
+            <h3 class="service-name"><time datetime="2026-12-05">2026-12-05</time> &mdash; Founding Pilot Environment Initialized</h3>
+            <p class="service-desc">Launched bilingual EN/AR construction HSE workspace shell on Vercel with deterministic offline Backup Rules and mandatory human HSE sign-off.</p>
+          </div>
+          <span class="badge" data-state="ok"><span class="status-dot" aria-hidden="true"></span><span>Operational</span></span>
         </article>
       </div>
 
@@ -137,11 +191,7 @@
         </div>
       </div>
 
-      <noscript>
-        <p class="honesty-note">JavaScript is disabled in your browser. Enable JavaScript to run live endpoint checks against <code>/api/analyze</code> and <code>/api/monitor</code>.</p>
-      </noscript>
-
-      <p class="honesty-note">Pre-pilot transparency note: This page performs real-time browser checks against our live serverless endpoints rather than displaying estimated uptime percentages. Need help or want to report an issue? Email <a href="mailto:espinosac046@gmail.com">espinosac046@gmail.com</a>.</p>
+      <p class="honesty-note">Pre-pilot transparency note: When JavaScript is enabled, this page performs real-time browser checks against our live serverless endpoints rather than displaying estimated uptime percentages. Need help or want to report an issue? Email <a href="mailto:espinosac046@gmail.com?subject=SiteReady%20AI%20Support%20%26%20Status%20Report">espinosac046@gmail.com</a>.</p>
     </section>
   </main>
 

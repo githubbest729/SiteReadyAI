@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 141 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 144 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1815,6 +1815,55 @@ test("33. Modal Assistive-Tech Hiding, Search Snippet Hygiene & Arabic hreflang/
     assert.equal(fakeModal.inert, true);
   });
 });
+
+test("34. Demo Sandbox Mode/Role Gating & No-JS status.html Baseline + Incident History", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const statusSource = fs.readFileSync(path.join(__dirname, "status.html"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("index.html removes misleading 'Authorized / Developer Tools' label and app.js blocks Demo controls in Live/Clean Pilot/Worker contexts", () => {
+    assert.ok(!htmlSource.includes("Authorized / Developer Tools"), "index.html must not label public demo controls as Authorized / Developer Tools");
+    assert.match(htmlSource, /Demo Sandbox &amp; Simulation Tools \(Demo Mode Only\)/);
+    assert.match(htmlSource, /id="loadDemoBtn"/);
+    assert.match(htmlSource, /id="resetDemoBtn"/);
+
+    const canUse = new Function(`${extractFn("canUseDemoSandboxControls")}\nreturn canUseDemoSandboxControls;`)();
+    assert.equal(canUse({ demoMode: true, cloudAuthenticated: false, role: "HSE Officer" }).allowed, true);
+    assert.equal(canUse({ demoMode: false, cloudAuthenticated: false, role: "HSE Officer" }).allowed, false, "Clean Pilot must block demo controls");
+    assert.equal(canUse({ demoMode: true, cloudAuthenticated: true, role: "HSE Officer" }).allowed, false, "Live Cloud Workspace must block demo controls");
+    assert.equal(canUse({ demoMode: true, cloudAuthenticated: false, role: "Worker" }).allowed, false, "Worker role must block demo controls");
+  });
+
+  await t.test("status.html renders static component baseline rows, <noscript> fallback, and dated Service & Incident History without JS", () => {
+    assert.match(statusSource, /Operational — Baseline \(Live JS Probe Ready\)/);
+    assert.match(statusSource, /Web Application Shell/);
+    assert.match(statusSource, /Hazard Triage API \(<code>\/api\/analyze<\/code>\)/);
+    assert.match(statusSource, /Agent Workflow API \(<code>\/api\/agent<\/code>\)/);
+    assert.match(statusSource, /Health &amp; Monitoring \(<code>\/api\/health<\/code>/);
+    assert.match(statusSource, /Optional Cloud Sync \(Supabase\)/);
+    assert.match(statusSource, /<noscript>[\s\S]*JavaScript is disabled[\s\S]*<\/noscript>/);
+    assert.match(statusSource, /Service &amp; Incident History \(Pre-Commercial Founding Pilot\)/);
+    assert.match(statusSource, /0 critical outages recorded during the pre-commercial Founding Pilot/);
+    assert.match(statusSource, /datetime="2026-12-15"/);
+    assert.match(statusSource, /datetime="2026-12-11"/);
+    assert.match(statusSource, /datetime="2026-12-05"/);
+  });
+});
+
 
 
 
