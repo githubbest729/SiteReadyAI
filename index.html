@@ -170,7 +170,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 162 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 166 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -438,7 +438,7 @@ Settings
 <div class="page-header">
 <div>
 <h2 id="pageTitle" class="page-title">Site Safety Overview</h2>
-<p id="pageSubtitle" class="page-subtitle">UAE construction safety workspace with a Bounded Autonomous Agent — AI safety operations agent for autonomous hazard triage, tool actions, monitoring, and governed escalation with mandatory HSE Officer sign-off.</p>
+<p id="pageSubtitle" class="page-subtitle">Site Safety Overview — UAE construction safety workspace for English/Arabic hazard reporting, fast risk triage, and mandatory safety officer sign-off.</p>
 </div>
 <div class="page-actions">
 <button type="button" id="languageToggleBtn" class="btn-outline-subtle language-toggle" aria-label="Interface Language (EN / عربي)" title="Interface Language (EN / عربي)"><span id="languageToggleLabel">عربي / EN</span></button>
@@ -573,7 +573,7 @@ Load Demo Scenario
 <p style="margin:0 0 6px 0;"><strong>Test Without AI Connection:</strong> <em>Off</em> tries the live AI; <em>On</em> pretends AI is offline and uses Manual Safety Mode.</p>
 <p style="margin:0 0 6px 0;"><strong>Auto-refresh:</strong> Refreshes the screen display automatically—it is a screen refresh switch, not a live AI chat.</p>
 <p style="margin:0 0 6px 0;"><strong>HSE:</strong> Health, Safety, and Environment—the safety officer or team that reviews hazards and signs off on fixes.</p>
-<p style="margin:0;"><strong>PTW / JHA / CoP:</strong> Permit to Work (permission for risky tasks), Job Hazard Analysis (step-by-step safety check), and Code of Practice (official safety rules).</p>
+<p style="margin:0;"><strong><abbr title="Permit to Work">PTW</abbr> / <abbr title="Job Hazard Analysis">JHA</abbr> / <abbr title="Code of Practice">CoP</abbr>:</strong> Permit to Work (permission for risky tasks), Job Hazard Analysis (step-by-step safety check), and Code of Practice (official safety rules).</p>
 </div>
 </details>
 </div>
@@ -582,6 +582,10 @@ Load Demo Scenario
 <div id="fallbackNotice" class="fallback-notice hidden" aria-live="polite">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;width:16px;height:16px;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/></svg>
 <span><strong>Manual Safety Mode — Active.</strong> Reports can still be entered manually. A safety officer must approve each report before any fix-up work begins. <span id="fallbackReason" class="fallback-reason"></span></span>
+</div>
+<div id="sessionExpiryWarning" class="fallback-notice hidden" role="alert" aria-live="assertive">
+<span><strong>Session expiring in <span id="sessionExpiryCountdown">01:00</span>:</strong> Your in-progress draft is preserved.</span>
+<button type="button" id="staySignedInBtn" class="btn-primary" style="min-height:36px;padding:6px 12px;font-size:12.5px;">Stay Signed In</button>
 </div>
 
 <div id="executionLogDrawer" class="execution-log-drawer hidden">
@@ -599,7 +603,7 @@ Load Demo Scenario
 <button type="button" id="exportWorkflowLogBtn" class="btn-outline-subtle">Export workflow-log.json</button>
 <button type="button" id="wipeLogBtn" class="btn-outline-subtle">Wipe log</button>
 </div>
-<p class="log-honesty-note">Browser-local audit logs use a local hash-chain prototype scoped to this device/session; centralized append-only WORM Audit Lock storage is planned for production.</p>
+<p class="log-honesty-note">Browser-local audit logs use a local hash-chain prototype scoped to this device/session; centralized append-only <abbr title="Write-Once-Read-Many immutable audit storage">WORM</abbr> Audit Lock storage is planned for production.</p>
 <div id="executionLogContainer" class="log-scroll" style="max-height:60vh;overflow:auto;"></div>
 </div>
 </div>
@@ -656,7 +660,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--amber" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round" /><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="awaitingHseCount" class="stat-value">1</div>
-<div class="stat-meta stat-meta--alert"><span class="demo-only">Demo Data &bull; </span>Click to review pending approvals &rarr;</div>
+<div class="stat-meta stat-meta--alert">Waiting for safety officer &rarr;</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -664,7 +668,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--amber" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round" /><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="openHazardsCount" class="stat-value">2</div>
-<div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Open hazard reports</div>
+<div class="stat-meta">Open hazard reports</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -672,7 +676,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--blue" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="inProgressCount" class="stat-value">1</div>
-<div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Corrective actions in progress</div>
+<div class="stat-meta">Fix in progress</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -680,7 +684,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--red" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v5m0 3.5h.01" stroke-linecap="round" /></svg></span>
 </div>
 <div id="overdueActionsCount" class="stat-value">1</div>
-<div class="stat-meta stat-meta--alert"><span class="demo-only">Demo Data &bull; </span>Corrective actions past due</div>
+<div class="stat-meta stat-meta--alert">Past due</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -688,7 +692,7 @@ Load Demo Scenario
 <span class="stat-icon stat-icon--green" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
 </div>
 <div id="resolvedCount" class="stat-value">1</div>
-<div class="stat-meta stat-meta--positive"><span class="demo-only">Demo Data &bull; </span>Corrective actions verified closed</div>
+<div class="stat-meta stat-meta--positive">Verified closed by safety officer</div>
 </article>
 </section>
 
@@ -776,7 +780,7 @@ Load Demo Scenario
 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" /><polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" /><line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" /></svg>
 Export Corrective Actions CSV
 </button>
-<button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">CMMS Export &amp; Webhook</button>
+<button type="button" id="openCmmsModalBtn" class="btn-outline-subtle"><abbr title="Computerized Maintenance Management System">CMMS</abbr> Export &amp; Webhook</button>
 </div>
 <span id="actionCountBadge" class="count-pill">4 actions</span>
 </div>
@@ -916,7 +920,7 @@ Export Corrective Actions CSV
 <span class="stat-icon stat-icon--blue" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" /></svg></span>
 </div>
 <div id="analyticsTotalActions" class="stat-value">0</div>
-<div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Total corrective actions</div>
+<div class="stat-meta">Total corrective actions</div>
 </article>
 <article class="stat-card">
 <div class="stat-card-top">
@@ -1122,7 +1126,7 @@ Export Corrective Actions CSV
 <li><strong>Tenant &amp; Site Isolation:</strong> Records are scoped per <code>(Site ID, Inspector ID)</code> locally and isolated per company tenant via Supabase RLS when signed in.</li>
 <li><strong>Production Infrastructure:</strong> Designed for Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Verified Closed restricted to authorized HSE roles).</li>
 <li><strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).</li>
-<li><strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.</li>
+<li><strong>Cloud Sync:</strong> Optional Supabase <abbr title="Row-Level Security tenant isolation">RLS</abbr> (Row-Level Security) when signed in.</li>
 <li><strong>Outbound AI Privacy:</strong> Emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers are redacted before analysis.</li>
 </ul>
 <div id="companyOnboardingBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
@@ -1296,7 +1300,6 @@ Clear description?
 </div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
 <span id="aiResultTimestamp" class="ai-output-timestamp"></span>
-<span class="ai-demo-tag">AI Suggestion — Pending HSE Review</span>
 </div>
 </div>
 <div class="agent-pipeline-strip" role="region" aria-label="4-step AI agent execution pipeline">
@@ -1323,7 +1326,7 @@ Clear description?
 <span class="hse-approval-title">Human HSE Governance Gate</span>
 <span id="hseApprovalBadge" class="approval-pill approval-pill--pending">Pending HSE Review</span>
 </div>
-<p id="hseApprovalStatusMsg" class="hse-approval-status-msg">Pending HSE Review — HSE Officer approval required before creating an action. AI recommendations never confirm site safety until verified closed on site.</p>
+<p id="hseApprovalStatusMsg" class="hse-approval-status-msg">Needs human review — HSE Officer approval required before taking action.</p>
 <div class="hse-rationale-group">
 <label for="hseRationaleInput" class="ai-field-label">Optional HSE Rationale (recorded in audit log)</label>
 <input type="text" id="hseRationaleInput" class="form-input" placeholder="e.g., Verified on-site at Level 4, electrician dispatched" autocomplete="off" />

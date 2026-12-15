@@ -788,7 +788,51 @@
   }
 
   const SESSION_IDLE_TIMEOUT_MS = 1800000; // 30 minutes field review idle timeout
-  const SESSION_WARN_BEFORE_MS = 300000;   // warn 5 minutes before expiry
+  const SESSION_WARN_BEFORE_MS = 60000;    // warn 60 seconds before idle lock
+
+  function formatAccessCodeError(result, lockoutRemainingMs) {
+    if (lockoutRemainingMs && lockoutRemainingMs > 0) {
+      const totalSec = Math.max(1, Math.ceil(lockoutRemainingMs / 1000));
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+      return `Account temporarily locked — try again in ${mm}:${ss}`;
+    }
+    const rem = result && typeof result.remainingAttempts === "number" ? result.remainingAttempts : 0;
+    if (rem <= 0 || (result && result.locked)) {
+      return "Account temporarily locked — try again in 01:00";
+    }
+    return `Incorrect access code — ${rem} attempt${rem === 1 ? "" : "s"} left before temporary lockout`;
+  }
+
+  function checkIdleSessionState(cred, nowMs) {
+    const now = typeof nowMs === "number" ? nowMs : Date.now();
+    if (!cred || !cred.accessGranted || !cred.sessionExpiresAt) {
+      return { status: "expired", remainingMs: 0 };
+    }
+    const remainingMs = new Date(cred.sessionExpiresAt).getTime() - now;
+    if (remainingMs <= 0) return { status: "expired", remainingMs: 0 };
+    if (remainingMs <= SESSION_WARN_BEFORE_MS) return { status: "warn", remainingMs };
+    return { status: "active", remainingMs };
+  }
+
+  function preserveActiveReviewDraftOnLock(storageObj) {
+    const store = storageObj || (typeof sessionStorage !== "undefined" ? sessionStorage : null);
+    if (!store || typeof document === "undefined") return null;
+    const descEl = document.getElementById("hazardDescription");
+    const locEl = document.getElementById("siteLocation");
+    const ratEl = document.getElementById("hseRationaleInput");
+    const editEl = document.getElementById("hseEditTextarea");
+    const snapshot = {
+      description: descEl ? descEl.value : "",
+      location: locEl ? locEl.value : "",
+      rationale: ratEl ? ratEl.value : "",
+      editedAction: editEl ? editEl.value : "",
+      savedAt: new Date().toISOString(),
+    };
+    if (!snapshot.description && !snapshot.location && !snapshot.rationale && !snapshot.editedAction) return null;
+    try { store.setItem("siteready_review_draft_on_lock", JSON.stringify(snapshot)); } catch (_e) {}
+    return snapshot;
+  }
 
   function unlockSession(cred) {
     cred.accessGranted = true;
@@ -799,11 +843,9 @@
 
   function renewActiveSessionHeartbeat(cred) {
     if (!cred || !cred.accessGranted || isSessionExpired(cred)) return false;
-    const remaining = new Date(cred.sessionExpiresAt).getTime() - Date.now();
     cred.sessionExpiresAt = new Date(Date.now() + SESSION_IDLE_TIMEOUT_MS).toISOString();
-    if (remaining > 0 && remaining <= SESSION_WARN_BEFORE_MS && typeof showToast === "function") {
-      showToast("HSE review session extended for 30 minutes due to active work.", "info");
-    }
+    const warnBanner = typeof document !== "undefined" ? document.getElementById("sessionExpiryWarning") : null;
+    if (warnBanner) warnBanner.classList.add("hidden");
     return true;
   }
 
@@ -3620,7 +3662,7 @@ function screenHazardInput(text) {
       hseApprovalBadge.classList.add("approval-pill--pending");
       hseApprovalBadge.textContent = "Pending HSE Review";
       hseApprovalStatusMsg.textContent =
-        "Pending HSE Review — HSE Officer approval required before creating an action.";
+        "Needs human review — HSE Officer approval required before taking action.";
       if (approveSuggestionBtn) approveSuggestionBtn.classList.remove("hidden");
       createActionBtn.classList.add("hidden");
       createActionBtn.disabled = true;
@@ -7327,17 +7369,16 @@ function screenHazardInput(text) {
         closeSignInModal();
         renderAccessStatus();
         renderCloudAuthStatus();
-        showToast("Access unlocked. Code saved for this site/inspector profile. Session expires after 10 minutes of inactivity.", "success");
+        showToast("Access unlocked. Code saved for this site/inspector profile. Session expires after 30 minutes of inactivity.", "success");
         return;
       }
       
       // Check if locked out
       if (isLockedOut(cred)) {
         const remainingMs = new Date(cred.lockoutUntil) - new Date();
-        const remainingSeconds = Math.ceil(remainingMs / 1000);
         if (accessCodeError) {
           accessCodeError.classList.remove("hidden");
-          accessCodeError.textContent = `Account locked. Try again in ${remainingSeconds} seconds.`;
+          accessCodeError.textContent = formatAccessCodeError(null, remainingMs);
         }
         recordAuditEvent("unlock_attempt_during_lockout", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
         return;
@@ -7354,17 +7395,15 @@ function screenHazardInput(text) {
         renderAccessStatus();
         renderCloudAuthStatus();
         recordAuditEvent("session_unlocked", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
-        showToast("Access unlocked. Session expires after 10 minutes of inactivity or when you click 'Lock Session'.", "success");
+        showToast("Access unlocked. Session expires after 30 minutes of inactivity or when you click 'Lock Session'.", "success");
       } else {
         const result = recordFailedAttempt(cred);
         saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
+        const lockMs = result.locked && cred.lockoutUntil ? (new Date(cred.lockoutUntil) - new Date()) : 0;
+        const msg = formatAccessCodeError(result, lockMs);
         if (accessCodeError) {
           accessCodeError.classList.remove("hidden");
-          if (result.locked) {
-            accessCodeError.textContent = result.message;
-          } else {
-            accessCodeError.textContent = `Incorrect code. ${result.remainingAttempts} attempt${result.remainingAttempts === 1 ? "" : "s"} remaining.`;
-          }
+          accessCodeError.textContent = msg;
         }
         recordAuditEvent("failed_unlock_attempt", {
           siteId: appSettings.siteId,
@@ -7372,11 +7411,44 @@ function screenHazardInput(text) {
           attemptNumber: cred.failedAttempts,
           locked: result.locked,
         });
-        showToast(`Incorrect access code. ${result.remainingAttempts ? result.remainingAttempts + " attempts remain." : "Account locked for 60 seconds."}`, "error");
+        showToast(msg, "error");
         if (accessCodeInput) accessCodeInput.focus();
       }
     });
   }
+
+  const staySignedInBtn = document.getElementById("staySignedInBtn");
+  if (staySignedInBtn) {
+    staySignedInBtn.addEventListener("click", () => {
+      const cred = loadCredentialsForProfile(appSettings.siteId, appSettings.inspectorId);
+      if (cred && renewActiveSessionHeartbeat(cred)) {
+        saveCredentialsForProfile(appSettings.siteId, appSettings.inspectorId, cred);
+        showToast("Session extended for 30 minutes.", "success");
+      }
+    });
+  }
+  setInterval(() => {
+    if (!accessGranted) return;
+    const cred = loadCredentialsForProfile(appSettings.siteId, appSettings.inspectorId);
+    const st = checkIdleSessionState(cred, Date.now());
+    const warnEl = document.getElementById("sessionExpiryWarning");
+    const countEl = document.getElementById("sessionExpiryCountdown");
+    if (st.status === "warn") {
+      if (countEl) {
+        const sec = Math.max(1, Math.ceil(st.remainingMs / 1000));
+        countEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+      }
+      if (warnEl) warnEl.classList.remove("hidden");
+    } else if (st.status === "expired") {
+      preserveActiveReviewDraftOnLock();
+      accessGranted = false;
+      if (warnEl) warnEl.classList.add("hidden");
+      renderAccessStatus();
+      showToast("Session locked after inactivity — your in-progress draft is preserved. Re-enter access code to resume.", "warning");
+    } else if (warnEl) {
+      warnEl.classList.add("hidden");
+    }
+  }, 5000);
 
   if (accessCodeInput) {
     accessCodeInput.addEventListener("keydown", (event) => {

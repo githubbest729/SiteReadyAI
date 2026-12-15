@@ -963,7 +963,7 @@ test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries,
     assert.match(appSource, /\}, 3000\);/);
     assert.match(appSource, /AI_TIMEOUT_MS = 8000/);
     assert.match(appSource, /canCallLiveAgent/);
-    assert.match(htmlSource, /UAE construction safety workspace with a Bounded Autonomous Agent/);
+    assert.match(htmlSource, /Site Safety Overview — UAE construction safety workspace/);
     assert.match(htmlSource, /id="openHazardsCount" class="stat-value">2</);
     assert.match(htmlSource, /Demo Data/);
   });
@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 162 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 166 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1503,7 +1503,7 @@ test("27. Jurisdiction Alignment & Clean Demo Seed Data", async (t) => {
     assert.ok(!appSource.includes("Tower ,"), "app.js must not contain malformed 'Tower ,' string");
     assert.ok(!appSource.includes("Excavation Zone ,"), "app.js must not contain malformed 'Excavation Zone ,' string");
 
-    assert.match(htmlSource, /UAE construction safety workspace with a Bounded Autonomous Agent/);
+    assert.match(htmlSource, /Site Safety Overview — UAE construction safety workspace/);
     assert.ok(!htmlSource.includes("Dubai construction safety workspace"), "Subtitle must use UAE-wide framing");
     assert.match(htmlSource, /id="sidebarSiteName"[^>]*>Al Maryah Tower, Abu Dhabi</);
     assert.match(htmlSource, /<option value="uae-adosh" selected>Abu Dhabi, UAE \(ADOSH-SF CoPs\)<\/option>/);
@@ -1926,7 +1926,7 @@ test("36. Control Tower Honest WORM Planned Badge & Headline 'Awaiting HSE Appro
       assert.ok(!content.includes("WORM Audit Lock: Active"), `docs/${f} must not claim WORM Audit Lock: Active`);
     }
     assert.match(htmlSource, /id="controlTowerWormBadge" class="badge badge--planned">WORM Audit Lock: Planned \(Local Hash-Chain Only\)</);
-    assert.match(htmlSource, /local hash-chain prototype.*WORM Audit Lock storage is planned for production/i);
+    assert.match(htmlSource, /local hash-chain prototype.*WORM(?:<\/abbr>)? Audit Lock storage is planned for production/i);
   });
 
   await t.test("'Awaiting HSE Approval' is promoted into #summaryGrid headline KPI cards and updates dynamically", () => {
@@ -2134,6 +2134,68 @@ test("39. Per-Item Agent Feed, Collapsed Tech Config, Demo Data Vocabulary, 30-M
     assert.ok(!primaryMatch[0].includes("#15803D"), ".btn-primary must not share Verified Closed green #15803D");
   });
 });
+
+test("40. Nielsen Heuristics H8 Minimalism, H2/H6 Plain Language & <abbr>, and H3/H9 Lockout/60s Idle Recovery", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("H8: KPI cards omit per-tile Demo/Sample Data repetition and AI card renders a single review status line", () => {
+    const summaryBlock = htmlSource.slice(htmlSource.indexOf('id="summaryGrid"'), htmlSource.indexOf("</section>", htmlSource.indexOf('id="summaryGrid"')));
+    assert.ok(!summaryBlock.includes("Sample Data"), "KPI cards must not repeat per-tile Sample Data tags");
+    assert.ok(!summaryBlock.includes("Demo Data &bull;"), "KPI cards must not repeat per-tile Demo Data tags");
+    assert.ok(!htmlSource.includes('class="ai-demo-tag">AI Suggestion — Pending HSE Review</span>'), "Duplicate AI card review tag must be removed");
+    assert.match(htmlSource, /Needs human review — HSE Officer approval required before taking action\./);
+  });
+
+  await t.test("H2/H6: first-use <abbr title=...> expansions exist for WORM, CMMS, RLS, PTW/JHA/CoP and KPIs use plain site wording", () => {
+    for (const abbr of ["WORM", "CMMS", "RLS", "PTW", "JHA", "CoP"]) {
+      assert.match(htmlSource, new RegExp(`<abbr title="[^"]+">${abbr}<\\/abbr>`), `Expected <abbr title=...> for ${abbr}`);
+    }
+    assert.match(htmlSource, /Waiting for safety officer/);
+    assert.match(htmlSource, /Fix in progress/);
+    assert.match(htmlSource, /Site Safety Overview/);
+  });
+
+  await t.test("H3/H9: lockout feedback shows remaining attempts & MM:SS countdown, 60s idle warning fires, and draft survives idle lock", () => {
+    const fmtErr = new Function(`${extractFn("formatAccessCodeError")}\nreturn formatAccessCodeError;`)();
+    assert.match(fmtErr({ remainingAttempts: 2, locked: false }, 0), /2 attempts left before temporary lockout/);
+    assert.match(fmtErr({ remainingAttempts: 1, locked: false }, 0), /1 attempt left before temporary lockout/);
+    assert.match(fmtErr({ remainingAttempts: 0, locked: true }, 45000), /00:45/);
+
+    const checkIdle = new Function(`const SESSION_WARN_BEFORE_MS = 60000;\n${extractFn("checkIdleSessionState")}\nreturn checkIdleSessionState;`)();
+    const now = Date.now();
+    assert.equal(checkIdle({ accessGranted: true, sessionExpiresAt: new Date(now + 45000).toISOString() }, now).status, "warn");
+    assert.equal(checkIdle({ accessGranted: true, sessionExpiresAt: new Date(now - 1000).toISOString() }, now).status, "expired");
+    assert.match(htmlSource, /id="sessionExpiryWarning"/);
+    assert.match(htmlSource, /id="staySignedInBtn"[^>]*>Stay Signed In</);
+
+    const saved = {};
+    const preserve = new Function(
+      "document",
+      `${extractFn("preserveActiveReviewDraftOnLock")}\nreturn preserveActiveReviewDraftOnLock;`
+    )({
+      getElementById: (id) => ({ value: id === "hazardDescription" ? "Exposed cable at Level 4" : "" }),
+    });
+    const snap = preserve({ setItem: (k, v) => { saved[k] = v; } });
+    assert.equal(snap.description, "Exposed cable at Level 4");
+    assert.ok(saved.siteready_review_draft_on_lock.includes("Exposed cable at Level 4"));
+  });
+});
+
 
 
 

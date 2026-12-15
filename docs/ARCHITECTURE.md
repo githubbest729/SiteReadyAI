@@ -21,7 +21,7 @@ SiteReady AI uses **Node.js ESM Serverless Functions** deployed on Vercel (`api/
 - **Why Node.js Serverless over a long-running Express/FastAPI/NestJS server:**
   - Zero always-on server maintenance and automatic HTTPS + strict Content Security Policy (CSP) headers via `vercel.json`.
   - Low-latency stateless execution with built-in scale-to-zero cost control suitable for pre-pilot and SME deployments.
-  - Shared JavaScript/ESM validation and PII redaction rules between backend handlers and the 804-test automated suite.
+  - Shared JavaScript/ESM validation and PII redaction rules between backend handlers and the 808-test automated suite.
 
 ## 3. Architecture Decision: Modular Serverless Monolith
 We intentionally chose a **Modular Serverless Monolith** (single repository, isolated stateless endpoints) rather than distributed microservices.
