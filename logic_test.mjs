@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 170 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 174 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2260,6 +2260,41 @@ test("41. WCAG 2.2 AA Targets, Scroll Padding, Live Regions, Focus Restore, Char
     assert.ok(!/id="accessCodeInput"[^>]*onpaste/i.test(htmlSource), "Access code input must not block paste");
   });
 });
+
+test("42. Fitts's Law, Hick's Law & Miller's Law UX Improvements", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+
+  await t.test("Fitts's Law: mobile thumb-zone report CTA, sticky modal footer, >=16px Reject isolation, and Confirm Reject gate", () => {
+    assert.match(htmlSource, /id="mobileReportFabBtn"[^>]*>\+ Report New Hazard</);
+    assert.match(cssSource, /\.mobile-report-fab\s*\{[^}]*min-height:\s*48px/);
+    assert.match(cssSource, /\.modal-actions\s*\{[^}]*position:\s*sticky;\s*bottom:\s*0/);
+    assert.match(cssSource, /\.hse-approval-buttons\s*\{[^}]*gap:\s*16px/);
+    assert.match(cssSource, /\.btn-hse-reject\s*\{[^}]*margin-inline-start:\s*auto/);
+    assert.match(appSource, /Confirm Reject/);
+  });
+
+  await t.test("Hick's Law: 5 category chips + More... synced to #manualCategory, collapsible optional context, and single Export menu", () => {
+    const chipBlock = htmlSource.slice(htmlSource.indexOf('id="categoryChipGroup"'), htmlSource.indexOf('id="manualCategory"'));
+    assert.equal((chipBlock.match(/data-category-chip=/g) || []).length, 5, "Must render 5 common category chips");
+    assert.match(chipBlock, /id="moreCategoriesChipBtn"[^>]*>More…</);
+    assert.match(htmlSource, /<details id="reportOptionalContext"/);
+    assert.ok(!/<details id="reportOptionalContext"[^>]*\bopen\b/.test(htmlSource), "#reportOptionalContext must be collapsed by default");
+    assert.match(htmlSource, /<details id="unifiedExportMenu"/);
+    assert.match(htmlSource, /Export &#9662;/);
+  });
+
+  await t.test("Miller's Law: #systemStatusPill consolidates 4 status meters and #summaryGrid groups KPIs into 3 visual chunks", () => {
+    assert.match(htmlSource, /<details id="systemStatusPill"/);
+    assert.ok(!/<details id="systemStatusPill"[^>]*\bopen\b/.test(htmlSource), "#systemStatusPill must be collapsed by default");
+    const summaryBlock = htmlSource.slice(htmlSource.indexOf('id="summaryGrid"'), htmlSource.indexOf("</section>", htmlSource.indexOf('id="summaryGrid"')));
+    assert.equal((summaryBlock.match(/class="kpi-chunk"/g) || []).length, 3, "#summaryGrid must group KPIs into exactly 3 visual chunks");
+    assert.match(summaryBlock, /1\. Needs Action/);
+    assert.match(summaryBlock, /2\. Active Work/);
+    assert.match(summaryBlock, /3\. Verified Safe/);
+  });
+});
+
 
 
 

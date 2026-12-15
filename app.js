@@ -3813,6 +3813,13 @@ function screenHazardInput(text) {
     if (locationInput && !locationInput.value.trim() && appSettings && appSettings.siteName) {
       locationInput.value = appSettings.siteName;
     }
+    if (manualRoleEl && !manualRoleEl.value.trim() && appSettings) {
+      manualRoleEl.value = appSettings.officerRole || "Site Supervisor";
+    }
+    if (rejectSuggestionBtn) {
+      rejectSuggestionBtn.removeAttribute("data-confirm-reject");
+      rejectSuggestionBtn.textContent = "Reject";
+    }
     updateWorkflowGuidance("report");
     renderFallbackNotice();
     descriptionInput.focus();
@@ -4106,6 +4113,14 @@ function screenHazardInput(text) {
   rejectSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
     if (!requireAccess()) return;
+    if (rejectSuggestionBtn.getAttribute("data-confirm-reject") !== "armed") {
+      rejectSuggestionBtn.setAttribute("data-confirm-reject", "armed");
+      rejectSuggestionBtn.textContent = "Confirm Reject";
+      showToast("Click 'Confirm Reject' again to permanently reject this AI draft.", "warning");
+      return;
+    }
+    rejectSuggestionBtn.removeAttribute("data-confirm-reject");
+    rejectSuggestionBtn.textContent = "Reject";
     hseEditBox.classList.add("hidden");
     setHseApprovalState("rejected");
     clearHazardDraft();
@@ -4117,6 +4132,26 @@ function screenHazardInput(text) {
     updateWorkflowGuidance("rejected");
     showToast("AI suggestion rejected. No corrective action was created.", "error");
   });
+
+  const mobileReportFabBtn = document.getElementById("mobileReportFabBtn");
+  if (mobileReportFabBtn) mobileReportFabBtn.addEventListener("click", openModal);
+
+  const catChipGroup = document.getElementById("categoryChipGroup");
+  if (catChipGroup) {
+    catChipGroup.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      if (btn.id === "moreCategoriesChipBtn") {
+        if (manualCategoryEl) manualCategoryEl.classList.toggle("hidden");
+        return;
+      }
+      const val = btn.getAttribute("data-category-chip");
+      if (val && manualCategoryEl) {
+        manualCategoryEl.value = val;
+        catChipGroup.querySelectorAll("[data-category-chip]").forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
+      }
+    });
+  }
 
   createActionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis || aiApprovalState !== "approved") {
