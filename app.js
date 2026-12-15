@@ -2023,7 +2023,7 @@ const VIEW_META = {
     modals: {
       signInModalTitle: { en: "Sign in to sync your site data", ar: "تسجيل الدخول لمزامنة بيانات الموقع" },
       verifyModalTitle: { en: "HSE Officer Verification Required", ar: "مطلوب تحقق مسؤول السلامة" },
-      controlTowerWormBadge: { en: "WORM Audit Lock: Active", ar: "قفل التدقيق الثابت: نشط" },
+      controlTowerWormBadge: { en: "WORM Audit Lock: Planned (Local Hash-Chain Only)", ar: "قفل التدقيق الثابت: مخطط للإنتاج (سلسلة تجزئة محلية فقط)" },
     },
     roles: {
       "Lead HSE Officer": "مسؤول السلامة الرئيسي",
@@ -2915,11 +2915,19 @@ function screenHazardInput(text) {
       openCriticalEl.textContent = hazards.filter((h) => (demoModeOn || !h.isDemo) && String(h.status || "Open").toLowerCase() !== "closed" && /^(critical|high)$/i.test(String(h.priority || ""))).length;
     }
     if (awaitingHseEl) {
-      awaitingHseEl.textContent = correctiveActions.filter((a) => (demoModeOn || !a.isDemo) && String(a.status || "") === "Awaiting HSE Review").length;
+      awaitingHseEl.textContent = countAwaitingHseApprovals(hazards, correctiveActions, demoModeOn);
     }
     navHazardCount.textContent = hazards.filter((h) => demoModeOn || !h.isDemo).length;
     navActionCount.textContent = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
     renderLiveFacts();
+  }
+
+  function countAwaitingHseApprovals(hazardsList, actionsList, demoOn) {
+    const hList = Array.isArray(hazardsList) ? hazardsList : [];
+    const aList = Array.isArray(actionsList) ? actionsList : [];
+    const awaitingActions = aList.filter((a) => (demoOn || !a.isDemo) && String(a.status || "") === "Awaiting HSE Review").length;
+    const awaitingHazards = hList.filter((h) => (demoOn || !h.isDemo) && String(h.status || "") === "Awaiting HSE Review").length;
+    return awaitingActions + awaitingHazards;
   }
 
   function applySettingsToUi() {
@@ -5325,7 +5333,7 @@ function screenHazardInput(text) {
         `<span><strong>In Progress:</strong> ${inProg}</span>` +
         `<span><strong>Overdue:</strong> ${overdue}</span>` +
         `<span><strong>Verified Closed:</strong> ${closed} (${rate}%)</span>` +
-        `<span><strong>WORM Audit Chain:</strong> ${auditCount} entries</span>` +
+        `<span><strong>Local Hash-Chain Log (WORM Planned):</strong> ${auditCount} entries</span>` +
         `<span><strong>Standard:</strong> ${preset.shortLabel} (${preset.hazardAnalysisTerm})</span>` +
         `<span><strong>Residency:</strong> ${residency}</span>`;
   }
@@ -7357,21 +7365,38 @@ function screenHazardInput(text) {
   if (closeAdminDrawerBtn) closeAdminDrawerBtn.addEventListener("click", () => setAdminDrawerOpen(false));
   if (adminDemoBackdrop) adminDemoBackdrop.addEventListener("click", () => setAdminDrawerOpen(false));
   const filterAwaitingHseBtn = document.getElementById("filterAwaitingHseBtn");
-  if (filterAwaitingHseBtn) {
-    filterAwaitingHseBtn.addEventListener("click", () => {
-      const active = filterAwaitingHseBtn.getAttribute("aria-pressed") !== "true";
+  function focusAwaitingHseQueue(forceFilter) {
+    if (typeof switchSection === "function" && activeSection !== "Overview" && activeSection !== "Corrective Actions") {
+      switchSection("Overview");
+    }
+    const currentlyActive = filterAwaitingHseBtn && filterAwaitingHseBtn.getAttribute("aria-pressed") === "true";
+    const active = typeof forceFilter === "boolean" ? forceFilter : !currentlyActive;
+    if (filterAwaitingHseBtn) {
       filterAwaitingHseBtn.setAttribute("aria-pressed", String(active));
       filterAwaitingHseBtn.textContent = active ? "Showing Awaiting HSE (Clear)" : "Filter Awaiting HSE \u2192";
-      const tbody = document.getElementById("correctiveActionsBody");
-      if (tbody) {
-        tbody.querySelectorAll("tr").forEach((tr) => {
-          const sel = tr.querySelector("select");
-          const isAwaiting = sel ? sel.value === "Awaiting HSE Review" : /Awaiting HSE Review/i.test(tr.textContent || "");
-          tr.style.display = active && !isAwaiting ? "none" : "";
-        });
+    }
+    const tbody = document.getElementById("correctiveActionsBody");
+    if (tbody) {
+      tbody.querySelectorAll("tr").forEach((tr) => {
+        const sel = tr.querySelector("select");
+        const isAwaiting = sel ? sel.value === "Awaiting HSE Review" : /Awaiting HSE Review/i.test(tr.textContent || "");
+        tr.style.display = active && !isAwaiting ? "none" : "";
+      });
+    }
+    const actionsSec = document.getElementById("correctiveActionsSection") || document.getElementById("hazardReportsSection");
+    if (actionsSec) actionsSec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if (filterAwaitingHseBtn) {
+    filterAwaitingHseBtn.addEventListener("click", () => focusAwaitingHseQueue());
+  }
+  const awaitingHseKpiCard = document.getElementById("awaitingHseKpiCard");
+  if (awaitingHseKpiCard) {
+    awaitingHseKpiCard.addEventListener("click", () => focusAwaitingHseQueue(true));
+    awaitingHseKpiCard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        focusAwaitingHseQueue(true);
       }
-      const actionsSec = document.getElementById("correctiveActionsSection");
-      if (actionsSec) actionsSec.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
   const openGovernanceModalBtn = document.getElementById("openGovernanceModalBtn");

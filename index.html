@@ -170,7 +170,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 147 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 150 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -549,8 +549,13 @@ Load Demo Scenario
 <button type="button" id="triggerAgentDemoBtn" class="btn-outline-subtle">Run Agent Demo (Escalation Trigger)</button>
 </div>
 </details>
+<div class="admin-secondary-stats" role="region" aria-label="Operational safety alerts">
+<span><strong>Operational Safety Alerts:</strong></span>
+<span>Open Critical/High: <strong id="openCriticalCount">0</strong></span>
+<span>Heat Stress Alerts: <strong id="heatStressAlertCount">0</strong> (<span id="heatStressAlertMeta">No active heat stress alerts.</span>)</span>
+</div>
 <details id="advancedSystemInfo" class="advanced-sysinfo" open>
-<summary class="advanced-sysinfo-summary">Advanced system information</summary>
+<summary class="advanced-sysinfo-summary">Advanced system information (Diagnostics)</summary>
 <div class="advanced-sysinfo-body">
 <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
 <span id="liveClock" class="live-facts-item">Today: —</span>
@@ -560,11 +565,6 @@ Load Demo Scenario
 </div>
 </div>
 </details>
-<div class="admin-secondary-stats" aria-label="Secondary site counters">
-<span>Open Critical/High: <strong id="openCriticalCount">0</strong></span>
-<span>Awaiting HSE Approval: <strong id="awaitingHseCount">1</strong></span>
-<span>Heat Stress Alerts: <strong id="heatStressAlertCount">0</strong> (<span id="heatStressAlertMeta">No active heat stress alerts.</span>)</span>
-</div>
 
 <details id="plainEnglishGuide" class="plain-english-guide" style="margin-top:12px;">
 <summary class="btn-outline-subtle" style="cursor:pointer;list-style:none;">Plain-English Guide: Modes &amp; Safety Terms ▾</summary>
@@ -599,7 +599,7 @@ Load Demo Scenario
 <button type="button" id="exportWorkflowLogBtn" class="btn-outline-subtle">Export workflow-log.json</button>
 <button type="button" id="wipeLogBtn" class="btn-outline-subtle">Wipe log</button>
 </div>
-<p class="log-honesty-note">Browser-local audit logs are prototype-scoped to this device/session; centralized append-only WORM storage is planned for production.</p>
+<p class="log-honesty-note">Browser-local audit logs use a local hash-chain prototype scoped to this device/session; centralized append-only WORM Audit Lock storage is planned for production.</p>
 <div id="executionLogContainer" class="log-scroll" style="max-height:60vh;overflow:auto;"></div>
 </div>
 </div>
@@ -649,7 +649,15 @@ Load Demo Scenario
 <div class="dataset-badge-row">
 <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">SAMPLE DATA</span>
 </div>
-<section id="summaryGrid" class="summary-grid summary-grid--4col" aria-label="Safety summary metrics">
+<section id="summaryGrid" class="summary-grid summary-grid--4col summary-grid--5col" aria-label="Safety summary metrics">
+<article id="awaitingHseKpiCard" class="stat-card stat-card--action" role="button" tabindex="0" aria-label="Awaiting HSE Approval — click to review pending approvals">
+<div class="stat-card-top">
+<span class="stat-label">Awaiting HSE Approval</span>
+<span class="stat-icon stat-icon--amber" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round" /><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+</div>
+<div id="awaitingHseCount" class="stat-value">1</div>
+<div class="stat-meta stat-meta--alert"><span class="demo-only">Sample Data &bull; </span>Click to review pending approvals &rarr;</div>
+</article>
 <article class="stat-card">
 <div class="stat-card-top">
 <span class="stat-label">Open Hazards</span>
@@ -895,7 +903,7 @@ Export Corrective Actions CSV
 <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Multi-Site Portfolio Control Tower">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
 <h2 class="table-card-title" style="margin:0;">Multi-Site Portfolio Control Tower</h2>
-<span id="controlTowerWormBadge" class="badge badge--resolved">Local Hash Chain: Active (Prototype)</span>
+<span id="controlTowerWormBadge" class="badge badge--planned">WORM Audit Lock: Planned (Local Hash-Chain Only)</span>
 </div>
 <div id="controlTowerMetrics" style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#2d3644;"></div>
 </div>

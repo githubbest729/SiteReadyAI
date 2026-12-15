@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 147 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 150 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1897,6 +1897,69 @@ test("35. Open Worker Hazard Reporting, Role Separation Copy & Unified 4-Step Go
     assert.equal((guideBlock.match(/data-step-index="\d+"/g) || []).length, 4, "How to use guide must have exactly 4 steps");
   });
 });
+
+test("36. Control Tower Honest WORM Planned Badge & Headline 'Awaiting HSE Approval' KPI Card", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const docsDir = path.join(__dirname, "docs");
+  const docFiles = fs.readdirSync(docsDir).filter((f) => f.endsWith(".md"));
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("zero 'WORM Audit Lock: Active' claims remain and Control Tower badge matches Execution Log planned status", () => {
+    assert.ok(!htmlSource.includes("WORM Audit Lock: Active"), "index.html must not claim WORM Audit Lock: Active");
+    assert.ok(!appSource.includes("WORM Audit Lock: Active"), "app.js must not claim WORM Audit Lock: Active");
+    for (const f of docFiles) {
+      const content = fs.readFileSync(path.join(docsDir, f), "utf8");
+      assert.ok(!content.includes("WORM Audit Lock: Active"), `docs/${f} must not claim WORM Audit Lock: Active`);
+    }
+    assert.match(htmlSource, /id="controlTowerWormBadge" class="badge badge--planned">WORM Audit Lock: Planned \(Local Hash-Chain Only\)</);
+    assert.match(htmlSource, /local hash-chain prototype.*WORM Audit Lock storage is planned for production/i);
+  });
+
+  await t.test("'Awaiting HSE Approval' is promoted into #summaryGrid headline KPI cards and updates dynamically", () => {
+    const summaryStart = htmlSource.indexOf('id="summaryGrid"');
+    const summaryEnd = htmlSource.indexOf("</section>", summaryStart);
+    assert.ok(summaryStart !== -1 && summaryEnd > summaryStart, "#summaryGrid section must exist");
+    const summaryBlock = htmlSource.slice(summaryStart, summaryEnd);
+    assert.match(summaryBlock, /id="awaitingHseKpiCard"/);
+    assert.match(summaryBlock, /Awaiting HSE Approval/);
+    assert.match(summaryBlock, /id="awaitingHseCount"/);
+
+    const countPending = new Function(`${extractFn("countAwaitingHseApprovals")}\nreturn countAwaitingHseApprovals;`)();
+    assert.equal(
+      countPending(
+        [{ id: "h1", status: "Awaiting HSE Review", isDemo: false }, { id: "h2", status: "Open", isDemo: false }],
+        [{ id: "a1", status: "Awaiting HSE Review", isDemo: false }, { id: "a2", status: "Awaiting HSE Review", isDemo: true }],
+        false
+      ),
+      2,
+      "Live mode must count non-demo awaiting hazards + actions"
+    );
+    assert.equal(
+      countPending(
+        [{ id: "h1", status: "Awaiting HSE Review", isDemo: false }],
+        [{ id: "a1", status: "Awaiting HSE Review", isDemo: false }, { id: "a2", status: "Awaiting HSE Review", isDemo: true }],
+        true
+      ),
+      3,
+      "Demo mode must include demo awaiting items"
+    );
+  });
+});
+
 
 
 
