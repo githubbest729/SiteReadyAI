@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 124 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 126 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1503,6 +1503,28 @@ test("27. Jurisdiction Alignment & Clean Demo Seed Data", async (t) => {
     assert.ok(!htmlSource.includes("Dubai construction safety workspace"), "Subtitle must use UAE-wide framing");
     assert.match(htmlSource, /id="sidebarSiteName"[^>]*>Al Maryah Tower, Abu Dhabi</);
     assert.match(htmlSource, /<option value="uae-adosh" selected>Abu Dhabi, UAE \(ADOSH-SF CoPs\)<\/option>/);
+  });
+});
+
+test("28. No Directive meta-agent/agent:* HTML Tags & Plain llms.txt Discovery Docs", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const privacySource = fs.readFileSync(path.join(__dirname, "privacy.html"), "utf8");
+  const termsSource = fs.readFileSync(path.join(__dirname, "terms.html"), "utf8");
+  const llmsSource = fs.readFileSync(path.join(__dirname, "llms.txt"), "utf8");
+
+  await t.test("HTML heads omit directive meta-agent/agent:* tags while llms.txt documents real .well-known endpoints plainly", () => {
+    for (const [name, src] of [
+      ["index.html", htmlSource],
+      ["privacy.html", privacySource],
+      ["terms.html", termsSource],
+    ]) {
+      assert.ok(!/<meta\s+name="(?:meta-)?agent:/i.test(src), `${name} must not contain directive meta-agent or agent:* tags`);
+    }
+    assert.match(htmlSource, /<meta\s+name="google-site-verification"\s+content="V97EUpgusBSpGhomZwCfRyMflDOCmK8veu3KSCkDEss"/);
+    assert.match(llmsSource, /\/\.well-known\/api-catalog/);
+    assert.match(llmsSource, /\/\.well-known\/mcp\/server-card\.json/);
+    assert.match(llmsSource, /\/\.well-known\/search\?q=/);
+    assert.ok(!/Query construction HSE capabilities/i.test(llmsSource), "llms.txt must not contain imperative agent directives");
   });
 });
 

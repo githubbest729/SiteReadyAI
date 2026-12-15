@@ -11,6 +11,14 @@ SiteReady AI helps UAE construction-site safety officers log hazards, generate s
 - **Bilingual & Offline-Ready:** Supports English and Arabic (RTL) with local browser storage and optional Supabase cloud sync.
 - **Planned Post-Pilot Pricing & Limits (Indicative):** Free Live Demo (no sign-up, browser-local sample data, rate-limited at 30 req/min burst / 200 req/day); Founding Pilot (60-day trial); Starter **AED 299/month** (1 active site) and Multi-Site Pro **AED 799/month** (up to 3 active sites) — unlimited manual hazard logging, up to **2,000 AI analyses/site/month**.
 
+## Machine-Readable Discovery Endpoints
+- [API Catalog (RFC 9727)](https://sitereadyai.vercel.app/.well-known/api-catalog) — Linkset describing the public REST endpoints (`POST /api/analyze`, `POST /api/agent`, `GET /api/health`, `GET /api/ready`).
+- [MCP Server Card (SEP-1649)](https://sitereadyai.vercel.app/.well-known/mcp/server-card.json) — JSON manifest for the `/api/agent` HTTP transport and bounded HSE tools.
+- [Agent Skills Index](https://sitereadyai.vercel.app/.well-known/agent-skills/index.json) — JSON index of public documentation skills with SHA-256 digests.
+- [AI Catalog (ARD)](https://sitereadyai.vercel.app/.well-known/ai-catalog.json) — Catalog of public SiteReady AI documentation and API resources.
+- [Read-Only Resource Search](https://sitereadyai.vercel.app/.well-known/search?q=hazard) — `GET /.well-known/search?q={query}` returns Markdown search results over static SiteReady AI docs and manifests.
+- [Access & Auth Policy](https://sitereadyai.vercel.app/auth.md) — Plain-text description of public read-only access, rate limits, and human approval requirements (`autoClosure: false`).
+
 ## Key Links
 - [Live Web App](https://sitereadyai.vercel.app/)
 - [Sitemap](https://sitereadyai.vercel.app/sitemap.xml)
