@@ -8181,7 +8181,11 @@ function screenHazardInput(text) {
   function loadFollowupQueue() {
     try {
       const saved = localStorage.getItem(agentFollowupKey());
-      if (saved) queuedFollowups = JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        queuedFollowups = deduplicatePendingFollowups(parsed);
+        if (Array.isArray(parsed) && queuedFollowups.length !== parsed.length) saveFollowupQueue();
+      }
     } catch (e) {}
   }
 
@@ -8344,16 +8348,55 @@ function screenHazardInput(text) {
     return logAgentExecution("draftCorrectiveProposal", "Corrective Action Agent", inputs, outputs, reasoning);
   }
 
-  // ── Tool 6: queueHumanApproval — Escalation & follow-up queue manager
+  function buildFollowupDedupeKey(type, description, details = {}) {
+    const d = details && typeof details === "object" ? details : {};
+    const target = d.targetId || d.actionId || d.hazardId || d.recordId
+      || (Array.isArray(d.ids) && d.ids.length ? d.ids.map(String).sort().join(",") : "");
+    const suffix = target
+      ? String(target).trim().toLowerCase()
+      : String(description || "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 160);
+    return String(type || "followup").trim().toLowerCase() + "::" + suffix;
+  }
+
+  function deduplicatePendingFollowups(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of list) {
+      if (!item || typeof item !== "object") continue;
+      if (item.status !== "pending") { out.push(item); continue; }
+      const key = item.dedupeKey || buildFollowupDedupeKey(item.type, item.description, item.details);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(item.dedupeKey ? item : { ...item, dedupeKey: key });
+    }
+    return out;
+  }
+
+  // ── Tool 6: queueHumanApproval — Idempotent escalation & follow-up queue manager
   function queueHumanApproval(type, description, details = {}) {
-    const duplicate = queuedFollowups.find(f => f.status === "pending" && f.type === type && f.description === description);
-    if (duplicate) return duplicate;  // repeated cycles never stack identical pending items
+    queuedFollowups = deduplicatePendingFollowups(queuedFollowups);
+    const dedupeKey = buildFollowupDedupeKey(type, description, details);
+    const nowIso = new Date().toISOString();
+    const duplicate = queuedFollowups.find(
+      (f) => f.status === "pending" && (f.dedupeKey || buildFollowupDedupeKey(f.type, f.description, f.details)) === dedupeKey
+    );
+    if (duplicate) {
+      duplicate.dedupeKey = dedupeKey;
+      duplicate.lastCheckedAt = nowIso;
+      duplicate.seenCount = (Number(duplicate.seenCount) || 1) + 1;
+      saveFollowupQueue();
+      return duplicate;  // repeated 60s cycles never stack duplicate pending items
+    }
     const followup = {
       id: "fu-" + Date.now(),
+      dedupeKey: dedupeKey,
       type: type,  // "overdue_escalation" | "repeat_hazard" | "compliance_gap" | "manual_review"
       description: description,
       details: details,
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
+      lastCheckedAt: nowIso,
+      seenCount: 1,
       status: "pending",  // "pending" | "acknowledged" | "resolved"
       acknowledgedAt: null,
       approverRole: "HSE Officer",

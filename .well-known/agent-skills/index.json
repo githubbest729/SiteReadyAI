@@ -13,7 +13,7 @@
       "type": "skill-md",
       "description": "Bounded autonomous HSE agent architecture, PII redaction, Upstash/in-memory rate limits, and offline deterministic fallback rules.",
       "url": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
-      "digest": "sha256:fe52fafc4f98784c4d7bd2fbbbea7fcc1dc64e2a9cee4a4937bdfb9261de0d1f"
+      "digest": "sha256:1375ce8c8d8de26a4aecefade813dc993d18d0d17a1d8eaed54090a97404f51e"
     },
     {
       "name": "agent-auth-and-access",

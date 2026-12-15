@@ -124,5 +124,5 @@ Single supervised AI agent with deterministic guardrails and automatic multi-tie
 
 ### 12. Known Limitations
 - Multi-step `agent_cycle` reasoning currently uses Anthropic primary only (falls back cleanly to deterministic rule engine if Anthropic balance is exhausted).
-- Scheduled Monitoring in-browser ticks append pending follow-ups per cycle without cross-cycle deduplication.
+- Scheduled Monitoring in-browser 60-second ticks deduplicate pending follow-ups by target record and trigger key across cycles (updating `lastCheckedAt` and `seenCount` in place rather than stacking duplicates).
 - Default browser `localStorage` mode is single-device unless optional Supabase Cloud sync is configured.

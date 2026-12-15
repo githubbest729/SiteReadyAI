@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 129 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 131 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1220,7 +1220,9 @@ test("21. Pilot Access Hardening, Worker Intake, Separation of Duties & Server R
     const start = appSource.indexOf(`function ${name}(`);
     assert.ok(start !== -1, `Expected function ${name} in app.js`);
     let depth = 0;
-    let i = appSource.indexOf("{", start);
+    let i = appSource.indexOf(") {", start);
+    assert.ok(i !== -1, `Expected body for ${name}`);
+    i += 2;
     for (; i < appSource.length; i++) {
       if (appSource[i] === "{") depth++;
       else if (appSource[i] === "}") {
@@ -1434,7 +1436,9 @@ test("25. UAE Regulatory Claims, Official Sources & Reference-Only Export Discla
     const start = appSource.indexOf("function buildAuditPackHtml(");
     assert.ok(start !== -1, "buildAuditPackHtml must exist in app.js");
     let depth = 0;
-    let i = appSource.indexOf("{", start);
+    let i = appSource.indexOf(") {", start);
+    assert.ok(i !== -1, "Expected body for buildAuditPackHtml");
+    i += 2;
     for (; i < appSource.length; i++) {
       if (appSource[i] === "{") depth++;
       else if (appSource[i] === "}") {
@@ -1536,7 +1540,9 @@ test("29. Outbound URL SSRF Hardening, Role Gate & External Host Consent", async
     const start = appSource.indexOf(`function ${name}(`);
     assert.ok(start !== -1, `Expected function ${name} in app.js`);
     let depth = 0;
-    let i = appSource.indexOf("{", start);
+    let i = appSource.indexOf(") {", start);
+    assert.ok(i !== -1, `Expected body for ${name}`);
+    i += 2;
     for (; i < appSource.length; i++) {
       if (appSource[i] === "{") depth++;
       else if (appSource[i] === "}") {
@@ -1607,6 +1613,66 @@ test("29. Outbound URL SSRF Hardening, Role Gate & External Host Consent", async
     assert.match(htmlSource, /id="cmmsWebhookConsentCheckbox"/);
     assert.match(htmlSource, /Optional — leave blank to use SiteReady's built-in hosted AI \/ Demo mode/);
     assert.match(htmlSource, /External Host Consent \(HSE Officer \/ Admin only\)/);
+  });
+});
+
+test("30. Idempotent 60-Second Browser Monitoring & Follow-Up Deduplication", async (t) => {
+  const agentCardSource = fs.readFileSync(path.join(__dirname, "docs", "agent-card-and-canvas.md"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    let depth = 0;
+    let i = appSource.indexOf(") {", start);
+    assert.ok(i !== -1, `Expected body for ${name}`);
+    i += 2;
+    for (; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("consecutive monitoring cycles do not duplicate pending follow-ups and Agent Card reflects deduplication", () => {
+    const runner = new Function(
+      `let queuedFollowups = [];
+       function saveFollowupQueue() {}
+       ${extractFn("buildFollowupDedupeKey")}
+       ${extractFn("deduplicatePendingFollowups")}
+       ${extractFn("queueHumanApproval")}
+       return {
+         queue: queueHumanApproval,
+         dedupe: deduplicatePendingFollowups,
+         getList: () => queuedFollowups,
+         setList: (l) => { queuedFollowups = l; }
+       };`
+    )();
+
+    // Cycle 1: queue overdue escalation + repeat hazard
+    runner.queue("overdue_escalation", "1 overdue High action", { targetId: "ca-1" });
+    runner.queue("repeat_hazard", "Repeat electrical hazard in Tower B", { hazardId: "hz-1" });
+    assert.equal(runner.getList().length, 2);
+
+    // Cycle 2: same targetId/hazardId (even with updated wording) must NOT append duplicates
+    const updated = runner.queue("overdue_escalation", "1 overdue High action (still open)", { targetId: "ca-1" });
+    runner.queue("repeat_hazard", "Repeat electrical hazard in Tower B", { hazardId: "hz-1" });
+    assert.equal(runner.getList().length, 2, "Second consecutive cycle must not increase pending follow-up count");
+    assert.equal(updated.seenCount, 2);
+    assert.ok(Boolean(updated.lastCheckedAt), "lastCheckedAt must be updated in place");
+
+    // Pre-existing localStorage duplicates are cleaned up on load/dedupe
+    const cleaned = runner.dedupe([
+      { id: "fu-1", type: "overdue_escalation", description: "Old", details: { targetId: "ca-9" }, status: "pending" },
+      { id: "fu-2", type: "overdue_escalation", description: "Dup", details: { targetId: "ca-9" }, status: "pending" },
+      { id: "fu-3", type: "overdue_escalation", description: "Resolved", details: { targetId: "ca-9" }, status: "resolved" },
+    ]);
+    assert.equal(cleaned.length, 2, "Pending duplicate must be removed while keeping resolved history");
+
+    assert.ok(!/without cross-cycle deduplication/i.test(agentCardSource), "Agent Card must not claim monitoring lacks deduplication");
+    assert.match(agentCardSource, /deduplicate pending follow-ups/i);
   });
 });
 
