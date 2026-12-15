@@ -1273,7 +1273,7 @@ const VIEW_META = {
         location: "Basement 1 — MEP Store",
         priority: "Low",
         assignedTo: "Farah Al-Mazrouei",
-        status: "Resolved",
+        status: "Verified Closed",
         isDemo: true,
       },
     ];
@@ -1940,7 +1940,7 @@ const VIEW_META = {
       "open_hazards": "Open Hazards",
       "in_progress": "In Progress",
       "overdue_actions": "Overdue Actions",
-      "resolved": "Resolved",
+      "resolved": "Verified Closed",
       // Heat Stress
       "heat_stress_monitoring": "Heat Stress Monitoring",
       "active_heat_alerts": "Active Heat Alerts",
@@ -2350,7 +2350,7 @@ function screenHazardInput(text) {
               external: {
                 records: data.records || [],
                 lastUpdated: new Date().toISOString(),
-                source: "EXTERNAL LIVE FEED",
+                source: "External Auto-Refresh Feed",
                 status: "online"
               }
             };
@@ -2395,7 +2395,7 @@ function screenHazardInput(text) {
     clockEl.textContent = "Today: " + dateText + " · " + timeText;
     
     // Q3 & Q8: Show live telemetry, demo records, cloud sync status, and external/simulated feed status
-    let telemetryHtml = "LIVE records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
+    let telemetryHtml = "Cloud Records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
     
     // Add cloud sync status indicator
     if (currentAuthUser) {
@@ -2486,7 +2486,7 @@ function screenHazardInput(text) {
   function getStatusBadgeClass(status) {
     if (status === "Overdue") return "badge--overdue";
     if (status === "In Progress") return "badge--in-progress";
-    if (status === "Resolved") return "badge--resolved";
+    if (status === "Verified Closed" || status === "Resolved") return "badge--resolved";
     return "badge--open";
   }
 
@@ -2893,7 +2893,7 @@ function screenHazardInput(text) {
     const scopedH = hazards.filter((h) => demoModeOn || !h.isDemo).length;
     const scopedA = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
     if (reportCountBadge) {
-      reportCountBadge.textContent = scopedH + " Hazards · " + scopedA + " Corrective Actions (" + (scopedH + scopedA) + (demoModeOn ? " Demo Records)" : " Live Records)");
+      reportCountBadge.textContent = scopedH + " Hazards · " + scopedA + " Corrective Actions (" + (scopedH + scopedA) + (demoModeOn ? " Demo Records)" : " Cloud Records)");
     }
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
       if (cardMeta[i]) el.textContent = cardMeta[i];
@@ -3224,7 +3224,7 @@ function screenHazardInput(text) {
         .map((item, index) => {
           const isOverdueHazard = item.status === "Overdue";
           const isHighPriorityHazard =
-            (item.priority === "Critical" || item.priority === "High") && item.status !== "Resolved";
+            (item.priority === "Critical" || item.priority === "High") && item.status !== "Verified Closed" && item.status !== "Resolved";
           const aiAssist = getAiAssistState(item);
           const dueInfo = getHazardDueInfo(item);
           const rowClass = [
@@ -3538,6 +3538,25 @@ function screenHazardInput(text) {
   /* --------------------------------------------------------------------------
      10. HSE APPROVAL GATE & REPORT HAZARD MODAL HANDLERS
      -------------------------------------------------------------------------- */
+  function formatAiCardMeta(result, regionId) {
+    const r = result || {};
+    const conf = typeof r.confidence === "number" ? Math.round(r.confidence) : 85;
+    const confidenceText = conf >= 75
+      ? `${conf}% (≥ 75% auto-triage threshold)`
+      : `${conf}% (< 75% — flagged for mandatory manual HSE review)`;
+    const regRaw = r.regulationReference || r.regulation || "";
+    const permitRaw = r.permitRequired ? ` · Permit: ${r.permitRequired}` : "";
+    const defaultReg = regionId === "us-osha"
+      ? "OSHA 29 CFR 1926 (Reference Only)"
+      : regionId === "dubai-dm"
+        ? "Dubai Municipality Decree 19/2025 & Res. 112/2026 (Reference Only)"
+        : "ADOSH-SF Abu Dhabi CoP (Reference Only)";
+    const regulationRef = regRaw ? `${regRaw}${permitRaw} (Reference Only)` : `${defaultReg}${permitRaw}`;
+    const sev = String(r.severity || r.priority || "Medium");
+    const riskText = r.risk || `${sev} priority — likelihood × impact requires HSE Officer verification on site.`;
+    return { confidenceText, regulationRef, riskText };
+  }
+
   function setHseApprovalState(state) {
     aiApprovalState = state;
     saveWorkspaceState();
@@ -3557,7 +3576,9 @@ function screenHazardInput(text) {
       hseApprovalBadge.textContent = "Approved (HSE Review)";
       hseApprovalStatusMsg.classList.add("hse-approval-status-msg--approved");
       hseApprovalStatusMsg.textContent =
-        "Approved in HSE review. You can now create and assign the corrective action below.";
+        "Approved in HSE review. Create and assign the corrective action below.";
+      if (approveSuggestionBtn) approveSuggestionBtn.classList.add("hidden");
+      createActionBtn.classList.remove("hidden");
       createActionBtn.disabled = false;
       createActionHint.textContent = "Approved — ready to create corrective action";
     } else if (state === "rejected") {
@@ -3565,16 +3586,20 @@ function screenHazardInput(text) {
       hseApprovalBadge.textContent = "Rejected — Not Created";
       hseApprovalStatusMsg.classList.add("hse-approval-status-msg--rejected");
       hseApprovalStatusMsg.textContent =
-        "AI suggestion rejected (HSE Review). No corrective action was created. Edit the hazard description and re-analyze, or close this dialog.";
+        "AI suggestion rejected (HSE Review). No corrective action was created. Revise and re-analyze, or close.";
+      if (approveSuggestionBtn) approveSuggestionBtn.classList.remove("hidden");
+      createActionBtn.classList.add("hidden");
       createActionBtn.disabled = true;
       createActionHint.textContent = "Rejected — corrective action cannot be created";
     } else {
       hseApprovalBadge.classList.add("approval-pill--pending");
-      hseApprovalBadge.textContent = "Pending HSE Approval";
+      hseApprovalBadge.textContent = "Pending HSE Review";
       hseApprovalStatusMsg.textContent =
-        "Awaiting HSE officer review. Approve the suggestion to unlock creating a corrective action.";
+        "Pending HSE Review — HSE Officer approval required before creating an action.";
+      if (approveSuggestionBtn) approveSuggestionBtn.classList.remove("hidden");
+      createActionBtn.classList.add("hidden");
       createActionBtn.disabled = true;
-      createActionHint.textContent = "Approval required before creating action";
+      createActionHint.textContent = "Approve above to unlock Create Corrective Action";
     }
   }
 
@@ -3645,7 +3670,12 @@ function screenHazardInput(text) {
       const actions = [].concat(live ? (r.recommendedActions || r.action || []) : (r.action || [])).join(" ");
       aiCategory.textContent = (live ? r.hazardCategory : (r.category || "Uncategorised")) || "Uncategorised";
       aiPriority.innerHTML = '<span class="badge ' + getPriorityBadgeClass(severity) + '"><span class="badge-dot"></span>' + escapeHtml(severity) + "</span>";
-      aiRisk.textContent = "confidence " + (typeof r.confidence === "number" ? r.confidence : 100) + "%";
+      const meta = formatAiCardMeta(r, (appSettings && appSettings.region) || "uae-adosh");
+      const aiConfEl = document.getElementById("aiConfidence");
+      const aiRegEl = document.getElementById("aiRegRef");
+      if (aiConfEl) aiConfEl.textContent = meta.confidenceText;
+      if (aiRegEl) aiRegEl.textContent = meta.regulationRef;
+      aiRisk.textContent = meta.riskText;
       aiAction.textContent = actions;
       aiRole.textContent = r.role || "HSE Officer";
       hseEditTextarea.value = actions;
@@ -3859,7 +3889,12 @@ function screenHazardInput(text) {
           ${escapeHtml(normalized.severity)}
         </span>
       `;
-      aiRisk.textContent = "confidence " + normalized.confidence + "%";
+      const meta = formatAiCardMeta(normalized, (appSettings && appSettings.region) || "uae-adosh");
+      const aiConfEl = document.getElementById("aiConfidence");
+      const aiRegEl = document.getElementById("aiRegRef");
+      if (aiConfEl) aiConfEl.textContent = meta.confidenceText;
+      if (aiRegEl) aiRegEl.textContent = meta.regulationRef;
+      aiRisk.textContent = meta.riskText;
       aiAction.textContent = normalized.actions.join(" ");
       aiRole.textContent = normalized.role;
 
@@ -4841,7 +4876,9 @@ function screenHazardInput(text) {
       voiceInputBtn.classList.toggle("hidden", isLive || isPaused);
       if (voicePauseBtn) {
         voicePauseBtn.classList.toggle("hidden", !(isLive || isPaused));
-        voicePauseBtn.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+        voicePauseBtn.innerHTML = isPaused
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Resume'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pause';
       }
       if (voiceStopBtn) {
         voiceStopBtn.classList.toggle("hidden", !(isLive || isPaused));
@@ -5702,7 +5739,9 @@ function screenHazardInput(text) {
       document.documentElement.setAttribute("data-theme", normalized);
       if (themeBtn) {
         themeBtn.setAttribute("aria-pressed", String(normalized === "dark"));
-        themeBtn.textContent = normalized === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        themeBtn.innerHTML = normalized === "dark"
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4"/></svg> Light Mode'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg> Dark Mode';
       }
     }
 
@@ -6556,7 +6595,7 @@ function screenHazardInput(text) {
     if (!avgEl || !triEl || !ovEl) return;
     const m = computeImpactMetrics({ hazardsList: hazards, actionsList: correctiveActions, agentLogList: typeof agentExecutionLog !== "undefined" ? agentExecutionLog : [], demoOn: !!demoModeOn, runs: measuredAgentRuns });
     const badge = document.getElementById("impactDataScopeBadge");
-    if (badge) badge.textContent = m.usingSampleScope ? "Sample Data" : "Live Workspace";
+    if (badge) badge.textContent = m.usingSampleScope ? "Sample Site Impact" : "Pilot Impact Preview";
     avgEl.textContent = m.avgApprovalDisplay;
     const avgMeta = document.getElementById("impactAvgApprovalMeta");
     if (avgMeta) avgMeta.textContent = m.usingSampleScope && m.avgApprovalDisplay !== "No data yet" ? "Sample Data • from timestamps" : "Computed from real timestamps";
@@ -6598,7 +6637,7 @@ function screenHazardInput(text) {
       el.textContent = isAr && LANDING_AR[k] ? LANDING_AR[k] : LANDING_EN[k];
     });
     const navDemo = document.getElementById("landingNavDemoBtn"), langBtn = document.getElementById("landingLangToggleBtn");
-    if (navDemo) navDemo.textContent = isAr ? "العرض المباشر" : "Live Demo";
+    if (navDemo) navDemo.textContent = isAr ? "العرض التفاعلي" : "Interactive Sandbox Demo";
     if (langBtn) langBtn.textContent = isAr ? "EN / عربي" : "عربي / EN";
   }
   (function wireProductLandingView() {
@@ -9367,15 +9406,17 @@ function screenHazardInput(text) {
     }
 
     function updateReadButtons(state) {
-      const labelForActive = state === "loading" ? "⏳ Loading…" : (state === "speaking" ? "⏹ Stop Reading" : "🔊 Read Aloud");
+      const iconSpeak = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+      const iconStop = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+      const labelForActive = state === "loading" ? "Loading…" : (state === "speaking" ? iconStop + " Stop Reading" : iconSpeak + " Read Aloud");
       const activePressed = state === "loading" || state === "speaking";
       if (readAloudBtn) {
         readAloudBtn.setAttribute("aria-pressed", String(activePressed && !tourOpen));
-        readAloudBtn.textContent = (!tourOpen && activePressed) ? labelForActive : "🔊 Read Aloud";
+        readAloudBtn.innerHTML = (!tourOpen && activePressed) ? labelForActive : iconSpeak + " Read Aloud";
       }
       if (tourReadBtn) {
         tourReadBtn.setAttribute("aria-pressed", String(activePressed && tourOpen));
-        tourReadBtn.textContent = (tourOpen && activePressed) ? labelForActive : "🔊 Read Aloud";
+        tourReadBtn.innerHTML = (tourOpen && activePressed) ? labelForActive : iconSpeak + " Read Aloud";
       }
     }
 

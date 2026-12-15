@@ -1078,12 +1078,12 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
   await t.test("Landing view includes headline, subheadline, CTAs, video preview, 3 sample examples, trust strip, roles & pricing", () => {
     assert.match(htmlSource, /id="productLandingView"/);
     assert.match(htmlSource, /Spot Site Hazards Fast\. Let a Safety Officer Approve Every Fix\./);
-    assert.match(htmlSource, /Try Live Demo — No Sign-Up/);
+    assert.match(htmlSource, /Try Interactive Sandbox Demo — No Sign-Up/);
     assert.match(htmlSource, /Interactive 4-Step Tour/);
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 150 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 154 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1959,6 +1959,59 @@ test("36. Control Tower Honest WORM Planned Badge & Headline 'Awaiting HSE Appro
     );
   });
 });
+
+test("37. Streamlined AI Card Meta, Mutually Exclusive Buttons, Unified Priority/Verified Closed, Live Disambiguation & SVG Icons", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("AI result card renders explicit Confidence and Regulation/Permit Reference without duplicate approval banners", () => {
+    assert.match(htmlSource, /id="aiConfidence"/);
+    assert.match(htmlSource, /id="aiRegRef"/);
+    assert.ok(!htmlSource.includes("Mandatory HSE Review:"), "Duplicate Mandatory HSE Review banner must be consolidated");
+    const fmt = new Function(`${extractFn("formatAiCardMeta")}\nreturn formatAiCardMeta;`)();
+    const high = fmt({ confidence: 84, severity: "High", permitRequired: "Working at Height" }, "uae-adosh");
+    assert.match(high.confidenceText, /84%.*75%/);
+    assert.match(high.regulationRef, /ADOSH-SF.*Reference Only/);
+    const low = fmt({ confidence: 62, severity: "Medium" }, "dubai-dm");
+    assert.match(low.confidenceText, /62%.*manual HSE review/i);
+    assert.match(low.regulationRef, /Dubai Municipality.*Reference Only/);
+  });
+
+  await t.test("Approve & Create buttons are mutually exclusive, manual form uses Priority, and hazard filter uses Verified Closed", () => {
+    assert.ok(!htmlSource.includes("Approve &amp; Create Corrective Action"), "Duplicate Approve & Create button label must be replaced");
+    assert.match(htmlSource, /id="approveSuggestionBtn"[^>]*>Approve &amp; Draft Action</);
+    assert.match(htmlSource, /id="createActionBtn" class="btn-create-action hidden" disabled/);
+    assert.match(htmlSource, /<label for="hazardPriority" class="form-label">Priority<\/label>/);
+    assert.ok(!htmlSource.includes('<option value="Resolved">Resolved</option>'), "Hazard filter must use Verified Closed instead of Resolved");
+    assert.match(htmlSource, /<option value="Verified Closed">Verified Closed<\/option>/);
+  });
+
+  await t.test("overloaded Live labels and primary-control emojis are replaced with clear labels and inline SVGs", () => {
+    assert.ok(!htmlSource.includes("LIVE records:"), "index.html must use Cloud Records instead of LIVE records");
+    assert.ok(!htmlSource.includes(">Live Workspace<"), "index.html must not show Live Workspace inside Demo Mode");
+    assert.ok(!htmlSource.includes(">Live Demo<"), "Landing nav must use Interactive Sandbox Demo");
+    assert.ok(!appSource.includes("EXTERNAL LIVE FEED"), "app.js must not use overloaded EXTERNAL LIVE FEED");
+    for (const emoji of ["🎙", "⏸", "⏹", "✨", "↩", "🔊", "🌙"]) {
+      assert.ok(!htmlSource.includes(emoji), `index.html primary controls must not contain emoji ${emoji}`);
+      assert.ok(!appSource.includes(emoji), `app.js primary controls must not contain emoji ${emoji}`);
+    }
+  });
+});
+
 
 
 
