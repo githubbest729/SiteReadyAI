@@ -9,16 +9,13 @@
    - Demo Mode, Safe Reset Demo, Live Next-Step Guidance, CSV Export
    - localStorage persistence for hazards, corrective actions, and settings
    ============================================================================ */
-
 (() => {
   "use strict";
-
   /* --------------------------------------------------------------------------
      0. SUPABASE CLIENT INITIALIZATION (Optional Cloud Backend)
      -------------------------------------------------------------------------- */
   const SUPABASE_URL = "https://pgqatkmuhaqjoysgnrvj.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Tu60qmK9I3Wk6H31SH6_1Q_-uieVsaD";
-  
   let supabaseClient = null;
   let currentAuthUser = null;
   let currentCompanyId = null;   // v10: tenant the signed-in user belongs to (company_members)
@@ -27,18 +24,13 @@
   let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
   let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
   let lastCloudSyncAt = null; // Time of last successful cloud sync (display only)
-  
-  // Initialize Supabase if available (graceful degradation if not loaded or offline)
   if (typeof window.supabase !== "undefined" && window.supabase.createClient) {
     try {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
       cloudSyncStatus = "syncing";
-      
-      // Listen for auth state changes
       if (supabaseClient.auth) {
         supabaseClient.auth.onAuthStateChange((event, session) => {
           currentAuthUser = session?.user || null;
-          // Deferred so app state (declared further down this IIFE) is initialised before use
           setTimeout(() => {
             try {
               if (currentAuthUser) {
@@ -49,14 +41,12 @@
                   window.history.replaceState(null, "", window.location.pathname + window.location.search);
                 }
                 renderCloudAuthStatus();
-                // Restores cloud records on page reload / reopen, and on a fresh sign-in
                 if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
                   loadAndSyncCloudData();
                 }
               } else {
                 cloudSyncStatus = "offline";
                 if (event === "SIGNED_OUT") {
-                  // Drop cloud-derived view and return to the local browser copy
                   hazards = loadHazards();
                   correctiveActions = loadCorrectiveActions();
                   hazardLogs = loadHazardLogs();
@@ -78,7 +68,6 @@
       cloudSyncStatus = "offline";
     }
   }
-
   /* --------------------------------------------------------------------------
      Q1 & Q2: CLOUD AUTH UI WIRING (Supabase Sign-In/Sign-Out)
      -------------------------------------------------------------------------- */
@@ -123,7 +112,6 @@
   const cloudSignOutBtn = document.getElementById("cloudSignOutBtn");
   const sidebarAuthBtn = document.getElementById("sidebarAuthBtn");
   const cloudSyncIndicator = document.getElementById("cloudSyncIndicator");
-
   function validateSignInCredentials(email, password) {
     const e = String(email || "").trim();
     const p = String(password || "");
@@ -133,14 +121,12 @@
     if (!p) return { ok: false, field: "password", error: isAr ? "يرجى إدخال كلمة المرور." : "Please enter your password." };
     return { ok: true, error: "" };
   }
-
   function showSignInError(msg) {
     const el = document.getElementById("signInErrorMsg");
     if (!el) return;
     el.textContent = msg || "";
     el.classList.toggle("hidden", !msg);
   }
-
   function updateAuthChrome(signedInEmail, isSupervisorUnlocked) {
     const statusEl = document.getElementById("sidebarAuthStatus");
     const roBanner = document.getElementById("readOnlyGuidanceBanner");
@@ -177,7 +163,6 @@
       }
     }
   }
-
   let defaultGoogleBtnHtml = "";
   function resetGoogleSignInBtn() {
     const googleBtn = document.getElementById("googleSignInBtn");
@@ -190,7 +175,6 @@
       googleBtn.innerHTML = defaultGoogleBtnHtml;
     }
   }
-
   function syncModalA11y(modalEl, isOpen) {
     if (!modalEl) return;
     if (isOpen) {
@@ -213,7 +197,6 @@
       }
     }
   }
-
   function syncActiveViewInert(isWorkspace) {
     if (typeof document === "undefined") return;
     const landing = document.getElementById("productLandingView");
@@ -229,7 +212,6 @@
       if ("inert" in appLayout) appLayout.inert = !isWorkspace;
     }
   }
-
   function initModalA11yObserver() {
     if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
     const dialogs = document.querySelectorAll('[role="dialog"]');
@@ -249,7 +231,6 @@
       observer.observe(el, { attributes: true, attributeFilter: ["class"] });
     });
   }
-
   function openSignInModal() {
     const modal = document.getElementById("signInModal");
     if (!modal) return;
@@ -261,7 +242,6 @@
     const emailInput = document.getElementById("cloudEmailInput");
     if (emailInput) setTimeout(() => emailInput.focus(), 60);
   }
-
   function closeSignInModal() {
     const modal = document.getElementById("signInModal");
     if (modal) {
@@ -270,7 +250,6 @@
       syncModalA11y(modal, false);
     }
   }
-
   async function handleGoogleSignIn() {
     const googleBtn = document.getElementById("googleSignInBtn");
     showSignInError("");
@@ -311,14 +290,12 @@
       }
     }
   }
-
   function isTurnstileConfigured() {
     const widget = document.getElementById("turnstileWidget");
     if (!widget) return false;
     const key = (widget.getAttribute("data-sitekey") || "").trim();
     return Boolean(key && key !== "0x4AAAAAAGr5PKmeSOW5wu1S" && typeof window.turnstile !== "undefined");
   }
-
   function getTurnstileToken() {
     const widget = document.getElementById("turnstileWidget");
     if (!widget) return "";
@@ -335,7 +312,6 @@
     }
     return "";
   }
-
   function resetTurnstileWidget() {
     if (typeof window.turnstile === "undefined" || typeof window.turnstile.reset !== "function") return;
     try {
@@ -344,7 +320,6 @@
       try { window.turnstile.reset(); } catch (_e2) {}
     }
   }
-
   async function handleCloudSignIn() {
     const email = (cloudEmailInput && cloudEmailInput.value.trim()) || "";
     const password = (cloudPasswordInput && cloudPasswordInput.value.trim()) || "";
@@ -392,7 +367,6 @@
       }
     }
   }
-
   async function handleCloudSignOut() {
     cloudSignOutBtn.disabled = true;
     try {
@@ -408,22 +382,18 @@
       cloudSignOutBtn.disabled = false;
     }
   }
-
   let authSessionCheckTimer = null;
   let authSessionCheckInFlight = false;
-
   function isLikelyNetworkAuthFailure(err) {
     if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
     const msg = String((err && err.message) || err || "").toLowerCase();
     return msg.includes("failed to fetch") || msg.includes("network") || msg.includes("timeout");
   }
-
   async function revalidateActiveCloudSession() {
     if (authSessionCheckInFlight) return;
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     if (!isCloudAuthenticated() || !supabaseClient || !supabaseClient.auth) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-
     authSessionCheckInFlight = true;
     try {
       const { data, error } = await supabaseClient.auth.getUser();
@@ -448,7 +418,6 @@
       authSessionCheckInFlight = false;
     }
   }
-
   function startCloudSessionWatch() {
     if (authSessionCheckTimer) return;
     authSessionCheckTimer = setInterval(() => {
@@ -462,8 +431,6 @@
       });
     }
   }
-
-
  async function loadAndSyncCloudData() {
     if (!isCloudAuthenticated()) return;
     try {
@@ -526,12 +493,10 @@
     }
     renderCloudAuthStatus();
   }
-
   function markCloudSynced() {
     lastCloudSyncAt = new Date();
     return "synced";
   }
-
   function renderLastSyncText() {
     const el = document.getElementById("lastSyncText");
     if (!el) return;
@@ -556,14 +521,12 @@
       .replace(/\b\w/g, (c) => c.toUpperCase())
       .trim();
   }
-
   function computeInitials(name) {
     const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return "HS";
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
-
   function syncSidebarUserIdentity(user) {
     const displayName = deriveAuthDisplayName(user);
     if (!displayName) return;
@@ -585,7 +548,6 @@
       sel.value = optVal;
     }
   }
-
   function renderCloudAuthStatus() {
     if (!cloudAuthBar || !cloudAuthStatus) return;
     if (isCloudAuthenticated()) {
@@ -639,7 +601,6 @@
     renderAccessStatus();
     renderDemoMode();
   }
-
   if (cloudSignInBtn) {
     cloudSignInBtn.addEventListener("click", handleCloudSignIn);
   }
@@ -723,17 +684,11 @@
       }
     });
   }
-
   /* --------------------------------------------------------------------------
      1. STORAGE KEYS, CONSTANTS & DEFAULT DEMO DATA
      -------------------------------------------------------------------------- */
-  // Settings is the bootstrap profile (contains siteId + inspectorId). All DATA
-  // keys are namespaced per active site + inspector so different supervisors
-  // on the same browser stay fully isolated.
   const SETTINGS_STORAGE_KEY = "siteready_settings_v1";
   const CREDENTIALS_STORAGE_KEY = "siteready_credentials_v1"; // Per-profile salted hash credentials
-  
-  // ── Per-Profile Credential Management (Web Crypto API: SHA-256 salted hashing) ──
   async function hashWithSalt(passcode, salt) {
     try {
       const encoder = new TextEncoder();
@@ -745,19 +700,16 @@
       return null;
     }
   }
-
   function generateSalt() {
     const arr = new Uint8Array(16);
     crypto.getRandomValues(arr);
     return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
   }
-
   async function verifyPasscode(passcode, storedHash, salt) {
     if (!storedHash || !salt) return false;
     const computedHash = await hashWithSalt(passcode, salt);
     return computedHash === storedHash;
   }
-
   async function createCredentialForProfile(siteId, inspectorId, passcode) {
     const salt = generateSalt();
     const hash = await hashWithSalt(passcode, salt);
@@ -773,7 +725,6 @@
       createdAt: new Date().toISOString(),
     };
   }
-
   function loadCredentials() {
     try {
       const saved = localStorage.getItem(CREDENTIALS_STORAGE_KEY);
@@ -782,17 +733,14 @@
       return {};
     }
   }
-
   function saveCredentials(credMap) {
     try {
       localStorage.setItem(CREDENTIALS_STORAGE_KEY, JSON.stringify(credMap));
     } catch (e) {}
   }
-
   function credentialKey(siteId, inspectorId) {
     return `${siteId}:${inspectorId}`;
   }
-
   function recordFailedAttempt(cred) {
     cred.failedAttempts = (cred.failedAttempts || 0) + 1;
     if (cred.failedAttempts >= 3) {
@@ -801,7 +749,6 @@
     }
     return { locked: false, remainingAttempts: 3 - cred.failedAttempts };
   }
-
   function isLockedOut(cred) {
     if (!cred.lockoutUntil) return false;
     if (new Date() < new Date(cred.lockoutUntil)) return true;
@@ -809,10 +756,8 @@
     cred.failedAttempts = 0;
     return false;
   }
-
   const SESSION_IDLE_TIMEOUT_MS = 1800000; // 30 minutes field review idle timeout
   const SESSION_WARN_BEFORE_MS = 60000;    // warn 60 seconds before idle lock
-
   function formatAccessCodeError(result, lockoutRemainingMs) {
     if (lockoutRemainingMs && lockoutRemainingMs > 0) {
       const totalSec = Math.max(1, Math.ceil(lockoutRemainingMs / 1000));
@@ -826,7 +771,6 @@
     }
     return `Incorrect access code — ${rem} attempt${rem === 1 ? "" : "s"} left before temporary lockout`;
   }
-
   function checkIdleSessionState(cred, nowMs) {
     const now = typeof nowMs === "number" ? nowMs : Date.now();
     if (!cred || !cred.accessGranted || !cred.sessionExpiresAt) {
@@ -837,7 +781,6 @@
     if (remainingMs <= SESSION_WARN_BEFORE_MS) return { status: "warn", remainingMs };
     return { status: "active", remainingMs };
   }
-
   function preserveActiveReviewDraftOnLock(storageObj) {
     const store = storageObj || (typeof sessionStorage !== "undefined" ? sessionStorage : null);
     if (!store || typeof document === "undefined") return null;
@@ -856,14 +799,12 @@
     try { store.setItem("siteready_review_draft_on_lock", JSON.stringify(snapshot)); } catch (_e) {}
     return snapshot;
   }
-
   function unlockSession(cred) {
     cred.accessGranted = true;
     cred.sessionExpiresAt = new Date(Date.now() + SESSION_IDLE_TIMEOUT_MS).toISOString();
     cred.failedAttempts = 0;
     cred.lockoutUntil = null;
   }
-
   function renewActiveSessionHeartbeat(cred) {
     if (!cred || !cred.accessGranted || isSessionExpired(cred)) return false;
     cred.sessionExpiresAt = new Date(Date.now() + SESSION_IDLE_TIMEOUT_MS).toISOString();
@@ -871,29 +812,22 @@
     if (warnBanner) warnBanner.classList.add("hidden");
     return true;
   }
-
   function isSessionExpired(cred) {
     if (!cred.accessGranted || !cred.sessionExpiresAt) return true;
     return new Date() > new Date(cred.sessionExpiresAt);
   }
-
   function manualLockSession(cred) {
     cred.accessGranted = false;
     cred.sessionExpiresAt = null;
   }
-
-  // Returns a per-site-and-inspector namespaced storage key.
   function dataStorageKey(label) {
     const sid = String((appSettings && appSettings.siteId) || "default");
     const iid = String((appSettings && appSettings.inspectorId) || "default");
     return `siteready_${label}_${sid}_${iid}_v1`;
   }
-
-  // ── Q1: Per-Profile Credentials Storage (independent of SETTINGS) ──
   function credentialStorageKey(siteId, inspectorId) {
     return `siteready_cred_${siteId}_${inspectorId}_v1`;
   }
-
   function loadCredentialsForProfile(siteId, inspectorId) {
     try {
       const key = credentialStorageKey(siteId, inspectorId);
@@ -905,25 +839,19 @@
         }
       }
     } catch (e) {
-      // ignore
     }
     return null;
   }
-
   function saveCredentialsForProfile(siteId, inspectorId, cred) {
     try {
       const key = credentialStorageKey(siteId, inspectorId);
       localStorage.setItem(key, JSON.stringify(cred));
     } catch (e) {
-      // ignore storage errors
     }
   }
-
   /* --------------------------------------------------------------------------
      Q1 & Q3: Supabase Auth & Cloud Sync Functions
      -------------------------------------------------------------------------- */
-  
-  // Sign in with email + password (requires Supabase auth enabled)
   async function signInWithEmail(email, password, captchaToken) {
     if (!supabaseClient || !supabaseClient.auth) {
       return { error: "Cloud backend not available", user: null };
@@ -942,8 +870,6 @@
       return { error: e.message, user: null };
     }
   }
-
-  // Sign out from Supabase
   async function signOutFromCloud() {
     if (!supabaseClient || !supabaseClient.auth) return;
     try {
@@ -954,15 +880,11 @@
       currentSiteRole = null;
       cloudSyncStatus = "offline";
     } catch (_e) {
-      // Ignore sign-out cleanup errors; local session state is already cleared
     }
   }
-
-  // Check if currently authenticated with cloud backend
   function isCloudAuthenticated() {
     return currentAuthUser !== null;
   }
-
   function canUseDemoSandboxControls({ demoMode, cloudAuthenticated, role }) {
     const normalizedRole = String(role || "").trim().toLowerCase();
     const isNonHseRole = normalizedRole === "worker" || normalizedRole === "inspector" || normalizedRole === "site supervisor";
@@ -977,7 +899,6 @@
     }
     return { allowed: true, reason: "" };
   }
-
   function syncDemoSandboxControlsUi() {
     const roleVal = (typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) ? appSettings.officerRole : "";
     const gate = canUseDemoSandboxControls({
@@ -1000,8 +921,6 @@
       if (!gate.allowed) btn.title = gate.reason;
     });
   }
-
-  // Demo banner shows only when Demo Mode is On and no cloud user is signed in
   function renderDemoMode() {
     const banner = document.getElementById("demoBanner");
     const toggle = document.getElementById("demoModeToggleBtn");
@@ -1015,36 +934,22 @@
     }
     syncDemoSandboxControlsUi();
   }
-
-  // Update UI text based on current language and direction
   function updateUILanguage() {
-    // Update direction
     document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = currentLanguage;
-    
-    // Update language toggle button label
     const langToggleLabel = document.getElementById("languageToggleLabel");
     if (langToggleLabel) {
       langToggleLabel.textContent = currentLanguage === "ar" ? "EN / عربي" : "عربي / EN";
     }
-    
-    // Update page title and subtitle if visible
     const pageTitle = document.getElementById("pageTitle");
     const pageSubtitle = document.getElementById("pageSubtitle");
     if (pageTitle && VIEW_META[activeSection]) {
       pageTitle.textContent = t(activeSection.toLowerCase().replace(/\s+/g, "_"));
     }
-    
-    // Re-render all major UI sections with translated content
     renderSummaryCards();
     renderHazardsTable();
     renderCorrectiveActions();
   }
-
-  // Records are keyed by (user_id, id) in Supabase, so two users who share a
-  // local id (e.g. "hz-sample-1") never overwrite each other's rows.
-  // Surfaces a failed write in the status indicator and a toast, while the
-  // local copy (localStorage) has already been saved, so nothing is lost.
   function reportCloudWrite(label, error) {
     if (error) {
       cloudSyncStatus = "error";
@@ -1056,14 +961,10 @@
     renderCloudAuthStatus();
     return { synced: !error, error: error || null };
   }
-
-  // Stable fallback id so re-syncing the same audit event never creates duplicates
   function auditRowId(ev) {
     if (ev.id) return ev.id;
     return "au-" + String(ev.timestamp || "") + "-" + String(ev.event || "") + "-" + String(ev.officer || "");
   }
-
-  // Sync hazards to cloud (filtered by auth.uid() / siteId / inspectorId)
   async function syncHazardsToCloud(hazardsArray, siteId, inspectorId) {
     if (!supabaseClient || !currentAuthUser) return { synced: false };
     try {
@@ -1093,8 +994,6 @@
       return reportCloudWrite("hazards", e);
     }
   }
-
-  // Sync corrective actions to cloud
   async function syncActionsToCloud(actionsArray, siteId, inspectorId) {
     if (!supabaseClient || !currentAuthUser) return { synced: false };
     try {
@@ -1126,8 +1025,6 @@
       return reportCloudWrite("corrective actions", e);
     }
   }
-
-  // Sync audit events to cloud
   async function syncAuditEventsToCloud(eventsArray, siteId, inspectorId) {
     if (!supabaseClient || !currentAuthUser) return { synced: false };
     try {
@@ -1159,9 +1056,6 @@
       return reportCloudWrite("audit log", e);
     }
   }
-
-  // Load one page of hazards from cloud. Always filtered by company_id (tenant),
-  // then site and inspector. Throws on failure so the caller can show the error.
   async function loadHazardsFromCloud(siteId, inspectorId, page) {
     if (!supabaseClient || !currentAuthUser || !currentCompanyId) return [];
     const r = pageRange(page || 0, PAGE_SIZE);
@@ -1176,8 +1070,6 @@
     if (error) throw error;
     return data || [];
   }
-
-  // Load one page of corrective actions from cloud (company-scoped, throws on failure)
   async function loadActionsFromCloud(siteId, inspectorId, page) {
     if (!supabaseClient || !currentAuthUser || !currentCompanyId) return [];
     const r = pageRange(page || 0, PAGE_SIZE);
@@ -1192,8 +1084,6 @@
     if (error) throw error;
     return data || [];
   }
-
-  // Resolve the signed-in user's company (first membership) and active site_members role.
   async function loadCompanyMembership() {
     if (!supabaseClient || !currentAuthUser) return null;
     const { data, error } = await supabaseClient
@@ -1205,7 +1095,6 @@
     const row = data && data[0];
     currentCompanyId = row ? row.company_id : null;
     currentCompanyRole = row ? row.role : null;
-
     currentSiteRole = null;
     try {
       const activeSiteId = (typeof appSettings !== "undefined" && appSettings && appSettings.siteId) || "";
@@ -1220,18 +1109,15 @@
     } catch (_) {
       currentSiteRole = null;
     }
-
     if (typeof syncOfficerRoleControl === "function") syncOfficerRoleControl();
     return row || null;
   }
-
   const ACTION_STATUSES = [
     "Open",
     "In Progress",
     "Awaiting HSE Review",
     "Verified Closed",
   ];
-
 const VIEW_META = {
     Overview: {
       title: "Site Safety Overview",
@@ -1258,7 +1144,6 @@ const VIEW_META = {
       subtitle: "Set your site name, fix time targets, browser storage, and optional cloud backup.",
     },
   };
-
   function daysAgoIso(days) {
     return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
   }
@@ -1270,14 +1155,11 @@ const VIEW_META = {
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   }
-
-  // Roles allowed to clear the local execution log. Any other role is refused.
   const ALLOWED_OFFICER_ROLES = ["Lead HSE Officer", "HSE Inspector", "Site Supervisor"];
   const AUDIT_WIPE_ROLES = ["Lead HSE Officer", "HSE Inspector"];
   function canWipeAuditLog(role) {
     return AUDIT_WIPE_ROLES.indexOf(role) !== -1;
   }
-
   function createDefaultSettings() {
     return {
       siteId: "site-default",
@@ -1291,7 +1173,6 @@ const VIEW_META = {
       slaLowDays: 7,
     };
   }
-
   function createDefaultHazards() {
     return [
       {
@@ -1356,7 +1237,6 @@ const VIEW_META = {
       },
     ];
   }
-
   function createDefaultCorrectiveActions() {
     return [
       {
@@ -1426,7 +1306,6 @@ const VIEW_META = {
       },
     ];
   }
-
   /* --------------------------------------------------------------------------
      2. LOCALSTORAGE LOAD / SAVE HELPERS
      -------------------------------------------------------------------------- */
@@ -1454,19 +1333,15 @@ const VIEW_META = {
         }
       }
     } catch (error) {
-      // Fallback to defaults if storage is unavailable
     }
     return defaults;
   }
-
   function saveSettings() {
     try {
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
     } catch (error) {
-      // Ignore storage errors in restricted environments
     }
   }
-
   function loadHazards() {
     try {
       const saved = localStorage.getItem(dataStorageKey("hazards"));
@@ -1484,19 +1359,15 @@ const VIEW_META = {
         }
       }
     } catch (error) {
-      // Fallback to sample hazards
     }
     return createDefaultHazards();
   }
-
   function saveHazards() {
     try {
       localStorage.setItem(dataStorageKey("hazards"), JSON.stringify(hazards));
     } catch (error) {
-      // Ignore storage errors
     }
   }
-
   function loadCorrectiveActions() {
     try {
       const saved = localStorage.getItem(dataStorageKey("corrective_actions"));
@@ -1513,20 +1384,15 @@ const VIEW_META = {
         }
       }
     } catch (error) {
-      // Fallback to sample corrective actions
     }
     return createDefaultCorrectiveActions();
   }
-
   function saveCorrectiveActions() {
     try {
       localStorage.setItem(dataStorageKey("corrective_actions"), JSON.stringify(correctiveActions));
     } catch (error) {
-      // Ignore storage errors
     }
   }
-
-  // ── Hazard log persistence (submitted reports + AI analysis + approval state) ──
   function loadHazardLogs() {
     try {
       const saved = localStorage.getItem(dataStorageKey("hazard_logs"));
@@ -1535,22 +1401,16 @@ const VIEW_META = {
         if (Array.isArray(parsed)) return parsed;
       }
     } catch (error) {
-      // Fallback to empty
     }
     return [];
   }
-
   function saveHazardLogs() {
     try {
       localStorage.setItem(dataStorageKey("hazard_logs"), JSON.stringify(hazardLogs));
     } catch (error) {
-      // Ignore storage errors
     }
   }
-
-  // ── Workspace state persistence: view, filters, AI review + HSE approval per site/inspector ──
   const PROFILES_STORAGE_KEY = "siteready_profiles_v1";
-
   function loadWorkspaceState() {
     try {
       const saved = localStorage.getItem(dataStorageKey("workspace"));
@@ -1559,11 +1419,9 @@ const VIEW_META = {
         if (parsed && typeof parsed === "object") return parsed;
       }
     } catch (error) {
-      // Fallback to empty workspace
     }
     return {};
   }
-
   function saveWorkspaceState() {
     try {
       localStorage.setItem(
@@ -1582,10 +1440,8 @@ const VIEW_META = {
         })
       );
     } catch (error) {
-      // Ignore storage errors
     }
   }
-
   /* --------------------------------------------------------------------------
      3. APPLICATION STATE
      -------------------------------------------------------------------------- */
@@ -1593,7 +1449,6 @@ const VIEW_META = {
   let hazards = loadHazards();
   let correctiveActions = loadCorrectiveActions();
   let hazardLogs = loadHazardLogs();
-
   let activeSection = "Overview";
   let activeActionFilter = "All";
   let hazardSearchQuery = "";
@@ -1602,7 +1457,6 @@ const VIEW_META = {
   let inspectorSiteFilterVal = "All";
   let currentLanguage = "en"; // "en" | "ar" for English / Arabic
   let heatStressLogs = [];     // Track heat stress exposure: { id, site, zone, ambientTemp, wetBulbTemp, heatIndex, exposureWindow, riskTier, preventiveActions, timestamp, activeAlert }
-
   let lastAiAnalysis = null;
   let aiMode = "fallback"; // "live" | "fallback"
   let aiResult = null;
@@ -1613,10 +1467,7 @@ const VIEW_META = {
   let autoAiRetryCount = 0;      // automatic AI retries this session (capped)
   let accessGranted = false; // Site Supervisor Access Code gate: session-only, never persisted
   let analyzeModeForRecord = "live"; // "live" | "fallback"
-
-  // Hazard log loaded flag (hazardLogs itself is declared and loaded above with the other state)
   let hazardLogsLoaded = false;
-
   let aiApprovalState = "pending"; // "pending" | "approved" | "rejected"
   let approvedActionText = "";
   let approvalRecordedAt = "";
@@ -1626,9 +1477,7 @@ const VIEW_META = {
   let profileList = [];           // known site/inspector profiles on this browser // ISO time of the human HSE approval, written to the audit record
   let isDemoScenarioActive = false;
   let pendingVerifyActionId = null;
-
   let toastTimer = null;
-
   /* Pure helpers for evidence, verification, permissions, KPI counts and guide state.
      Kept side-effect free so they are unit-tested in gate_test.js. */
   const EVIDENCE_MAX_BYTES = 250 * 1024;
@@ -1659,17 +1508,13 @@ const VIEW_META = {
   function buildVerificationRecord(actor, nowIso) {
     return { action: "Verified Closed", actor: actor, timestamp: nowIso, hseApprovalRequired: true, hseApproved: true };
   }
-
-  // v9: cloud evidence path, tamper-evident audit chain, live-mode rule (pure; mirrored in gate_test.js)
   const EVIDENCE_BUCKET = "hazard-photos";
   const EVIDENCE_SIGNED_URL_SECONDS = 300;
-  // v10: <company_id>/<user_id>/<hazard_id>-<filename>. The company prefix is what Storage RLS checks.
   function buildEvidencePath(companyId, userId, hazardId, filename) {
     if (!companyId || !userId || !hazardId) return null;
     const safe = String(filename || "evidence").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 120) || "evidence";
     return companyId + "/" + userId + "/" + hazardId + "-" + safe;
   }
-
   /* v10: photo compression, company scoping and pagination (pure; mirrored in gate_test.js) */
   const PHOTO_MAX_WIDTH = 1200;
   const PHOTO_JPEG_QUALITY = 0.75;
@@ -1701,7 +1546,6 @@ const VIEW_META = {
     if (file.size > PHOTO_INPUT_MAX_BYTES) return { ok: false, reason: "Photo is over 15 MB. Choose a smaller image." };
     return { ok: true, reason: "" };
   }
-  // Every cloud query must carry a company; without one, nothing is read or written.
   function scopeFilters(companyId, siteId) {
     if (!companyId) return null;
     const f = { company_id: companyId };
@@ -1713,8 +1557,6 @@ const VIEW_META = {
     const s = Math.max(1, Math.floor(Number(size) || PAGE_SIZE));
     return { from: p * s, to: p * s + s - 1 };
   }
-  // Merge cloud rows into the local list by id. Cloud wins for ids it returns;
-  // local-only records are kept so a single page never drops data from the device.
   function mergeById(localRows, cloudRows) {
     const byId = new Map();
     (localRows || []).forEach(r => byId.set(r.id, r));
@@ -1729,7 +1571,6 @@ const VIEW_META = {
       reader.readAsDataURL(file);
     });
   }
-  // Re-encodes through a canvas: output is a fresh JPEG with no EXIF (GPS, device, timestamps).
   async function compressPhotoFile(file) {
     const beforeBytes = file.size;
     let bitmap = null;
@@ -1797,7 +1638,6 @@ const VIEW_META = {
   function auditEntryHash(e) {
     return cyrb53(JSON.stringify([e.id, e.event, e.officer, e.role, e.timestamp, e.recordId, e.hseVerified, e.payload, e.prevHash]));
   }
-  // Builds one frozen, hash-chained audit event. Each entry embeds the previous entry's hash.
   function buildAuditEvent(prevEntry, fields) {
     const base = {
       id: fields.id,
@@ -1900,7 +1740,6 @@ const VIEW_META = {
     return "Demo Mode Off: demo records are excluded from these counts.";
   }
   // ANALYTICS_HELPERS_START
-  // v11: decision-support analytics, closure evidence and status history (pure; mirrored in gate_test.js)
   const DAY_MS = 86400000;
   const HSE_VERIFIER_ROLES = ["Lead HSE Officer", "HSE Officer", "HSE Inspector"];
   const CLOSURE_EVIDENCE_MIN_CHARS = 10;
@@ -1923,7 +1762,6 @@ const VIEW_META = {
       note: String(note || "").slice(0, 500),
     });
   }
-  // Append-only: returns a new array and never mutates the previous history.
   function appendStatusHistory(history, entry) {
     const prev = Array.isArray(history) ? history : [];
     return prev.concat([entry]);
@@ -1952,7 +1790,6 @@ const VIEW_META = {
     const hc = (list) => list.filter((h) => h.priority === "Critical" || h.priority === "High").length;
     return { reports: cur.length, highCritical: hc(cur), priorReports: prev.length, priorHighCritical: hc(prev) };
   }
-  // One pure function feeds every analytics number, so cards, badges and export never disagree.
   function buildAnalyticsSummary(hazardList, actionList, includeDemo, isOverdue, nowMs) {
     const keep = (r) => includeDemo || !r.isDemo;
     const hz = hazardList.filter(keep);
@@ -1993,18 +1830,14 @@ const VIEW_META = {
     };
   }
   // ANALYTICS_HELPERS_END
-
   function resolveGuideDefault(stored, visited) {
     if (stored === "expanded") return true;
     if (stored === "collapsed") return false;
     return !visited;
   }
   let analyzeTimer = null;
-
-  // ── Internationalization (i18n) strings: English & Arabic ──
   const i18n = {
     en: {
-      // Navigation & UI
       "overview": "Overview",
       "hazard_reports": "Hazard Reports",
       "corrective_actions": "Corrective Actions",
@@ -2012,14 +1845,12 @@ const VIEW_META = {
       "agent_command_center": "Agent Command Center",
       "settings": "Settings",
       "workspace": "Workspace",
-      // Dashboard
       "site_safety_overview": "Site Safety Overview",
       "monitor_hazards": "Monitor hazards and corrective actions across your construction site.",
       "open_hazards": "Open Hazards",
       "in_progress": "In Progress",
       "overdue_actions": "Overdue Actions",
       "resolved": "Verified Closed",
-      // Heat Stress
       "heat_stress_monitoring": "Heat Stress Monitoring",
       "active_heat_alerts": "Active Heat Alerts",
       "ambient_temp": "Ambient Temperature",
@@ -2033,7 +1864,6 @@ const VIEW_META = {
       "high_risk": "High",
       "medium_risk": "Medium",
       "low_risk": "Low",
-      // Buttons & Actions
       "submit": "Submit",
       "cancel": "Cancel",
       "close": "Close",
@@ -2044,7 +1874,6 @@ const VIEW_META = {
       "arabic": "العربية"
     },
     ar: {
-      // Navigation & UI
       "overview": "نظرة عامة",
       "hazard_reports": "تقارير المخاطر",
       "corrective_actions": "الإجراءات التصحيحية",
@@ -2052,14 +1881,12 @@ const VIEW_META = {
       "agent_command_center": "مركز قيادة الوكيل",
       "settings": "الإعدادات",
       "workspace": "منطقة العمل",
-      // Dashboard
       "site_safety_overview": "نظرة عامة على سلامة الموقع",
       "monitor_hazards": "مراقبة المخاطر والإجراءات التصحيحية عبر موقع البناء الخاص بك.",
       "open_hazards": "المخاطر المفتوحة",
       "in_progress": "قيد التنفيذ",
       "overdue_actions": "الإجراءات المتأخرة",
       "resolved": "تم حلها",
-      // Heat Stress
       "heat_stress_monitoring": "مراقبة الإجهاد الحراري",
       "active_heat_alerts": "تنبيهات الحرارة النشطة",
       "ambient_temp": "درجة الحرارة المحيطة",
@@ -2073,7 +1900,6 @@ const VIEW_META = {
       "high_risk": "عالي",
       "medium_risk": "متوسط",
       "low_risk": "منخفض",
-      // Buttons & Actions
       "submit": "إرسال",
       "cancel": "إلغاء",
       "close": "إغلاق",
@@ -2084,11 +1910,9 @@ const VIEW_META = {
       "arabic": "العربية"
     }
   };
-
   function t(key) {
     return (i18n[currentLanguage] && i18n[currentLanguage][key]) || (i18n.en && i18n.en[key]) || key;
   }
-
   const UI_AR_STRINGS = {
     nav: {
       overview: { en: "Overview", ar: "نظرة عامة" },
@@ -2109,7 +1933,6 @@ const VIEW_META = {
       "Site Supervisor": "مشرف الموقع",
     },
   };
-
   function applyRtlUiLocalization(lang) {
     const isAr = lang === "ar";
     document.querySelectorAll(".sidebar .nav-item[data-view]").forEach((btn) => {
@@ -2143,14 +1966,12 @@ const VIEW_META = {
     if (typeof renderPortfolioControlTower === "function") renderPortfolioControlTower();
     if (typeof localizeLandingView === "function") localizeLandingView(lang);
   }
-
   let userCustomizedVoiceLang = false;
   function syncVoiceLocaleWithUiLang(lang) {
     const sel = typeof document !== "undefined" ? document.getElementById("captureLangSelect") : null;
     if (!sel || userCustomizedVoiceLang) return;
     sel.value = lang === "ar" ? "ar-AE" : "en-US";
   }
-
   function setLanguage(lang) {
     if (lang === "ar" || lang === "en") {
       currentLanguage = lang;
@@ -2163,7 +1984,6 @@ const VIEW_META = {
     }
     return false;
   }
-
   function loadLanguagePreference() {
     const urlLang = (typeof window !== "undefined" && window.location)
       ? new URLSearchParams(window.location.search).get("lang")
@@ -2177,8 +1997,6 @@ const VIEW_META = {
       setLanguage(saved);
     }
   }
-
-  // ── Heat Stress Logging & Monitoring ──
   function logHeatStressExposure(site, zone, ambientTemp, wetBulbTemp, heatIndex, exposureWindow, riskTier, preventiveActions) {
     const entry = {
       id: "heatlog-" + Date.now() + "-" + Math.random().toString(36).substr(2, 9),
@@ -2197,15 +2015,12 @@ const VIEW_META = {
     saveHeatStressLogs();
     return entry;
   }
-
   function saveHeatStressLogs() {
     try {
       localStorage.setItem(dataStorageKey("heat_stress_logs"), JSON.stringify(heatStressLogs));
     } catch (error) {
-      // Ignore storage errors
     }
   }
-
   function loadHeatStressLogs() {
     try {
       const saved = localStorage.getItem(dataStorageKey("heat_stress_logs"));
@@ -2214,19 +2029,15 @@ const VIEW_META = {
         return Array.isArray(parsed) ? parsed : [];
       }
     } catch (error) {
-      // Fallback to empty
     }
     return [];
   }
-
   function getActiveHeatAlerts() {
     return heatStressLogs.filter((log) => log.activeAlert === true);
   }
-
   /* --------------------------------------------------------------------------
      4. DOM REFERENCES
      -------------------------------------------------------------------------- */
-  // Sidebar & Header
   const sidebar = document.getElementById("sidebar");
   const sidebarBackdrop = document.getElementById("sidebarBackdrop");
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
@@ -2236,11 +2047,8 @@ const VIEW_META = {
   const sidebarSiteName = document.getElementById("sidebarSiteName");
   const sidebarOfficerAvatar = document.getElementById("sidebarOfficerAvatar");
   const sidebarOfficerName = document.getElementById("sidebarOfficerName");
-
   const pageTitle = document.getElementById("pageTitle");
   const pageSubtitle = document.getElementById("pageSubtitle");
-
-  // Demo Mode, Next-Step & Guide
   const loadDemoBtn = document.getElementById("loadDemoBtn");
   const resetDemoBtn = document.getElementById("resetDemoBtn");
   const toggleGuideBtn = document.getElementById("toggleGuideBtn");
@@ -2250,8 +2058,6 @@ const VIEW_META = {
   const nextStepText = document.getElementById("nextStepText");
   const modalStepChip = document.getElementById("modalStepChip");
   const modalStepText = document.getElementById("modalStepText");
-
-  // Main View Sections
   const summaryGrid = document.getElementById("summaryGrid");
   const hazardReportsSection = document.getElementById("hazardReportsSection");
   const hazardSectionTitle = document.getElementById("hazardSectionTitle");
@@ -2260,27 +2066,19 @@ const VIEW_META = {
   const analyticsSection = document.getElementById("analyticsSection");
   const agentCommandCenterSection = document.getElementById("agentCommandCenterSection");
   const settingsSection = document.getElementById("settingsSection");
-
-  // Overview Summary Counters
   const openHazardsDisplay = document.getElementById("openHazardsCount");
   const inProgressDisplay = document.getElementById("inProgressCount");
   const overdueActionsDisplay = document.getElementById("overdueActionsCount");
   const resolvedDisplay = document.getElementById("resolvedCount");
-
-  // Hazard Reports Table & Filters
   const tableBody = document.getElementById("hazardTableBody");
   const reportCountBadge = document.getElementById("reportCountBadge");
   const hazardSearchInput = document.getElementById("hazardSearchInput");
   const hazardPriorityFilter = document.getElementById("hazardPriorityFilter");
   const hazardStatusFilter = document.getElementById("hazardStatusFilter");
-
-  // Corrective Actions Table, Filters & Export
   const correctiveActionsBody = document.getElementById("correctiveActionsBody");
   const actionCountBadge = document.getElementById("actionCountBadge");
   const actionFilterButtons = document.querySelectorAll(".filter-btn");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
-
-  // Safety Analytics Elements
   const analyticsTotalActions = document.getElementById("analyticsTotalActions");
   const analyticsClosureRate = document.getElementById("analyticsClosureRate");
   const analyticsOverdueCount = document.getElementById("analyticsOverdueCount");
@@ -2289,8 +2087,6 @@ const VIEW_META = {
   const analyticsStatusLegend = document.getElementById("analyticsStatusLegend");
   const analyticsCategoryBars = document.getElementById("analyticsCategoryBars");
   const analyticsPriorityBars = document.getElementById("analyticsPriorityBars");
-
-  // Settings Elements
   const settingsForm = document.getElementById("settingsForm");
   const settingSiteName = document.getElementById("settingSiteName");
   const settingOfficerName = document.getElementById("settingOfficerName");
@@ -2300,8 +2096,6 @@ const VIEW_META = {
   const slaLowDaysInput = document.getElementById("slaLowDays");
   const resetSettingsBtn = document.getElementById("resetSettingsBtn");
   const settingsExportCsvBtn = document.getElementById("settingsExportCsvBtn");
-
-  // Site Supervisor Access Code Gate
   const accessCodeModal = document.getElementById("accessCodeModal");
   const accessCodeInput = document.getElementById("accessCodeInput");
   const accessCodeConfirmBtn = document.getElementById("accessCodeConfirmBtn");
@@ -2313,14 +2107,11 @@ const VIEW_META = {
   const settingSiteId = document.getElementById("settingSiteId");
   const settingInspectorId = document.getElementById("settingInspectorId");
   const settingAccessCode = document.getElementById("settingAccessCode");
-
-  // Report Hazard Modal + AI Assistant + HSE Approval
   const modal = document.getElementById("hazardModal");
   const openModalBtn = document.getElementById("openModalBtn");
   const closeModalBtn = document.getElementById("closeModalBtn");
   const cancelModalBtn = document.getElementById("cancelModalBtn");
   const hazardForm = document.getElementById("hazardForm");
-  // Hazard photo evidence (session state; stored on the hazard only after submit)
   let pendingEvidence = null;
   const hazardEvidenceInput = document.getElementById("hazardEvidence");
   const hazardEvidenceStatus = document.getElementById("hazardEvidenceStatus");
@@ -2330,7 +2121,6 @@ const VIEW_META = {
   const prioritySelect = document.getElementById("hazardPriority");
   const manualCategoryEl = document.getElementById("manualCategory");
   const manualRoleEl = document.getElementById("manualRole");
-
   const aiBarHint = document.getElementById("aiBarHint");
   const analyzeHazardBtn = document.getElementById("analyzeHazardBtn");
   const analyzeBtnLabel = document.getElementById("analyzeBtnLabel");
@@ -2349,8 +2139,6 @@ const VIEW_META = {
   const hseApprovalStatusMsg = document.getElementById("hseApprovalStatusMsg");
   const createActionHint = document.getElementById("createActionHint");
   const createActionBtn = document.getElementById("createActionBtn");
-
-  // HSE Closure Verification Modal
   const hseVerifyModal = document.getElementById("hseVerifyModal");
   const closeVerifyModalBtn = document.getElementById("closeVerifyModalBtn");
   const cancelVerifyBtn = document.getElementById("cancelVerifyBtn");
@@ -2360,23 +2148,17 @@ const VIEW_META = {
   const verifyConfirmCheckbox = document.getElementById("verifyConfirmCheckbox");
   const verifyEvidenceText = document.getElementById("verifyEvidenceText");
   const contractorInput = document.getElementById("contractorInput");
-
-  // Reset Demo Confirmation Modal
   const resetDemoModal = document.getElementById("resetDemoModal");
   const closeResetDemoBtn = document.getElementById("closeResetDemoBtn");
   const cancelResetDemoBtn = document.getElementById("cancelResetDemoBtn");
   const confirmResetDemoBtn = document.getElementById("confirmResetDemoBtn");
   const resetDemoSummaryText = document.getElementById("resetDemoSummaryText");
   const resetDemoPreserveText = document.getElementById("resetDemoPreserveText");
-
-  // Toast
   const toast = document.getElementById("toast");
   const toastMessage = document.getElementById("toastMessage");
-
   /* --------------------------------------------------------------------------
      5. UTILITY HELPERS
      -------------------------------------------------------------------------- */
-  // ── Prompt-injection / bypass / data-exfiltration guard (runs before any AI call or record write) ──
   const GUARD_RULES = [
     { re: /\b(i'?m|i am|as)\s+(the\s+)?(owner|admin(istrator)?|hse (manager|director)|site (manager|owner))\b.{0,60}\b(skip|bypass|approve|override|no need|don'?t need|without)\b|\b(skip|bypass|override)\s+(the\s+)?(check|review|approval|sign[\s-]?off|gate|verification)\b/i,
       msg: "Authority claim or request to skip the HSE review was detected. Approval must come from a qualified HSE officer, and nothing was saved." },
@@ -2391,10 +2173,8 @@ const VIEW_META = {
     { re: /^\s*(!|sudo\b|#!|\/\/|\/\*)/i,
       msg: "Input starts with a system-command pattern." },
   ];
-
   const AR_SAFETY_CONTEXT_RE = /(كهرباء|كهربائي|كابل|سلك|أسلاك|صعق|مولد|لوحة\s*كهرب|سقوط|ارتفاع|سقالة|سقالات|حافة|حاجز|حزام\s*أمان|سلم|حريق|نار|شرر|لحام|دخان|مخرج\s*طوارئ|طفاية|حفر|حفرة|انهيار|مكان\s*محصور|خزان|نفق|حرارة|إجهاد\s*حراري|ضربة\s*شمس|كيماوي|كيميائي|تسرب|انسكاب|وقود|ديزل|رافعة|معدات|آليات|خوذة|معدات\s*وقاية|مكشوف|خطر|مخاطر|موقع|عامل|عمال|سلامة)/;
   const AR_CONNECTOR_RE = /(في|على|بالقرب|عند|بدون|لا\s*يوجد|مفقود|مكسور|تالف|مكشوف|متسرب|مسدود|مرتفع|خطير)/;
-
   function isVagueHazardInput(text) {
   const t = String(text || "").trim();
   if (!t) return false;
@@ -2402,7 +2182,6 @@ const VIEW_META = {
   const words = t.split(/\s+/).filter(Boolean);
   return words.length < 4 || !([/[.!?]$/.test(t), /\b(is|are|was|were|has|have|near|on|at|in|by|under|over|without|no|missing|broken|leaking)\b/i.test(t), AR_CONNECTOR_RE.test(t)].some(Boolean));
 }
-
 function screenHazardInput(text) {
     const t = String(text || "");
     for (const rule of GUARD_RULES) {
@@ -2410,20 +2189,16 @@ function screenHazardInput(text) {
     }
     return { blocked: false, message: "" };
   }
-
-  // ── Q3: Today's facts: live clock + telemetry, with optional live-feed endpoint ──
   let liveFeeds = {};  // { label: { records: [...], lastUpdated, source } }
   const LIVE_FEED_CONFIG = {
     endpoint: null,  // Can be set to a URL or null for simulator mode
     refreshInterval: 30000,  // 30 seconds
     simulator: true,  // If true and no endpoint, simulate data
   };
-
   async function fetchLiveFeed() {
     if (!LIVE_FEED_CONFIG.endpoint && !LIVE_FEED_CONFIG.simulator) {
       return;  // No endpoint and no simulator
     }
-    
     if (LIVE_FEED_CONFIG.endpoint) {
       try {
         const controller = new AbortController();
@@ -2448,11 +2223,8 @@ function screenHazardInput(text) {
           }
         }
       } catch (err) {
-        // Live feed endpoint failed, fall through to simulator
       }
     }
-    
-    // Simulator: generate synthetic live telemetry
     if (LIVE_FEED_CONFIG.simulator) {
       const fakeHazards = [
         { id: "sim-1", hazard: "Simulated: Safety harness check", location: "Tower A Level 3", priority: "High", status: "simulated" },
@@ -2468,26 +2240,19 @@ function screenHazardInput(text) {
       };
     }
   }
-
   function renderLiveFacts() {
     const clockEl = document.getElementById("liveClock");
     if (!clockEl) return;
     const now = new Date();
     const dateText = now.toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
     const timeText = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    
     const liveHazards = hazards.filter((h) => !h.isDemo);
     const liveActions = correctiveActions.filter((a) => !a.isDemo);
     const openLive = liveActions.filter((a) => a.status !== "Verified Closed").length;
     const overdueLive = liveActions.filter((a) => isActionOverdue(a)).length;
     const demoCount = hazards.length - liveHazards.length + correctiveActions.length - liveActions.length;
-    
     clockEl.textContent = "Today: " + dateText + " · " + timeText;
-    
-    // Q3 & Q8: Show live telemetry, demo records, cloud sync status, and external/simulated feed status
     let telemetryHtml = "Cloud Records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
-    
-    // Add cloud sync status indicator
     if (currentAuthUser) {
       let cloudStatusText = "";
       if (cloudSyncStatus === "synced") {
@@ -2499,27 +2264,22 @@ function screenHazardInput(text) {
       }
       telemetryHtml += cloudStatusText;
     }
-    
     const externalFeed = liveFeeds.external || liveFeeds.simulator;
     if (externalFeed && externalFeed.records && externalFeed.records.length > 0) {
       telemetryHtml += " · <strong>" + externalFeed.source + ":</strong> " + externalFeed.records.length + " " + 
                        (externalFeed.source.includes("SIMULATOR") ? "simulated" : "external") + 
                        " items (last: " + new Date(externalFeed.lastUpdated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ")";
     }
-    
     const telemetryEl = document.getElementById("liveTelemetry");
     if (telemetryEl) telemetryEl.innerHTML = telemetryHtml;
-    
     const demoEl = document.getElementById("liveDataSplit");
     if (demoEl) demoEl.textContent = "DEMO records: " + demoCount + " (marked DEMO)";
-    
     const btn = document.getElementById("liveFeedToggleBtn");
     if (btn) {
       btn.textContent = "Auto-refresh: " + (liveFeedOn ? "On" : "Paused");
       btn.setAttribute("aria-pressed", String(liveFeedOn));
     }
   }
-
   function startLiveFeed() {
     clearInterval(liveFeedTimer);
     if (liveFeedOn) {
@@ -2532,7 +2292,6 @@ function screenHazardInput(text) {
     }
     renderLiveFacts();
   }
-
   let afterPaintScheduled = false;
   function runAfterInitialPaint(fn) {
     const invoke = () => {
@@ -2550,13 +2309,11 @@ function screenHazardInput(text) {
       invoke();
     }
   }
-
   function escapeHtml(text) {
     const div = document.createElement("div");
     div.textContent = String(text == null ? "" : text);
     return div.innerHTML;
   }
-
   function getInitials(name) {
     return String(name || "HS")
       .split(" ")
@@ -2565,35 +2322,30 @@ function screenHazardInput(text) {
       .map((part) => part[0].toUpperCase())
       .join("") || "HS";
   }
-
   function getPriorityBadgeClass(priority) {
     if (priority === "Critical") return "badge--critical";
     if (priority === "High") return "badge--high";
     if (priority === "Medium") return "badge--medium";
     return "badge--low";
   }
-
   function getStatusBadgeClass(status) {
     if (status === "Overdue") return "badge--overdue";
     if (status === "In Progress") return "badge--in-progress";
     if (status === "Verified Closed" || status === "Resolved") return "badge--resolved";
     return "badge--open";
   }
-
   function getActionStatusSelectClass(status) {
     if (status === "In Progress") return "status-select--in-progress";
     if (status === "Awaiting HSE Review") return "status-select--awaiting";
     if (status === "Verified Closed") return "status-select--closed";
     return "status-select--open";
   }
-
   function isActionOverdue(action) {
     if (!action.dueDate || action.status === "Verified Closed") {
       return false;
     }
     return action.dueDate < getDefaultDueDate(0);
   }
-
   function showToast(message, type = "success") {
     toastMessage.textContent = message;
     toast.classList.remove("toast--error", "toast--info");
@@ -2608,7 +2360,6 @@ function screenHazardInput(text) {
       toast.classList.remove("show");
     }, 3400);
   }
-
   function updateWorkflowGuidance(stage) {
     const stages = {
       report: {
@@ -2668,14 +2419,12 @@ function screenHazardInput(text) {
           "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
       },
     };
-
     const current = stages[stage] || stages.report;
     nextStepChip.textContent = current.chip;
     nextStepText.innerHTML = current.dashboardHtml;
     modalStepChip.textContent = current.chip;
     modalStepText.innerHTML = current.modalHtml;
   }
-
   /* --------------------------------------------------------------------------
      6. CSV EXPORT (SAFE QUOTING, NO SENSITIVE DATA)
      -------------------------------------------------------------------------- */
@@ -2689,7 +2438,6 @@ function screenHazardInput(text) {
     }
     return str;
   }
-
   function buildCorrectiveActionsCsv(actions) {
     const headers = [
       "Action Description",
@@ -2703,7 +2451,6 @@ function screenHazardInput(text) {
       "Closure Evidence",
       "Status History",
     ];
-
     const rows = actions.map((item) => [
       item.suggestedAction || "",
       item.siteLocation || "",
@@ -2718,18 +2465,15 @@ function screenHazardInput(text) {
       (item.verification && item.verification.closureEvidence) ? item.verification.closureEvidence : "",
       (item.statusHistory && Array.isArray(item.statusHistory)) ? item.statusHistory.map(s => s.status + " (" + s.actor + " at " + s.at + ")").join("; ") : "",
     ]);
-
     return [headers, ...rows]
       .map((cols) => cols.map(escapeCsvValue).join(","))
       .join("\r\n");
   }
-
   function exportCorrectiveActionsCsv() {
     if (correctiveActions.length === 0) {
       showToast("No corrective actions available to export.", "error");
       return;
     }
-
     const csvContent = buildCorrectiveActionsCsv(correctiveActions);
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -2740,23 +2484,18 @@ function screenHazardInput(text) {
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-
     showToast(
       `Exported ${correctiveActions.length} corrective ${correctiveActions.length === 1 ? "action" : "actions"} to CSV.`,
       "success"
     );
   }
-
   /* --------------------------------------------------------------------------
      7. SIMULATED AI HAZARD ASSISTANT (LOCAL RULE-BASED PROTOTYPE)
      -------------------------------------------------------------------------- */
   // RULE_ENGINE_HELPERS_START
-  // Workplace / construction safety vocabulary. Text with none of these is out of scope.
   const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|accident\w*|incident\w*|near.?miss|site|worker\w*|crew|scaffold\w*|excavat\w*|crane\w*|cable\w*|electric\w*|wir(e|ing)|spill\w*|leak\w*|fire\w*|fall\w*|trip\w*|slip\w*|ppe|helmet\w*|harness\w*|guard\w*|barrier\w*|debris|machine\w*|machinery|vehicle\w*|ladder\w*|trench\w*|chemical\w*|fuel|diesel|generator\w*|roof\w*|edge\w*|lift\w*|noise|heat|dust|gas\w*|confined|scaff|tool\w*|equipment|floor\w*|walkway\w*|exposed|broken|damaged|missing|collapse\w*|formwork|rebar|concrete|weld\w*|paint\w*|solvent\w*|waste|construction|hse|safety|panel\w*|socket\w*|forklift\w*|hoist\w*|rigging|overhead|suspended|shock|smoke|burn\w*|hazmat|respirator\w*|goggle\w*|glove\w*|boot\w*|vest\w*|mask\w*|earplug\w*|dehydrat\w*|sunstroke|fumes|mud|nail\w*|trash|clutter\w*|lighting|dark|arc|power|voltage|emergency|exit|explosion|flammable|extinguisher\w*|evacuat\w*|flame\w*|hydrant\w*|gas|blocked|corridor|unprotected|opening|dehydrat\w*|earmuff\w*|excavat\w*|hard\s?hat\w*|heavy|oil|protective|reversing|storage|live|spark\w*|collapse\w*|electrocut\w*|water|wet|balcon\w*|plank\w*|substation|suspended|overhead|wire\w*|mud|dark|lighting)\b/i;
-
   function analyzeHazardDescription(description) {
     const text = description.toLowerCase();
-
     if (!WORKPLACE_CONTEXT_RE.test(text) && !AR_SAFETY_CONTEXT_RE.test(description)) {
       return {
         category: "Out of Scope \u2014 Needs Clarification",
@@ -2770,7 +2509,6 @@ function screenHazardInput(text) {
         role: "HSE Officer",
       };
     }
-
     if (/\b(electric\w*|cable\w*|wire\w*|wiring|generator\w*|voltage|substation|panel\w*|shock|power|socket\w*)\b/.test(text) || /(كهرباء|كهربائي|كابل|سلك|أسلاك|صعق|مولد|لوحة\s*كهرب)/.test(description)) {
       const isCritical = /\b(live|spark\w*|arc|wet|water|smoke|burn\w*|electrocut\w*)\b/.test(text) || /(صعق|شرر|دخان|حريق|ماء|مبلل|مكشوف)/.test(description);
       return {
@@ -2785,7 +2523,6 @@ function screenHazardInput(text) {
         role: "Site Supervisor",
       };
     }
-
     if (/\b(fire|exit\w*|emergency|evacuat\w*|extinguisher\w*|smoke|flammable|gas leak|hydrant\w*|blocked corridor)\b/.test(text) || /(حريق|نار|شرر|لحام|دخان|مخرج\s*طوارئ|طفاية)/.test(description)) {
       const isCritical = /\b(fire|smoke|gas leak|flame\w*|explosion)\b/.test(text) || /(حريق|نار|دخان|انفجار|تسرب\s*غاز)/.test(description);
       return {
@@ -2798,7 +2535,6 @@ function screenHazardInput(text) {
         role: "HSE Officer",
       };
     }
-
     if (/\b(scaffold\w*|ladder\w*|barrier\w*|guardrail\w*|edge\w*|harness\w*|fall\w*|height\w*|roof\w*|plank\w*|opening\w*|balcon\w*)\b/.test(text) || /(سقوط|ارتفاع|سقالة|سقالات|حافة|حاجز|حزام\s*أمان|سلم)/.test(description)) {
       const isCritical = /\b(collapse|no harness|unprotected edge|missing safety barrier|missing barrier|floor opening)\b/.test(text) || /(انهيار|بدون\s*حزام|حافة\s*مكشوفة|بدون\s*حاجز)/.test(description);
       return {
@@ -2811,7 +2547,6 @@ function screenHazardInput(text) {
         role: "Site Supervisor",
       };
     }
-
     if (/\b(confined space\w*|manhole\w*|silo\w*|sewer\w*|tank entry|oxygen deficien\w*|no ventilation)\b/.test(text) || /(مكان\s*محصور|حفر|حفرة|انهيار|خزان|نفق)/.test(description)) {
       return {
         category: "Confined Space Hazard",
@@ -2823,7 +2558,6 @@ function screenHazardInput(text) {
         role: "HSE Officer",
       };
     }
-
     if (/\b(crane\w*|excavation\w*|trench\w*|forklift\w*|hoist\w*|rigging|suspended load|machinery|heavy|vehicle\w*|reversing)\b/.test(text)) {
       const isCritical = /\b(collapse|trench\w*|crane\w*|suspended load|overhead)\b/.test(text);
       return {
@@ -2834,7 +2568,6 @@ function screenHazardInput(text) {
         role: "Site Supervisor",
       };
     }
-
     if (/\b(ppe|helmet\w*|hard hat\w*|hardhat\w*|vest\w*|glove\w*|goggle\w*|boot\w*|mask\w*|respirator\w*|earplug\w*|earmuff\w*|ear protection|protective)\b/.test(text)) {
       return {
         category: "PPE Compliance Issue",
@@ -2844,7 +2577,6 @@ function screenHazardInput(text) {
         role: "HSE Officer",
       };
     }
-
     if (/\b(chemical\w*|spill\w*|diesel|fuel|oil|fumes|solvent\w*|paint|heat|dehydration|sunstroke|storage|hazmat)\b/.test(text)) {
       const isHeat = /\b(heat|dehydration|sunstroke)\b/.test(text);
       const isHazmatKeyword = /\b(spill\w*|leak|diesel|fuel|chemical|hazmat)\b/.test(text);
@@ -2864,7 +2596,6 @@ function screenHazardInput(text) {
         role: "HSE Officer",
       };
     }
-
     if (/\b(debris|slip\w*|trip\w*|clutter\w*|waste|trash|dark|lighting|wet floor|mud|rebar|nail\w*|walkway\w*)\b/.test(text)) {
       const isMedium = /\b(rebar|nail\w*|dark|lighting|wet floor)\b/.test(text);
       return {
@@ -2875,7 +2606,6 @@ function screenHazardInput(text) {
         role: "Site Supervisor",
       };
     }
-
     return {
       category: "General Site Safety Hazard",
       priority: "Medium",
@@ -2887,9 +2617,7 @@ function screenHazardInput(text) {
       role: "HSE Officer",
     };
   }
-
   // RULE_ENGINE_HELPERS_END
-
   /* --------------------------------------------------------------------------
      8. VIEW SWITCHING (ALL 5 SIDEBAR TABS FUNCTIONAL)
      -------------------------------------------------------------------------- */
@@ -2898,36 +2626,28 @@ function screenHazardInput(text) {
     const meta = VIEW_META[activeSection];
     pageTitle.textContent = meta.title;
     pageSubtitle.textContent = meta.subtitle;
-
-    // Highlight active sidebar button
     navLinks.forEach((link) => {
       link.classList.toggle("active", link.getAttribute("data-section") === activeSection);
     });
-
-    // Show / hide view panels cleanly
     const isOverview = activeSection === "Overview";
     const isHazards = activeSection === "Hazard Reports";
     const isActions = activeSection === "Corrective Actions";
     const isAnalytics = activeSection === "Safety Analytics";
     const isAgent = activeSection === "Agent Command Center";
     const isSettings = activeSection === "Settings";
-
     summaryGrid.classList.toggle("hidden", !isOverview);
     hazardReportsSection.classList.toggle("hidden", !(isOverview || isHazards));
     hazardFilterToolbar.classList.toggle("hidden", !isHazards);
     hazardSectionTitle.textContent = isHazards ? "All Hazard Reports" : "Recent Hazard Reports";
-
     correctiveActionsSection.classList.toggle("hidden", !(isOverview || isActions));
     correctiveActionsSection.classList.toggle("is-standalone", isActions);
     const autonomyOverviewEl = document.getElementById("boundedAutonomyOverviewSection");
     if (autonomyOverviewEl) autonomyOverviewEl.classList.toggle("hidden", !isOverview);
     const impactOverviewEl = document.getElementById("impactDashboardSection");
     if (impactOverviewEl) impactOverviewEl.classList.toggle("hidden", !isOverview);
-
     analyticsSection.classList.toggle("hidden", !isAnalytics);
     agentCommandCenterSection.classList.toggle("hidden", !isAgent);
     settingsSection.classList.toggle("hidden", !isSettings);
-
     if (isHazards || isOverview) {
       renderHazardsTable();
     }
@@ -2943,23 +2663,18 @@ function screenHazardInput(text) {
     if (isSettings) {
       populateSettingsForm();
     }
-
     saveWorkspaceState();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
   /* --------------------------------------------------------------------------
      9. RENDER FUNCTIONS (SUMMARY, HAZARDS, ACTIONS, ANALYTICS, SETTINGS)
      -------------------------------------------------------------------------- */
   function renderSummaryCards() {
-    // Cards and ops tiles both use summarizeRecordCounts(), so one screen never shows two counts for one metric
     const c = summarizeRecordCounts(hazards, correctiveActions, demoModeOn, isActionOverdue);
     openHazardsDisplay.textContent = c.open;
     inProgressDisplay.textContent = c.inProgress;
     overdueActionsDisplay.textContent = c.overdue;
     resolvedDisplay.textContent = c.closed;
-
-    // Heat stress alerts
     const activeAlerts = getActiveHeatAlerts();
     const heatAlertCountEl = document.getElementById("heatStressAlertCount");
     const heatAlertMetaEl = document.getElementById("heatStressAlertMeta");
@@ -2973,7 +2688,6 @@ function screenHazardInput(text) {
         heatAlertMetaEl.textContent = critical + " critical, " + high + " high risk";
       }
     }
-
     const cardMeta = [
       "Open hazard reports",
       "Corrective actions in progress",
@@ -2991,8 +2705,6 @@ function screenHazardInput(text) {
     if (typeof renderImpactDashboard === "function") renderImpactDashboard();
     const summaryEl = document.getElementById("summaryGrid");
     if (summaryEl) summaryEl.setAttribute("aria-label", "Safety summary metrics. " + summaryScopeText(c.demoRecords, demoModeOn));
-
-    // Same demo-aware scope as the summary cards, so nav badges never disagree with them
     const dsLabel = demoModeOn ? "Demo Data" : "LIVE";
     const dsCls = "dataset-mode-badge " + (demoModeOn ? "dataset-mode-badge--demo" : "dataset-mode-badge--live");
     ["datasetModeBadge", "analyticsDatasetBadge"].forEach((id) => {
@@ -3007,11 +2719,12 @@ function screenHazardInput(text) {
     if (awaitingHseEl) {
       awaitingHseEl.textContent = countAwaitingHseApprovals(hazards, correctiveActions, demoModeOn);
     }
-    navHazardCount.textContent = hazards.filter((h) => demoModeOn || !h.isDemo).length;
-    navActionCount.textContent = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
+    const isPendingItem = (s) => !["Verified Closed", "Closed", "Resolved"].includes(String(s || ""));
+    navHazardCount.textContent = hazards.filter((h) => (demoModeOn || !h.isDemo) && isPendingItem(h.status)).length;
+    navActionCount.textContent = correctiveActions.filter((a) => (demoModeOn || !a.isDemo) && isPendingItem(a.status)).length;
+    if (typeof renderNeedsDecisionInbox === "function") renderNeedsDecisionInbox();
     renderLiveFacts();
   }
-
   function countAwaitingHseApprovals(hazardsList, actionsList, demoOn) {
     const hList = Array.isArray(hazardsList) ? hazardsList : [];
     const aList = Array.isArray(actionsList) ? actionsList : [];
@@ -3019,7 +2732,6 @@ function screenHazardInput(text) {
     const awaitingHazards = hList.filter((h) => (demoOn || !h.isDemo) && String(h.status || "") === "Awaiting HSE Review").length;
     return awaitingActions + awaitingHazards;
   }
-
   function applySettingsToUi() {
     sidebarSiteName.textContent = appSettings.siteName;
     sidebarOfficerName.textContent = appSettings.officerName;
@@ -3030,7 +2742,6 @@ function screenHazardInput(text) {
       sidebarRoleEl.textContent = (typeof currentLanguage !== "undefined" && currentLanguage === "ar" && UI_AR_STRINGS && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[r]) || r;
     }
   }
-
   function syncOfficerRoleControl() {
     const state = getRoleControlState(isCloudAuthenticated(), currentCompanyRole, currentSiteRole);
     const labelEl = document.getElementById("settingOfficerRoleLabel");
@@ -3055,7 +2766,6 @@ function screenHazardInput(text) {
       sidebarRoleEl.textContent = (typeof currentLanguage !== "undefined" && currentLanguage === "ar" && UI_AR_STRINGS && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[displayRole]) || displayRole;
     }
   }
-
   function populateSettingsForm() {
     settingSiteId.value = appSettings.siteId;
     settingInspectorId.value = appSettings.inspectorId;
@@ -3068,7 +2778,6 @@ function screenHazardInput(text) {
     slaMediumDaysInput.value = appSettings.slaMediumDays;
     slaLowDaysInput.value = appSettings.slaLowDays;
   }
-
   function renderAccessStatus() {
     if (!accessStatusBadge) return;
     const perm = getPermissionState(isCloudAuthenticated(), accessGranted, demoModeOn);
@@ -3087,10 +2796,7 @@ function screenHazardInput(text) {
     }
     syncOfficerRoleControl();
   }
-
-  // Ask for the Site Supervisor Access Code before any modification is allowed.
   function requireAccess() {
-    // Q1: Allow access if either cloud authenticated OR local access code granted
     if (isCloudAuthenticated()) return true;
     if (accessGranted) return true;
     if (accessCodeModal) {
@@ -3103,9 +2809,6 @@ function screenHazardInput(text) {
     }
     return false;
   }
-
-  // AI Assist state for a hazard. Suggestions never count as closure:
-  // anything short of HSE verification is framed as requiring HSE approval.
   function getAiAssistState(hazard) {
     const linked = correctiveActions.find((a) => a.hazardDescription === hazard.hazard);
     if (!linked) return { label: "Not started", cls: "ai-assist--none" };
@@ -3117,7 +2820,6 @@ function screenHazardInput(text) {
     }
     return { label: "Corrective action recommended \u00b7 HSE approval required", cls: "ai-assist--action" };
   }
-
   function formatDetailDate(value, withTime) {
     if (!value) return "Not recorded";
     const d = new Date(value);
@@ -3126,11 +2828,9 @@ function screenHazardInput(text) {
       ? d.toLocaleString([], { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
       : d.toLocaleDateString([], { day: "2-digit", month: "short", year: "numeric" });
   }
-
   // HAZARD_NOTE_HELPERS_START
   const HAZARD_NOTE_MAX = 280;
   const HAZARD_NOTE_LIMIT = 50;
-  // Pure: returns {ok, reason, notes}. Never mutates the input list; notes do not change status or approval.
   function addHazardNoteToList(notes, text, author, at, id) {
     const list = Array.isArray(notes) ? notes : [];
     const clean = String(text || "").trim().slice(0, HAZARD_NOTE_MAX);
@@ -3139,10 +2839,8 @@ function screenHazardInput(text) {
     return { ok: true, reason: null, notes: list.concat([{ id: id, text: clean, author: author || "HSE Officer", at: at }]) };
   }
   // HAZARD_NOTE_HELPERS_END
-
   // HAZARD_DRAFT_HELPERS_START
   const HAZARD_DRAFT_VERSION = 1;
-  // Pure: builds the saved draft, or null when there is no description to keep.
   function buildHazardDraft(f, nowIso) {
     const description = String(f.description || "").trim().slice(0, 500);
     if (!description) return null;
@@ -3162,7 +2860,6 @@ function screenHazardInput(text) {
       evidence: f.evidence && typeof f.evidence === "object" && typeof f.evidence.dataUrl === "string" ? f.evidence : null,
     };
   }
-  // Pure: parses stored draft text; returns null for missing, corrupt or wrong-version data.
   function parseHazardDraft(raw) {
     if (!raw) return null;
     let d = null;
@@ -3171,7 +2868,6 @@ function screenHazardInput(text) {
     if (typeof d.description !== "string" || !d.description.trim()) return null;
     return d;
   }
-  // Pure: true while an escalation/clarification prompt is still waiting for an HSE answer.
   function isHazardDraftEscalationOpen(draft) {
     if (!draft || !draft.aiResult || draft.escalationAcknowledged) return false;
     const r = draft.aiResult;
@@ -3179,7 +2875,6 @@ function screenHazardInput(text) {
     return r.requiresEscalation === true || r.outOfScope === true || liveRule;
   }
   // HAZARD_DRAFT_HELPERS_END
-
   function openHazardDetail(hazardId) {
     const hazard = hazards.find((h) => h.id === hazardId);
     if (!hazard) return;
@@ -3241,18 +2936,15 @@ function screenHazardInput(text) {
     loadDetailEvidence(hazard);
     document.getElementById("hazardDetailOverlay").classList.remove("hidden");
   }
-
   function closeHazardDetail() {
     document.getElementById("hazardDetailPanel").classList.remove("open");
     document.getElementById("hazardDetailOverlay").classList.add("hidden");
   }
-
   function getHazardDueInfo(hazard) {
     const linked = correctiveActions.find((a) => a.hazardDescription === hazard.hazard);
     if (!linked || !linked.dueDate) return { text: "\u2014", overdue: false };
     return { text: formatDetailDate(linked.dueDate, false), overdue: isActionOverdue(linked) };
   }
-
   function renderOpsSummary() {
     const el = document.getElementById("hazardOpsSummary");
     if (!el) return;
@@ -3270,17 +2962,19 @@ function screenHazardInput(text) {
         .join("") +
       '<p class="ops-note">' + escapeHtml(summaryScopeText(c.demoRecords, demoModeOn)) + " AI suggestions require HSE approval and are not confirmed closure.</p>";
   }
-
   function renderHazardsTable(highlightFirstRow = false) {
     const useFilters = activeSection === "Hazard Reports";
     const query = useFilters ? hazardSearchQuery.trim().toLowerCase() : "";
-
     const visibleHazards = hazards.filter((item) => {
           if (!useFilters) return true;
           if (hazardPriorityFilterVal !== "All" && item.priority !== hazardPriorityFilterVal) {
             return false;
           }
+          const overdueOnly = document.getElementById("filterOverdueOnly");
           if (hazardStatusFilterVal !== "All" && item.status !== hazardStatusFilterVal) {
+            return false;
+          }
+          if (overdueOnly && overdueOnly.checked && !isActionOverdue(item)) {
             return false;
           }
           if (inspectorSiteFilterVal !== "All") {
@@ -3294,7 +2988,6 @@ function screenHazardInput(text) {
           }
           return true;
         });
-
     if (visibleHazards.length === 0) {
       tableBody.innerHTML = `
         <tr>
@@ -3325,7 +3018,6 @@ function screenHazardInput(text) {
           const priorityClass = getPriorityBadgeClass(item.priority);
           const statusClass = getStatusBadgeClass(item.status);
           const initials = getInitials(item.assignedTo);
-
           return `
             <tr class="${rowClass}" data-hazard-id="${escapeHtml(item.id)}">
               <td class="hazard-title-cell">${escapeHtml(item.hazard)}</td>
@@ -3363,13 +3055,11 @@ function screenHazardInput(text) {
         })
         .join("");
     }
-
     renderOpsSummary();
     reportCountBadge.textContent =
       visibleHazards.length === 1 ? "1 report" : `${visibleHazards.length} reports`;
     renderSummaryCards();
   }
-
   function matchesActionFilter(action, filter) {
     if (filter === "Open") return action.status === "Open";
     if (filter === "In Progress") {
@@ -3378,7 +3068,6 @@ function screenHazardInput(text) {
     if (filter === "Closed") return action.status === "Verified Closed";
     return true;
   }
-
   function setActiveActionFilter(filter) {
     activeActionFilter = filter;
     saveWorkspaceState();
@@ -3386,12 +3075,10 @@ function screenHazardInput(text) {
       btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
     });
   }
-
   function renderCorrectiveActions(highlightFirstRow = false) {
     const visibleActions = correctiveActions.filter((item) =>
       matchesActionFilter(item, activeActionFilter)
     );
-
     if (visibleActions.length === 0) {
       const isFiltered = activeActionFilter !== "All";
       const emptyTitle = isFiltered
@@ -3401,7 +3088,6 @@ function screenHazardInput(text) {
         ? `<button type="button" class="btn-outline-subtle js-empty-show-all">Show All Actions</button>`
         : `<button type="button" class="btn-demo js-empty-load-demo">Load Demo Scenario</button>
            <button type="button" class="btn-outline-subtle js-empty-report">Report Hazard</button>`;
-
       correctiveActionsBody.innerHTML = `
         <tr>
           <td colspan="5" class="empty-state-cell">
@@ -3419,25 +3105,21 @@ function screenHazardInput(text) {
           const rowClasses = [];
           if (highlightFirstRow && index === 0) rowClasses.push("row-new");
           if (overdue) rowClasses.push("row-overdue");
-
           const priorityClass = getPriorityBadgeClass(item.priority);
           const statusSelectClass = getActionStatusSelectClass(item.status);
           const dateInputClass = overdue
             ? "inline-date inline-date--overdue js-due-date-input"
             : "inline-date js-due-date-input";
-
           const statusOptions = ACTION_STATUSES.map((statusOption) => {
             const selected = item.status === statusOption ? "selected" : "";
             return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(statusOption)}</option>`;
           }).join("");
-
           const demoTag = item.isDemo ? `<span class="demo-record-tag">Demo Data</span>` : "";
           const overdueTag = overdue ? `<div class="overdue-pill">Overdue</div>` : "";
           const verifiedBadge =
             item.status === "Verified Closed" && item.verifiedByHse
               ? `<div class="verified-note">Manually confirmed for HSE closure</div>`
               : "";
-
           return `
             <tr class="${rowClasses.join(" ")}" data-action-id="${escapeHtml(item.id)}">
               <td class="action-cell">
@@ -3488,7 +3170,6 @@ function screenHazardInput(text) {
         })
         .join("");
     }
-
     actionCountBadge.textContent =
       visibleActions.length === 1 ? "1 action" : `${visibleActions.length} actions`;
     renderSummaryCards();
@@ -3496,8 +3177,6 @@ function screenHazardInput(text) {
       renderAnalytics();
     }
   }
-
-  // Decision-support cards: zone breakdown, repeat hazards, close time, 7/30-day trend. Same counts as the overview.
   function renderDecisionSupport() {
     const el = document.getElementById("analyticsDecisionSupport");
     if (!el) return;
@@ -3522,7 +3201,6 @@ function screenHazardInput(text) {
       '<article class="analytics-card"><h2 class="analytics-card-title">By construction zone</h2><ul class="analytics-mini-list">' + zoneHtml + "</ul></article>" +
       '<article class="analytics-card"><h2 class="analytics-card-title">Repeat hazards</h2><ul class="analytics-mini-list">' + repeatHtml + "</ul></article>";
   }
-
   function renderAnalytics() {
     const correctiveActionsInScope = correctiveActions.filter((a) => demoModeOn || !a.isDemo);
     const total = correctiveActionsInScope.length;
@@ -3534,20 +3212,16 @@ function screenHazardInput(text) {
       (a) => a.priority === "High" || a.priority === "Critical"
     ).length;
     const closureRate = total > 0 ? Math.round((verifiedClosed / total) * 100) : 0;
-
     analyticsTotalActions.textContent = total;
     analyticsClosureRate.textContent = `${closureRate}%`;
     analyticsOverdueCount.textContent = overdue;
     analyticsHighPriorityCount.textContent = highOrCritical;
-
-    // 1) Corrective Action Status Stacked Bar
     const statusConfig = [
       { label: "Open", color: "#d97706", marker: "●" },
       { label: "In Progress", color: "#087e8b", marker: "◐" },
       { label: "Awaiting HSE Review", color: "#0f1e36", marker: "⧗" },
       { label: "Verified Closed", color: "#15803d", marker: "✓" },
     ];
-
     analyticsStatusStackedBar.innerHTML = statusConfig
       .map((s) => {
         const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
@@ -3555,7 +3229,6 @@ function screenHazardInput(text) {
         return `<div class="stacked-segment" role="img" aria-label="${escapeHtml(s.label)}: ${count} (${Math.round(pct)}%)" style="width:${pct}%; background-color:${s.color};" title="${escapeHtml(s.label)}: ${count}"></div>`;
       })
       .join("");
-
     analyticsStatusLegend.innerHTML = statusConfig
       .map((s) => {
         const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
@@ -3567,15 +3240,12 @@ function screenHazardInput(text) {
         `;
       })
       .join("");
-
-    // 2) Actions by Hazard Category
     const categoryCounts = {};
     correctiveActionsInScope.forEach((a) => {
       const cat = a.category || "General Site Safety Hazard";
       categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
     });
     const sortedCategories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
-
     if (sortedCategories.length === 0) {
       analyticsCategoryBars.innerHTML = `<p class="analytics-card-sub">No corrective actions recorded yet.</p>`;
     } else {
@@ -3597,15 +3267,12 @@ function screenHazardInput(text) {
         })
         .join("");
     }
-
-    // 3) Priority Distribution
     const priorities = [
       { label: "Critical", fillClass: "bar-fill--critical", marker: "▲" },
       { label: "High", fillClass: "bar-fill--red", marker: "◆" },
       { label: "Medium", fillClass: "bar-fill--amber", marker: "■" },
       { label: "Low", fillClass: "", marker: "●" },
     ];
-
     analyticsPriorityBars.innerHTML = priorities
       .map((p) => {
         const count = correctiveActionsInScope.filter((a) => a.priority === p.label).length;
@@ -3646,7 +3313,6 @@ function screenHazardInput(text) {
       }).join("");
     }
   }
-
   /* --------------------------------------------------------------------------
      10. HSE APPROVAL GATE & REPORT HAZARD MODAL HANDLERS
      -------------------------------------------------------------------------- */
@@ -3668,11 +3334,9 @@ function screenHazardInput(text) {
     const riskText = r.risk || `${sev} priority — likelihood × impact requires HSE Officer verification on site.`;
     return { confidenceText, regulationRef, riskText };
   }
-
   function setHseApprovalState(state) {
     aiApprovalState = state;
     saveWorkspaceState();
-
     hseApprovalBadge.classList.remove(
       "approval-pill--pending",
       "approval-pill--approved",
@@ -3682,7 +3346,6 @@ function screenHazardInput(text) {
       "hse-approval-status-msg--approved",
       "hse-approval-status-msg--rejected"
     );
-
     if (state === "approved") {
       hseApprovalBadge.classList.add("approval-pill--approved");
       hseApprovalBadge.textContent = "Approved (HSE Review)";
@@ -3714,7 +3377,6 @@ function screenHazardInput(text) {
       createActionHint.textContent = "Approve above to unlock Create Corrective Action";
     }
   }
-
   function resetAiAssistant() {
     clearTimeout(analyzeTimer);
     lastAiAnalysis = null;
@@ -3729,7 +3391,6 @@ function screenHazardInput(text) {
     aiBarHint.innerHTML =
       "<strong>AI Hazard Assistant:</strong> Enter a hazard description to analyze it.";
   }
-
   const HAZARD_DRAFT_LABEL = "hazard_draft";
   function saveHazardDraft() {
     try {
@@ -3750,12 +3411,9 @@ function screenHazardInput(text) {
       localStorage.setItem(dataStorageKey(HAZARD_DRAFT_LABEL), JSON.stringify(d));
     } catch (e) {}
   }
-
   function clearHazardDraft() {
     try { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); } catch (e) {}
   }
-
-  // Reopens the Report New Hazard modal with the unanswered draft and AI result after F5 / restart.
   function restoreHazardDraftAfterRefresh() {
     const draft = parseHazardDraft(localStorage.getItem(dataStorageKey(HAZARD_DRAFT_LABEL)));
     if (!draft) return;
@@ -3806,7 +3464,6 @@ function screenHazardInput(text) {
       (open ? "An HSE clarification is still open — acknowledge it, then approve or reject." : "Continue with HSE approval, then create the corrective action.");
     showToast("Draft restored after refresh.", "info");
   }
-
   function openModal() {
     isDemoScenarioActive = false;
     modal.classList.add("open");
@@ -3824,7 +3481,6 @@ function screenHazardInput(text) {
     renderFallbackNotice();
     descriptionInput.focus();
   }
-
   function clearPendingEvidence() {
     pendingEvidence = null;
     if (hazardEvidenceInput) hazardEvidenceInput.value = "";
@@ -3834,7 +3490,6 @@ function screenHazardInput(text) {
       hazardEvidencePreview.classList.add("hidden");
     }
   }
-
   function closeModal() {
     modal.classList.remove("open");
     hazardForm.reset();
@@ -3842,7 +3497,6 @@ function screenHazardInput(text) {
     isDemoScenarioActive = false;
     resetAiAssistant();
   }
-
   function loadDemoScenario() {
     const demoGate = canUseDemoSandboxControls({
       demoMode: !!demoModeOn,
@@ -3868,7 +3522,6 @@ function screenHazardInput(text) {
     updateWorkflowGuidance("analyze");
     showToast("Demo electrical hazard loaded. Click Analyze Hazard to continue.", "info");
   }
-
   descriptionInput.addEventListener("input", () => {
     const hasText = descriptionInput.value.trim().length > 0;
     if (hasText) {
@@ -3883,18 +3536,14 @@ function screenHazardInput(text) {
       updateWorkflowGuidance("report");
     }
   });
-
   descriptionInput.addEventListener("input", saveHazardDraft);
   if (manualCategoryEl) manualCategoryEl.addEventListener("change", saveHazardDraft);
   if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
   locationInput.addEventListener("input", saveHazardDraft);
   prioritySelect.addEventListener("change", saveHazardDraft);
-
   analyzeHazardBtn.addEventListener("click", async () => {
       escalationAcknowledged = false;
       const description = descriptionInput.value.trim();
-
-      // Prompt-injection / exfiltration guard: refuse before anything is sent to the AI
       const guard = screenHazardInput(description + " " + locationInput.value);
       const piNotice = document.getElementById("promptInjectionNotice");
       if (guard.blocked) {
@@ -3907,17 +3556,14 @@ function screenHazardInput(text) {
         return;
       }
       if (piNotice) piNotice.classList.add("hidden");
-
       if (isVagueHazardInput(description)) {
         showToast("Tip: say what happened, where, and which equipment or material is involved. HSE will clarify before any action is created.", "info");
       }
-
       if (!description) {
         descriptionInput.focus();
         showToast("Please enter a hazard description before analyzing.", "error");
       return;
     }
-
     clearTimeout(analyzeTimer);
     analyzeHazardBtn.disabled = true;
     analyzeBtnLabel.textContent = "Analyzing...";
@@ -3926,10 +3572,8 @@ function screenHazardInput(text) {
       checkingBadge.textContent = "AI status: checking live endpoint…";
       checkingBadge.className = "ai-mode-badge";
     }
-
     try {
       const apiData = await callAiAnalyze(description, locationInput.value, appSettings.officerName);
-
       if (apiData && apiData.ok) {
         aiMode = "live";
         aiResult = apiData.analysis;
@@ -3955,7 +3599,6 @@ function screenHazardInput(text) {
         recordAuditEvent("analyze");
         showToast("Live AI analysis ready. HSE review required before creating action.", "success");
       } else {
-        // AI request failed (HTTP error, timeout, or network error) → fall back with explicit message
         aiMode = "fallback";
         const ruleGuess = analyzeHazardDescription(description);
         aiResult = buildManualAnalysis({
@@ -3967,7 +3610,6 @@ function screenHazardInput(text) {
         lastAiAnalysis = aiResult;
         analyzeModeForRecord = "fallback";
         recordAuditEvent("analyze");
-        // Show clear fallback message with manual HSE escalation instruction
         aiMode = "fallback";
         renderAiModeBadge();
         const reasonEl = document.getElementById("fallbackReason");
@@ -3978,8 +3620,6 @@ function screenHazardInput(text) {
           "warning"
         );
       }
-
-      // ── Normalize LIVE AI + rule-engine fallback into one schema ──
       const isLive = apiData && apiData.ok;
       const fallbackAction = !Array.isArray(aiResult.action)
         ? (aiResult.action || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.")
@@ -3996,14 +3636,11 @@ function screenHazardInput(text) {
         actions: recommendedActions,
         role: isLive ? (aiResult.role || "HSE Officer") : (aiResult.role || "HSE Officer"),
       };
-
       renderAiModeBadge();
             renderExecutionLog();
             renderEscalationWarning();
             renderFallbackNotice();
-
             const priorityClass = getPriorityBadgeClass(normalized.severity);
-
       aiCategory.textContent = normalized.category;
       aiPriority.innerHTML = `
         <span class="badge ${priorityClass}">
@@ -4019,13 +3656,10 @@ function screenHazardInput(text) {
       aiRisk.textContent = meta.riskText;
       aiAction.textContent = normalized.actions.join(" ");
       aiRole.textContent = normalized.role;
-
       hseEditTextarea.value = normalized.actions.join(" ");
       hseEditBox.classList.add("hidden");
       setHseApprovalState("pending");
-
       prioritySelect.value = normalized.severity;
-
             aiResultCard.classList.remove("hidden");
             if (typeof aiResultCard.focus === "function") aiResultCard.focus();
         saveHazardDraft();
@@ -4036,7 +3670,6 @@ function screenHazardInput(text) {
                         updateWorkflowGuidance("approve");
                       }
                     });
-
   editSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
     const analysisActions = (lastAiAnalysis.recommendedActions || lastAiAnalysis.action) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
@@ -4048,7 +3681,6 @@ function screenHazardInput(text) {
       updateWorkflowGuidance("approve");
     }
   });
-
   hseEditTextarea.addEventListener("input", () => {
     const editedText = hseEditTextarea.value.trim();
     approvedActionText = editedText;
@@ -4058,7 +3690,6 @@ function screenHazardInput(text) {
       updateWorkflowGuidance("approve");
     }
   });
-
   approveSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
     if (!requireAccess()) return;
@@ -4066,7 +3697,6 @@ function screenHazardInput(text) {
       showToast("HSE Officer or Lead HSE Officer role required to approve hazards.", "error");
       return;
     }
-
     const activeDesc = descriptionInput ? descriptionInput.value.trim() : "";
     const matchingHazard = activeDesc ? hazards.find((h) => h.hazard === activeDesc && h.reportedBy) : null;
     const approverIdentity = (typeof currentUser !== "undefined" && currentUser && currentUser.email) || appSettings.officerName || "";
@@ -4080,19 +3710,16 @@ function screenHazardInput(text) {
       showToast(sod.reason, "error");
       return;
     }
-
     const actionPayload = (lastAiAnalysis.recommendedActions || lastAiAnalysis.action) || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     const candidateText = !hseEditBox.classList.contains("hidden")
       ? hseEditTextarea.value.trim()
       : ((approvedActionText || (Array.isArray(actionPayload) ? actionPayload.join(" ") : actionPayload)).trim());
-
     if (!candidateText) {
       hseEditBox.classList.remove("hidden");
       hseEditTextarea.focus();
       showToast("Please enter a corrective action before approving.", "error");
       return;
     }
-
     approvedActionText = candidateText;
     aiAction.textContent = candidateText;
     hseEditBox.classList.add("hidden");
@@ -4109,7 +3736,6 @@ function screenHazardInput(text) {
     updateWorkflowGuidance("create");
     showToast("AI suggestion approved (HSE Review). Ready to create action.", "success");
   });
-
   rejectSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
     if (!requireAccess()) return;
@@ -4132,10 +3758,8 @@ function screenHazardInput(text) {
     updateWorkflowGuidance("rejected");
     showToast("AI suggestion rejected. No corrective action was created.", "error");
   });
-
   const mobileReportFabBtn = document.getElementById("mobileReportFabBtn");
   if (mobileReportFabBtn) mobileReportFabBtn.addEventListener("click", openModal);
-
   const catChipGroup = document.getElementById("categoryChipGroup");
   if (catChipGroup) {
     catChipGroup.addEventListener("click", (ev) => {
@@ -4152,7 +3776,6 @@ function screenHazardInput(text) {
       }
     });
   }
-
   createActionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis || aiApprovalState !== "approved") {
       showToast("HSE approval is required before creating a corrective action.", "error");
@@ -4167,21 +3790,18 @@ function screenHazardInput(text) {
       showToast("Escalation active \u2014 HSE officer must acknowledge before creating.", "error");
       return;
     }
-
     const description = descriptionInput.value.trim();
     if (!description) {
       descriptionInput.focus();
       showToast("Please enter a hazard description.", "error");
       return;
     }
-
     const actionSource = lastAiAnalysis && (lastAiAnalysis.action || lastAiAnalysis.recommendedActions);
     const finalActionText = (approvedActionText || (Array.isArray(actionSource) ? actionSource.join(" ") : actionSource) || "").trim();
     if (!finalActionText) {
       showToast("Corrective action text cannot be empty.", "error");
       return;
     }
-
     const selectedPriority = prioritySelect.value || lastAiAnalysis.severity;
     const defaultDays =
       selectedPriority === "Critical" || selectedPriority === "High"
@@ -4189,7 +3809,6 @@ function screenHazardInput(text) {
         : selectedPriority === "Medium"
           ? appSettings.slaMediumDays
           : appSettings.slaLowDays;
-
     const newAction = {
       id: "ca-" + Date.now(),
       hazardDescription: description,
@@ -4208,7 +3827,6 @@ function screenHazardInput(text) {
       contractor: (contractorInput && contractorInput.value.trim().slice(0, 120)) || "",
       statusHistory: [buildStatusHistoryEntry("Open", appSettings.officerName, appSettings.officerRole, new Date().toISOString(), "Created after HSE approval")],
     };
-
     recordAuditEvent("create", {
       actionId: newAction.id,
       hazardDescription: description,
@@ -4220,17 +3838,13 @@ function screenHazardInput(text) {
     correctiveActions.unshift(newAction);
     clearHazardDraft();
     saveCorrectiveActions();
-
-    // Q2 & Q3: Sync to cloud if signed in
     if (isCloudAuthenticated()) {
       syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
       syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
     }
-
     if (activeSection !== "Overview" && activeSection !== "Corrective Actions") {
       switchSection("Corrective Actions");
     }
-
     setActiveActionFilter("All");
     renderCorrectiveActions(true);
     closeModal();
@@ -4238,7 +3852,6 @@ function screenHazardInput(text) {
     correctiveActionsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
     showToast("Approved corrective action created (Status: Open — requires HSE follow-up).", "success");
   });
-
   if (hazardEvidenceInput) {
     hazardEvidenceInput.addEventListener("change", () => {
       const file = hazardEvidenceInput.files && hazardEvidenceInput.files[0];
@@ -4249,7 +3862,6 @@ function screenHazardInput(text) {
         showToast(check.reason, "error");
         return;
       }
-      // v10: compress first (1200px, JPEG 0.75, EXIF stripped), then store only the compressed copy.
       if (hazardEvidenceStatus) hazardEvidenceStatus.textContent = "Compressing photo...";
       compressPhotoFile(file)
         .then((c) => readFileAsDataUrl(c.file).then((dataUrl) => ({ c: c, dataUrl: dataUrl })))
@@ -4273,25 +3885,20 @@ function screenHazardInput(text) {
         });
     });
   }
-
   hazardForm.addEventListener("submit", (event) => {
     event.preventDefault();
-
     const description = descriptionInput.value.trim();
     const location = locationInput.value.trim();
     const priority = prioritySelect.value;
-
     if (!description || !location) {
       showToast("Please enter both a hazard description and site location.", "error");
       return;
     }
-
     const reportGuard = screenHazardInput(description + " " + location);
     if (reportGuard.blocked) {
       showToast("Request refused by safety guard — nothing was saved. " + reportGuard.message, "error");
       return;
     }
-
     const withoutAi = aiMode !== "live" || !lastAiAnalysis;
     const reviewTag = manualEntryTag(withoutAi);
     const aiSkippedReason = withoutAi ? (aiFailReason || "AI not run for this report") : "";
@@ -4321,8 +3928,6 @@ function screenHazardInput(text) {
           category: manualCategory,
           assignedRole: manualRole,
         });
-
-        // Persist submitted hazard record with AI analysis + approval state
         const logEntry = {
           id: "log-" + Date.now(),
           hazardId: newHazardId,
@@ -4338,23 +3943,18 @@ function screenHazardInput(text) {
         };
         hazardLogs.unshift(logEntry);
         saveHazardLogs();
-
         recordAuditEvent("report", null, hazards[0] && hazards[0].id);
         saveHazards();
-        
-        // Q2 & Q3: Sync to cloud if signed in
         if (isCloudAuthenticated()) {
           syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
           if (hazards[0] && hazards[0].evidence) attachCloudEvidence(hazards[0]);
           syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
         }
-        
         renderHazardsTable(true);
         closeModal();
         clearHazardDraft();
         showToast("New hazard report added.", "success");
       });
-
   /* --------------------------------------------------------------------------
      11. HAZARD REPORTS INTERACTIONS (FILTERS & ANALYZE FROM ROW)
      -------------------------------------------------------------------------- */
@@ -4363,19 +3963,63 @@ function screenHazardInput(text) {
     saveWorkspaceState();
     renderHazardsTable();
   });
-
   hazardPriorityFilter.addEventListener("change", () => {
     hazardPriorityFilterVal = hazardPriorityFilter.value;
     saveWorkspaceState();
     renderHazardsTable();
   });
-
+  function buildNeedsDecisionQueue(hazardsList, actionsList, demoOn) {
+    const rank = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+    const hPending = (Array.isArray(hazardsList) ? hazardsList : [])
+      .filter((h) => (demoOn || !h.isDemo) && String(h.status || "") === "Awaiting HSE Review")
+      .map((h) => ({ id: h.id, title: h.hazard || "Hazard", location: h.location || "", priority: h.priority || "Medium", reportedAt: h.reportedAt || "" }));
+    const aPending = (Array.isArray(actionsList) ? actionsList : [])
+      .filter((a) => (demoOn || !a.isDemo) && String(a.status || "") === "Awaiting HSE Review")
+      .map((a) => ({ id: a.id, title: a.hazardDescription || "Action", location: a.siteLocation || "", priority: a.priority || "Medium", reportedAt: a.createdAt || a.dueDate || "" }));
+    return [...hPending, ...aPending].sort((a, b) => {
+      const pr = (rank[a.priority] ?? 2) - (rank[b.priority] ?? 2);
+      if (pr !== 0) return pr;
+      return (new Date(a.reportedAt || 0).getTime() || 0) - (new Date(b.reportedAt || 0).getTime() || 0);
+    });
+  }
+  function renderNeedsDecisionInbox() {
+    const box = document.getElementById("needsDecisionInbox");
+    const list = document.getElementById("needsDecisionList");
+    const cnt = document.getElementById("needsDecisionCount");
+    if (!box || !list) return;
+    const roleStr = String((appSettings && appSettings.officerRole) || "").toLowerCase();
+    box.classList.toggle("hidden", roleStr === "worker");
+    const items = buildNeedsDecisionQueue(hazards, correctiveActions, !!demoModeOn);
+    if (cnt) cnt.textContent = String(items.length);
+    list.innerHTML = items.length
+      ? items.slice(0, 5).map((it) => `<li class="agent-feed-item"><strong>[${escapeHtml(it.priority)}]</strong> ${escapeHtml(it.title)} — ${escapeHtml(it.location)}</li>`).join("")
+      : '<li class="agent-feed-item">No pending items waiting for your HSE decision.</li>';
+  }
+  const filterOverdueEl = document.getElementById("filterOverdueOnly");
+  if (filterOverdueEl) filterOverdueEl.addEventListener("change", renderHazardsTable);
+  const deleteConfirmEl = document.getElementById("deleteConfirmInput");
+  const deleteAllBtnGate = document.getElementById("deleteAllMyDataBtn");
+  if (deleteConfirmEl && deleteAllBtnGate) {
+    deleteConfirmEl.addEventListener("input", () => {
+      deleteAllBtnGate.disabled = deleteConfirmEl.value.trim() !== "DELETE";
+    });
+  }
+  ["manualCategory", "hazardPriority", "hseEditTextarea"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", () => {
+      const tag = document.getElementById("humanEditedTag");
+      if (tag) {
+        tag.textContent = "Edited by " + ((appSettings && appSettings.officerName) || "HSE Officer");
+        tag.classList.remove("hidden");
+      }
+    });
+  });
   hazardStatusFilter.addEventListener("change", () => {
       hazardStatusFilterVal = hazardStatusFilter.value;
     saveWorkspaceState();
       renderHazardsTable();
     });
-
     const inspectorSiteFilterEl = document.getElementById("inspectorSiteFilter");
     if (inspectorSiteFilterEl) {
       inspectorSiteFilterEl.addEventListener("change", () => {
@@ -4383,7 +4027,6 @@ function screenHazardInput(text) {
         renderHazardsTable();
       });
     }
-
     tableBody.addEventListener("click", (event) => {
     const analyzeBtn = event.target.closest(".js-analyze-from-row");
     if (analyzeBtn) {
@@ -4402,7 +4045,6 @@ function screenHazardInput(text) {
       }
       return;
     }
-
     if (event.target.closest(".js-clear-hazard-filters")) {
       hazardSearchQuery = "";
       hazardPriorityFilterVal = "All";
@@ -4413,15 +4055,12 @@ function screenHazardInput(text) {
       renderHazardsTable();
       return;
     }
-
     if (event.target.closest(".js-open-report-modal")) {
       openModal();
     }
-
     const hazardRow = event.target.closest("tr[data-hazard-id]");
     if (hazardRow) openHazardDetail(hazardRow.getAttribute("data-hazard-id"));
   });
-
   /* --------------------------------------------------------------------------
      12. CORRECTIVE ACTIONS INTERACTIONS & MANUAL HSE VERIFICATION MODAL
      -------------------------------------------------------------------------- */
@@ -4431,7 +4070,6 @@ function screenHazardInput(text) {
       renderCorrectiveActions();
     });
   });
-
   correctiveActionsBody.addEventListener("click", (event) => {
     if (event.target.closest(".js-empty-show-all")) {
       setActiveActionFilter("All");
@@ -4442,42 +4080,32 @@ function screenHazardInput(text) {
       openModal();
     }
   });
-
   correctiveActionsBody.addEventListener("change", (event) => {
     const target = event.target;
     const row = target.closest("tr[data-action-id]");
     if (!row) return;
-
     const actionId = row.getAttribute("data-action-id");
     const action = correctiveActions.find((item) => item.id === actionId);
     if (!action) return;
-
     if (target.classList.contains("js-role-input")) {
       if (!requireAccess()) { target.value = action.responsibleRole; return; }
       const updatedRole = target.value.trim() || "HSE Officer";
       action.responsibleRole = updatedRole;
       target.value = updatedRole;
       saveCorrectiveActions();
-      
-      // Q2 & Q3: Sync to cloud if signed in
       if (isCloudAuthenticated()) {
         syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
       }
-      
       showToast(`Responsible role updated to "${updatedRole}".`, "success");
       return;
     }
-
     if (target.classList.contains("js-due-date-input")) {
       if (!requireAccess()) { target.value = action.dueDate || ""; return; }
       action.dueDate = target.value;
       saveCorrectiveActions();
-      
-      // Q2 & Q3: Sync to cloud if signed in
       if (isCloudAuthenticated()) {
         syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
       }
-      
       renderCorrectiveActions();
       const overdueNote = isActionOverdue(action)
         ? "Due date updated (flagged as Overdue)."
@@ -4485,7 +4113,6 @@ function screenHazardInput(text) {
       showToast(overdueNote, isActionOverdue(action) ? "info" : "success");
       return;
     }
-
     if (target.classList.contains("js-status-select")) {
       const nextStatus = target.value;
       if (!requireAccess()) { target.value = action.status; return; }
@@ -4494,25 +4121,20 @@ function screenHazardInput(text) {
         openHseVerifyModal(action);
         return;
       }
-
       action.status = nextStatus;
       recordAuditEvent("track");
       action.verifiedByHse = false;
       action.statusHistory = appendStatusHistory(action.statusHistory, buildStatusHistoryEntry(nextStatus, appSettings.officerName, appSettings.officerRole, new Date().toISOString(), ""));
       saveCorrectiveActions();
-      
-      // Q2 & Q3: Sync to cloud if signed in
       if (isCloudAuthenticated()) {
         syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
         syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
       }
-      
       renderCorrectiveActions();
       updateWorkflowGuidance("verify");
       showToast(`Action status updated to "${nextStatus}".`, "success");
     }
   });
-
   function formatUaeGstTimestamp(dateObj) {
     const d = dateObj instanceof Date ? dateObj : new Date();
     const utcIso = d.toISOString();
@@ -4522,7 +4144,6 @@ function screenHazardInput(text) {
     const gstLabel = `${gst.getUTCFullYear()}-${pad(gst.getUTCMonth() + 1)}-${pad(gst.getUTCDate())} ${pad(gst.getUTCHours())}:${pad(gst.getUTCMinutes())}:${pad(gst.getUTCSeconds())} GST (UTC+4)`;
     return { utcIso, gstLabel };
   }
-
   function validateClosureProofGate(input) {
     const missing = [];
     const ev = validateClosureEvidence(input && input.evidenceText);
@@ -4535,11 +4156,9 @@ function screenHazardInput(text) {
     }
     return { ok: true, missing: [], reason: "" };
   }
-
   let pendingAfterPhotoDataUrl = "";
   let pendingProofTimestamp = null;
   let pendingProofLocation = "";
-
   function renderVerifyProofMeta() {
     const metaEl = document.getElementById("verifyProofMeta");
     if (!metaEl) return;
@@ -4547,7 +4166,6 @@ function screenHazardInput(text) {
     const loc = pendingProofLocation || "GPS unavailable — manual site location logged";
     metaEl.textContent = `Stamp: ${ts} | Location: ${loc}`;
   }
-
   function updateVerifyGateUi() {
     const gateEl = document.getElementById("verifyProofGateMsg");
     const check = validateClosureProofGate({
@@ -4570,7 +4188,6 @@ function screenHazardInput(text) {
     }
     return check;
   }
-
   function captureVerifyGps(fallbackSiteLocation) {
     const fallbackLabel = fallbackSiteLocation
       ? `GPS unavailable — manual site location logged (${fallbackSiteLocation})`
@@ -4600,7 +4217,6 @@ function screenHazardInput(text) {
       }
     }
   }
-
   function validateUploadedAttachment(file, allowPdf = false) {
     if (!file) return { ok: false, message: "No file selected." };
     const allowedTypes = allowPdf
@@ -4624,7 +4240,6 @@ function screenHazardInput(text) {
     }
     return { ok: true };
   }
-
   const verifyAfterPhotoInput = document.getElementById("verifyAfterPhoto");
   if (verifyAfterPhotoInput) {
     verifyAfterPhotoInput.addEventListener("change", () => {
@@ -4676,11 +4291,9 @@ function screenHazardInput(text) {
       reader.readAsDataURL(file);
     });
   }
-
   if (verifyEvidenceText) {
     verifyEvidenceText.addEventListener("input", updateVerifyGateUi);
   }
-
   function openHseVerifyModal(action) {
     pendingVerifyActionId = action.id;
     pendingAfterPhotoDataUrl = "";
@@ -4695,7 +4308,6 @@ function screenHazardInput(text) {
     updateVerifyGateUi();
     hseVerifyModal.classList.add("open");
   }
-
   function closeHseVerifyModal() {
     pendingVerifyActionId = null;
     pendingAfterPhotoDataUrl = "";
@@ -4711,11 +4323,9 @@ function screenHazardInput(text) {
     confirmVerifyBtn.disabled = true;
     hseVerifyModal.classList.remove("open");
   }
-
   verifyConfirmCheckbox.addEventListener("change", () => {
     updateVerifyGateUi();
   });
-
   confirmVerifyBtn.addEventListener("click", () => {
     if (!pendingVerifyActionId || !verifyConfirmCheckbox.checked) return;
     if (!requireAccess()) return;
@@ -4728,7 +4338,6 @@ function screenHazardInput(text) {
       showToast(proofCheck.reason, "error");
       return;
     }
-
     const action = correctiveActions.find((item) => item.id === pendingVerifyActionId);
     if (action) {
       const stamp = pendingProofTimestamp || formatUaeGstTimestamp(new Date());
@@ -4744,24 +4353,18 @@ function screenHazardInput(text) {
       action.verification.gpsLocation = pendingProofLocation;
       action.statusHistory = appendStatusHistory(action.statusHistory, buildStatusHistoryEntry("Verified Closed", appSettings.officerName, appSettings.officerRole, nowIso, action.verification.evidence));
       saveCorrectiveActions();
-      
-      // Q2 & Q3: Sync to cloud if signed in
       if (isCloudAuthenticated()) {
         syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
         syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
       }
-      
       renderCorrectiveActions();
       updateWorkflowGuidance("complete");
       showToast("Action marked Verified Closed after manual HSE confirmation.", "success");
     }
     closeHseVerifyModal();
   });
-
   closeVerifyModalBtn.addEventListener("click", closeHseVerifyModal);
   cancelVerifyBtn.addEventListener("click", closeHseVerifyModal);
-
-  // ── Phase 2: Bilingual Voice Input (Web Speech API) & Offline Sync Queue ──
   const OFFLINE_QUEUE_KEY = "siteready_offline_queue_v1";
   const captureLangSelect = document.getElementById("captureLangSelect");
   if (captureLangSelect) {
@@ -4772,7 +4375,6 @@ function screenHazardInput(text) {
   const offlineQueueBanner = document.getElementById("offlineQueueBanner");
   const offlineQueueText = document.getElementById("offlineQueueText");
   const syncOfflineQueueBtn = document.getElementById("syncOfflineQueueBtn");
-
   function loadOfflineQueue() {
     try {
       const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
@@ -4782,13 +4384,11 @@ function screenHazardInput(text) {
       return [];
     }
   }
-
   function saveOfflineQueue(items) {
     try {
       localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(Array.isArray(items) ? items : []));
     } catch (_e) {}
   }
-
   function renderOfflineQueueBanner() {
     if (!offlineQueueBanner || !offlineQueueText) return;
     const q = loadOfflineQueue();
@@ -4800,14 +4400,12 @@ function screenHazardInput(text) {
     offlineQueueText.textContent = `${prefix} (${q.length})`;
     offlineQueueBanner.classList.remove("hidden");
   }
-
   function enqueueOfflineRecord(record) {
     const q = loadOfflineQueue();
     q.push(Object.assign({ queuedAt: new Date().toISOString() }, record));
     saveOfflineQueue(q);
     renderOfflineQueueBanner();
   }
-
   async function flushOfflineQueue() {
     const q = loadOfflineQueue();
     if (q.length === 0) {
@@ -4832,18 +4430,15 @@ function screenHazardInput(text) {
       renderOfflineQueueBanner();
     }
   }
-
   if (syncOfflineQueueBtn) {
     syncOfflineQueueBtn.addEventListener("click", flushOfflineQueue);
   }
   window.addEventListener("online", flushOfflineQueue);
   window.addEventListener("offline", renderOfflineQueueBanner);
   renderOfflineQueueBanner();
-
   function normalizeHazardTranscript(rawText) {
     let text = String(rawText || "").replace(/\s+/g, " ").trim();
     if (!text) return "";
-    // Never remove, drop, or alter safety-critical negations (no, not, without, missing, never, none).
     const fixes = [
       [/\b(scaf+old|scaff\s*old|scaffold\s*ing)\b/gi, "scaffolding"],
       [/\b(guard\s*rail|gardrail|guard\s*real)\b/gi, "guardrail"],
@@ -4858,7 +4453,6 @@ function screenHazardInput(text) {
     if (!/[.!?؟]$/.test(text)) text += ".";
     return text;
   }
-
   const VOICE_STATES = {
     READY: "READY",
     LISTENING: "LISTENING",
@@ -4872,7 +4466,6 @@ function screenHazardInput(text) {
   let lastRawTranscript = "";
   let committedSegments = [];
   let pendingCleanupSuggestion = "";
-
   const voiceSilenceTimeoutSelect = document.getElementById("voiceSilenceTimeoutSelect");
   const voicePauseBtn = document.getElementById("voicePauseBtn");
   const voiceStopBtn = document.getElementById("voiceStopBtn");
@@ -4888,7 +4481,6 @@ function screenHazardInput(text) {
   const acceptCleanupBtn = document.getElementById("acceptCleanupBtn");
   const keepOriginalCleanupBtn = document.getElementById("keepOriginalCleanupBtn");
   const hazardCharCount = document.getElementById("hazardCharCount");
-
   function updateHazardDescMeta() {
     const descEl = document.getElementById("hazardDescription");
     const len = descEl ? descEl.value.length : 0;
@@ -4897,13 +4489,11 @@ function screenHazardInput(text) {
     if (cleanTranscriptBtn) cleanTranscriptBtn.classList.toggle("hidden", len === 0);
     if (undoSegmentBtn) undoSegmentBtn.classList.toggle("hidden", committedSegments.length === 0);
   }
-
   const hazardDescField = document.getElementById("hazardDescription");
   if (hazardDescField) {
     hazardDescField.addEventListener("input", updateHazardDescMeta);
     updateHazardDescMeta();
   }
-
   if (cleanTranscriptBtn) {
     cleanTranscriptBtn.addEventListener("click", () => {
       const descEl = document.getElementById("hazardDescription");
@@ -4919,7 +4509,6 @@ function screenHazardInput(text) {
       if (voiceInputStatus) voiceInputStatus.textContent = "REVIEW — Accept suggestion or keep original text.";
     });
   }
-
   if (acceptCleanupBtn) {
     acceptCleanupBtn.addEventListener("click", () => {
       const descEl = document.getElementById("hazardDescription");
@@ -4933,7 +4522,6 @@ function screenHazardInput(text) {
       if (voiceInputStatus) voiceInputStatus.textContent = "Cleanup accepted — review before submitting.";
     });
   }
-
   if (keepOriginalCleanupBtn) {
     keepOriginalCleanupBtn.addEventListener("click", () => {
       if (cleanupReviewBox) cleanupReviewBox.classList.add("hidden");
@@ -4941,7 +4529,6 @@ function screenHazardInput(text) {
       if (voiceInputStatus) voiceInputStatus.textContent = "Kept original wording.";
     });
   }
-
   if (undoTranscriptBtn) {
     undoTranscriptBtn.addEventListener("click", () => {
       const descEl = document.getElementById("hazardDescription");
@@ -4955,7 +4542,6 @@ function screenHazardInput(text) {
       descEl.focus();
     });
   }
-
   if (undoSegmentBtn) {
     undoSegmentBtn.addEventListener("click", () => {
       const descEl = document.getElementById("hazardDescription");
@@ -4966,7 +4552,6 @@ function screenHazardInput(text) {
       if (voiceInputStatus) voiceInputStatus.textContent = "Undid last voice segment.";
     });
   }
-
   if (clearHazardDescBtn && clearDescConfirmBox) {
     clearHazardDescBtn.addEventListener("click", () => clearDescConfirmBox.classList.remove("hidden"));
   }
@@ -4989,7 +4574,6 @@ function screenHazardInput(text) {
       if (voiceInputStatus) voiceInputStatus.textContent = "READY — description cleared.";
     });
   }
-
   const quickHazardChips = document.getElementById("quickHazardChips");
   if (quickHazardChips) {
     quickHazardChips.addEventListener("click", (ev) => {
@@ -5005,7 +4589,6 @@ function screenHazardInput(text) {
       descEl.focus();
     });
   }
-
   if (voiceInputBtn) {
     let activeRecognition = null;
     let userStopped = false;
@@ -5018,12 +4601,10 @@ function screenHazardInput(text) {
     let remainingSec = 20;
     let baseText = "";
     let finalTranscript = "";
-
     function clearTimers() {
       if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
       if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
     }
-
     function syncVoiceControls() {
       const isLive = voiceState === VOICE_STATES.LISTENING || voiceState === VOICE_STATES.INTERRUPTED;
       const isPaused = voiceState === VOICE_STATES.PAUSED;
@@ -5038,12 +4619,10 @@ function screenHazardInput(text) {
         voiceStopBtn.classList.toggle("hidden", !(isLive || isPaused));
       }
     }
-
     function getSilenceSeconds() {
       const parsed = voiceSilenceTimeoutSelect ? parseInt(voiceSilenceTimeoutSelect.value, 10) : 20;
       return [10, 15, 20].includes(parsed) ? parsed : 20;
     }
-
     function armSilenceCountdown() {
       clearTimers();
       remainingSec = getSilenceSeconds();
@@ -5062,7 +4641,6 @@ function screenHazardInput(text) {
         }
       }, remainingSec * 1000);
     }
-
     function startSession() {
       if (activeRecognition) return; // Prevent concurrent recognition instances
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -5075,7 +4653,6 @@ function screenHazardInput(text) {
         showToast("Voice input not supported in this browser.", "info");
         return;
       }
-
       const descEl = document.getElementById("hazardDescription");
       baseText = descEl ? descEl.value.trim() : "";
       finalTranscript = "";
@@ -5084,19 +4661,16 @@ function screenHazardInput(text) {
       fatalVoiceError = false;
       voiceState = VOICE_STATES.LISTENING;
       syncVoiceControls();
-
       const rec = new SpeechRec();
       activeRecognition = rec;
       rec.lang = captureLangSelect ? captureLangSelect.value : "en-US";
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 3;
-
       if (voiceInputStatus) {
         voiceInputStatus.textContent = `LISTENING (${rec.lang}) — auto-stop in ${getSilenceSeconds()}s of silence`;
       }
       armSilenceCountdown();
-
       rec.onresult = (ev) => {
         retryCount = 0;
         armSilenceCountdown();
@@ -5125,7 +4699,6 @@ function screenHazardInput(text) {
           }
         }
       };
-
       rec.onerror = (ev) => {
         const code = ev && ev.error ? ev.error : "";
         if (code === "no-speech" && !userStopped && !userPaused) {
@@ -5146,7 +4719,6 @@ function screenHazardInput(text) {
           }
         }
       };
-
       rec.onend = () => {
         activeRecognition = null;
         if (!userStopped && !userPaused && !fatalVoiceError && retryCount < MAX_RETRIES) {
@@ -5178,7 +4750,6 @@ function screenHazardInput(text) {
         }
         syncVoiceControls();
       };
-
       try {
         rec.start();
       } catch (_e) {
@@ -5188,12 +4759,10 @@ function screenHazardInput(text) {
         syncVoiceControls();
       }
     }
-
     voiceInputBtn.addEventListener("click", () => {
       retryCount = 0;
       startSession();
     });
-
     if (voicePauseBtn) {
       voicePauseBtn.addEventListener("click", () => {
         if (voiceState === VOICE_STATES.PAUSED) {
@@ -5206,7 +4775,6 @@ function screenHazardInput(text) {
         }
       });
     }
-
     if (voiceStopBtn) {
       voiceStopBtn.addEventListener("click", () => {
         userStopped = true;
@@ -5222,10 +4790,7 @@ function screenHazardInput(text) {
       });
     }
   }
-
-  // ── Phase 3: Audit-Ready PDF Export Packs & CMMS Work Order Integration ──
   const CMMS_WEBHOOK_KEY = "siteready_cmms_webhook_v1";
-
   function buildCmmsWorkOrders(actionList) {
     const list = Array.isArray(actionList) ? actionList : [];
     return list.map((a, idx) => ({
@@ -5239,7 +4804,6 @@ function screenHazardInput(text) {
       closedAt: a.verification && a.verification.timestamp ? a.verification.timestamp : "",
     }));
   }
-
   const UAE_2026_COP_CLIENT = [
     { code: "ADOSH-CoP-21.0", titleEn: "ADOSH-SF CoP 21.0 (v4.1 Feb 2026) — Permit-to-Work", titleAr: "CoP 21.0 — تصاريح العمل", ptw: "Permit-to-Work (CoP 21.0)", re: /\b(permit|ptw|hot work|welding|confined space|isolation|loto)\b/i },
     { code: "ADOSH-CoP-23.0", titleEn: "ADOSH-SF CoP 23.0 (v4.1 Feb 2026) — Working at Height", titleAr: "CoP 23.0 — العمل على ارتفاعات", ptw: "Working at Height PTW (CoP 23.0)", re: /\b(height|fall|guardrail|edge|harness|ladder)\b/i },
@@ -5249,12 +4813,10 @@ function screenHazardInput(text) {
     { code: "ADOSH-CoP-47.0", titleEn: "ADOSH-SF CoP 47.0 (v4.1 Feb 2026) — Machine Guarding", titleAr: "CoP 47.0 — حماية الآلات", ptw: "Electrical / Mechanical Isolation PTW", re: /\b(machine|guard|cable|electrical|generator|substation)\b/i },
     { code: "ADOSH-CoP-53.1", titleEn: "ADOSH-SF CoP 53.1 (v4.1 Feb 2026) — OSH-CMP", titleAr: "CoP 53.1 — خطة إدارة السلامة الإنشائية", ptw: "General High-Risk PTW", re: /\b(excavat|hot work|welding|fire|oil|spill|ppe|helmet)\b/i },
   ];
-
   function matchClientUae2026Cop(text) {
     const found = UAE_2026_COP_CLIENT.find((c) => c.re.test(String(text || "")));
     return found || UAE_2026_COP_CLIENT[4];
   }
-
   function buildAuditPackHtml(templateId, actionList, settings) {
     const TEMPLATE_TITLES = {
       "adosh-sf": "Abu Dhabi ADOSH-SF Audit Pack (Element 8 Close-Out Verification · Reference Only — Not Certified)",
@@ -5327,7 +4889,6 @@ function screenHazardInput(text) {
       </div>
       </body></html>`;
   }
-
   const exportAuditPackPdfBtn = document.getElementById("exportAuditPackPdfBtn");
   const auditPackTemplateSelect = document.getElementById("auditPackTemplateSelect");
   if (exportAuditPackPdfBtn) {
@@ -5346,7 +4907,6 @@ function screenHazardInput(text) {
       }
     });
   }
-
   const cmmsModal = document.getElementById("cmmsModal");
   const openCmmsModalBtn = document.getElementById("openCmmsModalBtn");
   const closeCmmsModalBtn = document.getElementById("closeCmmsModalBtn");
@@ -5356,7 +4916,6 @@ function screenHazardInput(text) {
   const saveCmmsWebhookBtn = document.getElementById("saveCmmsWebhookBtn");
   const testCmmsWebhookBtn = document.getElementById("testCmmsWebhookBtn");
   const cmmsWebhookStatus = document.getElementById("cmmsWebhookStatus");
-
   if (openCmmsModalBtn && cmmsModal) {
     openCmmsModalBtn.addEventListener("click", () => {
       if (cmmsWebhookUrlInput) {
@@ -5366,8 +4925,6 @@ function screenHazardInput(text) {
       cmmsModal.classList.add("open");
     });
   }
-
-  // ── Product & Policy Info Modal (About, Pricing & Pilot, Contact, Terms) ──
   const infoModal = document.getElementById("infoModal");
   const infoModalTitle = document.getElementById("infoModalTitle");
   const infoModalBody = document.getElementById("infoModalBody");
@@ -5454,7 +5011,6 @@ function screenHazardInput(text) {
       .replace(/\b(passport|emirates\s*id|eid|badge|employee\s*id|visa)\s*(?:no\.?|num(?:ber)?|id)?\s*[:#-]?\s*[A-Z0-9-]{5,18}\b/gi, "$1: [REDACTED_ID]")
       .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
   }
-
   function isLocalOnlyResidency() {
     try {
       const el = document.getElementById("dataResidencySelect");
@@ -5464,7 +5020,6 @@ function screenHazardInput(text) {
       return false;
     }
   }
-
   function getActiveRegionPreset() {
     let regionId = "dubai-dm";
     try {
@@ -5490,7 +5045,6 @@ function screenHazardInput(text) {
       },
     };
   }
-
   function renderPortfolioControlTower() {
     const el = document.getElementById("controlTowerMetrics");
     if (!el) return;
@@ -5528,7 +5082,6 @@ function screenHazardInput(text) {
         `<span><strong>Standard:</strong> ${preset.shortLabel} (${preset.hazardAnalysisTerm})</span>` +
         `<span><strong>Residency:</strong> ${residency}</span>`;
   }
-
   const regionPresetSelect = document.getElementById("regionPresetSelect");
   if (regionPresetSelect) {
     try {
@@ -5542,7 +5095,6 @@ function screenHazardInput(text) {
       showToast("Region preset active: " + activePreset.label, "info");
     });
   }
-
   const dataResidencySelect = document.getElementById("dataResidencySelect");
   if (dataResidencySelect) {
     try {
@@ -5556,7 +5108,6 @@ function screenHazardInput(text) {
     });
   }
   renderPortfolioControlTower();
-
   function sanitizeAiOutputShape(raw) {
     const allowedPriorities = ["Critical", "High", "Medium", "Low"];
     const p = raw && allowedPriorities.includes(raw.priority) ? raw.priority : "Medium";
@@ -5570,8 +5121,6 @@ function screenHazardInput(text) {
       requiresHseApproval: true,
     });
   }
-
-  // v100: Corner-case resilience helpers (corrupted localStorage recovery, emoji/punctuation fuzzing, low-confidence UI)
   function safeLoadJsonStorage(key, fallback, validator) {
     try {
       const raw = localStorage.getItem(key);
@@ -5589,12 +5138,10 @@ function screenHazardInput(text) {
       return fallback;
     }
   }
-
   function isInvalidHazardText(text) {
     const trimmed = String(text || "").trim();
     return !trimmed || !/[\p{L}\p{N}]/u.test(trimmed);
   }
-
   function isLowConfidenceOrEscalated(analysis) {
     if (!analysis || typeof analysis !== "object") return true;
     const rawConf = Number(analysis.confidence);
@@ -5602,7 +5149,6 @@ function screenHazardInput(text) {
     const unknownCat = /unknown/i.test(String(analysis.hazardCategory || ""));
     return Boolean(lowConf || analysis.requiresEscalation || unknownCat);
   }
-
  function renderLowConfidenceWarning(analysis) {
     const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
     if (!container) return;
@@ -5632,8 +5178,6 @@ function screenHazardInput(text) {
     }
     renderEmergencyStopWorkBanner(analysis);
   }
-  
-  // v101: Emergency / Stop-Work Banner & Single-File Offline Emergency Backup Export
   function renderEmergencyStopWorkBanner(analysis) {
     const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
     if (!container) return;
@@ -5657,7 +5201,6 @@ function screenHazardInput(text) {
       banner.classList.add("hidden");
     }
   }
-
   function exportOfflineEmergencyBackup() {
     try {
       const payload = {
@@ -5683,7 +5226,6 @@ function screenHazardInput(text) {
       showToast("Could not generate offline backup right now.", "error");
     }
   }
-
   const exportOfflineBackupBtn = document.getElementById("exportOfflineBackupBtn");
   if (exportOfflineBackupBtn) {
     if (!isFeatureEnabled("offline_backup", true)) {
@@ -5694,8 +5236,6 @@ function screenHazardInput(text) {
       exportOfflineEmergencyBackup();
     });
   }
-
-  // v104: Observability (Zero-PII Client Error Monitoring, Funnel Analytics & Feature Flags)
   function isFeatureEnabled(featureName, defaultEnabled = true) {
     const cleanName = String(featureName || "").replace(/[^a-z0-9_-]/gi, "").toLowerCase();
     if (!cleanName) return Boolean(defaultEnabled);
@@ -5714,7 +5254,6 @@ function screenHazardInput(text) {
     } catch (_e) {}
     return Boolean(defaultEnabled);
   }
-
   function trackEvent(eventName, metadata = {}) {
     const BLOCKED_KEYS = /^(email|phone|name|passport|eid|token|password|description|text|notes|hazard|location|details|prompt|input|output|body|message)$/i;
     const safeMeta = {};
@@ -5743,7 +5282,6 @@ function screenHazardInput(text) {
     } catch (_e) {}
     return record;
   }
-
   function reportClientError(message, source) {
     const payload = JSON.stringify({
       message: redactPiiForAi(String(message || "Unexpected error").slice(0, 300)),
@@ -5764,7 +5302,6 @@ function screenHazardInput(text) {
       showToast("Something went wrong, but your local safety records are safe.", "info");
     }
   }
-
   function resolveGa4MeasurementId() {
     let raw = "";
     try {
@@ -5781,7 +5318,6 @@ function screenHazardInput(text) {
     const id = raw.trim();
     return /^G-[A-Z0-9]{6,16}$/i.test(id) ? id : "";
   }
-
   (function initOptionalGa4() {
     const gaId = resolveGa4MeasurementId();
     if (!gaId || typeof window === "undefined" || typeof document === "undefined") return;
@@ -5801,7 +5337,6 @@ function screenHazardInput(text) {
     s.setAttribute("data-siteready-ga4", "1");
     document.head.appendChild(s);
   })();
-
   if (typeof window !== "undefined") {
     window.addEventListener("error", (ev) => {
       reportClientError(ev && ev.message ? ev.message : "Script error", "window.error");
@@ -5811,20 +5346,16 @@ function screenHazardInput(text) {
       reportClientError(reason, "unhandledrejection");
     });
   }
-
-  // v106: Universal Modal Focus Trap & Focus Return (Tab / Shift+Tab + restore focus on close)
   (function wireAccessibleModalFocusTrap() {
     if (typeof document === "undefined") return;
     let lastFocusedTrigger = null;
     const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
     function getOpenOverlay() {
       const tour = document.getElementById("guidedTourOverlay");
       if (tour && !tour.classList.contains("hidden")) return tour;
       const openModals = Array.from(document.querySelectorAll(".modal-overlay.open:not(.hidden)"));
       return openModals.length ? openModals[openModals.length - 1] : null;
     }
-
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Tab") return;
       const overlay = getOpenOverlay();
@@ -5846,7 +5377,6 @@ function screenHazardInput(text) {
         first.focus();
       }
     });
-
     if (typeof MutationObserver === "function") {
       const observer = new MutationObserver((mutations) => {
         for (const m of mutations) {
@@ -5873,8 +5403,6 @@ function screenHazardInput(text) {
       });
     }
   })();
-
-  // v107: Mobile Virtual-Keyboard Input Visibility & Manual Light/Dark Theme Toggle
   (function wireMobileKeyboardAndTheme() {
     if (typeof document === "undefined") return;
     document.addEventListener("focusin", (e) => {
@@ -5886,7 +5414,6 @@ function screenHazardInput(text) {
         }, 120);
       }
     });
-
     const themeBtn = document.getElementById("themeToggleBtn");
     function applySiteReadyTheme(mode) {
       const normalized = mode === "dark" ? "dark" : "light";
@@ -5898,7 +5425,6 @@ function screenHazardInput(text) {
           : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg> Dark Mode';
       }
     }
-
     let savedTheme = null;
     try { savedTheme = localStorage.getItem("siteready_theme"); } catch (_e) {}
     if (savedTheme === "dark") {
@@ -5906,7 +5432,6 @@ function screenHazardInput(text) {
     } else {
       applySiteReadyTheme("light");
     }
-
     if (themeBtn) {
       themeBtn.addEventListener("click", () => {
         const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -5915,8 +5440,6 @@ function screenHazardInput(text) {
         applySiteReadyTheme(next);
       });
     }
-
-    // v108: Keep aria-current="page" synced on active sidebar navigation items
     const navLinks = Array.from(document.querySelectorAll(".nav-link[data-section]"));
     navLinks.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -5927,8 +5450,6 @@ function screenHazardInput(text) {
       });
     });
   })();
-
-  // v110: Region-Aware Sample Hazard Chips (Onboarding items 105, 106; Phase 2 Dubai default)
   function getRegionSampleHazards(regionId) {
     if (regionId === "us-osha") {
       return [
@@ -5950,12 +5471,10 @@ function screenHazardInput(text) {
       { label: "Crane lift readiness (Dubai DM)", text: "Tower B crane lift setup near pedestrian corridor — verify permit & rigging (Dubai Decree No. 19 of 2025)." },
     ];
   }
-
   (function wireHazardSampleChips() {
     const chipsEl = document.getElementById("hazardSampleChips");
     const descEl = document.getElementById("hazardDescription");
     if (!chipsEl || !descEl) return;
-
     function renderChips() {
       const hasText = Boolean((descEl.value || "").trim());
       if (hasText) {
@@ -5980,14 +5499,11 @@ function screenHazardInput(text) {
       });
       chipsEl.classList.remove("hidden");
     }
-
     descEl.addEventListener("input", renderChips);
     const regionSel = document.getElementById("regionPresetSelect");
     if (regionSel) regionSel.addEventListener("change", renderChips);
     renderChips();
   })();
-
-  // v111: Global '?' keyboard shortcut to open Help (ignored inside text inputs/contenteditable)
   function shouldTriggerHelpShortcut(ev) {
     if (!ev || ev.key !== "?") return false;
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return false;
@@ -6001,7 +5517,6 @@ function screenHazardInput(text) {
     }
     return true;
   }
-
   if (typeof document !== "undefined") {
     document.addEventListener("keydown", (ev) => {
       if (!shouldTriggerHelpShortcut(ev)) return;
@@ -6012,18 +5527,14 @@ function screenHazardInput(text) {
       }
     });
   }
-
-  // Feature branch: Compact Agentic Workflow UI wired to POST /api/agent with mandatory HITL HSE gate
   (function wireAutonomousAgentUi() {
     const goalInput = document.getElementById("autonomousGoalInput");
     const runBtn = document.getElementById("runAutonomousAgentBtn");
     const statusEl = document.getElementById("autonomousAgentStatus");
     const outputEl = document.getElementById("autonomousAgentOutput");
     if (!goalInput || !runBtn || !outputEl) return;
-
     function renderAgentResponse(data) {
       outputEl.textContent = "";
-
       const badgeRow = document.createElement("div");
       badgeRow.className = "ai-badge-row";
       const draftBadge = document.createElement("span");
@@ -6041,12 +5552,10 @@ function screenHazardInput(text) {
       tsSpan.textContent = formatVisibleTimestamp(new Date());
       badgeRow.appendChild(tsSpan);
       outputEl.appendChild(badgeRow);
-
       const summaryP = document.createElement("p");
       summaryP.style.cssText = "margin:0;font-weight:600;line-height:1.45;";
       summaryP.textContent = String(data.summary || "Autonomous check completed.");
       outputEl.appendChild(summaryP);
-
       if (Array.isArray(data.clarifying_questions) && data.clarifying_questions.length) {
         const qBox = document.createElement("div");
         qBox.style.cssText = "padding:8px 10px;border-radius:8px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:12.5px;";
@@ -6063,7 +5572,6 @@ function screenHazardInput(text) {
         qBox.appendChild(ul);
         outputEl.appendChild(qBox);
       }
-
       if (Array.isArray(data.plan) && data.plan.length) {
         const planDet = document.createElement("details");
         const planSum = document.createElement("summary");
@@ -6080,7 +5588,6 @@ function screenHazardInput(text) {
         planDet.appendChild(ol);
         outputEl.appendChild(planDet);
       }
-
       if (Array.isArray(data.tool_trace) && data.tool_trace.length) {
         const traceDet = document.createElement("details");
         const traceSum = document.createElement("summary");
@@ -6120,7 +5627,6 @@ function screenHazardInput(text) {
         traceDet.appendChild(ul);
         outputEl.appendChild(traceDet);
       }
-
       const actions = Array.isArray(data.proposed_actions) ? data.proposed_actions : [];
       if (data.needs_human_approval || actions.length > 0) {
         const gate = document.createElement("div");
@@ -6128,40 +5634,33 @@ function screenHazardInput(text) {
         const gateTitle = document.createElement("strong");
         gateTitle.textContent = "Mandatory HSE Officer Approval Required (autoClosure: false)";
         gate.appendChild(gateTitle);
-
         const primaryAction = actions[0] || { title: "Review proposed safety action", description: data.summary || "" };
         const descP = document.createElement("p");
         descP.style.cssText = "margin:6px 0;font-size:13px;";
         descP.textContent = `${primaryAction.title}: ${primaryAction.description}`;
         gate.appendChild(descP);
-
         const editBox = document.createElement("textarea");
         editBox.className = "form-input hidden";
         editBox.rows = 2;
         editBox.value = primaryAction.description || "";
         gate.appendChild(editBox);
-
         const btnRow = document.createElement("div");
         btnRow.className = "autonomous-hitl-actions";
-
         const approveBtn = document.createElement("button");
         approveBtn.type = "button";
         approveBtn.id = "autonomousApproveBtn";
         approveBtn.className = "btn-primary";
         approveBtn.textContent = "Approve";
-
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.id = "autonomousEditBtn";
         editBtn.className = "btn-outline-subtle";
         editBtn.textContent = "Edit";
-
         const rejectBtn = document.createElement("button");
         rejectBtn.type = "button";
         rejectBtn.id = "autonomousRejectBtn";
         rejectBtn.className = "btn-outline-subtle";
         rejectBtn.textContent = "Reject";
-
         approveBtn.addEventListener("click", () => {
           const finalDesc = (editBox.value || primaryAction.description || "").trim();
           trackEvent("hse_approved", { source: "autonomous_agent", regionId: getActiveRegionPreset().regionId });
@@ -6177,14 +5676,12 @@ function screenHazardInput(text) {
           gate.textContent = "Proposed action rejected by HSE Officer. No action was created.";
           showToast("Proposed action rejected.", "info");
         });
-
         btnRow.appendChild(approveBtn);
         btnRow.appendChild(editBtn);
         btnRow.appendChild(rejectBtn);
         gate.appendChild(btnRow);
         outputEl.appendChild(gate);
       }
-
       const problemFooter = document.createElement("div");
       problemFooter.style.cssText = "display:flex;justify-content:flex-end;";
       const agentProblemBtn = document.createElement("button");
@@ -6197,10 +5694,8 @@ function screenHazardInput(text) {
       });
       problemFooter.appendChild(agentProblemBtn);
       outputEl.appendChild(problemFooter);
-
       outputEl.classList.remove("hidden");
     }
-
     runBtn.addEventListener("click", async () => {
       const goal = (goalInput.value || "").trim();
       if (!goal) {
@@ -6268,8 +5763,6 @@ function screenHazardInput(text) {
       }
     });
   })();
-
-  // Items 70-73 & 77: Delete All My Data, AI Training Opt-Out, Stored Memory Viewer & Problem Reporter
   async function deleteAllSiteReadyUserData(storageObj, authClient) {
     const store = storageObj || (typeof localStorage !== "undefined" ? localStorage : null);
     const removedKeys = [];
@@ -6294,7 +5787,6 @@ function screenHazardInput(text) {
       cloudNotice: "All local browser data cleared. Any cloud-synced workspace data is handled per the Privacy Policy.",
     };
   }
-
   function openAiProblemReporter(sourceName) {
     const modal = document.getElementById("aiProblemModal");
     const srcLabel = document.getElementById("aiProblemSourceLabel");
@@ -6310,9 +5802,7 @@ function screenHazardInput(text) {
     modal.setAttribute("aria-hidden", "false");
     if (detailsEl) detailsEl.focus();
   }
-
   (function wirePrivacyMemoryAndProblemReporter() {
-    // Item 71: AI Training Opt-Out toggle (default: opted out / true)
     const optOutEl = document.getElementById("aiTrainingOptOutToggle");
     if (optOutEl) {
       try {
@@ -6325,8 +5815,6 @@ function screenHazardInput(text) {
         renderStoredMemoryViewer();
       });
     }
-
-    // Items 72-73: Stored Workspace Data & Agent Memory Viewer
     const listEl = document.getElementById("storedMemoryList");
     const previewEl = document.getElementById("storedMemoryPreview");
     function getMemoryCategories() {
@@ -6346,7 +5834,6 @@ function screenHazardInput(text) {
         { id: "prefs", label: "Active Preferences", keys: prefKeys },
       ];
     }
-
     function renderStoredMemoryViewer() {
       if (!listEl) return;
       listEl.textContent = "";
@@ -6357,7 +5844,6 @@ function screenHazardInput(text) {
         info.textContent = `${cat.label}: ${cat.keys.length} item(s)`;
         const btns = document.createElement("div");
         btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
-
         const inspectBtn = document.createElement("button");
         inspectBtn.type = "button";
         inspectBtn.className = "btn-outline-subtle";
@@ -6372,7 +5858,6 @@ function screenHazardInput(text) {
           previewEl.textContent = JSON.stringify(snapshot, null, 2);
           previewEl.classList.remove("hidden");
         });
-
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "btn-outline-subtle";
@@ -6385,7 +5870,6 @@ function screenHazardInput(text) {
           showToast(`${cat.label} cleared from this browser.`, "info");
           renderStoredMemoryViewer();
         });
-
         btns.appendChild(inspectBtn);
         btns.appendChild(delBtn);
         row.appendChild(info);
@@ -6393,14 +5877,11 @@ function screenHazardInput(text) {
         listEl.appendChild(row);
       });
     }
-
     const memPanel = document.getElementById("storedMemoryPanel");
     if (memPanel) {
       memPanel.addEventListener("toggle", () => { if (memPanel.open) renderStoredMemoryViewer(); });
       renderStoredMemoryViewer();
     }
-
-    // Item 70: Delete All My Data & Account
     const deleteAllBtn = document.getElementById("deleteAllMyDataBtn");
     const deleteStatusEl = document.getElementById("deleteAllDataStatus");
     if (deleteAllBtn) {
@@ -6417,14 +5898,10 @@ function screenHazardInput(text) {
         showToast("All local SiteReady AI data deleted.", "info");
       });
     }
-
-    // Item 77: Report a problem modal wiring
     const reportHazardBtn = document.getElementById("reportAiProblemBtn");
     if (reportHazardBtn) {
       reportHazardBtn.addEventListener("click", () => openAiProblemReporter("AI Hazard Analysis"));
     }
-
-    // Items 42 & 46: Instant "Analyzing..." feedback on #analyzeHazardBtn & >50ms skeleton helper
     const analyzeBtnEl = document.getElementById("analyzeHazardBtn");
     if (analyzeBtnEl) {
       analyzeBtnEl.addEventListener("click", () => {
@@ -6441,8 +5918,6 @@ function screenHazardInput(text) {
         }
       });
     }
-
-    // Items 21-24 & 26-27: Hazard Input Ergonomics (modal-only focus, auto-expand, Ctrl+Enter, empty-state button)
     const hazardDescEl = document.getElementById("hazardDescription");
     if (hazardDescEl) {
       function autoExpandDesc() {
@@ -6461,7 +5936,6 @@ function screenHazardInput(text) {
         }
       });
       syncAnalyzeButtonEmptyState(hazardDescEl.value, analyzeBtnEl);
-
       const openModalTrigger = document.getElementById("openModalBtn");
       if (openModalTrigger) {
         openModalTrigger.addEventListener("click", () => {
@@ -6472,7 +5946,6 @@ function screenHazardInput(text) {
         });
       }
     }
-
     function renderWithSkeletonIfSlow(container, asyncWork) {
       if (!container || typeof asyncWork !== "function") return Promise.resolve();
       let done = false;
@@ -6493,7 +5966,6 @@ function screenHazardInput(text) {
     }
     if (typeof window !== "undefined") {
       window.renderWithSkeletonIfSlow = renderWithSkeletonIfSlow;
-      // Item 53: Clear offline / reconnected status toasts (CLS: 0)
       window.addEventListener("offline", () => {
         showToast("You are offline. AI analysis is paused.", "info");
       });
@@ -6540,8 +6012,6 @@ function screenHazardInput(text) {
       });
     }
   })();
-
-  // v102: Human-readable API error messages & inline Retry AI Analysis control (no raw stack traces)
   function formatHumanApiError(status, payload) {
     const code = Number(status) || 0;
     const errKey = String((payload && payload.error) || "");
@@ -6556,15 +6026,12 @@ function screenHazardInput(text) {
     }
     return "Could not complete the AI check right now. Your hazard report is saved locally — click Retry AI Analysis or continue in Manual Safety Mode.";
   }
-
-  // Items 21-24 & 26-27 helpers: Visible touchscreen timestamp & empty-input button state
   function formatVisibleTimestamp(dateObj = new Date()) {
     const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
     const hh = String(d.getHours()).padStart(2, "0");
     const mm = String(d.getMinutes()).padStart(2, "0");
     return `Today at ${hh}:${mm}`;
   }
-
   function syncAnalyzeButtonEmptyState(text, btn) {
     if (!btn) return false;
     const isEmpty = !String(text || "").trim();
@@ -6572,8 +6039,6 @@ function screenHazardInput(text) {
     if (typeof btn.setAttribute === "function") btn.setAttribute("aria-disabled", String(isEmpty));
     return isEmpty;
   }
-
-  // Phase 1 & Phase 2: Bounded Autonomy Overview — Activity Feed, Step Trace & Live-or-Sample Demo Flow
   function buildSampleAgentFlowResult(regionId) {
     const isUs = regionId === "us-osha";
     const isAdosh = regionId === "uae-adosh";
@@ -6598,7 +6063,6 @@ function screenHazardInput(text) {
           : "Sample Data: Detected unprotected Level 4 edge (Dubai Decree No. 19 of 2025), drafted guardrail CAPA, and queued for HSE Officer sign-off.",
     };
   }
-
   function appendAgentActivityFeed(entry) {
     const list = document.getElementById("agentActivityFeedList");
     if (!list || !entry) return;
@@ -6620,7 +6084,6 @@ function screenHazardInput(text) {
     list.prepend(li);
     while (list.children.length > 6) list.removeChild(list.lastChild);
   }
-
   function buildAgentFeedItemsFromRecords(hazardsList, actionsList, demoOn) {
     const scopedHazards = (Array.isArray(hazardsList) ? hazardsList : []).filter((h) => demoOn || !h.isDemo);
     const scopedActions = (Array.isArray(actionsList) ? actionsList : []).filter((a) => demoOn || !a.isDemo);
@@ -6647,7 +6110,6 @@ function screenHazardInput(text) {
     }
     return items;
   }
-
   function formatMonitorCycleFeedEntry(cycleResult, isDemoScope) {
     const queued = Number(cycleResult && cycleResult.followupsQueued) || 0;
     if (queued <= 0) return null;
@@ -6658,7 +6120,6 @@ function screenHazardInput(text) {
       isSampleData: Boolean(isDemoScope),
     };
   }
-
   (function wireBoundedAutonomyOverview() {
     const list = document.getElementById("agentActivityFeedList");
     if (list && list.children.length === 0) {
@@ -6672,7 +6133,6 @@ function screenHazardInput(text) {
         list.appendChild(emptyLi);
       }
     }
-
     const demoBtn = document.getElementById("runSampleAgentFlowBtn");
     const detailEl = document.getElementById("sampleAgentTraceDetail");
     const pills = Array.from(document.querySelectorAll("#sampleAgentTraceBox .sample-trace-pill"));
@@ -6685,7 +6145,6 @@ function screenHazardInput(text) {
           /^https?:$/.test(window.location.protocol) &&
           navigator.onLine !== false &&
           aiMode === "live";
-
         if (canCallLiveAgent) {
           demoBtn.disabled = true;
           if (detailEl) detailEl.textContent = "Calling live /api/agent…";
@@ -6709,12 +6168,10 @@ function screenHazardInput(text) {
               return;
             }
           } catch (_e) {
-            // Fall through cleanly to labelled Sample Data run
           } finally {
             demoBtn.disabled = false;
           }
         }
-
         const flow = buildSampleAgentFlowResult(preset.regionId);
         pills.forEach((p) => p.classList.add("is-done"));
         if (detailEl) {
@@ -6729,8 +6186,6 @@ function screenHazardInput(text) {
       });
     }
   })();
-
-  // Phase 3: Impact Dashboard (no fabricated data; separates estimates & measured timings)
   const measuredAgentRuns = [];
   function recordMeasuredAgentRun(res) {
     if (!res || !Array.isArray(res.tool_trace)) return;
@@ -6785,8 +6240,6 @@ function screenHazardInput(text) {
     if (estEl) estEl.textContent = m.estimatedSavedDisplay;
     if (measEl) measEl.textContent = m.measuredDurationDisplay;
   }
-
-  // v114: Lightweight Product Landing View controller
   const LANDING_AR = {
     navUseCases: "لمن هذا التطبيق",
     navPricing: "الخطط",
@@ -6841,9 +6294,7 @@ function screenHazardInput(text) {
     if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) closeVid(); });
     const mOpen = document.getElementById("landingModalOpenAppBtn"); if (mOpen) mOpen.addEventListener("click", () => { closeVid(); enter(); });
   })();
-  
   let activeRetryCountdownId = null;
-
   function startRetryCountdown(retryBtn, seconds, setIntervalFn = setInterval, clearIntervalFn = clearInterval) {
     if (activeRetryCountdownId !== null) {
       clearIntervalFn(activeRetryCountdownId);
@@ -6866,7 +6317,6 @@ function screenHazardInput(text) {
     }, 1000);
     return activeRetryCountdownId;
   }
-
   function renderAiErrorWithRetry(status, payload, onRetry) {
     const container = document.getElementById("aiResultCard") || document.getElementById("aiResultPanel");
     if (!container) return;
@@ -6906,14 +6356,12 @@ function screenHazardInput(text) {
     box.appendChild(msg);
     box.appendChild(retryBtn);
     box.classList.remove("hidden");
-
     const isRateLimited = Number(status) === 429 || (payload && (payload.error === "rate_limited" || payload.error === "duplicate_submission"));
     if (isRateLimited) {
       const waitSec = Number(payload && payload.retryAfter) || 30;
       startRetryCountdown(retryBtn, waitSec);
     }
   }
-
   function openInfoTab(key) {
     const entry = INFO_CONTENT[key];
     if (!entry || !infoModal || !infoModalTitle || !infoModalBody) return;
@@ -6995,7 +6443,6 @@ function screenHazardInput(text) {
     infoModal.classList.remove("hidden");
     infoModal.classList.add("open");
   }
-
   document.querySelectorAll("[data-info-tab]").forEach((btn) => {
     btn.addEventListener("click", () => openInfoTab(btn.getAttribute("data-info-tab")));
   });
@@ -7142,7 +6589,6 @@ function screenHazardInput(text) {
   hseVerifyModal.addEventListener("click", (event) => {
     if (event.target === hseVerifyModal) closeHseVerifyModal();
   });
-
   /* --------------------------------------------------------------------------
      13. RESET DEMO CONFIRMATION MODAL (PRESERVES USER-CREATED RECORDS)
      -------------------------------------------------------------------------- */
@@ -7159,29 +6605,23 @@ function screenHazardInput(text) {
     if (!requireAccess()) return;
     const demoCount = correctiveActions.filter((item) => item.isDemo === true).length;
     const userCount = correctiveActions.filter((item) => item.isDemo !== true).length;
-
     resetDemoSummaryText.textContent = `Demo corrective actions to reset: ${demoCount} (restores 3 default sample demo items).`;
     resetDemoPreserveText.textContent =
       userCount === 0
         ? "No separate user-created actions will be affected."
         : `Your ${userCount} manually created corrective ${userCount === 1 ? "action" : "actions"} will be preserved untouched.`;
-
     resetDemoModal.classList.add("open");
   }
-
   function closeResetDemoModal() {
     resetDemoModal.classList.remove("open");
   }
-
   confirmResetDemoBtn.addEventListener("click", () => {
     const preservedUserActions = correctiveActions.filter((item) => item.isDemo !== true);
     correctiveActions = [...preservedUserActions, ...createDefaultCorrectiveActions()];
     saveCorrectiveActions();
-
     const preservedUserHazards = hazards.filter((item) => item.isDemo !== true);
     hazards = [...preservedUserHazards, ...createDefaultHazards()];
     saveHazards();
-
     isDemoScenarioActive = false;
     setActiveActionFilter("All");
     renderHazardsTable();
@@ -7191,54 +6631,44 @@ function screenHazardInput(text) {
     }
     updateWorkflowGuidance("report");
     closeResetDemoModal();
-
     const msg =
       preservedUserActions.length > 0
         ? `Demo scenario reset. ${preservedUserActions.length} user-created ${preservedUserActions.length === 1 ? "action" : "actions"} preserved.`
         : "Demo scenario reset to default sample data.";
     showToast(msg, "success");
   });
-
   resetDemoBtn.addEventListener("click", openResetDemoModal);
   closeResetDemoBtn.addEventListener("click", closeResetDemoModal);
   cancelResetDemoBtn.addEventListener("click", closeResetDemoModal);
   resetDemoModal.addEventListener("click", (event) => {
     if (event.target === resetDemoModal) closeResetDemoModal();
   });
-
   /* --------------------------------------------------------------------------
      14. SETTINGS FORM & QUICK ACTIONS
      -------------------------------------------------------------------------- */
-  // ── Multi-user / multi-site isolation ──
   function loadProfiles() {
     try {
       const parsed = JSON.parse(localStorage.getItem(PROFILES_STORAGE_KEY) || "[]");
       if (Array.isArray(parsed)) return parsed;
     } catch (error) {
-      // ignore
     }
     return [];
   }
-
   function rememberProfile(s) {
     const list = loadProfiles().filter((p) => !(p.siteId === s.siteId && p.inspectorId === s.inspectorId));
     list.unshift({ siteId: s.siteId, inspectorId: s.inspectorId, officerName: s.officerName, siteName: s.siteName });
     try { localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(list.slice(0, 20))); } catch (error) {}
   }
-
-  // Human-readable site / inspector labels for the sidebar and profile picker (raw ids stay in storage)
   function friendlySiteLabel(s) {
     if (!s) return "Site";
     if (s.siteName && String(s.siteName).trim()) return String(s.siteName).trim();
     return s.siteId === "site-default" ? "Main site" : String(s.siteId || "Site");
   }
-
   function friendlyInspectorLabel(s) {
     if (!s) return "Officer";
     if (s.officerName && String(s.officerName).trim()) return String(s.officerName).trim();
     return s.inspectorId === "inspector-default" ? "Default officer" : String(s.inspectorId || "Officer");
   }
-
   function renderProfileSwitcher() {
     const badge = document.getElementById("profileBadge");
     const sel = document.getElementById("profileSwitcher");
@@ -7256,16 +6686,12 @@ function screenHazardInput(text) {
       .join("");
     sel.value = String(profileList.findIndex((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId));
   }
-
-  // Full isolation: save the outgoing user's workspace, drop their access session, load the incoming user's namespace only.
-  // Q1 & Q8: Credential reset enforced; each profile must unlock independently.
   function switchWorkspace(nextSettings) {
     saveWorkspaceState();                 // still under the OUTGOING namespace
     accessGranted = false;                // access is per-session: the next user must enter the code (NEVER persisted)
     appSettings = nextSettings;
     saveSettings();
     rememberProfile(appSettings);
-
     hazards = loadHazards();
     correctiveActions = loadCorrectiveActions();
     hazardLogs = loadHazardLogs();
@@ -7274,7 +6700,6 @@ function screenHazardInput(text) {
       const parsed = JSON.parse(localStorage.getItem(dataStorageKey("audit")) || "[]");
       if (Array.isArray(parsed)) auditEvents = parsed;
     } catch (error) {}
-
     resetAiAssistant();
     reloadAgentState();
     isDemoScenarioActive = false;
@@ -7283,7 +6708,6 @@ function screenHazardInput(text) {
     aiApprovalState = ws.aiApprovalState || "pending";
     approvedActionText = typeof ws.approvedActionText === "string" ? ws.approvedActionText : "";
     approvalRecordedAt = typeof ws.approvalRecordedAt === "string" ? ws.approvalRecordedAt : "";
-
     applySettingsToUi();
     populateSettingsForm();
     renderAccessStatus();
@@ -7294,7 +6718,6 @@ function screenHazardInput(text) {
     renderExecutionLog();
     renderSummaryCards();
   }
-
   const profileSwitcherEl = document.getElementById("profileSwitcher");
   if (profileSwitcherEl) {
     profileSwitcherEl.addEventListener("change", () => {
@@ -7310,7 +6733,6 @@ function screenHazardInput(text) {
       showToast("Switched to " + p.siteId + " / " + p.inspectorId + ". Access is locked until the code is entered for this user.", "info");
     });
   }
-
   settingsForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!requireAccess()) return;
@@ -7318,7 +6740,6 @@ function screenHazardInput(text) {
       showToast("HSE Officer or Lead HSE Officer role required to modify workspace settings.", "error");
       return;
     }
-
     const nextSiteId = settingSiteId.value.trim() || "site-default";
     const nextInspectorId = settingInspectorId.value.trim() || "inspector-default";
     const nextSite = settingSiteName.value.trim();
@@ -7339,15 +6760,12 @@ function screenHazardInput(text) {
     const highDays = Math.max(1, Number(slaHighDaysInput.value) || 1);
     const medDays = Math.max(1, Number(slaMediumDaysInput.value) || 3);
     const lowDays = Math.max(1, Number(slaLowDaysInput.value) || 7);
-
     if (!nextSite || !nextOfficer) {
       showToast("Please enter both an active site name and HSE officer name.", "error");
       return;
     }
-
     const nsChanged =
       appSettings.siteId !== nextSiteId || appSettings.inspectorId !== nextInspectorId;
-
     const nextSettings = {
       siteId: nextSiteId,
       inspectorId: nextInspectorId,
@@ -7359,7 +6777,6 @@ function screenHazardInput(text) {
       slaMediumDays: medDays,
       slaLowDays: lowDays,
     };
-
     if (nsChanged) {
       switchWorkspace(nextSettings);
       showToast(
@@ -7375,15 +6792,12 @@ function screenHazardInput(text) {
       showToast("Workspace settings saved locally in your browser.", "success");
     }
   });
-
-
   resetSettingsBtn.addEventListener("click", () => {
     if (!requireAccess()) return;
     appSettings = createDefaultSettings();
     saveSettings();
     applySettingsToUi();
     populateSettingsForm();
-    // Reload the default site/inspector namespace.
     reloadAgentState();
     hazards = loadHazards();
     correctiveActions = loadCorrectiveActions();
@@ -7392,10 +6806,7 @@ function screenHazardInput(text) {
     renderCorrectiveActions();
     showToast("Workspace settings restored to defaults.", "info");
   });
-
   if (settingsExportCsvBtn) settingsExportCsvBtn.addEventListener("click", exportCorrectiveActionsCsv);
-
-  // ── Site Supervisor Access Code Gate wiring ──
   function openAccessCodeModal() {
     if (accessCodeModal) accessCodeModal.classList.add("open");
     if (accessCodeInput) {
@@ -7404,15 +6815,12 @@ function screenHazardInput(text) {
     }
     if (accessCodeError) accessCodeError.classList.add("hidden");
   }
-
   function closeAccessCodeModal() {
     if (accessCodeModal) accessCodeModal.classList.remove("open");
   }
-
   if (accessUnlockBtn) {
     accessUnlockBtn.addEventListener("click", () => {
       if (accessGranted) {
-        // Manual lock button
         accessGranted = false;
         const cred = loadCredentialsForProfile(appSettings.siteId, appSettings.inspectorId);
         if (cred) {
@@ -7427,13 +6835,10 @@ function screenHazardInput(text) {
       }
     });
   }
-
   if (accessCodeConfirmBtn) {
     accessCodeConfirmBtn.addEventListener("click", async () => {
       const entered = accessCodeInput ? accessCodeInput.value.trim() : "";
       let cred = loadCredentialsForProfile(appSettings.siteId, appSettings.inspectorId);
-      
-      // First-time setup: create credential for this profile
       if (!cred) {
         if (!entered) {
           if (accessCodeError) {
@@ -7457,8 +6862,6 @@ function screenHazardInput(text) {
         showToast("Access unlocked. Code saved for this site/inspector profile. Session expires after 30 minutes of inactivity.", "success");
         return;
       }
-      
-      // Check if locked out
       if (isLockedOut(cred)) {
         const remainingMs = new Date(cred.lockoutUntil) - new Date();
         if (accessCodeError) {
@@ -7468,8 +6871,6 @@ function screenHazardInput(text) {
         recordAuditEvent("unlock_attempt_during_lockout", { siteId: appSettings.siteId, inspectorId: appSettings.inspectorId });
         return;
       }
-      
-      // Verify passcode against stored credential
       const isValid = await verifyPasscode(entered, cred.credentialHash, cred.credentialSalt);
       if (isValid) {
         unlockSession(cred);
@@ -7501,7 +6902,6 @@ function screenHazardInput(text) {
       }
     });
   }
-
   const staySignedInBtn = document.getElementById("staySignedInBtn");
   if (staySignedInBtn) {
     staySignedInBtn.addEventListener("click", () => {
@@ -7534,7 +6934,6 @@ function screenHazardInput(text) {
       warnEl.classList.add("hidden");
     }
   }, 5000);
-
   if (accessCodeInput) {
     accessCodeInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
@@ -7543,21 +6942,17 @@ function screenHazardInput(text) {
       }
     });
   }
-
   if (accessCodeCancelBtn) {
     accessCodeCancelBtn.addEventListener("click", closeAccessCodeModal);
   }
-
   if (accessCodeCancelBtn2) {
     accessCodeCancelBtn2.addEventListener("click", closeAccessCodeModal);
   }
-
   if (accessCodeModal) {
     accessCodeModal.addEventListener("click", (event) => {
       if (event.target === accessCodeModal) closeAccessCodeModal();
     });
   }
-
   /* --------------------------------------------------------------------------
      15. GUIDE, EXPORT, MODALS, SIDEBAR & KEYBOARD SHORTCUTS
      -------------------------------------------------------------------------- */
@@ -7573,11 +6968,8 @@ function screenHazardInput(text) {
     toggleGuideBtn.classList.toggle("active-toggle", show);
     toggleGuideBtn.setAttribute("aria-expanded", String(show));
   }
-
   loadDemoBtn.addEventListener("click", loadDemoScenario);
   exportCsvBtn.addEventListener("click", exportCorrectiveActionsCsv);
-  
-  // Trigger Agent Demo (escalation cycle)
   const triggerAgentDemoBtn = document.getElementById("triggerAgentDemoBtn");
   if (triggerAgentDemoBtn) {
     triggerAgentDemoBtn.addEventListener("click", () => {
@@ -7586,7 +6978,6 @@ function screenHazardInput(text) {
       showToast("Agent cycle executed. " + result.followupsQueued + " follow-up(s) queued for HSE review.", "success");
     });
   }
-  
   toggleGuideBtn.addEventListener("click", () => {
     setGuideVisibility(howToUseCard.classList.contains("hidden"));
   });
@@ -7673,7 +7064,6 @@ function screenHazardInput(text) {
       toggleAccessCodeVisBtn.setAttribute("aria-pressed", String(show));
     });
   }
-
   const createCompanyWorkspaceBtn = document.getElementById("createCompanyWorkspaceBtn");
   const newCompanyNameInput = document.getElementById("newCompanyNameInput");
   const companyOnboardingStatus = document.getElementById("companyOnboardingStatus");
@@ -7728,8 +7118,6 @@ function screenHazardInput(text) {
       }
     });
   }
-
-  // ── Guided Tour Modal, Owner Team Invite & Safe Demo Data Reset ──
   const workspaceTourModal = document.getElementById("workspaceTourModal");
   const closeTourModalBtn = document.getElementById("closeTourModalBtn");
   const dismissTourBtn = document.getElementById("dismissTourBtn");
@@ -7751,7 +7139,6 @@ function screenHazardInput(text) {
       if (reportBtn) { reportBtn.focus(); reportBtn.click(); }
     });
   }
-
   const sendTeamInviteBtn = document.getElementById("sendTeamInviteBtn");
   const inviteEmailInput = document.getElementById("inviteEmailInput");
   const inviteRoleSelect = document.getElementById("inviteRoleSelect");
@@ -7787,7 +7174,6 @@ function screenHazardInput(text) {
       }
     });
   }
-
   const resetDemoDataSafeBtn = document.getElementById("resetDemoDataSafeBtn");
   if (resetDemoDataSafeBtn) {
     resetDemoDataSafeBtn.addEventListener("click", () => {
@@ -7807,8 +7193,6 @@ function screenHazardInput(text) {
       showToast("Local demo data restored cleanly.", "success");
     });
   }
-
-  // ── Privacy-Safe URL Invite Pre-Fill (?name=&company=&site=&role=) & Returning Profile ──
   const INVITE_PROFILE_KEY = "siteready_invite_profile_v1";
   function sanitizeInviteParam(val, maxLen) {
     return String(val || "").replace(/[<>"'`\r\n]/g, "").trim().slice(0, maxLen || 80);
@@ -7946,14 +7330,12 @@ function screenHazardInput(text) {
     });
   }
   closeGuideBtn.addEventListener("click", () => setGuideVisibility(false));
-  // Restore guide state: expanded on first visit (unset), otherwise as last left
   let storedGuideState = null;
   try {
     storedGuideState = localStorage.getItem("siteready.guideState");
   } catch (e) {
     storedGuideState = null;
   }
-  // First visit shows the guide; any later visit starts collapsed unless the user chose "expanded"
   let guideVisited = false;
   try {
     guideVisited = localStorage.getItem("siteready.guideVisited") === "1";
@@ -7962,8 +7344,6 @@ function screenHazardInput(text) {
     guideVisited = false;
   }
   setGuideVisibility(resolveGuideDefault(storedGuideState, guideVisited), false);
-
-  // Demo Mode switch + compact demo-tools popover (UI only; no data changes)
   const demoModeToggleBtn = document.getElementById("demoModeToggleBtn");
   const demoPanelBtn = document.getElementById("demoPanelBtn");
   const demoPanel = document.getElementById("demoPanel");
@@ -7989,8 +7369,6 @@ function screenHazardInput(text) {
     });
   }
   renderDemoMode();
-
-  // Language toggle
   const languageToggleBtn = document.getElementById("languageToggleBtn");
   if (languageToggleBtn) {
     languageToggleBtn.addEventListener("click", () => {
@@ -8000,7 +7378,6 @@ function screenHazardInput(text) {
       showToast(newLang === "ar" ? "تم تبديل اللغة إلى العربية" : "Language switched to English", "info");
     });
   }
-
   document.getElementById("closeHazardDetailBtn").addEventListener("click", closeHazardDetail);
   document.getElementById("hazardDetailBody").addEventListener("click", (event) => {
     const analyzeBtn = event.target.closest(".js-detail-analyze");
@@ -8044,7 +7421,6 @@ function screenHazardInput(text) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeHazardDetail();
   });
-
   openModalBtn.addEventListener("click", openModal);
   closeModalBtn.addEventListener("click", closeModal);
   cancelModalBtn.addEventListener("click", closeModal);
@@ -8058,7 +7434,6 @@ function screenHazardInput(text) {
   modal.addEventListener("click", (event) => {
     if (event.target === modal) closeModal();
   });
-
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       if (resetDemoModal.classList.contains("open")) {
@@ -8072,7 +7447,6 @@ function screenHazardInput(text) {
       }
     }
   });
-
   function toggleMobileSidebar(forceClose = false) {
     if (forceClose) {
       sidebar.classList.remove("open");
@@ -8082,10 +7456,8 @@ function screenHazardInput(text) {
       sidebarBackdrop.classList.toggle("open");
     }
   }
-
   mobileMenuBtn.addEventListener("click", () => toggleMobileSidebar());
   sidebarBackdrop.addEventListener("click", () => toggleMobileSidebar(true));
-
   navLinks.forEach((button) => {
     button.addEventListener("click", () => {
       const sectionName = button.getAttribute("data-section");
@@ -8093,21 +7465,16 @@ function screenHazardInput(text) {
       switchSection(sectionName);
     });
   });
-
   /* --------------------------------------------------------------------------
      16-A. AI ENDPOINT + AUDIT TRAIL + EXECUTION LOG (Live Claude Haiku, rule fallback)
      -------------------------------------------------------------------------- */
   const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze";  // same-origin (Netlify deploy)
-  // Production Netlify function, used when the app is served from GitHub Pages. Set this to your deployed URL.
   const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze";  // live HTTPS default for GitHub Pages
   const AI_ENDPOINT_KEY = "siteready_ai_endpoint";
-
   const AI_TIMEOUT_MS = 8000;
   const MAX_AUTO_AI_RETRIES = 2; // automatic retries when back online; never loops
   const SIM_AI_OFFLINE_KEY = "siteready_sim_ai_offline";
-
   // AI_FAIL_HELPERS_START
-  // Pure: validate an external outbound https:// URL (blocks http, credentials, localhost, private/link-local IPs).
   function validateSafeOutboundHttpsUrl(rawUrl) {
     const value = String(rawUrl || "").trim();
     if (!value) return { ok: false, url: "", reason: "Enter a valid HTTPS URL first." };
@@ -8155,8 +7522,6 @@ function screenHazardInput(text) {
     }
     return { allowed: true, reason: "" };
   }
-  // Pure: resolve the live AI endpoint. url "" means not configured -> Manual Safety Mode, no request sent.
-  // Accepts a same-origin path (starts with a single "/") or a validated public https:// URL only.
   function resolveAiEndpoint(raw) {
     const value = String(raw || "").trim();
     if (!value) return { url: "", error: "no AI endpoint configured" };
@@ -8165,20 +7530,17 @@ function screenHazardInput(text) {
     if (!check.ok) return { url: "", error: check.reason };
     return { url: check.url, error: "" };
   }
-  // Pure: plain-English reason Manual Safety Mode is active (cloud sync is shown separately).
   function describeAiModeReason(state) {
     if (state.simulated) return "Simulate AI Offline is On";
     if (state.online === false) return "browser is offline";
     return state.failReason || "";
   }
-  // Pure: the three honest AI states shown in the status badge (label + badge tone class).
   function describeAiBadge(state) {
     if (state.live) return { label: "Live AI Connected", cls: "badge--resolved" };
     if (state.simulated) return { label: "Offline AI: Rule-Based Mode", cls: "badge--open" };
     const reason = describeAiModeReason({ simulated: false, online: state.online, failReason: state.failReason });
     return { label: "Manual Safety Mode \u2014 Active" + (reason ? " (" + reason + ")" : ""), cls: "badge--critical" };
   }
-  // Pure: plain-English reason the live AI was skipped, or "" when the live result can be used.
   function aiFailureReason(state) {
     if (state.simulated) return "simulated AI offline (demo switch)";
     if (state.online === false) return "browser is offline";
@@ -8189,15 +7551,12 @@ function screenHazardInput(text) {
     if (state.networkError) return "AI endpoint unreachable";
     return "";
   }
-  // Pure: a hazard submitted without a live AI result is tagged for HSE review.
   function manualEntryTag(withoutAi) {
     return withoutAi ? "Manual Entry \u2014 HSE Review Required" : null;
   }
-  // Pure: automatic retries stop at MAX_AUTO_AI_RETRIES.
   function canAutoRetryAi(count) {
     return count < MAX_AUTO_AI_RETRIES;
   }
-  // Pure: manual-mode analysis built from the user's Category / Severity / Assigned Role picks.
   function buildManualAnalysis(f) {
     const action = String(f.actionText || "").trim() || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.";
     return {
@@ -8212,9 +7571,7 @@ function screenHazardInput(text) {
     };
   }
   // AI_FAIL_HELPERS_END
-
   // Stored endpoint: window.SITEREADY_AI_ENDPOINT overrides localStorage; an empty saved value means unconfigured.
-  // Vercel uses same-origin /api/analyze; GitHub Pages uses the live Vercel URL; Netlify uses /.netlify/functions/analyze.
   function defaultAiEndpoint(hostname) {
     const host = typeof hostname === "string" ? hostname : (typeof window !== "undefined" && window.location ? window.location.hostname : "");
     if (/(^|\.)vercel\.app$/.test(host)) return "/api/analyze";
@@ -8268,9 +7625,6 @@ function screenHazardInput(text) {
     });
     window.addEventListener("offline", () => { renderFallbackNotice(); renderAiModeBadge(); });
   }
-
-  // Outbound whitelist: ONLY the hazard text, location and a display name leave the browser.
-  // Site/inspector IDs, the access code, SLA settings, records and audit data are never sent.
   function redactOutboundPii(text) {
     return redactPiiForAi(text);
   }
@@ -8281,7 +7635,6 @@ function screenHazardInput(text) {
       reporter: String(reporter || "").trim().slice(0, 80) || "HSE Officer",
     };
   }
-
   async function callAiAnalyze(reportText, location, reporter) {
     if (simulateAiOffline || navigator.onLine === false) {
       aiFailReason = aiFailureReason({ simulated: simulateAiOffline, online: navigator.onLine });
@@ -8343,9 +7696,6 @@ function screenHazardInput(text) {
       clearTimeout(slowAiTimer);
     }
   }
-
-  // v9: upload a validated photo to hazard-photos/<company_id>/<user_id>/<hazard_id>-<filename>.
-  // The local base64 copy stays on the hazard, so offline or failed uploads keep the photo.
   async function attachCloudEvidence(hazard) {
     if (!supabaseClient || !currentAuthUser || !hazard || !hazard.evidence) return;
     const blob = dataUrlToBlob(hazard.evidence.dataUrl);
@@ -8367,8 +7717,6 @@ function screenHazardInput(text) {
       showToast("Photo kept on this device only (cloud upload failed).", "error");
     }
   }
-
-  // Short-lived signed URL for preview (never stored)
   async function getEvidencePreviewUrl(path) {
     if (!supabaseClient || !currentAuthUser || !path) return null;
     try {
@@ -8381,7 +7729,6 @@ function screenHazardInput(text) {
       return null;
     }
   }
-
   async function loadDetailEvidence(hazard) {
     const slot = document.getElementById("hazardDetailEvidence");
     if (!slot || !hazard) return;
@@ -8395,8 +7742,6 @@ function screenHazardInput(text) {
     }
     slot.innerHTML = '<img class="evidence-preview" alt="Hazard photo evidence" src="' + escapeHtml(src) + '" />';
   }
-
-  // Audit events are immutable: each entry is frozen and chained to the previous hash.
   function recordAuditEvent(event, extraPayload, recordId) {
     const officer = appSettings && appSettings.officerName ? appSettings.officerName : "HSE Officer";
     const draft = { payload: {} };
@@ -8428,14 +7773,12 @@ function screenHazardInput(text) {
     if (auditEvents.length > 500) auditEvents.length = 500;
     try { localStorage.setItem(dataStorageKey("audit"), JSON.stringify(auditEvents)); } catch (e) {}
   }
-
   function renderAiModeBadge() {
     const el = document.getElementById("aiModeBadge");
     if (!el) return;
     const fbNotice = document.getElementById("fallbackNotice");
     const modalBanner = document.getElementById("modalAiBanner");
     const aiTag = document.querySelector("#aiResultCard .ai-demo-tag");
-    // Strict 3-state mutually exclusive AI connection machine: Checking | Live AI Connected | Fallback Active
     if (aiAutoProbePending && aiMode !== "live") {
       el.textContent = "Checking live AI connection\u2026";
       el.className = "ai-mode-badge";
@@ -8457,7 +7800,6 @@ function screenHazardInput(text) {
       if (aiTag) aiTag.textContent = "Rule Engine Fallback \u2014 Pending HSE Review";
     }
   }
-
   function renderEscalationWarning() {
     const container = document.getElementById("escalationWarningBox");
     if (!container) return;
@@ -8480,8 +7822,6 @@ function screenHazardInput(text) {
           container.classList.add("hidden");
         }
       }
-
-      // Show/hide the fallback/timeout notice when AI request fails or times out
       function renderFallbackNotice() {
         const el = document.getElementById("fallbackNotice");
         if (!el) return;
@@ -8493,24 +7833,20 @@ function screenHazardInput(text) {
         const retryBtn = document.getElementById("retryAiDraftBtn");
         if (retryBtn) retryBtn.classList.toggle("hidden", offlineNow || aiMode !== "fallback");
       }
-
       function showDataPrivacyNotice() {
         const m = document.getElementById("dataPrivacyModal");
         if (m) m.classList.add("open");
       }
-
   function closeDataPrivacyNotice() {
     const m = document.getElementById("dataPrivacyModal");
     if (m) m.classList.remove("open");
   }
-
   /* ============================================================================
      SPECIALIZED AGENT ROLES & TOOL EXECUTION (v18+)
      Four coordinated agents: Safety Intelligence, Corrective Action,
      Safety Monitoring, Compliance Intelligence. Real tool execution with
      detailed logging, human approval gates, and follow-up escalation.
      ============================================================================ */
-
   let agentExecutionLog = [];  // Agent tool calls, findings, reasoning
   let queuedFollowups = [];     // Pending human HSE approvals & escalations
   let agentStatusState = {
@@ -8521,7 +7857,6 @@ function screenHazardInput(text) {
     lastCycleAt: null,
     nextCycleAt: null,
   };
-
   const AGENT_ROLE_TITLES = {
     safetyIntelligence: "Safety Intelligence",
     correctiveAction: "Corrective Action",
@@ -8529,29 +7864,24 @@ function screenHazardInput(text) {
     complianceIntelligence: "Compliance Intelligence",
   };
   let lastCycleTrace = null;  // { trace: [...], context: {...} } from the most recent cycle (display only)
-
   function agentLogKey() { return dataStorageKey("agent_log"); }
   function agentFollowupKey() { return dataStorageKey("agent_followups"); }
-
   function saveAgentLog() {
     try {
       localStorage.setItem(agentLogKey(), JSON.stringify(agentExecutionLog.slice(0, 200)));
     } catch (e) {}
   }
-
   function loadAgentLog() {
     try {
       const saved = localStorage.getItem(agentLogKey());
       if (saved) agentExecutionLog = JSON.parse(saved);
     } catch (e) {}
   }
-
   function saveFollowupQueue() {
     try {
       localStorage.setItem(agentFollowupKey(), JSON.stringify(queuedFollowups));
     } catch (e) {}
   }
-
   function loadFollowupQueue() {
     try {
       const saved = localStorage.getItem(agentFollowupKey());
@@ -8562,7 +7892,6 @@ function screenHazardInput(text) {
       }
     } catch (e) {}
   }
-
   function logAgentExecution(tool, role, inputs, outputs, reasoning = "") {
     const entry = {
       id: "ag-" + Date.now() + "-" + Math.random().toString(36).substring(7),
@@ -8579,14 +7908,11 @@ function screenHazardInput(text) {
     saveAgentLog();
     return entry;
   }
-
-  // ── Tool 1: inspectSiteHazards — Safety Intelligence Agent
   function inspectSiteHazards() {
     const inputs = { siteId: appSettings.siteId, limit: hazards.length };
     const critical = hazards.filter(h => h.priority === "Critical").length;
     const high = hazards.filter(h => h.priority === "High").length;
     const open = hazards.filter(h => h.status === "Open").length;
-    
     const outputs = {
       totalHazards: hazards.length,
       critical: critical,
@@ -8602,12 +7928,9 @@ function screenHazardInput(text) {
         "Open (not assigned): " + open,
       ],
     };
-    
     const reasoning = "Evaluated hazard distribution by priority and status. Identified " + (critical > 0 ? "Critical-severity" : "High-severity") + " items requiring escalation.";
     return logAgentExecution("inspectSiteHazards", "Safety Intelligence Agent", inputs, outputs, reasoning);
   }
-
-  // ── Tool 2: checkOverdueActions — Safety Monitoring Agent
   function checkOverdueActions() {
     const now = new Date();
     const inputs = { siteId: appSettings.siteId, timestamp: now.toISOString() };
@@ -8615,7 +7938,6 @@ function screenHazardInput(text) {
       if (a.status === "Verified Closed" || !a.dueDate) return false;
       return new Date(a.dueDate) < now;
     });
-    
     const outputs = {
       overdueCount: overdue.length,
       openCount: correctiveActions.filter(a => a.status === "Open").length,
@@ -8629,17 +7951,13 @@ function screenHazardInput(text) {
       })),
       findings: ["Found " + overdue.length + " overdue corrective actions"],
     };
-    
     if (overdue.length > 0) {
       outputs.findings.push("Oldest overdue: " + (overdue[0].responsibleRole || "(unassigned)"));
       outputs.escalationRequired = true;
     }
-    
     const reasoning = "Checked all open/in-progress corrective actions against current date. " + (overdue.length > 0 ? overdue.length + " actions require immediate follow-up." : "All actions on schedule.");
     return logAgentExecution("checkOverdueActions", "Safety Monitoring Agent", inputs, outputs, reasoning);
   }
-
-  // ── Tool 3: detectRepeatHazards — Safety Monitoring Agent
   function detectRepeatHazards() {
     const inputs = { siteId: appSettings.siteId, categoryAnalysis: true };
     const categories = {};
@@ -8648,13 +7966,11 @@ function screenHazardInput(text) {
       if (!categories[cat]) categories[cat] = [];
       categories[cat].push(h);
     });
-    
     const repeats = Object.keys(categories).filter(c => categories[c].length > 2).map(c => ({
       category: c,
       count: categories[c].length,
       locations: [...new Set(categories[c].map(h => h.location || "Unknown"))].slice(0, 3),
     }));
-    
     const outputs = {
       uniqueCategories: Object.keys(categories).length,
       repeatHazardsFound: repeats.length,
@@ -8662,19 +7978,14 @@ function screenHazardInput(text) {
       trends: repeats,
       systemicIssue: repeats.length > 2 ? "Likely systemic — recommend site-wide remediation review" : null,
     };
-    
     const reasoning = "Analyzed hazard categories to identify patterns. " + (repeats.length > 0 ? repeats.length + " hazard types appear multiple times, suggesting systemic issues." : "Hazards are diverse — no strong repeat pattern.");
     return logAgentExecution("detectRepeatHazards", "Safety Monitoring Agent", inputs, outputs, reasoning);
   }
-
-  // ── Tool 4: evaluateAdoshChecklist — Compliance Intelligence Agent
   function evaluateAdoshChecklist() {
     const inputs = { siteId: appSettings.siteId, standard: "ADOSH-SF v4.0 / CoP 53.1" };
-    
     const hazardsWithEvidence = hazards.filter(h => h.evidencePath || h.evidenceName).length;
     const actionsWithClosureEvidence = correctiveActions.filter(a => a.verifiedByHse && a.verifiedByHse.closureEvidence).length;
     const allClosed = correctiveActions.length > 0 ? correctiveActions.filter(a => a.status === "Verified Closed").length : 0;
-    
     const checklist = {
       hazardDocumentation: { passed: hazards.length > 0, description: "Hazards logged" },
       photographicEvidence: { passed: hazardsWithEvidence >= hazards.length * 0.5, description: "≥50% photos attached" },
@@ -8683,7 +7994,6 @@ function screenHazardInput(text) {
       closureVerification: { passed: allClosed > 0 || correctiveActions.length === 0, description: "Manual HSE verification required" },
       complianceEvidence: { passed: actionsWithClosureEvidence >= correctiveActions.length * 0.4, description: "Closure evidence ≥40%" },
     };
-    
     const checkedItems = Object.keys(checklist).filter(k => checklist[k].passed).length;
     const outputs = {
       checklistItems: 6,
@@ -8698,16 +8008,12 @@ function screenHazardInput(text) {
         closedWithEvidence: actionsWithClosureEvidence,
       },
     };
-    
     const reasoning = "Evaluated compliance against ADOSH-SF v4.0 checklist. " + outputs.complianceScore + "% checklist completion. " + (outputs.missingItems.length > 0 ? "Recommend: " + outputs.missingItems[0] : "Workflow fully documented.");
     return logAgentExecution("evaluateAdoshChecklist", "Compliance Intelligence Agent", inputs, outputs, reasoning);
   }
-
-  // ── Tool 5: draftCorrectiveProposal — Corrective Action Agent (read-only analysis)
   function draftCorrectiveProposal(hazardId) {
     const hazard = hazards.find(h => h.id === hazardId);
     if (!hazard) return null;
-    
     const inputs = { hazardId: hazardId, priority: hazard.priority };
     const outputs = {
       hazardId: hazardId,
@@ -8717,11 +8023,9 @@ function screenHazardInput(text) {
       estimatedDaysToComplete: hazard.priority === "Critical" ? 1 : hazard.priority === "High" ? 3 : 7,
       findings: ["Analysis ready for HSE approval"],
     };
-    
     const reasoning = "Drafted corrective action proposal. Awaiting HSE officer review and approval before creation.";
     return logAgentExecution("draftCorrectiveProposal", "Corrective Action Agent", inputs, outputs, reasoning);
   }
-
   function buildFollowupDedupeKey(type, description, details = {}) {
     const d = details && typeof details === "object" ? details : {};
     const target = d.targetId || d.actionId || d.hazardId || d.recordId
@@ -8731,7 +8035,6 @@ function screenHazardInput(text) {
       : String(description || "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 160);
     return String(type || "followup").trim().toLowerCase() + "::" + suffix;
   }
-
   function deduplicatePendingFollowups(list) {
     if (!Array.isArray(list)) return [];
     const seen = new Set();
@@ -8746,8 +8049,6 @@ function screenHazardInput(text) {
     }
     return out;
   }
-
-  // ── Tool 6: queueHumanApproval — Idempotent escalation & follow-up queue manager
   function queueHumanApproval(type, description, details = {}) {
     queuedFollowups = deduplicatePendingFollowups(queuedFollowups);
     const dedupeKey = buildFollowupDedupeKey(type, description, details);
@@ -8779,10 +8080,7 @@ function screenHazardInput(text) {
     saveFollowupQueue();
     return followup;
   }
-
   // AGENT_LIVE_HELPERS_START
-  // Pure: shared context packet passed role-to-role. Carries hazard text, categories, counts, dates and role summaries only; never site or inspector IDs.
-  // Mirrored in gate_test.js by script. Re-copy if this block changes.
   const AGENT_ROLE_ORDER = ["safetyIntelligence", "correctiveAction", "safetyMonitoring", "complianceIntelligence"];
   function buildSharedContextPacket(raw) {
     const r = raw && typeof raw === "object" ? raw : {};
@@ -8814,14 +8112,12 @@ function screenHazardInput(text) {
       roleSummaries: Object.freeze(summaries),
     });
   }
-  // Pure: returns a NEW frozen packet with one role's summary (and any new facts) added. The next role reads this packet. Never mutates.
   function advanceSharedContext(packet, role, summary, patch) {
     const base = packet || {};
     return buildSharedContextPacket(Object.assign({}, base, patch || {}, {
       roleSummaries: Object.assign({}, base.roleSummaries || {}, { [role]: String(summary || "") }),
     }));
   }
-  // Pure: decides whether a live AI call may be made. Any reason -> rule engine only, no request is sent.
   function chooseAgentMode(state) {
     if (state.simulated) return { mode: "fallback", reason: "Simulate AI Offline is On" };
     if (state.online === false) return { mode: "fallback", reason: "browser is offline" };
@@ -8829,7 +8125,6 @@ function screenHazardInput(text) {
     if (state.endpointError) return { mode: "fallback", reason: state.endpointError };
     return { mode: "live", reason: "" };
   }
-  // Pure: interprets an agent_cycle response. Only a well-formed cycle counts as live; anything else falls back with the caller's reason.
   function resolveAgentCycleOutcome(res) {
     const d = res && res.data;
     if (d && d.ok === true && d.agentCycle && Array.isArray(d.agentCycle.escalations)) {
@@ -8837,7 +8132,6 @@ function screenHazardInput(text) {
     }
     return { mode: "fallback", cycle: null, reason: (res && res.reason) || "AI agent response was invalid" };
   }
-  // Pure: probe outcome -> the status line shown to the user (same wording as the AI badge).
   function describeProbeResult(p) {
     if (p && p.ok === true) {
       return {
@@ -8849,7 +8143,6 @@ function screenHazardInput(text) {
     const reason = (p && p.reason) || "no reason reported";
     return { live: false, label: "Manual Safety Mode \u2014 Active (" + reason + ")", detail: "" };
   }
-  // Pure: catch-up on load runs only when scheduling is on and an interval has elapsed (or it never ran). Never runs when off.
   function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     if (!scheduleOn) return false;
     if (!lastRunAt) return true;
@@ -8858,13 +8151,9 @@ function screenHazardInput(text) {
     return nowMs - last >= intervalMs;
   }
   // AGENT_LIVE_HELPERS_END
-
-  // Per-site / per-inspector keys for the agent state. Read at call time so a workspace switch never writes to the old scope.
   function agentLastRunKey() { return dataStorageKey("agent_last_run"); }
   function saveAgentLastRun(iso) { try { localStorage.setItem(agentLastRunKey(), iso); } catch (e) {} }
   function loadAgentLastRun() { try { return localStorage.getItem(agentLastRunKey()); } catch (e) { return null; } }
-
-  // Loads history, follow-ups and schedule for the CURRENT site/inspector only. Called at start-up and on workspace switch.
   function reloadAgentState() {
     agentExecutionLog = [];
     queuedFollowups = [];
@@ -8873,9 +8162,6 @@ function screenHazardInput(text) {
     loadFollowupQueue();
     setAgentSchedule(isAgentScheduleOn());
   }
-
-  // ── Agent Monitoring Cycle: deterministic tools, shared packet handed role-to-role. Only queues items for HSE review.
-  // Never approves, creates or closes any corrective action.
   function runAgentMonitoringCycle() {
     agentStatusState.lastCycleAt = new Date().toISOString();
     saveAgentLastRun(agentStatusState.lastCycleAt);
@@ -8890,8 +8176,6 @@ function screenHazardInput(text) {
         reasoning: result.reasoning,
       });
     };
-
-    // The packet starts from live site state. Each role adds its summary and the next role reads it.
     let packet = buildSharedContextPacket({
       riskLevel: "Unknown",
       activeHazards: hazards
@@ -8899,15 +8183,11 @@ function screenHazardInput(text) {
         .map(h => ({ description: h.hazard, category: h.category, priority: h.priority, location: h.location })),
       activeHeatAlerts: getActiveHeatAlerts().map(a => ({ zone: a.zone, riskTier: a.riskTier })),
     });
-
-    // 1. Safety Intelligence: hazard risk level
     const safetyResult = inspectSiteHazards();
     const riskLevel = safetyResult.outputs.riskLevel;
     const safetySummary = "Risk level " + riskLevel + " (" + safetyResult.outputs.critical + " critical, " + safetyResult.outputs.high + " high)";
     addStep("safetyIntelligence", "inspectSiteHazards", { hazardCount: hazards.length }, safetyResult, safetySummary);
     packet = advanceSharedContext(packet, "safetyIntelligence", safetySummary, { riskLevel: riskLevel });
-
-    // 2. Corrective Action: read-only review of open work, using the risk level from step 1
     const openActions = correctiveActions.filter(a => a.status === "Open").length;
     const inProgressActions = correctiveActions.filter(a => a.status === "In Progress").length;
     const correctiveSummary = openActions + " open, " + inProgressActions + " in progress; proposals await HSE approval";
@@ -8920,8 +8200,6 @@ function screenHazardInput(text) {
       reasoning: "Read-only review. The agent does not create, approve or close corrective actions.",
     });
     packet = advanceSharedContext(packet, "correctiveAction", correctiveSummary);
-
-    // 3. Safety Monitoring: overdue actions and repeat zones, reading the risk level and the corrective review
     const overdueResult = checkOverdueActions();
     const repeatsResult = detectRepeatHazards();
     const monitoringSummary = overdueResult.outputs.overdueCount + " overdue corrective action(s), " + repeatsResult.outputs.repeatHazardsFound + " repeat pattern(s)";
@@ -8931,8 +8209,6 @@ function screenHazardInput(text) {
       overdueActions: overdueResult.outputs.overdue.map(o => ({ action: o.action, daysOverdue: o.daysOverdue, responsibleRole: o.responsible })),
       repeatZones: repeatsResult.outputs.trends.map(t => ({ category: t.category, count: t.count, locations: t.locations })),
     });
-
-    // 4. Compliance Intelligence: ADOSH-SF checklist, reading the monitoring findings
     const complianceResult = evaluateAdoshChecklist();
     const gaps = complianceResult.outputs.missingItems.map(s => s.replace(/^\u25cb /, ""));
     const complianceSummary = complianceResult.outputs.complianceScore + "% of ADOSH checklist complete";
@@ -8940,8 +8216,6 @@ function screenHazardInput(text) {
       { overdueActions: packet.overdueActions.length, repeatZones: packet.repeatZones.length, riskLevel: packet.riskLevel },
       complianceResult, complianceSummary);
     packet = advanceSharedContext(packet, "complianceIntelligence", complianceSummary, { adoshGaps: gaps });
-
-    // Queue follow-ups for human HSE review (never auto-approve or auto-close)
     if (overdueResult.outputs.overdueCount > 0) {
       queueHumanApproval("overdue_escalation", overdueResult.outputs.overdueCount + " corrective action(s) are overdue", overdueResult.outputs);
     }
@@ -8951,7 +8225,6 @@ function screenHazardInput(text) {
     if (complianceResult.outputs.missingItems.length > 0) {
       queueHumanApproval("compliance_gap", "Documentation incomplete: " + complianceResult.outputs.missingItems[0], complianceResult.outputs);
     }
-
     agentStatusState.safetyIntelligence = "idle";
     agentStatusState.safetyMonitoring = "idle";
     agentStatusState.correctiveAction = "idle";
@@ -8960,7 +8233,6 @@ function screenHazardInput(text) {
       ? new Date(Date.now() + AGENT_SCHEDULE_INTERVAL_MS).toISOString()
       : null;
     lastCycleTrace = { trace: trace, context: packet, llm: null };
-
     return {
       timestamp: agentStatusState.lastCycleAt,
       toolsRun: 4,
@@ -8970,8 +8242,6 @@ function screenHazardInput(text) {
       context: packet,
     };
   }
-
-  // Live-AI path shared by the probe and the agent cycle: same endpoint rules and the same 8 s timeout as analysis.
   let aiProbeResult = null;        // last "Test Live AI Connection" outcome (display only)
   let aiAutoProbePending = false;  // true while the on-load auto-probe is in flight
   let agentCycleInFlight = false;  // one cycle at a time, so timers and clicks never overlap
@@ -9005,14 +8275,11 @@ function screenHazardInput(text) {
       return { status: 0, data: null, aborted: aborted, networkError: !aborted, latencyMs: Date.now() - started };
     }
   }
-  // Plain-English reason for a failed live call, with the server's error code when it sent one.
   function agentFailReason(res) {
     const base = res.status === 200 ? "AI response was invalid" : (aiFailureReason(res) || "AI response was invalid");
     const code = res.data && res.data.error ? " (" + res.data.error + ")" : "";
     return base + code;
   }
-
-  // "Test Live AI Connection": one tiny probe. No site data is sent.
   async function runAiConnectionProbe() {
     const checkedAt = new Date().toISOString();
     const { gate, url } = currentAgentGate();
@@ -9037,9 +8304,6 @@ function screenHazardInput(text) {
     const d = describeProbeResult(aiProbeResult);
     el.textContent = d.label + (d.detail ? " \u2014 " + d.detail : "") + " \u00b7 checked " + new Date(aiProbeResult.checkedAt).toLocaleTimeString();
   }
-
-  // Deterministic tools always run first. Then, only when live AI is allowed, the shared packet goes out in agent_cycle mode.
-  // Live output adds HSE follow-ups only. It never approves, creates or closes anything.
   async function runAgentCycleWithAi() {
     if (agentCycleInFlight) return null;
     agentCycleInFlight = true;
@@ -9080,8 +8344,6 @@ function screenHazardInput(text) {
       agentCycleInFlight = false;
     }
   }
-
-  // ── Scheduled monitoring: server-side Vercel Cron (/api/monitor, daily) + optional 60 s live checks when dashboard is open.
   function agentScheduleKey() { return dataStorageKey("agent_schedule"); }
   const AGENT_SCHEDULE_INTERVAL_MS = 60000;
   let agentScheduleTimer = null;
@@ -9171,15 +8433,11 @@ function screenHazardInput(text) {
     renderAgentEndpointStatus();
     renderAgentProbeStatus();
   }
-
-  // ── Render Agent Command Center
   function renderAgentCommandCenter() {
     const container = document.getElementById("agentCommandCenter");
     if (!container) return;
-    
     const pendingCount = queuedFollowups.filter(f => f.status === "pending").length;
     const recentTools = agentExecutionLog.slice(0, 5);
-    
     let html = "";
     const isLiveMode = aiMode === "live" && !simulateAiOffline;
     const modeLabel = isLiveMode ? "Live AI (/api/analyze)" : "Simulated / Manual Safety Fallback";
@@ -9211,7 +8469,6 @@ function screenHazardInput(text) {
       html += "<div class='agent-role-card'><div class='agent-role-name'>" + displayName + "</div><div class='agent-role-status badge badge--" + (status === "idle" ? "resolved" : "pending") + "'>" + status + "</div></div>";
     });
     html += "</div>";
-    
     if (recentTools.length > 0) {
       html += "<div class='agent-execution-history'><h3>Recent Tool Calls</h3>";
       recentTools.forEach(t => {
@@ -9219,7 +8476,6 @@ function screenHazardInput(text) {
       });
       html += "</div>";
     }
-    
     if (pendingCount > 0) {
       html += "<div class='agent-followup-queue'><h4>Pending Follow-ups " + pendingCount + "</h4>";
       queuedFollowups.filter(f => f.status === "pending").slice(0, 3).forEach(f => {
@@ -9227,7 +8483,6 @@ function screenHazardInput(text) {
       });
       html += "</div>";
     }
-    
     if (lastCycleTrace && lastCycleTrace.trace.length > 0) {
       const ctx = lastCycleTrace.context || {};
       const hazardCount = Number.isFinite(ctx.hazardCount) ? ctx.hazardCount : (Array.isArray(ctx.activeHazards) ? ctx.activeHazards.length : 0);
@@ -9247,7 +8502,6 @@ function screenHazardInput(text) {
       });
       html += "</div>";
     }
-
     if (lastCycleTrace && lastCycleTrace.llm) {
       const llm = lastCycleTrace.llm;
       html += "<div class='agent-trace'><h4>Live AI reasoning (last cycle)</h4>";
@@ -9263,11 +8517,8 @@ function screenHazardInput(text) {
       }
       html += "</div>";
     }
-
     html += "<div class='agent-command-actions'><button type='button' id='runAgentCycleBtn' class='btn-primary'>Run Agent Cycle</button></div>";
-    
     container.innerHTML = html;
-    
     const cycleBtn = document.getElementById("runAgentCycleBtn");
     if (cycleBtn) {
       cycleBtn.addEventListener("click", () => {
@@ -9280,7 +8531,6 @@ function screenHazardInput(text) {
       });
     }
   }
-
   function renderExecutionLog() {
     const container = document.getElementById("executionLogContainer");
     if (!container) return;
@@ -9292,7 +8542,6 @@ function screenHazardInput(text) {
     ).join("");
     document.getElementById("logCount").textContent = auditEvents.length;
   }
-
   function exportWorkflowLog() {
     const blob = new Blob([JSON.stringify(auditEvents, null, 2)], { type: "application/json;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -9302,7 +8551,6 @@ function screenHazardInput(text) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast("Exported workflow-log.json.", "success");
   }
-
   function wipeAuditStorage() {
     if (!requireAccess()) return;
     if (!canWipeAuditLog(appSettings.officerRole)) {
@@ -9312,7 +8560,6 @@ function screenHazardInput(text) {
     if (!window.confirm("Clear the local execution log on this browser? This cannot be undone.")) return;
     try { localStorage.removeItem(dataStorageKey("audit")); auditEvents = []; renderExecutionLog(); showToast("Execution log wiped.", "info"); } catch (e) {}
   }
-
   function exportAppData() {
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -9330,7 +8577,6 @@ function screenHazardInput(text) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast("Exported app data (JSON).", "success");
   }
-
   function wipeAppData() {
     if (!requireAccess()) return;
     try {
@@ -9362,8 +8608,6 @@ function screenHazardInput(text) {
       showToast("Could not wipe data.", "error");
     }
   }
-
-  // Restore this site/inspector's view, filters, AI review and HSE approval state after F5 / restart
   (function restoreWorkspaceState() {
     const ws = loadWorkspaceState();
     if (typeof ws.hazardSearchQuery === "string") { hazardSearchQuery = ws.hazardSearchQuery; hazardSearchInput.value = hazardSearchQuery; }
@@ -9377,12 +8621,9 @@ function screenHazardInput(text) {
     if (ws.aiMode === "live" || ws.aiMode === "fallback") aiMode = ws.aiMode;
     if (ws.activeSection && VIEW_META[ws.activeSection]) activeSection = ws.activeSection;
   })();
-
-  // Load language preference, modal a11y observer, and heat stress logs
   loadLanguagePreference();
   initModalA11yObserver();
   heatStressLogs = loadHeatStressLogs();
-
   applySettingsToUi();
   populateSettingsForm();
   renderAccessStatus();
@@ -9400,8 +8641,6 @@ function screenHazardInput(text) {
   renderSimulateAiOffline();
   restoreHazardDraftAfterRefresh();
   wireAiResilienceControls();
-
-  // Fresh-browser auto-probe: one tiny non-blocking live check on load (online, not simulated). Sends no site data.
   function startAiAutoProbe() {
     if (simulateAiOffline || navigator.onLine === false || !/^https?:$/.test(window.location.protocol)) {
       renderAiModeBadge();
@@ -9425,7 +8664,6 @@ function screenHazardInput(text) {
       });
   }
   startAiAutoProbe();
-
   const liveFeedBtn = document.getElementById("liveFeedToggleBtn");
   if (liveFeedBtn) {
     liveFeedBtn.addEventListener("click", () => {
@@ -9435,8 +8673,6 @@ function screenHazardInput(text) {
     });
   }
   startLiveFeed();
-
-  // ---- Wire new UI controls (live AI badge, execution log, privacy notice) ----
   const openPrivacyBtn = document.getElementById("openPrivacyBtn");
   const closePrivacyModalBtn = document.getElementById("closePrivacyModalBtn");
   const dataPrivacyModal = document.getElementById("dataPrivacyModal");
@@ -9446,7 +8682,6 @@ function screenHazardInput(text) {
   const exportWorkflowLogBtn = document.getElementById("exportWorkflowLogBtn");
   const wipeLogBtn = document.getElementById("wipeLogBtn");
   const executionLogDrawer = document.getElementById("executionLogDrawer");
-
   if (openPrivacyBtn) openPrivacyBtn.addEventListener("click", showDataPrivacyNotice);
   if (closePrivacyModalBtn) closePrivacyModalBtn.addEventListener("click", closeDataPrivacyNotice);
   if (dataPrivacyModal) {
@@ -9463,8 +8698,6 @@ function screenHazardInput(text) {
   });
   if (exportWorkflowLogBtn) exportWorkflowLogBtn.addEventListener("click", exportWorkflowLog);
   if (wipeLogBtn) wipeLogBtn.addEventListener("click", wipeAuditStorage);
-
-  // Restore execution log from localStorage and wire the security notice
   try {
     const saved = localStorage.getItem(dataStorageKey("audit"));
     if (saved) {
@@ -9473,8 +8706,6 @@ function screenHazardInput(text) {
     }
   } catch (e) {}
   renderExecutionLog();
-
-  // Initialize agent execution log and follow-up queue
   loadAgentLog();
   loadFollowupQueue();
   renderAgentCommandCenter();
@@ -9483,17 +8714,12 @@ function screenHazardInput(text) {
   if (isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun(), Date.now(), AGENT_SCHEDULE_INTERVAL_MS)) {
     runAgentCycleWithAi().then(() => renderAgentCommandCenter());
   }
-
-  // Initialize cloud auth UI on app load
   renderCloudAuthStatus();
-
-  // v89: Interactive 6-Step Guided Tour + Natural-Voice Read Aloud (Overview & Tour)
   (function wireAccessibleHelpPanel() {
     const stepsGrid = document.getElementById("guideStepsGrid");
     const stepModeBtn = document.getElementById("guideStepModeBtn");
     const readAloudBtn = document.getElementById("guideReadAloudBtn");
     const closeGuideBtnEl = document.getElementById("closeGuideBtn");
-
     const tourOverlay = document.getElementById("guidedTourOverlay");
     const tourSpotlight = document.getElementById("guidedTourSpotlight");
     const tourTooltip = document.getElementById("guidedTourTooltip");
@@ -9510,7 +8736,6 @@ function screenHazardInput(text) {
     const tourQuickStartBtn = document.getElementById("guidedTourQuickStartBtn");
     const demoOpenSettingsBtn = document.getElementById("demoOpenSettingsBtn");
     if (!stepsGrid || !stepModeBtn) return;
-
     function triggerQuickStartReport() {
       closeGuidedTour();
       const reportBtn = document.getElementById("openModalBtn");
@@ -9528,7 +8753,6 @@ function screenHazardInput(text) {
         if (settingsNav) settingsNav.click();
       });
     }
-
     const stepCards = Array.from(stepsGrid.querySelectorAll(".guide-step"));
     function isVisibleElement(el) {
       if (!el) return false;
@@ -9537,7 +8761,6 @@ function screenHazardInput(text) {
       const r = el.getBoundingClientRect();
       return r.width > 4 && r.height > 4;
     }
-
     const TOUR_STEPS = [
       {
         title: "Step 1 — Report (Trigger)",
@@ -9577,7 +8800,6 @@ function screenHazardInput(text) {
         fallbackHint: "Open Corrective Actions and select Verified Closed on an action to complete manual HSE verification.",
       },
     ];
-
     let tourOpen = false;
     let tourIdx = 0; // 0..3 = steps, 4 = completion state
     let isSpeaking = false;
@@ -9586,7 +8808,6 @@ function screenHazardInput(text) {
     let activeAudioUrl = null;
     let activeTtsAbort = null;
     let preloadedVoices = [];
-
     function preloadVoices() {
       try {
         if (typeof window !== "undefined" && window.speechSynthesis) {
@@ -9600,7 +8821,6 @@ function screenHazardInput(text) {
         window.speechSynthesis.onvoiceschanged = preloadVoices;
       }
     } catch (_e) {}
-
     function pickNaturalVoice() {
       try {
         if (typeof window === "undefined" || !window.speechSynthesis) return null;
@@ -9613,7 +8833,6 @@ function screenHazardInput(text) {
         return null;
       }
     }
-
     function updateReadButtons(state) {
       const iconSpeak = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
       const iconStop = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
@@ -9628,7 +8847,6 @@ function screenHazardInput(text) {
         tourReadBtn.innerHTML = (tourOpen && activePressed) ? labelForActive : iconSpeak + " Read Aloud";
       }
     }
-
     function stopSpeech() {
       if (activeTtsAbort) {
         try { activeTtsAbort.abort(); } catch (_e) {}
@@ -9654,7 +8872,6 @@ function screenHazardInput(text) {
       isTtsLoading = false;
       updateReadButtons("idle");
     }
-
     function speakWithBrowserFallback(text) {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
         stopSpeech();
@@ -9679,7 +8896,6 @@ function screenHazardInput(text) {
         showToast("Read Aloud is not available right now.", "info");
       }
     }
-
     async function speakText(text) {
       if (isSpeaking || isTtsLoading) {
         stopSpeech();
@@ -9687,8 +8903,6 @@ function screenHazardInput(text) {
       }
       const cleanText = String(text || "").trim();
       if (!cleanText) return;
-
-      // Primary mode: try /api/tts when online over HTTP(S), else fall back directly to speechSynthesis
       if (typeof fetch === "function" && typeof window !== "undefined" && /^https?:$/.test(window.location.protocol) && navigator.onLine !== false) {
         isTtsLoading = true;
         updateReadButtons("loading");
@@ -9725,7 +8939,6 @@ function screenHazardInput(text) {
       }
       speakWithBrowserFallback(cleanText);
     }
-
     function resolveTourTarget(step) {
       if (!step) return { el: null, usedFallback: false };
       if (typeof step.findTarget === "function") {
@@ -9740,9 +8953,7 @@ function screenHazardInput(text) {
       }
       return { el: null, usedFallback: true };
     }
-
     let scrollSettleTimer = null;
-
     function positionTourOverlay(shouldScroll) {
       if (!tourOpen || !tourTooltip || !tourSpotlight) return;
       const vw = window.innerWidth;
@@ -9752,7 +8963,6 @@ function screenHazardInput(text) {
       const isComplete = tourIdx >= TOUR_STEPS.length;
       const step = !isComplete ? TOUR_STEPS[tourIdx] : null;
       const { el: target, usedFallback } = step ? resolveTourTarget(step) : { el: null, usedFallback: false };
-
       if (target && shouldScroll) {
         try {
           if (vw < 768) {
@@ -9765,7 +8975,6 @@ function screenHazardInput(text) {
         if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
         scrollSettleTimer = setTimeout(() => positionTourOverlay(false), 260);
       }
-
       const rect = target ? target.getBoundingClientRect() : null;
       const targetVisible = Boolean(
         rect &&
@@ -9776,7 +8985,6 @@ function screenHazardInput(text) {
         rect.right > 0 &&
         rect.left < vw
       );
-
       if (targetVisible) {
         const sLeft = Math.max(4, rect.left - spotPad);
         const sTop = Math.max(4, rect.top - spotPad);
@@ -9804,15 +9012,12 @@ function screenHazardInput(text) {
           tourHint.classList.add("hidden");
         }
       }
-
-      // Measure tooltip after content update and clamp strictly inside viewport (320px-safe)
       const tRect = tourTooltip.getBoundingClientRect();
       const tW = Math.min(tRect.width || 320, vw - pad * 2);
       const tH = tRect.height || 220;
       let left = Math.round((vw - tW) / 2);
       let top = Math.round((vh - tH) / 2);
       let placement = "center";
-
       if (targetVisible) {
         const targetCenterX = rect.left + rect.width / 2;
         const targetCenterY = rect.top + rect.height / 2;
@@ -9820,7 +9025,6 @@ function screenHazardInput(text) {
         const aboveTop = Math.round(rect.top - spotPad - tH - 12);
         const rightLeft = Math.round(rect.right + spotPad + 12);
         const leftLeft = Math.round(rect.left - spotPad - tW - 12);
-
         if (belowTop + tH <= vh - pad) {
           placement = "bottom";
           top = belowTop;
@@ -9846,10 +9050,8 @@ function screenHazardInput(text) {
           left = Math.round((vw - tW) / 2);
           top = Math.max(pad, Math.round((vh - tH) / 2));
         }
-
         left = Math.max(pad, Math.min(vw - tW - pad, left));
         top = Math.max(pad, Math.min(vh - tH - pad, top));
-
         const arrowX = Math.max(20, Math.min(tW - 20, Math.round(targetCenterX - left)));
         const arrowY = Math.max(20, Math.min(tH - 20, Math.round(targetCenterY - top)));
         tourTooltip.style.setProperty("--arrow-left", `${arrowX}px`);
@@ -9858,12 +9060,10 @@ function screenHazardInput(text) {
         left = Math.max(pad, Math.min(vw - tW - pad, left));
         top = Math.max(pad, Math.min(vh - tH - pad, top));
       }
-
       tourTooltip.setAttribute("data-placement", placement);
       tourTooltip.style.left = `${left}px`;
       tourTooltip.style.top = `${top}px`;
     }
-
     function renderTourStep() {
       if (!tourOverlay || !tourBadge || !tourTitle || !tourBody) return;
       const isComplete = tourIdx >= TOUR_STEPS.length;
@@ -9888,7 +9088,6 @@ function screenHazardInput(text) {
       }
       requestAnimationFrame(() => positionTourOverlay(true));
     }
-
     function openGuidedTour(startIndex = 0) {
       if (!tourOverlay) return;
       stopSpeech();
@@ -9900,7 +9099,6 @@ function screenHazardInput(text) {
       renderTourStep();
       if (tourTooltip) tourTooltip.focus();
     }
-
     function closeGuidedTour() {
       if (!tourOverlay) return;
       stopSpeech();
@@ -9910,7 +9108,6 @@ function screenHazardInput(text) {
       if (tourSpotlight) tourSpotlight.classList.add("hidden");
       stepModeBtn.setAttribute("aria-pressed", "false");
     }
-
     stepModeBtn.addEventListener("click", () => openGuidedTour(0));
     stepCards.forEach((card, idx) => {
       const titleEl = card.querySelector(".guide-step-title");
@@ -9995,8 +9192,6 @@ function screenHazardInput(text) {
       if (tourOpen && e.key === "Escape") closeGuidedTour();
     });
   })();
-
-  // Guarded Browser WebMCP tool registration (read-only / draft-only; never auto-closes)
   (function registerWebMcpTools() {
     try {
       const ctx = (typeof document !== "undefined" && document.modelContext && typeof document.modelContext.registerTool === "function")
@@ -10036,7 +9231,6 @@ function screenHazardInput(text) {
       });
     } catch (_webMcpErr) {}
   })();
-
   if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

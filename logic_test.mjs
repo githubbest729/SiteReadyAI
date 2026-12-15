@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 174 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 179 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2294,6 +2294,62 @@ test("42. Fitts's Law, Hick's Law & Miller's Law UX Improvements", async (t) => 
     assert.match(summaryBlock, /3\. Verified Safe/);
   });
 });
+
+test("43. Gestalt Principles, Role-Based Needs-Decision Inbox & Unified Awaiting HSE + Overdue Flag", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("#settingsDangerZone isolates destructive deletion behind typed DELETE confirmation", () => {
+    assert.match(htmlSource, /<section id="settingsDangerZone" class="danger-zone"/);
+    assert.match(htmlSource, /id="deleteConfirmInput"/);
+    assert.match(htmlSource, /id="deleteAllMyDataBtn"[^>]*disabled/);
+    assert.match(appSource, /deleteConfirmEl\.value\.trim\(\) !== "DELETE"/);
+  });
+
+  await t.test("#aiDraftRegion and #humanDecisionRegion separate AI draft fields from human edits ('Edited by ...')", () => {
+    assert.match(htmlSource, /id="aiDraftRegion"[^>]*>[\s\S]*AI Draft \(Read-Only\)/);
+    assert.match(htmlSource, /id="humanDecisionRegion"[^>]*>[\s\S]*Your Decision/);
+    assert.match(htmlSource, /id="humanEditedTag"/);
+    assert.match(appSource, /"Edited by " \+/);
+  });
+
+  await t.test("<ol class='lifecycle-stepper'> has non-clickable cursor:default styling and mirrorable RTL SVG chevrons", () => {
+    assert.match(htmlSource, /<ol id="reportFlowSteps" class="report-flow-steps lifecycle-stepper"/);
+    assert.match(htmlSource, /class="stepper-chevron"/);
+    assert.match(cssSource, /\.lifecycle-stepper\{[^}]*cursor:default/);
+    assert.match(cssSource, /\[dir="rtl"\] \.stepper-chevron\{transform:scaleX\(-1\)\}/);
+  });
+
+  await t.test("Awaiting HSE is filterable independently of Overdue, sidebar badges show pending counts, and #needsDecisionInbox sorts by priority & wait time", () => {
+    assert.match(htmlSource, /<option value="Awaiting HSE Review">Awaiting HSE<\/option>/);
+    assert.match(htmlSource, /id="filterOverdueOnly"/);
+    assert.match(appSource, /isPendingItem\(h\.status\)/);
+
+    const buildQ = new Function(`${extractFn("buildNeedsDecisionQueue")}\nreturn buildNeedsDecisionQueue;`)();
+    const sorted = buildQ([
+      { id: "h1", hazard: "Medium older", priority: "Medium", status: "Awaiting HSE Review", reportedAt: "2026-12-10T08:00:00Z", isDemo: false },
+      { id: "h2", hazard: "Critical newer", priority: "Critical", status: "Awaiting HSE Review", reportedAt: "2026-12-14T08:00:00Z", isDemo: false },
+      { id: "h3", hazard: "Critical oldest", priority: "Critical", status: "Awaiting HSE Review", reportedAt: "2026-12-11T08:00:00Z", isDemo: false },
+    ], [], false);
+    assert.deepEqual(sorted.map((x) => x.id), ["h3", "h2", "h1"], "Must sort by Priority (Critical -> Low) then longest wait time");
+  });
+});
+
 
 
 

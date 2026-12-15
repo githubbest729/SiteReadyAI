@@ -165,7 +165,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 174 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 179 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -683,6 +683,12 @@ Load Demo Scenario
 </div>
 </div>
 </section>
+<section id="needsDecisionInbox" class="table-card" aria-label="Needs my decision" style="margin-bottom:14px;">
+<div class="table-card-header">
+<div><h2 class="table-card-title" style="margin:0;">Needs my decision (<span id="needsDecisionCount">0</span>)</h2><p class="table-card-subtitle" style="margin:2px 0 0;">Sorted by Priority (Critical → Low) and longest time waiting.</p></div>
+</div>
+<ul id="needsDecisionList" class="agent-feed-list" aria-live="polite"></ul>
+</section>
 <section id="hazardReportsSection" class="table-card" aria-label="Hazard reports">
 <div class="table-card-header">
 <div>
@@ -707,11 +713,12 @@ Load Demo Scenario
 </select>
 <select id="hazardStatusFilter" class="toolbar-select" aria-label="Filter by status">
 <option value="All">All Statuses</option>
+<option value="Awaiting HSE Review">Awaiting HSE</option>
 <option value="Open">Open</option>
 <option value="In Progress">In Progress</option>
-<option value="Overdue">Overdue</option>
 <option value="Verified Closed">Verified Closed</option>
 </select>
+<label for="filterOverdueOnly" class="overdue-toggle" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;min-height:44px;padding:0 8px;cursor:pointer;"><input type="checkbox" id="filterOverdueOnly" /> Overdue</label>
 <select id="inspectorSiteFilter" class="toolbar-select" aria-label="Filter by inspector or site">
 <option value="All">All Inspectors / Sites</option>
 <option value="Tariq">Tariq Al-Mansoori (Lead HSE)</option>
@@ -1151,7 +1158,6 @@ Export Corrective Actions CSV
 </select>
 <button type="button" id="themeToggleBtn" class="btn-outline-subtle" aria-pressed="false" style="font-size:12.5px;min-height:44px;" title="Toggle Light or Dark theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg> Dark Mode</button>
 <button type="button" id="exportOfflineBackupBtn" class="btn-outline-subtle" style="font-size:12.5px;min-height:44px;" title="Download a single offline JSON backup of all hazards and corrective actions">Export Offline Emergency Backup (JSON)</button>
-<button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
 </div>
 <p id="exportPrivacyNote" class="field-help" style="margin:8px 0 0;font-size:12px;"><strong>Export Privacy:</strong> SiteReady AI does not generate public shareable links — all CSV, Audit Pack PDF, and Offline Backup exports stay local-only unless explicitly synced by an authenticated user.</p>
 <div id="privacyGovernanceControls" class="privacy-gov-box" role="region" aria-label="Privacy and stored data controls">
@@ -1166,11 +1172,21 @@ Export Corrective Actions CSV
 <div id="storedMemoryList" class="stored-memory-body" aria-live="polite"></div>
 <pre id="storedMemoryPreview" class="stored-memory-preview hidden" aria-live="polite"></pre>
 </details>
+<section id="settingsDangerZone" class="danger-zone" aria-label="Danger Zone">
+<h3 class="info-subhead" style="margin:0 0 6px;color:#991b1b;">Danger Zone</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+<button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
+</div>
 <div class="privacy-danger-row">
-<button type="button" id="deleteAllMyDataBtn" class="btn-outline-subtle privacy-danger-btn" title="1-click local browser delete: clears all local SiteReady AI data and signs out (see Privacy Policy for cloud deletion)">1-Click Local Browser Delete &amp; Sign Out</button>
+<label for="deleteConfirmInput" class="field-help" style="display:block;margin-bottom:4px;">Type <strong>DELETE</strong> to enable permanent local deletion &amp; sign-out:</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+<input type="text" id="deleteConfirmInput" class="form-input" placeholder="Type DELETE" autocomplete="off" style="max-width:160px;" />
+<button type="button" id="deleteAllMyDataBtn" class="btn-outline-subtle privacy-danger-btn" disabled title="1-click local browser delete: clears all local SiteReady AI data and signs out (see Privacy Policy for cloud deletion)">1-Click Local Browser Delete &amp; Sign Out</button>
+</div>
 <div id="deleteAllDataStatus" class="field-help hidden" role="status" aria-live="polite"></div>
 <p class="field-help" style="margin:4px 0 0;font-size:11.5px;">Clears browser-local data instantly. For synced cloud workspace deletion (company-owner verified, within 14 days), see <a href="privacy.html" style="color:#06646f;text-decoration:underline;">Privacy Policy</a>.</p>
 </div>
+</section>
 </div>
 </div>
 </article>
@@ -1191,15 +1207,15 @@ Export Corrective Actions CSV
 </button>
 </div>
 <form id="hazardForm" class="modal-form" method="post">
-<div id="reportFlowSteps" class="report-flow-steps" role="region" aria-label="4-step hazard reporting workflow">
-<span class="report-step report-step--active">1. Report (Trigger)</span>
-<span class="report-step-sep" aria-hidden="true">→</span>
-<span class="report-step">2. AI Triage</span>
-<span class="report-step-sep" aria-hidden="true">→</span>
-<span class="report-step">3. Human HSE Approval</span>
-<span class="report-step-sep" aria-hidden="true">→</span>
-<span class="report-step">4. Action &amp; Verified Closure</span>
-</div>
+<ol id="reportFlowSteps" class="report-flow-steps lifecycle-stepper" aria-label="4-step hazard reporting workflow">
+<li class="report-step report-step--active" data-state="current">1. Report (Trigger)</li>
+<li class="report-step-sep" aria-hidden="true"><svg class="stepper-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 6 15 12 9 18"/></svg></li>
+<li class="report-step" data-state="upcoming">2. AI Triage</li>
+<li class="report-step-sep" aria-hidden="true"><svg class="stepper-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 6 15 12 9 18"/></svg></li>
+<li class="report-step" data-state="upcoming">3. Human HSE Approval</li>
+<li class="report-step-sep" aria-hidden="true"><svg class="stepper-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 6 15 12 9 18"/></svg></li>
+<li class="report-step" data-state="upcoming">4. Action &amp; Verified Closure</li>
+</ol>
 <div id="modalNextStep" class="modal-next-step" aria-live="polite">
 <span id="modalStepChip" class="step-chip">Step 1 of 4</span>
 <span id="modalStepText">Enter a hazard description, then click <strong>Analyze Hazard</strong>.</span>
@@ -1292,6 +1308,8 @@ Clear description?
 <span class="agent-pipeline-arrow" aria-hidden="true">→</span>
 <span class="agent-pipeline-step">4. Action &amp; Verified Closure</span>
 </div>
+<div id="aiDraftRegion" class="region-box region-box--ai">
+<div class="region-title">AI Draft (Read-Only) <span class="badge-outline">AI</span></div>
 <div class="ai-result-grid">
 <div class="ai-field"><span class="ai-field-label">Category</span><span id="aiCategory" class="ai-field-value"></span></div>
 <div class="ai-field"><span class="ai-field-label">Priority</span><span id="aiPriority"></span></div>
@@ -1301,7 +1319,10 @@ Clear description?
 <div class="ai-field ai-field--full"><span class="ai-field-label">Suggested Action</span><span id="aiAction" class="ai-field-value"></span></div>
 <div class="ai-field ai-field--full"><span class="ai-field-label">Responsible Role</span><span id="aiRole" class="ai-field-value"></span></div>
 </div>
+</div>
 <div id="escalationWarningBox" class="escalation-warning hidden"></div>
+<div id="humanDecisionRegion" class="region-box region-box--human">
+<div class="region-title">Your Decision <span id="humanEditedTag" class="badge-outline hidden"></span></div>
 <div id="hseApprovalBox" class="hse-approval-box" aria-live="polite">
 <div class="hse-approval-header">
 <span class="hse-approval-title">Human HSE Governance Gate</span>
@@ -1330,6 +1351,7 @@ Clear description?
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" /></svg>
 Create Corrective Action
 </button>
+</div>
 </div>
 </div>
 </div>
