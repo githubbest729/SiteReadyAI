@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 119 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 122 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1463,6 +1463,29 @@ test("25. UAE Regulatory Claims, Official Sources & Reference-Only Export Discla
       assert.match(out, /adphc\.gov\.ae/);
       assert.ok(!out.includes("WORM Audit Lock"), "Export must not claim server WORM Audit Lock");
     }
+  });
+});
+
+test("26. Privacy Policy UAE PDPL, Complete Subprocessors, Retention & Local vs. Cloud Deletion", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const privacySource = fs.readFileSync(path.join(__dirname, "privacy.html"), "utf8");
+
+  await t.test("privacy.html references UAE PDPL, lists all actual processors, and discloses cross-border AI & retention", () => {
+    assert.match(privacySource, /Federal Decree-Law No\. 45 of 2021/);
+    for (const processor of ["Vercel", "Supabase", "Google", "Anthropic", "OpenAI", "Upstash Redis"]) {
+      assert.ok(privacySource.includes(processor), `privacy.html must list subprocessor: ${processor}`);
+    }
+    assert.match(privacySource, /api\.openai\.com\/v1\/audio\/speech/);
+    assert.match(privacySource, /cross-border/i);
+    assert.match(privacySource, /14 days/i);
+    assert.match(privacySource, /1-Click Local Browser Delete/i);
+    assert.match(privacySource, /company-owner/i);
+  });
+
+  await t.test("index.html qualifies UAE / Regional Cloud Preferred and 1-click local browser delete", () => {
+    assert.match(htmlSource, /UAE \/ Regional Cloud Preferred \(AI inference runs via cross-border APIs — see Privacy\)/);
+    assert.match(htmlSource, /1-Click Local Browser Delete/i);
+    assert.ok(!htmlSource.includes(">Delete All My Data &amp; Account<"), "Settings button must distinguish local browser delete from cloud account deletion");
   });
 });
 

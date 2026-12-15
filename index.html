@@ -175,7 +175,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 119 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 122 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -253,7 +253,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 </div>
 <div id="landingSecurity" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;" aria-label="Security and privacy safeguards">
 <div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Personal Info Removed</strong><br />Scrubs emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers.</div>
-<div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Saved in Browser + 1-Click Wipe</strong><br />Keeps data local; erase anytime.</div>
+<div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Saved in Browser + 1-Click Local Wipe</strong><br />Keeps data local; erase browser data anytime (<a href="privacy.html" style="color:#06646f;text-decoration:underline;">cloud deletion</a>).</div>
 <div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>No AI Model Training</strong><br />Hazard checks aren't used to train AI.</div>
 <div class="landing-card" style="padding:12px 14px;font-size:0.86rem;"><strong>Encrypted Connection &amp; No Ads</strong><br />Demo stage (no SOC 2/ISO yet).</div>
 </div>
@@ -297,7 +297,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div style="display:flex;flex-direction:column;gap:10px;max-width:780px;margin:0 auto;">
 <details class="landing-card" style="padding:14px 16px;">
 <summary style="cursor:pointer;font-weight:700;font-size:0.95rem;">Where is my site data saved, and how is it protected?</summary>
-<p class="landing-p" style="margin:10px 0 0;">By default, your records stay in your browser, with 1-click download and 1-click wipe. Before anything goes to AI, personal details (emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers) are automatically redacted—and optional Supabase cloud sync stays off unless you sign in.</p>
+<p class="landing-p" style="margin:10px 0 0;">By default, your records stay in your browser, with 1-click download and 1-click local browser delete. Before anything goes to AI, personal details (emails, phone numbers, UAE Emirates IDs, and labeled passport, badge &amp; visa numbers) are automatically redacted—and optional Supabase cloud sync stays off unless you sign in (see <a href="privacy.html" style="color:#06646f;text-decoration:underline;">Privacy Policy</a> for cloud deletion &amp; cross-border AI disclosures).</p>
 </details>
 <details class="landing-card" style="padding:14px 16px;">
 <summary style="cursor:pointer;font-weight:700;font-size:0.95rem;">Can the AI make mistakes?</summary>
@@ -1148,7 +1148,7 @@ Export Corrective Actions CSV
 <label for="dataResidencySelect" class="form-label" style="margin:0;font-size:12px;">Data Residency:</label>
 <select id="dataResidencySelect" class="form-input capture-lang-select" aria-label="Data residency preference" title="Choose local-only browser storage or preferred regional cloud sync">
 <option value="local-only">Offline / Local Only</option>
-<option value="uae-regional" selected>UAE / Regional Cloud Preferred</option>
+<option value="uae-regional" selected>UAE / Regional Cloud Preferred (AI inference runs via cross-border APIs — see Privacy)</option>
 <option value="standard-cloud">Standard Cloud</option>
 </select>
 <button type="button" id="themeToggleBtn" class="btn-outline-subtle" aria-pressed="false" style="font-size:12.5px;min-height:44px;" title="Toggle Light or Dark theme">🌙 Dark Mode</button>
@@ -1169,8 +1169,9 @@ Export Corrective Actions CSV
 <pre id="storedMemoryPreview" class="stored-memory-preview hidden" aria-live="polite"></pre>
 </details>
 <div class="privacy-danger-row">
-<button type="button" id="deleteAllMyDataBtn" class="btn-outline-subtle privacy-danger-btn" title="Clear all local SiteReady AI data and sign out">Delete All My Data &amp; Account</button>
+<button type="button" id="deleteAllMyDataBtn" class="btn-outline-subtle privacy-danger-btn" title="1-click local browser delete: clears all local SiteReady AI data and signs out (see Privacy Policy for cloud deletion)">1-Click Local Browser Delete &amp; Sign Out</button>
 <div id="deleteAllDataStatus" class="field-help hidden" role="status" aria-live="polite"></div>
+<p class="field-help" style="margin:4px 0 0;font-size:11.5px;">Clears browser-local data instantly. For synced cloud workspace deletion (company-owner verified, within 14 days), see <a href="privacy.html" style="color:#06646f;text-decoration:underline;">Privacy Policy</a>.</p>
 </div>
 </div>
 </div>
