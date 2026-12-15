@@ -2260,7 +2260,7 @@ function screenHazardInput(text) {
     
     const btn = document.getElementById("liveFeedToggleBtn");
     if (btn) {
-      btn.textContent = "Live feed: " + (liveFeedOn ? "On" : "Paused");
+      btn.textContent = "Auto-refresh: " + (liveFeedOn ? "On" : "Paused");
       btn.setAttribute("aria-pressed", String(liveFeedOn));
     }
   }
@@ -8734,7 +8734,7 @@ function screenHazardInput(text) {
     liveFeedBtn.addEventListener("click", () => {
       liveFeedOn = !liveFeedOn;
       startLiveFeed();
-      showToast(liveFeedOn ? "Live feed on — refreshes every 30 s." : "Live feed paused.", "info");
+      showToast(liveFeedOn ? "Auto-refresh on — refreshes every 30 s." : "Auto-refresh paused.", "info");
     });
   }
   startLiveFeed();

@@ -57,7 +57,7 @@ const UAE_2026_COP_KB = [
   { id: "ADOSH-CoP-44.0", titleEn: "ADOSH-SF CoP 44.0 (v4.1 Feb 2026) — Traffic Management & Site Logistics", titleAr: "نظام أبوظبي للسلامة CoP 44.0 — إدارة المرور والخدمات اللوجستية", ptw: "Site Logistics / Traffic Control", re: /\b(traffic|vehicle|forklift|truck|delivery|pedestrian|blocked exit|access|housekeeping)\b/i },
   { id: "ADOSH-CoP-47.0", titleEn: "ADOSH-SF CoP 47.0 (v4.1 Feb 2026) — Machine Guarding", titleAr: "نظام أبوظبي للسلامة CoP 47.0 — حماية الآلات", ptw: "Electrical / Mechanical Isolation PTW", re: /\b(machine|guard|saw|grinder|cable|electrical|generator|substation|energized|panel)\b/i },
   { id: "ADOSH-CoP-53.1", titleEn: "ADOSH-SF CoP 53.1 (v4.1 Feb 2026) — OSH Construction Management Plan (OSH-CMP)", titleAr: "نظام أبوظبي للسلامة CoP 53.1 — خطة إدارة السلامة الإنشائية", ptw: "General High-Risk Activity PTW", re: /\b(excavat|trench|hot work|welding|fire|chemical|oil|spill|ppe|helmet)\b/i },
-  { id: "DM-Res-112-2026", titleEn: "Dubai Municipality Admin. Resolution No. (112) of 2026 / Decree No. (19) of 2025", titleAr: "قرار بلدية دبي الإداري رقم (112) لسنة 2026 — دليل السلامة في أعمال البناء", ptw: "HSE Officer Inspection & Sign-Off", re: /.*/ },
+  { id: "DM-Res-112-2026", titleEn: "Dubai Municipality Admin. Resolution No. (112) of 2026 / Decree No. (19) of 2025 (reference only — clause numbers to be verified)", titleAr: "قرار بلدية دبي الإداري رقم (112) لسنة 2026 — دليل السلامة في أعمال البناء (للمرجع فقط — أرقام البنود قيد التحقق)", ptw: "HSE Officer Inspection & Sign-Off", re: /.*/ },
 ];
 
 const US_OSHA_1926_KB = [

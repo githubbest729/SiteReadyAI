@@ -70,7 +70,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 .landing-link-cta{background:0 0;border:0;color:#06646f;font-weight:700;font-size:.9rem;cursor:pointer;min-height:40px}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SiteReady AI","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://sitereadyai.vercel.app/","image":"https://sitereadyai.vercel.app/docs/overview.png","description":"Governed Business AI Agent for construction HSE operations — autonomous hazard triage, tool-backed regulation & permit checks, monitoring, and mandatory human HSE Officer sign-off.","author":{"@type":"Person","name":"Christian Tosita Espinosa"},"dateModified":"2026-12-14"},{"@type":"Organization","name":"SiteReady AI","url":"https://sitereadyai.vercel.app/","logo":"https://sitereadyai.vercel.app/assets/favicon.svg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SiteReady AI","item":"https://sitereadyai.vercel.app/"},{"@type":"ListItem","position":2,"name":"Site Safety Overview","item":"https://sitereadyai.vercel.app/#overview"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SiteReady AI","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://sitereadyai.vercel.app/","image":"https://sitereadyai.vercel.app/docs/overview.png","description":"Governed Business AI Agent for construction HSE operations — autonomous hazard triage, tool-backed regulation & permit checks, monitoring, and mandatory human HSE Officer sign-off.","author":{"@type":"Person","name":"Christian Tosita Espinosa"},"dateModified":"2026-12-15"},{"@type":"Organization","name":"SiteReady AI","url":"https://sitereadyai.vercel.app/","logo":"https://sitereadyai.vercel.app/assets/favicon.svg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SiteReady AI","item":"https://sitereadyai.vercel.app/"},{"@type":"ListItem","position":2,"name":"Site Safety Overview","item":"https://sitereadyai.vercel.app/#overview"}]}]}
 </script>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="styles.css?v=114" media="print" onload="this.media='all'" />
@@ -176,7 +176,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 95 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 103 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Aligned with Dubai Municipality &amp; ADOSH-SF Workflows</div>
@@ -363,7 +363,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 
 <div class="site-badge">
 <div class="site-badge-label"><span class="status-dot-live"></span> Active Site</div>
-<div id="sidebarSiteName" class="site-badge-name">Al Maryah Tower, Abu Dhabi</div>
+<div id="sidebarSiteName" class="site-badge-name">Sample Site — Al Maryah Tower</div>
 </div>
 
 <nav class="sidebar-nav" aria-label="Workspace navigation">
@@ -553,7 +553,7 @@ Load Demo Scenario
 <span id="liveClock" class="live-facts-item">Today: —</span>
 <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
 <span id="liveDataSplit" class="live-facts-item live-facts-demo">DEMO records: —</span>
-<button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Live feed: On</button>
+<button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Auto-refresh: On</button>
 </div>
 </div>
 </details>
@@ -568,7 +568,7 @@ Load Demo Scenario
 <div class="field-help" style="margin-top:8px;line-height:1.5;">
 <p style="margin:0 0 6px 0;"><strong>Demo Mode:</strong> Shows sample training records so you can test safely, versus your real site records.</p>
 <p style="margin:0 0 6px 0;"><strong>Test Without AI Connection:</strong> <em>Off</em> tries the live AI; <em>On</em> pretends AI is offline and uses Manual Safety Mode.</p>
-<p style="margin:0 0 6px 0;"><strong>Live Feed:</strong> Refreshes the screen display automatically—it is a screen refresh switch, not a live AI chat.</p>
+<p style="margin:0 0 6px 0;"><strong>Auto-refresh:</strong> Refreshes the screen display automatically—it is a screen refresh switch, not a live AI chat.</p>
 <p style="margin:0 0 6px 0;"><strong>HSE:</strong> Health, Safety, and Environment—the safety officer or team that reviews hazards and signs off on fixes.</p>
 <p style="margin:0;"><strong>PTW / JHA / CoP:</strong> Permit to Work (permission for risky tasks), Job Hazard Analysis (step-by-step safety check), and Code of Practice (official safety rules).</p>
 </div>
@@ -761,7 +761,7 @@ Export Corrective Actions CSV
 </button>
 <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Audit Pack PDF template">
 <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification)</option>
-<option value="dubai-decree-19">Dubai Municipality (Decree 19/2025 &amp; Res. 112/2026)</option>
+<option value="dubai-decree-19">Dubai Municipality (Decree 19/2025 &amp; Res. 112/2026 — reference only; clause numbers to be verified)</option>
 <option value="osh-cmp">OSH-CMP (CoP 53.1) Excerpt</option>
 <option value="incident-starter">Incident / Near-Miss Investigation Starter</option>
 <option value="ptw-log">PTW / High-Risk Activity Linkage Log</option>
@@ -902,7 +902,7 @@ Export Corrective Actions CSV
 <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Multi-Site Portfolio Control Tower">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
 <h2 class="table-card-title" style="margin:0;">Multi-Site Portfolio Control Tower</h2>
-<span id="controlTowerWormBadge" class="badge badge--resolved">WORM Audit Lock: Active</span>
+<span id="controlTowerWormBadge" class="badge badge--resolved">Local Hash Chain: Active (Prototype)</span>
 </div>
 <div id="controlTowerMetrics" style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#2d3644;"></div>
 </div>

@@ -6,14 +6,14 @@
       "type": "skill-md",
       "description": "Construction site hazard triage, bilingual EN/AR safety workflows, and mandatory human HSE approval gates.",
       "url": "https://sitereadyai.vercel.app/llms.txt",
-      "digest": "sha256:fa0550f073d5a6ea07a3849a67e94702b17949af782671e65b2c446542561b73"
+      "digest": "sha256:3d6e7ba6c5920543ecea584dda4b40d72406d450b39f3cdc09869bf028f2805a"
     },
     {
       "name": "bounded-agent-architecture",
       "type": "skill-md",
       "description": "Bounded autonomous HSE agent architecture, PII redaction, Upstash/in-memory rate limits, and offline deterministic fallback rules.",
       "url": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
-      "digest": "sha256:4886ef14b0e37866f1ee7625547f24139a2bb206747b5b8f54976b7b2ae8ef20"
+      "digest": "sha256:31d5386aea982cff7f38f33f54d5edb5c50bdc9693f8096248461fac0a66d7ff"
     },
     {
       "name": "agent-auth-and-access",
