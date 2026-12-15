@@ -1,6 +1,6 @@
 # SiteReady AI
 
-> Construction site safety management and UAE construction HSE corrective action tracking (Dubai Municipality `dubai-dm` default, Abu Dhabi `ADOSH-SF`, and US OSHA 29 CFR 1926) with mandatory human HSE approval.
+> Construction site safety management and UAE construction HSE corrective action tracking mapped to Dubai Municipality (`dubai-dm` default), Abu Dhabi `ADOSH-SF`, and US OSHA 29 CFR 1926 (reference only — not authority-certified; verify against official Dubai Municipality at https://www.dm.gov.ae/municipality-business/ and ADPHC ADOSH-SF at https://www.adphc.gov.ae/en/Legislation/Manual) with mandatory human HSE approval.
 
 SiteReady AI helps UAE construction-site safety officers log hazards, generate structured safety guidance (live AI with automatic rule-based fallback when offline), require explicit HSE Officer approval before creating corrective actions, and verify closure with evidence.
 

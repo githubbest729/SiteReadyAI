@@ -4965,13 +4965,13 @@ function screenHazardInput(text) {
 
   function buildAuditPackHtml(templateId, actionList, settings) {
     const TEMPLATE_TITLES = {
-      "adosh-sf": "Abu Dhabi ADOSH-SF Audit Pack (Element 8 Close-Out Verification · CoPs v4.1 Feb 2026)",
-      "dubai-decree-19": "Dubai Municipality Construction Safety Audit Pack (Decree No. 19 of 2025 / Admin. Res. 112 of 2026)",
-      "osh-cmp": "OSH-CMP (ADOSH-SF CoP 53.1 v4.1 Feb 2026) — Construction Management Plan Excerpt",
+      "adosh-sf": "Abu Dhabi ADOSH-SF Audit Pack (Element 8 Close-Out Verification · Reference Only — Not Certified)",
+      "dubai-decree-19": "Dubai Municipality Construction Safety Audit Pack (Decree 19/2025 & Res. 112/2026 · Reference Only — Not Certified)",
+      "osh-cmp": "OSH-CMP (ADOSH-SF CoP 53.1) — Construction Management Plan Excerpt (Reference Only)",
       "incident-starter": "Incident & Near-Miss Investigation Starter Pack (Human HSE Verification Required)",
       "ptw-log": "Permit-to-Work (PTW) & High-Risk Activity Linkage Log",
       "monthly-hse": "Monthly / Project HSE Performance & Portfolio Control Tower Report",
-      "legal-register": "UAE 2026 Legal & ADOSH-SF CoP v4.1 Register Extract",
+      "legal-register": "2026 CoP Register Extract (Reference Only — Not Certified)",
       "training-matrix": "Site HSE Training & Competency Matrix Snapshot",
       "sovereign-ai-gov": "Data Processing, PII Redaction & Sovereign AI Governance Note",
       "cop-compliance-matrix": "Feature-to-ADOSH-SF CoP v4.1 & Dubai Guide Compliance Matrix",
@@ -5019,15 +5019,16 @@ function screenHazardInput(text) {
         @media print { body { margin: 12mm; } }
       </style></head><body>
       <h1>${escapeHtml(title)}</h1>
+      <div class="ref-disclaimer" style="margin:0 0 12px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:6px;font-size:11.5px;color:#78350f;"><strong>REFERENCE ONLY — NOT AUTHORITY-CERTIFIED.</strong> Verify against official Dubai Municipality (<a href="https://www.dm.gov.ae/municipality-business/">dm.gov.ae</a> · <a href="https://dmpmedia.dm.gov.ae/uploads/2026/07/Safety-Guide-for-Construction-Works.pdf">2026 Construction Safety Guide PDF</a>) and ADPHC ADOSH-SF (<a href="https://www.adphc.gov.ae/en/Legislation/Manual">adphc.gov.ae</a>) texts.</div>
       <div class="meta">Site: ${escapeHtml((settings && settings.siteName) || "SiteReady AI Site")} · Inspection Date: ${escapeHtml(stamp.gstLabel)} · Officer: ${escapeHtml((settings && settings.officerName) || "Lead HSE Officer")}</div>
       <div class="kpis">
         <div class="kpi"><strong>Total Actions:</strong> ${list.length}</div>
         <div class="kpi"><strong>Verified Closed:</strong> ${closedCount} (${closureRate}%)</div>
         <div class="kpi"><strong>Overdue:</strong> ${overdueCount}</div>
-        <div class="kpi"><strong>WORM Audit Entries:</strong> ${auditChainCount} (Append-Only)</div>
+        <div class="kpi"><strong>Local Hash-Chain Entries:</strong> ${auditChainCount} (Prototype)</div>
       </div>
-      <table><thead><tr><th>Hazard, Action &amp; 2026 CoP / PTW</th><th>Location</th><th>Priority</th><th>Status</th><th>After Proof</th><th>Timestamp &amp; GPS</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-      <div class="worm"><strong>Governance &amp; WORM Audit Lock:</strong> Human-in-the-loop HSE approval enforced (auto-closure disabled). References: ADOSH-SF CoPs v4.1 (Feb 2026: CoP 26.0, 42.0, 44.0, 47.0, 53.1) &amp; Dubai Municipality Admin. Resolution No. (112) of 2026.</div>
+      <table><thead><tr><th>Hazard, Action &amp; 2026 CoP / PTW (Reference Only)</th><th>Location</th><th>Priority</th><th>Status</th><th>After Proof</th><th>Timestamp &amp; GPS</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div class="worm"><strong>Governance &amp; Reference Disclaimer:</strong> Human-in-the-loop HSE approval enforced (auto-closure disabled). Regulatory mappings (ADOSH-SF CoPs &amp; Dubai Decree 19/2025 / Res. 112/2026) are reference only — not certified; verify against official authority texts.</div>
       <div class="signoff">
         <div class="signoff-line">HSE Officer Signature &amp; Date</div>
         <div class="signoff-line">Principal Contractor / Site Manager Verification &amp; Stamp</div>

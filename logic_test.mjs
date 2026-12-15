@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 116 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 119 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1410,6 +1410,59 @@ test("24. Public Footer Hygiene & No Unshipped Video Developer Notes", async (t)
       assert.ok(!/Add\s+<code>\/demo-preview\.mp4<\/code>/i.test(htmlSource), "index.html must not expose developer placeholder video note");
     }
     assert.ok(!/\[INSERT\s+[^\]]+\]/i.test(evidenceSource), "docs/submission-evidence-pack.md must not contain [INSERT ...] placeholders");
+  });
+});
+
+test("25. UAE Regulatory Claims, Official Sources & Reference-Only Export Disclaimers", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const llmsSource = fs.readFileSync(path.join(__dirname, "llms.txt"), "utf8");
+
+  await t.test("index.html and llms.txt link official DM/ADPHC sources and qualify regulatory claims as reference only / not certified", () => {
+    assert.match(htmlSource, /https:\/\/www\.dm\.gov\.ae\/municipality-business\//);
+    assert.match(htmlSource, /https:\/\/www\.adphc\.gov\.ae\/en\/Legislation\/Manual/);
+    assert.match(htmlSource, /Mapped to Dubai Municipality &amp; ADOSH-SF Workflows \(Reference Only — Not Authority-Certified\)/);
+    assert.match(htmlSource, /Decree 19\/2025 &amp; Res\. 112\/2026 — Reference Only, Not Certified/);
+    assert.match(htmlSource, /2026 CoP Register Extract \(Reference Only — Not Certified\)/);
+    assert.ok(!htmlSource.includes("Aligned with Dubai Municipality &amp; ADOSH-SF Workflows"), "Unqualified 'Aligned with' badge must be replaced");
+
+    assert.match(llmsSource, /reference only — not authority-certified/i);
+    assert.match(llmsSource, /dm\.gov\.ae/);
+    assert.match(llmsSource, /adphc\.gov\.ae/);
+  });
+
+  await t.test("generated 2026 CoP Register Extract and Dubai audit pack HTML include reference-only / non-certified disclaimer", () => {
+    const start = appSource.indexOf("function buildAuditPackHtml(");
+    assert.ok(start !== -1, "buildAuditPackHtml must exist in app.js");
+    let depth = 0;
+    let i = appSource.indexOf("{", start);
+    for (; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    const fnSrc = appSource.slice(start, i + 1);
+    const buildAuditPackHtml = new Function(
+      "formatUaeGstTimestamp",
+      "matchClientUae2026Cop",
+      "escapeHtml",
+      "auditEvents",
+      `return (${fnSrc});`
+    )(
+      () => ({ gstLabel: "2026-12-15 16:45 GST" }),
+      () => ({ code: "DM-Decree-19-2025", ptw: "Permit-to-Work" }),
+      (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+      []
+    );
+
+    for (const tpl of ["legal-register", "dubai-decree-19"]) {
+      const out = buildAuditPackHtml(tpl, [{ hazardDescription: "Unprotected edge", suggestedAction: "Install guardrail", siteLocation: "Level 4", priority: "High", status: "Open" }], { siteName: "Dubai Pilot", officerName: "Tariq" });
+      assert.match(out, /REFERENCE ONLY — NOT AUTHORITY-CERTIFIED/);
+      assert.match(out, /dm\.gov\.ae/);
+      assert.match(out, /adphc\.gov\.ae/);
+      assert.ok(!out.includes("WORM Audit Lock"), "Export must not claim server WORM Audit Lock");
+    }
   });
 });
 
