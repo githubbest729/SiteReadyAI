@@ -963,7 +963,7 @@ test("16. Phase 1 Bounded Autonomy Overview (Activity Feed, Autonomy Boundaries,
     assert.match(appSource, /\}, 3000\);/);
     assert.match(appSource, /AI_TIMEOUT_MS = 8000/);
     assert.match(appSource, /canCallLiveAgent/);
-    assert.match(htmlSource, /Dubai construction safety workspace with a Bounded Autonomous Agent/);
+    assert.match(htmlSource, /UAE construction safety workspace with a Bounded Autonomous Agent/);
     assert.match(htmlSource, /id="openHazardsCount" class="stat-value">2</);
     assert.match(htmlSource, /SAMPLE DATA/);
   });
@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 122 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 124 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1486,6 +1486,23 @@ test("26. Privacy Policy UAE PDPL, Complete Subprocessors, Retention & Local vs.
     assert.match(htmlSource, /UAE \/ Regional Cloud Preferred \(AI inference runs via cross-border APIs — see Privacy\)/);
     assert.match(htmlSource, /1-Click Local Browser Delete/i);
     assert.ok(!htmlSource.includes(">Delete All My Data &amp; Account<"), "Settings button must distinguish local browser delete from cloud account deletion");
+  });
+});
+
+test("27. Jurisdiction Alignment & Clean Demo Seed Data", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+
+  await t.test("zero Inspekt or malformed 'Tower ,' typos, UAE-wide subtitle, and Abu Dhabi default matches Al Maryah Tower", () => {
+    assert.ok(!htmlSource.includes("Inspekt"), "index.html must not contain 'Inspekt' typo");
+    assert.ok(!appSource.includes("Inspekt"), "app.js must not contain 'Inspekt' typo");
+    assert.ok(!htmlSource.includes("Tower ,"), "index.html must not contain malformed 'Tower ,' string");
+    assert.ok(!appSource.includes("Tower ,"), "app.js must not contain malformed 'Tower ,' string");
+    assert.ok(!appSource.includes("Excavation Zone ,"), "app.js must not contain malformed 'Excavation Zone ,' string");
+
+    assert.match(htmlSource, /UAE construction safety workspace with a Bounded Autonomous Agent/);
+    assert.ok(!htmlSource.includes("Dubai construction safety workspace"), "Subtitle must use UAE-wide framing");
+    assert.match(htmlSource, /id="sidebarSiteName"[^>]*>Al Maryah Tower, Abu Dhabi</);
+    assert.match(htmlSource, /<option value="uae-adosh" selected>Abu Dhabi, UAE \(ADOSH-SF CoPs\)<\/option>/);
   });
 });
 

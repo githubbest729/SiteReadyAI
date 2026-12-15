@@ -1143,7 +1143,7 @@ const VIEW_META = {
         id: "hz-sample-1",
         reportedAt: daysAgoIso(0),
         hazard: "Exposed electrical cable",
-        location: "Tower , Level 4 Substation",
+        location: "Tower B — Level 4 Substation",
         priority: "High",
         assignedTo: "Khalid Al-Harbi",
         status: "Open",
@@ -1173,7 +1173,7 @@ const VIEW_META = {
         id: "hz-sample-4",
         reportedAt: daysAgoIso(9),
         hazard: "PPE compliance issue",
-        location: "Excavation Zone , Gate 2",
+        location: "Excavation Zone — Gate 2",
         priority: "Medium",
         assignedTo: "Omar Al-Suwaidi",
         status: "Open",
@@ -1183,7 +1183,7 @@ const VIEW_META = {
         id: "hz-sample-5",
         reportedAt: daysAgoIso(12),
         hazard: "Unsecured scaffolding plank",
-        location: "Tower , Level 11 Facade",
+        location: "Tower B — Level 11 Facade",
         priority: "Medium",
         assignedTo: "Mateo Santos",
         status: "In Progress",
@@ -1211,7 +1211,7 @@ const VIEW_META = {
         priority: "High",
         suggestedAction: "Restrict access and request inspection by a qualified electrician.",
         responsibleRole: "Site Supervisor",
-        siteLocation: "Tower , Level 4 Substation",
+        siteLocation: "Tower B — Level 4 Substation",
         status: "Open",
         dueDate: getDefaultDueDate(-1), // Sample overdue action
         verifiedByHse: false,
@@ -1243,7 +1243,7 @@ const VIEW_META = {
         priority: "Medium",
         suggestedAction: "Issue compliant PPE to crew and conduct a short toolbox safety briefing.",
         responsibleRole: "HSE Officer",
-        siteLocation: "Excavation Zone , Gate 2",
+        siteLocation: "Excavation Zone — Gate 2",
         status: "Awaiting HSE Review",
         dueDate: getDefaultDueDate(2),
         verifiedByHse: false,
@@ -3607,7 +3607,7 @@ function screenHazardInput(text) {
     isDemoScenarioActive = true;
     descriptionInput.value =
       "Exposed 415V electrical cable near main diesel generator at Tower B.";
-    locationInput.value = "Tower , Level 4 Generator Compound";
+    locationInput.value = "Tower B — Level 4 Generator Compound";
     descriptionInput.dispatchEvent(new Event("input", { bubbles: true }));
     analyzeHazardBtn.classList.remove("hidden");
     aiBarHint.innerHTML =
