@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 166 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 170 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2181,7 +2181,7 @@ test("40. Nielsen Heuristics H8 Minimalism, H2/H6 Plain Language & <abbr>, and H
     assert.equal(checkIdle({ accessGranted: true, sessionExpiresAt: new Date(now + 45000).toISOString() }, now).status, "warn");
     assert.equal(checkIdle({ accessGranted: true, sessionExpiresAt: new Date(now - 1000).toISOString() }, now).status, "expired");
     assert.match(htmlSource, /id="sessionExpiryWarning"/);
-    assert.match(htmlSource, /id="staySignedInBtn"[^>]*>Stay Signed In</);
+    assert.match(htmlSource, /id="staySignedInBtn"[^>]*>Extend Session</);
 
     const saved = {};
     const preserve = new Function(
@@ -2195,6 +2195,72 @@ test("40. Nielsen Heuristics H8 Minimalism, H2/H6 Plain Language & <abbr>, and H
     assert.ok(saved.siteready_review_draft_on_lock.includes("Exposed cable at Level 4"));
   });
 });
+
+test("41. WCAG 2.2 AA Targets, Scroll Padding, Live Regions, Focus Restore, Chart Tables & Active Site Prefill", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("styles.css enforces 44px targets, 48px primary CTAs, 8px spacing, and scroll-padding-top", () => {
+    assert.match(cssSource, /scroll-padding-top:\s*84px/);
+    assert.match(cssSource, /min-height:\s*44px;\s*min-width:\s*44px/);
+    assert.match(cssSource, /\.btn-primary\s*\{\s*min-height:\s*48px/);
+    assert.match(cssSource, /gap:\s*8px/);
+  });
+
+  await t.test("role='status' and role='alert' live regions exist and AI result card receives focus on completion", () => {
+    assert.match(htmlSource, /id="aiModeBadge"[^>]*role="status"[^>]*aria-live="polite"/);
+    assert.match(htmlSource, /id="offlineQueueBanner"[^>]*role="status"[^>]*aria-live="polite"/);
+    assert.match(htmlSource, /id="fallbackNotice"[^>]*role="alert"[^>]*aria-live="assertive"/);
+    assert.match(htmlSource, /id="aiResultCard"[^>]*tabindex="-1"/);
+    assert.match(appSource, /aiResultCard\.focus\(\)/);
+  });
+
+  await t.test("view toggle sets inert on inactive view, dialogs restore trigger focus, charts expose data tables, and report prefills Active Site", () => {
+    let restored = false;
+    const triggerEl = { focus: () => { restored = true; } };
+    const attrs = new Map();
+    const fakeModal = {
+      inert: true,
+      setAttribute: (k, v) => attrs.set(k, v),
+      removeAttribute: (k) => attrs.delete(k),
+      contains: () => false,
+    };
+    const syncModal = new Function("document", `${extractFn("syncModalA11y")}\nreturn syncModalA11y;`)({ activeElement: triggerEl });
+    syncModal(fakeModal, true);
+    syncModal(fakeModal, false);
+    assert.equal(restored, true, "Closing modal must restore focus to triggering element");
+
+    const landingAttrs = new Map();
+    const layoutAttrs = new Map();
+    const syncView = new Function("document", `${extractFn("syncActiveViewInert")}\nreturn syncActiveViewInert;`)({
+      getElementById: () => ({ inert: false, setAttribute: (k, v) => landingAttrs.set(k, v), removeAttribute: (k) => landingAttrs.delete(k) }),
+      querySelector: () => ({ inert: false, setAttribute: (k, v) => layoutAttrs.set(k, v), removeAttribute: (k) => layoutAttrs.delete(k) }),
+    });
+    syncView(true);
+    assert.equal(landingAttrs.has("inert"), true, "Landing view must be inert when workspace is active");
+    assert.equal(layoutAttrs.has("inert"), false, "Workspace must not be inert when active");
+
+    assert.equal((htmlSource.match(/Show Data Table/g) || []).length, 3, "All 3 analytics charts must expose Show Data Table");
+    assert.match(appSource, /locationInput\.value = appSettings\.siteName/);
+    assert.ok(!/id="accessCodeInput"[^>]*onpaste/i.test(htmlSource), "Access code input must not block paste");
+  });
+});
+
 
 
 

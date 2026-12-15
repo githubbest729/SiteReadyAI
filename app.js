@@ -194,6 +194,9 @@
   function syncModalA11y(modalEl, isOpen) {
     if (!modalEl) return;
     if (isOpen) {
+      if (typeof document !== "undefined" && document.activeElement && !modalEl.contains(document.activeElement)) {
+        modalEl._prevFocus = document.activeElement;
+      }
       modalEl.setAttribute("aria-hidden", "false");
       modalEl.removeAttribute("inert");
       if ("inert" in modalEl) modalEl.inert = false;
@@ -204,6 +207,26 @@
       modalEl.setAttribute("aria-hidden", "true");
       modalEl.setAttribute("inert", "");
       if ("inert" in modalEl) modalEl.inert = true;
+      if (modalEl._prevFocus && typeof modalEl._prevFocus.focus === "function") {
+        try { modalEl._prevFocus.focus(); } catch (_e) {}
+        modalEl._prevFocus = null;
+      }
+    }
+  }
+
+  function syncActiveViewInert(isWorkspace) {
+    if (typeof document === "undefined") return;
+    const landing = document.getElementById("productLandingView");
+    const appLayout = document.querySelector(".app-layout");
+    if (landing) {
+      landing.setAttribute("aria-hidden", String(!!isWorkspace));
+      if (isWorkspace) landing.setAttribute("inert", ""); else landing.removeAttribute("inert");
+      if ("inert" in landing) landing.inert = !!isWorkspace;
+    }
+    if (appLayout) {
+      appLayout.setAttribute("aria-hidden", String(!isWorkspace));
+      if (!isWorkspace) appLayout.setAttribute("inert", ""); else appLayout.removeAttribute("inert");
+      if ("inert" in appLayout) appLayout.inert = !isWorkspace;
     }
   }
 
@@ -3600,6 +3623,28 @@ function screenHazardInput(text) {
         `;
       })
       .join("");
+    const statusTb = document.getElementById("analyticsStatusTableBody");
+    if (statusTb) {
+      statusTb.innerHTML = statusConfig.map((s) => {
+        const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `<tr><td>${escapeHtml(s.label)}</td><td>${count}</td><td>${pct}%</td></tr>`;
+      }).join("");
+    }
+    const catTb = document.getElementById("analyticsCategoryTableBody");
+    if (catTb) {
+      catTb.innerHTML = sortedCategories.length
+        ? sortedCategories.map(([l, c]) => `<tr><td>${escapeHtml(l)}</td><td>${c}</td></tr>`).join("")
+        : '<tr><td colspan="2">No corrective actions recorded yet.</td></tr>';
+    }
+    const priTb = document.getElementById("analyticsPriorityTableBody");
+    if (priTb) {
+      priTb.innerHTML = priorities.map((p) => {
+        const count = correctiveActionsInScope.filter((a) => a.priority === p.label).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `<tr><td>${p.label}</td><td>${count}</td><td>${pct}%</td></tr>`;
+      }).join("");
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -3765,6 +3810,9 @@ function screenHazardInput(text) {
   function openModal() {
     isDemoScenarioActive = false;
     modal.classList.add("open");
+    if (locationInput && !locationInput.value.trim() && appSettings && appSettings.siteName) {
+      locationInput.value = appSettings.siteName;
+    }
     updateWorkflowGuidance("report");
     renderFallbackNotice();
     descriptionInput.focus();
@@ -3972,6 +4020,7 @@ function screenHazardInput(text) {
       prioritySelect.value = normalized.severity;
 
             aiResultCard.classList.remove("hidden");
+            if (typeof aiResultCard.focus === "function") aiResultCard.focus();
         saveHazardDraft();
                         renderFallbackNotice();
                       } finally {
@@ -6736,8 +6785,9 @@ function screenHazardInput(text) {
   }
   (function wireProductLandingView() {
     if (!document.getElementById("productLandingView")) return;
-    const enter = () => { document.body.classList.add("workspace-active"); try { window.scrollTo(0, 0); } catch (_e) {} if (typeof renderSummaryCards === "function") renderSummaryCards(); };
-    const leave = () => { document.body.classList.remove("workspace-active"); try { window.scrollTo(0, 0); } catch (_e) {} };
+    const enter = () => { document.body.classList.add("workspace-active"); syncActiveViewInert(true); try { window.scrollTo(0, 0); } catch (_e) {} if (typeof renderSummaryCards === "function") renderSummaryCards(); };
+    const leave = () => { document.body.classList.remove("workspace-active"); syncActiveViewInert(false); try { window.scrollTo(0, 0); } catch (_e) {} };
+    syncActiveViewInert(document.body.classList.contains("workspace-active"));
     const p = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
     if (p && (p.get("app") === "1" || p.get("demo") === "1")) enter();
     ["landingNavDemoBtn", "landingLaunchDemoBtn", "landingStripOpenBtn", "landingFallbackDemoBtn"].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener("click", enter); });

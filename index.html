@@ -170,7 +170,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 166 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 170 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -479,7 +479,7 @@ Report New Hazard
 </div>
 <div id="aiStatusBar" class="status-item ai-status-bar" aria-live="polite">
 <span class="status-item-label">AI Service</span>
-<span class="status-item-val"><span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span></span>
+<span class="status-item-val"><span id="aiModeBadge" class="ai-mode-badge" role="status" aria-live="polite">Checking live AI connection…</span></span>
 <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
 </div>
 <div class="status-item">
@@ -579,13 +579,13 @@ Load Demo Scenario
 </div>
 </aside>
 
-<div id="fallbackNotice" class="fallback-notice hidden" aria-live="polite">
+<div id="fallbackNotice" class="fallback-notice hidden" role="alert" aria-live="assertive">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;width:16px;height:16px;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/></svg>
 <span><strong>Manual Safety Mode — Active.</strong> Reports can still be entered manually. A safety officer must approve each report before any fix-up work begins. <span id="fallbackReason" class="fallback-reason"></span></span>
 </div>
 <div id="sessionExpiryWarning" class="fallback-notice hidden" role="alert" aria-live="assertive">
 <span><strong>Session expiring in <span id="sessionExpiryCountdown">01:00</span>:</strong> Your in-progress draft is preserved.</span>
-<button type="button" id="staySignedInBtn" class="btn-primary" style="min-height:36px;padding:6px 12px;font-size:12.5px;">Stay Signed In</button>
+<button type="button" id="staySignedInBtn" class="btn-primary" style="min-height:44px;padding:6px 12px;font-size:12.5px;">Extend Session</button>
 </div>
 
 <div id="executionLogDrawer" class="execution-log-drawer hidden">
@@ -958,6 +958,7 @@ Export Corrective Actions CSV
 </div>
 <div id="analyticsStatusStackedBar" class="stacked-bar"></div>
 <div id="analyticsStatusLegend" class="legend-row"></div>
+<details class="chart-table-toggle" style="margin-top:8px;"><summary style="cursor:pointer;font-size:12px;font-weight:600;">Show Data Table</summary><table class="hazard-table" style="margin-top:6px;font-size:12px;"><thead><tr><th scope="col">Status</th><th scope="col">Count</th><th scope="col">Share</th></tr></thead><tbody id="analyticsStatusTableBody"></tbody></table></details>
 </article>
 <article class="analytics-card">
 <div class="analytics-card-header">
@@ -967,6 +968,7 @@ Export Corrective Actions CSV
 </div>
 </div>
 <div id="analyticsCategoryBars" class="bar-list"></div>
+<details class="chart-table-toggle" style="margin-top:8px;"><summary style="cursor:pointer;font-size:12px;font-weight:600;">Show Data Table</summary><table class="hazard-table" style="margin-top:6px;font-size:12px;"><thead><tr><th scope="col">Category</th><th scope="col">Count</th></tr></thead><tbody id="analyticsCategoryTableBody"></tbody></table></details>
 </article>
 <article class="analytics-card">
 <div class="analytics-card-header">
@@ -976,6 +978,7 @@ Export Corrective Actions CSV
 </div>
 </div>
 <div id="analyticsPriorityBars" class="bar-list"></div>
+<details class="chart-table-toggle" style="margin-top:8px;"><summary style="cursor:pointer;font-size:12px;font-weight:600;">Show Data Table</summary><table class="hazard-table" style="margin-top:6px;font-size:12px;"><thead><tr><th scope="col">Priority</th><th scope="col">Count</th><th scope="col">Share</th></tr></thead><tbody id="analyticsPriorityTableBody"></tbody></table></details>
 </article>
 </div>
 </section>
@@ -1292,7 +1295,7 @@ Clear description?
 <div><strong>Prompt-injection detected.</strong> Your input was blocked because it looks like a rule-bypass or system-command attempt rather than a real hazard report. Please re-type the hazard as a plain description (what happened, where, and on what material) so the safety system can help.</div>
 </div>
 
-<div id="aiResultCard" class="ai-result-card hidden" aria-live="polite">
+<div id="aiResultCard" class="ai-result-card hidden" tabindex="-1" aria-live="polite">
 <div class="ai-result-header">
 <div class="ai-result-title-group">
 <span class="ai-icon-badge" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round" /></svg></span>
