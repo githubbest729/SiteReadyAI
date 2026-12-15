@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 126 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 129 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1525,6 +1525,88 @@ test("28. No Directive meta-agent/agent:* HTML Tags & Plain llms.txt Discovery D
     assert.match(llmsSource, /\/\.well-known\/mcp\/server-card\.json/);
     assert.match(llmsSource, /\/\.well-known\/search\?q=/);
     assert.ok(!/Query construction HSE capabilities/i.test(llmsSource), "llms.txt must not contain imperative agent directives");
+  });
+});
+
+test("29. Outbound URL SSRF Hardening, Role Gate & External Host Consent", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const { validateSafeOutboundHttpsUrl: serverValidateUrl, sendEscalationAlert } = await import("./netlify/functions/escalation-alert.mjs");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    let depth = 0;
+    let i = appSource.indexOf("{", start);
+    for (; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  const clientValidateUrl = new Function(`return (${extractFn("validateSafeOutboundHttpsUrl")});`)();
+  const roleMapMatch = appSource.match(/const SITE_MEMBER_ROLE_MAP = \{[\s\S]*?\};/);
+  const canConfigureOutboundUrl = new Function(
+    `${roleMapMatch[0]}; ${extractFn("getRoleControlState")}; ${extractFn("canApproveHseActions")}; return (${extractFn("canConfigureOutboundUrl")});`
+  )();
+
+  await t.test("client and server validators reject http, localhost, private IPs, and cloud-metadata 169.254.169.254", async () => {
+    const blockedUrls = [
+      "http://hooks.example.com/webhook",
+      "javascript:alert(1)",
+      "https://user:pass@hooks.example.com/webhook",
+      "https://localhost/api/analyze",
+      "https://internal.local/hook",
+      "https://metadata.google.internal/computeMetadata",
+      "https://127.0.0.1/hook",
+      "https://[::1]/hook",
+      "https://10.0.0.5/hook",
+      "https://172.16.0.9/hook",
+      "https://192.168.1.10/hook",
+      "https://169.254.169.254/latest/meta-data/",
+    ];
+    for (const u of blockedUrls) {
+      assert.equal(clientValidateUrl(u).ok, false, `Client must reject ${u}`);
+      assert.equal(serverValidateUrl(u).ok, false, `Server must reject ${u}`);
+    }
+    assert.equal(clientValidateUrl("https://hooks.example.com/cmms").ok, true);
+    assert.equal(serverValidateUrl("https://hooks.example.com/cmms").ok, true);
+    assert.equal(serverValidateUrl("https://hooks.example.com/cmms", "allowed.example.com").ok, false);
+
+    // Server sendEscalationAlert refuses 169.254.169.254 before fetch
+    let fetched = false;
+    const res = await sendEscalationAlert(
+      [{ id: "ca-1", priority: "Critical", status: "Open", dueDate: "2020-01-01" }],
+      { ESCALATION_WEBHOOK_URL: "https://169.254.169.254/latest/meta-data/" },
+      async () => { fetched = true; return { ok: true, status: 200 }; }
+    );
+    assert.equal(res.sent, false);
+    assert.equal(fetched, false);
+  });
+
+  await t.test("custom outbound URLs block Worker roles, require consent, and display Optional / consent copy in index.html", () => {
+    const workerAttempt = canConfigureOutboundUrl({
+      cloudAuthed: true, companyRole: "owner", siteRole: "worker", localGranted: false, localRole: "Worker", consentConfirmed: true,
+    });
+    assert.equal(workerAttempt.allowed, false);
+
+    const noConsent = canConfigureOutboundUrl({
+      cloudAuthed: true, companyRole: "owner", siteRole: "lead_hse_officer", localGranted: false, localRole: "Lead HSE Officer", consentConfirmed: false,
+    });
+    assert.equal(noConsent.allowed, false);
+
+    const allowedHse = canConfigureOutboundUrl({
+      cloudAuthed: true, companyRole: "owner", siteRole: "hse_officer", localGranted: false, localRole: "HSE Officer", consentConfirmed: true,
+    });
+    assert.equal(allowedHse.allowed, true);
+
+    assert.match(htmlSource, /id="agentEndpointConsentCheckbox"/);
+    assert.match(htmlSource, /id="cmmsWebhookConsentCheckbox"/);
+    assert.match(htmlSource, /Optional — leave blank to use SiteReady's built-in hosted AI \/ Demo mode/);
+    assert.match(htmlSource, /External Host Consent \(HSE Officer \/ Admin only\)/);
   });
 });
 

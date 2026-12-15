@@ -6736,7 +6736,36 @@ function screenHazardInput(text) {
   }
   if (saveCmmsWebhookBtn && cmmsWebhookUrlInput) {
     saveCmmsWebhookBtn.addEventListener("click", () => {
+      if (!requireAccess()) return;
       const url = cmmsWebhookUrlInput.value.trim();
+      const consentEl = document.getElementById("cmmsWebhookConsentCheckbox");
+      const gate = canConfigureOutboundUrl({
+        cloudAuthed: isCloudAuthenticated(),
+        companyRole: currentCompanyRole,
+        siteRole: currentSiteRole,
+        localGranted: accessGranted,
+        localRole: appSettings.officerRole,
+        consentConfirmed: !url || Boolean(consentEl && consentEl.checked),
+      });
+      if (!gate.allowed) {
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = gate.reason;
+          cmmsWebhookStatus.classList.remove("hidden");
+        }
+        showToast(gate.reason, "error");
+        return;
+      }
+      if (url) {
+        const check = validateSafeOutboundHttpsUrl(url);
+        if (!check.ok) {
+          if (cmmsWebhookStatus) {
+            cmmsWebhookStatus.textContent = check.reason;
+            cmmsWebhookStatus.classList.remove("hidden");
+          }
+          showToast(check.reason, "error");
+          return;
+        }
+      }
       try { localStorage.setItem(CMMS_WEBHOOK_KEY, url); } catch (_e) {}
       if (cmmsWebhookStatus) {
         cmmsWebhookStatus.textContent = url ? "Webhook URL saved locally." : "Webhook URL cleared.";
@@ -6746,10 +6775,28 @@ function screenHazardInput(text) {
   }
   if (testCmmsWebhookBtn && cmmsWebhookUrlInput) {
     testCmmsWebhookBtn.addEventListener("click", async () => {
+      if (!requireAccess()) return;
       const url = cmmsWebhookUrlInput.value.trim();
-      if (!url) {
+      const consentEl = document.getElementById("cmmsWebhookConsentCheckbox");
+      const gate = canConfigureOutboundUrl({
+        cloudAuthed: isCloudAuthenticated(),
+        companyRole: currentCompanyRole,
+        siteRole: currentSiteRole,
+        localGranted: accessGranted,
+        localRole: appSettings.officerRole,
+        consentConfirmed: Boolean(consentEl && consentEl.checked),
+      });
+      if (!gate.allowed) {
         if (cmmsWebhookStatus) {
-          cmmsWebhookStatus.textContent = "Enter a valid HTTPS webhook URL first.";
+          cmmsWebhookStatus.textContent = gate.reason;
+          cmmsWebhookStatus.classList.remove("hidden");
+        }
+        return;
+      }
+      const check = validateSafeOutboundHttpsUrl(url);
+      if (!check.ok) {
+        if (cmmsWebhookStatus) {
+          cmmsWebhookStatus.textContent = check.reason;
           cmmsWebhookStatus.classList.remove("hidden");
         }
         return;
@@ -6759,7 +6806,7 @@ function screenHazardInput(text) {
         cmmsWebhookStatus.classList.remove("hidden");
       }
       try {
-        const res = await fetch(url, {
+        const res = await fetch(check.url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ event: "siteready.cmms.test", workOrders: buildCmmsWorkOrders(correctiveActions).slice(0, 1) }),
@@ -7686,16 +7733,63 @@ function screenHazardInput(text) {
   const SIM_AI_OFFLINE_KEY = "siteready_sim_ai_offline";
 
   // AI_FAIL_HELPERS_START
+  // Pure: validate an external outbound https:// URL (blocks http, credentials, localhost, private/link-local IPs).
+  function validateSafeOutboundHttpsUrl(rawUrl) {
+    const value = String(rawUrl || "").trim();
+    if (!value) return { ok: false, url: "", reason: "Enter a valid HTTPS URL first." };
+    let parsed = null;
+    try { parsed = new URL(value); } catch (e) { return { ok: false, url: "", reason: "AI endpoint URL is invalid" }; }
+    if (parsed.protocol !== "https:") return { ok: false, url: "", reason: "Endpoint must use https://" };
+    if (parsed.username || parsed.password) return { ok: false, url: "", reason: "URL credentials are not allowed" };
+    if (parsed.port && parsed.port !== "443") return { ok: false, url: "", reason: "Non-standard ports are not allowed" };
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (
+      !host ||
+      host === "localhost" ||
+      host.endsWith(".localhost") ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      host === "::1" ||
+      host === "0:0:0:0:0:0:0:1" ||
+      host.startsWith("fe80:") ||
+      host.startsWith("fc") ||
+      host.startsWith("fd") ||
+      host === "0.0.0.0"
+    ) {
+      return { ok: false, url: "", reason: "Local, loopback, or internal hosts are blocked" };
+    }
+    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ipv4) {
+      const a = Number(ipv4[1]);
+      const b = Number(ipv4[2]);
+      if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) {
+        return { ok: false, url: "", reason: "Private, loopback, or metadata IP addresses are blocked" };
+      }
+    }
+    return { ok: true, url: parsed.href, reason: "" };
+  }
+  function canConfigureOutboundUrl(params) {
+    const p = params || {};
+    if (!p.cloudAuthed && !p.localGranted) {
+      return { allowed: false, reason: "Sign in or unlock with HSE approval credentials before configuring custom external URLs." };
+    }
+    if (!canApproveHseActions(Boolean(p.cloudAuthed), p.companyRole, p.siteRole, p.localRole)) {
+      return { allowed: false, reason: "Only authorized HSE Officers / Lead HSE Officers can configure custom external endpoints or webhooks." };
+    }
+    if (!p.consentConfirmed) {
+      return { allowed: false, reason: "Please confirm the external-host data transmission consent checkbox before saving or testing a custom URL." };
+    }
+    return { allowed: true, reason: "" };
+  }
   // Pure: resolve the live AI endpoint. url "" means not configured -> Manual Safety Mode, no request sent.
-  // Accepts a same-origin path (starts with a single "/") or an https:// URL only.
+  // Accepts a same-origin path (starts with a single "/") or a validated public https:// URL only.
   function resolveAiEndpoint(raw) {
     const value = String(raw || "").trim();
     if (!value) return { url: "", error: "no AI endpoint configured" };
     if (value.charAt(0) === "/" && value.charAt(1) !== "/") return { url: value, error: "" };
-    let parsed = null;
-    try { parsed = new URL(value); } catch (e) { return { url: "", error: "AI endpoint URL is invalid" }; }
-    if (parsed.protocol !== "https:") return { url: "", error: "AI endpoint must use https" };
-    return { url: parsed.href, error: "" };
+    const check = validateSafeOutboundHttpsUrl(value);
+    if (!check.ok) return { url: "", error: check.reason };
+    return { url: check.url, error: "" };
   }
   // Pure: plain-English reason Manual Safety Mode is active (cloud sync is shown separately).
   function describeAiModeReason(state) {
@@ -8624,17 +8718,32 @@ function screenHazardInput(text) {
     const saveBtn = document.getElementById("agentEndpointSaveBtn");
     const input = document.getElementById("agentEndpointInput");
     if (saveBtn && input) saveBtn.addEventListener("click", () => {
+      if (!requireAccess()) return;
       const raw = input.value.trim();
-      const check = resolveAiEndpoint(raw);
+      const consentEl = document.getElementById("agentEndpointConsentCheckbox");
+      const gate = canConfigureOutboundUrl({
+        cloudAuthed: isCloudAuthenticated(),
+        companyRole: currentCompanyRole,
+        siteRole: currentSiteRole,
+        localGranted: accessGranted,
+        localRole: appSettings.officerRole,
+        consentConfirmed: !raw || Boolean(consentEl && consentEl.checked),
+      });
       const el = document.getElementById("agentEndpointStatus");
+      if (!gate.allowed) {
+        if (el) el.textContent = gate.reason;
+        showToast(gate.reason, "error");
+        return;
+      }
+      const check = resolveAiEndpoint(raw);
       if (raw && check.error) {
-        if (el) el.textContent = check.error + ". Use an https:// URL or a path starting with a single /.";
+        if (el) el.textContent = check.error + ". Use a public https:// URL or leave blank for SiteReady's built-in hosted AI.";
         return;
       }
       try { localStorage.setItem(AI_ENDPOINT_KEY, raw); } catch (e) {}
       renderAgentEndpointStatus();
       renderAiModeBadge();
-      showToast(raw ? "AI endpoint saved." : "AI endpoint cleared. Manual Safety Mode is used.", "success");
+      showToast(raw ? "Custom AI endpoint saved." : "Custom AI endpoint cleared. Using default hosted AI / Manual Safety Mode.", "success");
     });
     const probeBtn = document.getElementById("testAiConnectionBtn");
     if (probeBtn) probeBtn.addEventListener("click", () => {
