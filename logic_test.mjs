@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 134 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 137 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1707,5 +1707,35 @@ test("31. B2B Operator Transparency, Support/Refund/Privacy SLAs & Structured Co
     assert.match(htmlSource, /No automated card billing during the free Live Demo or Founding Pilot/);
   });
 });
+
+test("32. Visible Last-Updated Dates & sitemap.xml <lastmod> Consistency", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const privacySource = fs.readFileSync(path.join(__dirname, "privacy.html"), "utf8");
+  const termsSource = fs.readFileSync(path.join(__dirname, "terms.html"), "utf8");
+  const sitemapSource = fs.readFileSync(path.join(__dirname, "sitemap.xml"), "utf8");
+
+  await t.test("index.html, privacy.html, and terms.html show December 15, 2026 with no leftover December 9 or 12 dates", () => {
+    for (const [label, src] of [["index.html", htmlSource], ["privacy.html", privacySource], ["terms.html", termsSource]]) {
+      assert.match(src, /December 15, 2026/, `${label} must show December 15, 2026`);
+      assert.ok(!/December (?:9|12), 2026/.test(src), `${label} must not contain stale December 9 or December 12 dates`);
+    }
+    assert.match(htmlSource, /<time datetime="2026-12-15">December 15, 2026<\/time>/);
+    assert.match(htmlSource, /"dateModified":"2026-12-15"/);
+  });
+
+  await t.test("every sitemap.xml <lastmod> is a valid YYYY-MM-DD date matching real page update dates", () => {
+    const entries = [...sitemapSource.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
+    assert.ok(entries.length >= 4, "sitemap.xml should list all 4 public pages");
+    const byLoc = Object.fromEntries(entries.map(([, loc, lastmod]) => [loc, lastmod]));
+    for (const [loc, lastmod] of Object.entries(byLoc)) {
+      assert.match(lastmod, /^\d{4}-\d{2}-\d{2}$/, `${loc} <lastmod> must be YYYY-MM-DD`);
+    }
+    assert.equal(byLoc["https://sitereadyai.vercel.app/"], "2026-12-15");
+    assert.equal(byLoc["https://sitereadyai.vercel.app/privacy.html"], "2026-12-15");
+    assert.equal(byLoc["https://sitereadyai.vercel.app/terms.html"], "2026-12-15");
+    assert.equal(byLoc["https://sitereadyai.vercel.app/status.html"], "2026-12-15");
+  });
+});
+
 
 
