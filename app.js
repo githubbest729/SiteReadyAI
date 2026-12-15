@@ -2360,7 +2360,7 @@ function screenHazardInput(text) {
    dashboardHtml:
    "<strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.",
    modalHtml:
-   "Enter a hazard description and location, then click <strong>Analyze Hazard</strong>.",
+   "Enter a hazard description and location, then click <strong>Submit Report</strong> (runs AI triage automatically).",
    },
    analyze: {
    chip: "Step 2 of 4",
@@ -3456,9 +3456,12 @@ function screenHazardInput(text) {
   function clearHazardDraft() {
    try { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); } catch (e) {}
   }
+  function shouldShowDraftRestoredBanner(draft) {
+   return Boolean(draft && typeof draft.description === "string" && draft.description.trim().length > 0);
+  }
   function restoreHazardDraftAfterRefresh() {
    const draft = parseHazardDraft(localStorage.getItem(dataStorageKey(HAZARD_DRAFT_LABEL)));
-   if (!draft) return;
+   if (!shouldShowDraftRestoredBanner(draft)) return;
    openModal();
    descriptionInput.value = draft.description;
    locationInput.value = draft.location;

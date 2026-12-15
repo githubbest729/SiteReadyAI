@@ -166,7 +166,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-container">
 <h2 class="landing-trust-title" data-l-i18n="trustTitle">Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</h2>
 <div class="landing-trust-grid">
-<div class="landing-trust-badge">642 Safety Gate &amp; 195 Logic Tests Passing</div>
+<div class="landing-trust-badge">642 Safety Gate &amp; 199 Logic Tests Passing</div>
 <div class="landing-trust-badge">Mandatory Human HSE Approval by Default</div>
 <div class="landing-trust-badge">Offline Backup Rules When Site Wi-Fi Drops</div>
 <div class="landing-trust-badge">Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</div>
@@ -1238,14 +1238,14 @@ Export Corrective Actions CSV
 <li class="report-step-sep" aria-hidden="true"><svg class="stepper-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 6 15 12 9 18"/></svg></li>
 <li class="report-step" data-state="upcoming">4. Action &amp; Verified Closure</li>
 </ol>
-<div id="quickThreeTapBar" class="quick-three-tap-bar" role="group" aria-label="3-Tap Quick Report">
-<button type="button" id="quickTapPhotoBtn" class="btn-outline-subtle">1. Take Photo</button>
-<button type="button" id="quickTapCategoryBtn" class="btn-outline-subtle">2. Pick Category</button>
-<button type="submit" id="quickTapSendBtn" class="btn-primary">3. Send Report</button>
+<div id="quickThreeTapBar" class="quick-three-tap-bar" role="group" aria-label="Quick mobile report actions">
+<button type="button" id="quickTapPhotoBtn" class="btn-outline-subtle">Photo</button>
+<button type="button" id="quickTapCategoryBtn" class="btn-outline-subtle">Category</button>
+<button type="submit" id="quickTapSendBtn" class="btn-primary">Quick Send</button>
 </div>
 <div id="modalNextStep" class="modal-next-step" aria-live="polite">
 <span id="modalStepChip" class="step-chip">Step 1 of 4</span>
-<span id="modalStepText">Enter a hazard description, then click <strong>Analyze Hazard</strong>.</span>
+<span id="modalStepText">Enter a hazard description and location, then click <strong>Submit Report</strong> (runs AI triage automatically).</span>
 </div>
 <div class="form-group">
 <div class="capture-voice-bar">
@@ -1272,7 +1272,7 @@ Export Corrective Actions CSV
 <span id="voiceInputStatus" class="field-help" aria-live="polite">READY: Patient Mode (20s pauses allowed).</span>
 <span class="field-help" style="display:block;margin-bottom:4px;font-size:11.5px;">Browser voice dictation may process audio via your browser's speech service; SiteReady AI does not store audio and only uses the text you review and submit.</span>
 <textarea id="hazardDescription" class="form-input hazard-desc-textarea" rows="4" dir="auto" placeholder="e.g., Exposed electrical cable near Tower B generator, missing PPE." required></textarea>
-<div id="hazardSampleChips" class="hazard-sample-chips" role="group" aria-label="Sample hazard examples"></div>
+<div id="hazardSampleChips" class="hazard-sample-chips hidden" role="group" aria-label="Sample hazard examples"></div>
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11.5px;color:#374151;">
 <span id="hazardCharCount">0 characters</span>
 <span id="hazardShortcutHint" class="field-help" style="margin:0;font-size:11.5px;">Tip: Press Ctrl+Enter to analyze.</span>

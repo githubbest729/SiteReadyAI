@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 195 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 199 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -2440,9 +2440,9 @@ test("45. Section 7 Honest Signalling & Section 8 Outdoor Sunlight Mode, 3-Tap F
     assert.match(htmlSource, /id="outdoorThemeBtn"[^>]*>Outdoor \(Sunlight\)</);
     assert.match(cssSource, /\[data-theme="outdoor"\][^}]*font-size:16px/);
     assert.match(htmlSource, /id="quickThreeTapBar"/);
-    assert.match(htmlSource, /1\. Take Photo/);
-    assert.match(htmlSource, /2\. Pick Category/);
-    assert.match(htmlSource, /3\. Send Report/);
+    assert.match(htmlSource, /id="quickTapPhotoBtn"[^>]*>Photo</);
+    assert.match(htmlSource, /id="quickTapCategoryBtn"[^>]*>Category</);
+    assert.match(htmlSource, /id="quickTapSendBtn"[^>]*>Quick Send</);
   });
 
   await t.test("Section 8: offline/unsupported voice shows honest fallback and closure accepts logged fallback reason", () => {
@@ -2575,6 +2575,48 @@ test("47. Section 9 (50+ Arabic/Gulf Hazard Release Gate, :lang(ar), LTR Numeral
     assert.ok(receiptCalls.length >= 3, `Expected >= 3 showPersistentActionReceipt calls (Approve, Create, Verified Closed), found ${receiptCalls.length}`);
   });
 });
+
+test("48. Report New Hazard Modal Cleanup (No Competing Step Bars, Submit Report Guidance, Single Chip Row & Draft Guard)", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("#quickThreeTapBar omits conflicting 1/2/3 numbers and hides on desktop unless Outdoor mode is active", () => {
+    assert.ok(!htmlSource.includes("1. Take Photo"), "#quickThreeTapBar must not render competing 1/2/3 step numbers");
+    assert.match(cssSource, /@media \(min-width:769px\)\{:root:not\(\[data-theme="outdoor"\]\) \.quick-three-tap-bar\{display:none\}\}/);
+    assert.match(htmlSource, /id="hazardSampleChips" class="hazard-sample-chips hidden"/);
+    assert.match(htmlSource, /id="quickHazardChips"/);
+  });
+
+  await t.test("#modalNextStep references Submit Report consistently in HTML and app.js", () => {
+    assert.match(htmlSource, /id="modalStepText">Enter a hazard description and location, then click <strong>Submit Report<\/strong> \(runs AI triage automatically\)\.</);
+    assert.match(appSource, /Enter a hazard description and location, then click <strong>Submit Report<\/strong> \(runs AI triage automatically\)\./);
+  });
+
+  await t.test("empty drafts never trigger 'Draft restored after refresh' and .modal-form has 84px bottom scroll clearance", () => {
+    const shouldShow = new Function(`${extractFn("shouldShowDraftRestoredBanner")}\nreturn shouldShowDraftRestoredBanner;`)();
+    assert.equal(shouldShow(null), false);
+    assert.equal(shouldShow({ description: "", location: "Al Maryah Tower" }), false);
+    assert.equal(shouldShow({ description: "   ", location: "Tower B" }), false);
+    assert.equal(shouldShow({ description: "Exposed cable at Level 4", location: "Tower B" }), true);
+    assert.match(cssSource, /\.modal-form\{padding-bottom:84px\}/);
+  });
+});
+
 
 
 
