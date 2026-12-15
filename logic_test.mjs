@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.match(htmlSource, /\/demo-preview\.mp4/);
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 103 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 109 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1235,7 +1235,10 @@ test("21. Pilot Access Hardening, Worker Intake, Separation of Duties & Server R
   assert.ok(weakSetMatch, "WEAK_PILOT_CODES must be defined in app.js");
   const validatePilotAccessCode = new Function(`${weakSetMatch[0]}; return (${extractFn("validatePilotAccessCode")});`)();
   const checkSeparationOfDuties = new Function(`return (${extractFn("checkSeparationOfDuties")});`)();
-  const getRoleControlState = new Function(`return (${extractFn("getRoleControlState")});`)();
+  const roleMapMatch = appSource.match(/const SITE_MEMBER_ROLE_MAP = \{[\s\S]*?\};/);
+  assert.ok(roleMapMatch, "SITE_MEMBER_ROLE_MAP must be defined in app.js");
+  const getRoleControlState = new Function(`${roleMapMatch[0]}; return (${extractFn("getRoleControlState")});`)();
+  const canApproveHseActions = new Function(`${roleMapMatch[0]}; ${extractFn("getRoleControlState")}; return (${extractFn("canApproveHseActions")});`)();
   const getPermissionState = new Function(`return (${extractFn("getPermissionState")});`)();
 
   await t.test("rejects 1234/0000/1111/short codes on Clean Pilot setup and hides 1234 outside Demo Mode", () => {
@@ -1280,16 +1283,26 @@ test("21. Pilot Access Hardening, Worker Intake, Separation of Duties & Server R
     assert.equal(allowedOverride.allowed, true);
   });
 
-  await t.test("locks role dropdown when cloud-signed-in and labels Demo Role Preview when signed out", () => {
-    const cloudHse = getRoleControlState(true, "hse_officer");
+  await t.test("locks role dropdown when cloud-signed-in, prioritizes site_members.role over company_members.role, and updates sidebar label", () => {
+    const cloudHse = getRoleControlState(true, "owner", "hse_officer");
     assert.equal(cloudHse.locked, true);
-    assert.equal(cloudHse.role, "Lead HSE Officer");
+    assert.equal(cloudHse.role, "HSE Officer");
 
-    const cloudWorker = getRoleControlState(true, "worker");
-    assert.equal(cloudWorker.locked, true);
-    assert.equal(cloudWorker.role, "Site Supervisor");
+    // Critical precedence check: site_members.role = 'worker' MUST resolve to 'Worker' even if company_members.role = 'owner'
+    const workerOverride = getRoleControlState(true, "owner", "worker");
+    assert.equal(workerOverride.locked, true);
+    assert.equal(workerOverride.role, "Worker");
+    assert.equal(canApproveHseActions(true, "owner", "worker", "Lead HSE Officer"), false);
+    assert.equal(canApproveHseActions(true, "inspector", "lead_hse_officer", "Worker"), true);
 
-    const localDemo = getRoleControlState(false, null);
+    // Confirm syncOfficerRoleControl updates both #settingOfficerRole and .sidebar-footer .officer-role
+    const syncFnSrc = extractFn("syncOfficerRoleControl");
+    assert.match(syncFnSrc, /getRoleControlState\(isCloudAuthenticated\(\),\s*currentCompanyRole,\s*currentSiteRole\)/);
+    assert.match(syncFnSrc, /settingOfficerRole\.value\s*=\s*state\.role/);
+    assert.match(syncFnSrc, /document\.querySelector\("\.sidebar-footer \.officer-role"\)/);
+    assert.match(appSource, /\.from\("site_members"\)/);
+
+    const localDemo = getRoleControlState(false, null, null);
     assert.equal(localDemo.locked, false);
     assert.match(localDemo.label, /Demo Role Preview/);
     assert.match(htmlSource, /Demo Role Preview \(local sandbox only — server-enforced when signed in\)/);

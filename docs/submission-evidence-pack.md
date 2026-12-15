@@ -10,7 +10,7 @@
 - **Primary Production URL (Vercel + Serverless API):** https://sitereadyai.vercel.app/
 - **Canonical Static Demo Mirror (GitHub Pages):** https://githubbest729.github.io/SiteReadyAI/
 - **Zero-Install Browser Access:** Opens directly in any modern desktop or mobile browser with no login or local setup required. Demo Mode starts **On** with sample construction-site data clearly labeled `Demo Data — Not Live Site Data` / `Simulated Demo Data`.
-- **Default Site Supervisor Access Code:** `1234` (required to unlock mutations, approve HSE actions, or confirm `Verified Closed` — PBKDF2-hashed per site/inspector with 3-strike lockout and 10-minute idle expiry).
+- **Demo Mode Sandbox Access Code:** `1234` in Demo Mode sandbox only (disabled in Clean Pilot, which requires a custom 6+ character code; required to unlock HSE approvals or confirm `Verified Closed` — hashed per site/inspector with 3-strike lockout and 10-minute idle expiry).
 - **Availability Commitment:** Both live endpoints (`https://sitereadyai.vercel.app/` and `https://githubbest729.github.io/SiteReadyAI/`) and serverless APIs (`/api/analyze`, `/api/monitor`) are committed to remain live and accessible through the end of the Dubai Chamber Create AI Agents Championship.
 
 ---

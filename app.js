@@ -23,6 +23,7 @@
   let currentAuthUser = null;
   let currentCompanyId = null;   // v10: tenant the signed-in user belongs to (company_members)
   let currentCompanyRole = null;
+  let currentSiteRole = null;    // server-enforced active site role (public.site_members)
   let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
   let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
   let lastCloudSyncAt = null; // Time of last successful cloud sync (display only)
@@ -338,6 +339,7 @@
       currentAuthUser = null;
       currentCompanyId = null;
       currentCompanyRole = null;
+      currentSiteRole = null;
       cloudSyncStatus = "offline";
       renderCloudAuthStatus();
       showToast("Signed out from Supabase Cloud. Data remains in local browser storage.", "info");
@@ -833,6 +835,7 @@
       currentAuthUser = null;
       currentCompanyId = null;
       currentCompanyRole = null;
+      currentSiteRole = null;
       cloudSyncStatus = "offline";
     } catch (_e) {
       // Ignore sign-out cleanup errors; local session state is already cleared
@@ -1035,7 +1038,7 @@
     return data || [];
   }
 
-  // Resolve the signed-in user's company (first membership). Null if none.
+  // Resolve the signed-in user's company (first membership) and active site_members role.
   async function loadCompanyMembership() {
     if (!supabaseClient || !currentAuthUser) return null;
     const { data, error } = await supabaseClient
@@ -1047,6 +1050,23 @@
     const row = data && data[0];
     currentCompanyId = row ? row.company_id : null;
     currentCompanyRole = row ? row.role : null;
+
+    currentSiteRole = null;
+    try {
+      const activeSiteId = (typeof appSettings !== "undefined" && appSettings && appSettings.siteId) || "";
+      const { data: siteRows, error: siteErr } = await supabaseClient
+        .from("site_members")
+        .select("site_id, role")
+        .eq("user_id", currentAuthUser.id);
+      if (!siteErr && Array.isArray(siteRows) && siteRows.length > 0) {
+        const matched = (activeSiteId && siteRows.find((r) => r.site_id === activeSiteId)) || siteRows[0];
+        currentSiteRole = matched && matched.role ? matched.role : null;
+      }
+    } catch (_) {
+      currentSiteRole = null;
+    }
+
+    if (typeof syncOfficerRoleControl === "function") syncOfficerRoleControl();
     return row || null;
   }
 
@@ -1665,12 +1685,22 @@ const VIEW_META = {
     }
     return { allowed: true, reason: "" };
   }
-  function getRoleControlState(cloudAuthed, cloudRole) {
+  const SITE_MEMBER_ROLE_MAP = {
+    worker: "Worker",
+    inspector: "Inspector",
+    site_supervisor: "Site Supervisor",
+    hse_officer: "HSE Officer",
+    lead_hse_officer: "Lead HSE Officer",
+  };
+  function getRoleControlState(cloudAuthed, companyRole, siteRole) {
     if (cloudAuthed) {
-      const r = String(cloudRole || "").toLowerCase();
-      const mapped = (r === "owner" || r === "hse" || r === "hse_officer" || r === "lead_hse_officer")
-        ? "Lead HSE Officer"
-        : (r === "inspector" ? "HSE Inspector" : "Site Supervisor");
+      const sr = String(siteRole || "").trim().toLowerCase();
+      let mapped = SITE_MEMBER_ROLE_MAP[sr] || null;
+      if (!mapped) {
+        const cr = String(companyRole || "").trim().toLowerCase();
+        mapped = SITE_MEMBER_ROLE_MAP[cr]
+          || (cr === "owner" ? "Lead HSE Officer" : (cr === "hse" ? "HSE Officer" : "Site Supervisor"));
+      }
       return {
         locked: true,
         role: mapped,
@@ -1682,6 +1712,13 @@ const VIEW_META = {
       role: null,
       label: "Demo Role Preview (local sandbox only — server-enforced when signed in)",
     };
+  }
+  function canApproveHseActions(cloudAuthed, companyRole, siteRole, localRole) {
+    if (cloudAuthed) {
+      const resolved = getRoleControlState(true, companyRole, siteRole).role;
+      return resolved === "HSE Officer" || resolved === "Lead HSE Officer";
+    }
+    return localRole === "Lead HSE Officer" || localRole === "HSE Officer" || localRole === "HSE Inspector" || localRole === "Site Supervisor";
   }
   function getPermissionState(cloudAuthed, localGranted, isDemo) {
     if (cloudAuthed) return { mode: "editor", label: "EDITOR \u00b7 Cloud signed in (changes sync to your account)" };
@@ -1710,7 +1747,7 @@ const VIEW_META = {
   // ANALYTICS_HELPERS_START
   // v11: decision-support analytics, closure evidence and status history (pure; mirrored in gate_test.js)
   const DAY_MS = 86400000;
-  const HSE_VERIFIER_ROLES = ["Lead HSE Officer", "HSE Inspector"];
+  const HSE_VERIFIER_ROLES = ["Lead HSE Officer", "HSE Officer", "HSE Inspector"];
   const CLOSURE_EVIDENCE_MIN_CHARS = 10;
   function canVerifyClosure(role) {
     return HSE_VERIFIER_ROLES.indexOf(role) !== -1;
@@ -2805,19 +2842,35 @@ function screenHazardInput(text) {
     sidebarSiteName.textContent = appSettings.siteName;
     sidebarOfficerName.textContent = appSettings.officerName;
     sidebarOfficerAvatar.textContent = getInitials(appSettings.officerName);
+    const sidebarRoleEl = document.querySelector(".sidebar-footer .officer-role");
+    if (sidebarRoleEl) {
+      const r = appSettings.officerRole || "Lead HSE Officer";
+      sidebarRoleEl.textContent = (typeof currentLanguage !== "undefined" && currentLanguage === "ar" && UI_AR_STRINGS && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[r]) || r;
+    }
   }
 
   function syncOfficerRoleControl() {
-    const state = getRoleControlState(isCloudAuthenticated(), currentCompanyRole);
+    const state = getRoleControlState(isCloudAuthenticated(), currentCompanyRole, currentSiteRole);
     const labelEl = document.getElementById("settingOfficerRoleLabel");
     if (labelEl) labelEl.textContent = state.label;
     if (settingOfficerRole) {
       settingOfficerRole.disabled = state.locked;
       settingOfficerRole.setAttribute("aria-disabled", String(state.locked));
       if (state.locked && state.role) {
+        if (!Array.from(settingOfficerRole.options).some((o) => o.value === state.role)) {
+          const opt = document.createElement("option");
+          opt.value = state.role;
+          opt.textContent = state.role;
+          settingOfficerRole.appendChild(opt);
+        }
         appSettings.officerRole = state.role;
         settingOfficerRole.value = state.role;
       }
+    }
+    const sidebarRoleEl = document.querySelector(".sidebar-footer .officer-role");
+    if (sidebarRoleEl) {
+      const displayRole = (state.locked && state.role) ? state.role : (appSettings.officerRole || "Lead HSE Officer");
+      sidebarRoleEl.textContent = (typeof currentLanguage !== "undefined" && currentLanguage === "ar" && UI_AR_STRINGS && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[displayRole]) || displayRole;
     }
   }
 
@@ -3750,6 +3803,10 @@ function screenHazardInput(text) {
   approveSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
     if (!requireAccess()) return;
+    if (!canApproveHseActions(isCloudAuthenticated(), currentCompanyRole, currentSiteRole, appSettings.officerRole)) {
+      showToast("HSE Officer or Lead HSE Officer role required to approve hazards.", "error");
+      return;
+    }
 
     const activeDesc = descriptionInput ? descriptionInput.value.trim() : "";
     const matchingHazard = activeDesc ? hazards.find((h) => h.hazard === activeDesc && h.reportedBy) : null;
@@ -3815,6 +3872,10 @@ function screenHazardInput(text) {
       return;
     }
     if (!requireAccess()) return;
+    if (!canApproveHseActions(isCloudAuthenticated(), currentCompanyRole, currentSiteRole, appSettings.officerRole)) {
+      showToast("HSE Officer or Lead HSE Officer role required to create corrective actions.", "error");
+      return;
+    }
     if (!escalationAcknowledged && (aiResult && ((aiMode === "live" && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) || aiResult.outOfScope === true || aiResult.requiresEscalation === true))) {
       showToast("Escalation active \u2014 HSE officer must acknowledge before creating.", "error");
       return;
@@ -3954,7 +4015,7 @@ function screenHazardInput(text) {
     const reporterIdentity = (typeof currentUser !== "undefined" && currentUser && currentUser.email)
       || (isHseUnlocked ? (appSettings.officerName || "HSE Officer") : "Field Reporter");
     const reporterRole = isCloudAuthenticated()
-      ? (getRoleControlState(true, currentCompanyRole).role || "Site Supervisor")
+      ? (getRoleControlState(true, currentCompanyRole, currentSiteRole).role || "Worker")
       : (accessGranted ? (appSettings.officerRole || "Site Supervisor") : "Field Worker");
     hazards.unshift({
           id: newHazardId,
@@ -6878,6 +6939,10 @@ function screenHazardInput(text) {
   settingsForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!requireAccess()) return;
+    if (isCloudAuthenticated() && !canApproveHseActions(true, currentCompanyRole, currentSiteRole, appSettings.officerRole)) {
+      showToast("HSE Officer or Lead HSE Officer role required to modify workspace settings.", "error");
+      return;
+    }
 
     const nextSiteId = settingSiteId.value.trim() || "site-default";
     const nextInspectorId = settingInspectorId.value.trim() || "inspector-default";
@@ -6892,7 +6957,7 @@ function screenHazardInput(text) {
       }
     }
     const nextAccessCode = demoModeOn ? (enteredAccessCode || "1234") : "";
-    const roleState = getRoleControlState(isCloudAuthenticated(), currentCompanyRole);
+    const roleState = getRoleControlState(isCloudAuthenticated(), currentCompanyRole, currentSiteRole);
     const nextRole = roleState.locked
       ? roleState.role
       : (ALLOWED_OFFICER_ROLES.indexOf(settingOfficerRole.value) !== -1 ? settingOfficerRole.value : "Site Supervisor");

@@ -21,7 +21,7 @@ SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Age
 
 ## 3. Optional Workspace Sign-In (Human Users)
 - **Local-First Mode:** Hazards, corrective actions, and audit logs persist in browser `localStorage` without an account.
-- **Site Supervisor Passcode (Local):** Protects local record mutations in the browser (demo code `1234` in Demo Mode).
+- **Site Supervisor Passcode (Local):** Protects local approval/settings mutations in the browser (`1234` in Demo Mode sandbox only — disabled in Clean Pilot, which requires a custom 6+ character code).
 - **Optional Cloud Sync (Supabase Auth):** Human HSE officers may optionally sign in via email/password or Google OAuth inside the web workspace to sync records to Supabase with Row-Level Security (RLS).
 - **Third-Party OAuth / Dynamic Client Registration:** Not offered. SiteReady AI does not expose a public OAuth 2.0 authorization server or dynamic client registration endpoint for external agents.
 
