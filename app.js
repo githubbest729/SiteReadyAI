@@ -191,6 +191,42 @@
     }
   }
 
+  function syncModalA11y(modalEl, isOpen) {
+    if (!modalEl) return;
+    if (isOpen) {
+      modalEl.setAttribute("aria-hidden", "false");
+      modalEl.removeAttribute("inert");
+      if ("inert" in modalEl) modalEl.inert = false;
+    } else {
+      if (typeof document !== "undefined" && document.activeElement && modalEl.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      modalEl.setAttribute("aria-hidden", "true");
+      modalEl.setAttribute("inert", "");
+      if ("inert" in modalEl) modalEl.inert = true;
+    }
+  }
+
+  function initModalA11yObserver() {
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+    const dialogs = document.querySelectorAll('[role="dialog"]');
+    const syncEl = (el) => {
+      const isOpen = el.classList.contains("open") && !el.classList.contains("hidden");
+      syncModalA11y(el, isOpen);
+    };
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        if (m.type === "attributes" && m.attributeName === "class" && m.target) {
+          syncEl(m.target);
+        }
+      });
+    });
+    dialogs.forEach((el) => {
+      syncEl(el);
+      observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
+
   function openSignInModal() {
     const modal = document.getElementById("signInModal");
     if (!modal) return;
@@ -198,6 +234,7 @@
     showSignInError("");
     modal.classList.remove("hidden");
     modal.classList.add("open");
+    syncModalA11y(modal, true);
     const emailInput = document.getElementById("cloudEmailInput");
     if (emailInput) setTimeout(() => emailInput.focus(), 60);
   }
@@ -207,6 +244,7 @@
     if (modal) {
       modal.classList.remove("open");
       modal.classList.add("hidden");
+      syncModalA11y(modal, false);
     }
   }
 
@@ -2002,6 +2040,13 @@ const VIEW_META = {
   }
 
   function loadLanguagePreference() {
+    const urlLang = (typeof window !== "undefined" && window.location)
+      ? new URLSearchParams(window.location.search).get("lang")
+      : null;
+    if (urlLang === "ar" || urlLang === "en") {
+      setLanguage(urlLang);
+      return;
+    }
     const saved = localStorage.getItem("siteready_language");
     if (saved === "ar" || saved === "en") {
       setLanguage(saved);
@@ -9004,8 +9049,9 @@ function screenHazardInput(text) {
     if (ws.activeSection && VIEW_META[ws.activeSection]) activeSection = ws.activeSection;
   })();
 
-  // Load language preference and heat stress logs
+  // Load language preference, modal a11y observer, and heat stress logs
   loadLanguagePreference();
+  initModalA11yObserver();
   heatStressLogs = loadHeatStressLogs();
 
   applySettingsToUi();

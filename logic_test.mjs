@@ -1083,7 +1083,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.ok(!htmlSource.includes("/demo-preview.mp4"), "index.html must not reference unshipped /demo-preview.mp4");
     assert.match(htmlSource, /Sample Demo Output/);
     assert.match(htmlSource, /Built for Reliability &amp; Transparency \(Pre-Pilot Prototype\)/);
-    assert.match(htmlSource, /642 Safety Gate &amp; 137 Logic Tests Passing/);
+    assert.match(htmlSource, /642 Safety Gate &amp; 141 Logic Tests Passing/);
     assert.match(htmlSource, /Pilot &amp; Future Plan Estimates/);
     assert.match(htmlSource, /AED 299/);
     assert.match(htmlSource, /AED 799/);
@@ -1736,6 +1736,86 @@ test("32. Visible Last-Updated Dates & sitemap.xml <lastmod> Consistency", async
     assert.equal(byLoc["https://sitereadyai.vercel.app/status.html"], "2026-12-15");
   });
 });
+
+test("33. Modal Assistive-Tech Hiding, Search Snippet Hygiene & Arabic hreflang/?lang=ar Support", async (t) => {
+  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const sitemapSource = fs.readFileSync(path.join(__dirname, "sitemap.xml"), "utf8");
+
+  const extractFn = (name) => {
+    const start = appSource.indexOf(`function ${name}(`);
+    assert.ok(start !== -1, `Expected function ${name} in app.js`);
+    const braceStart = appSource.indexOf(") {", start) + 2;
+    let depth = 0;
+    for (let i = braceStart; i < appSource.length; i++) {
+      if (appSource[i] === "{") depth++;
+      else if (appSource[i] === "}") {
+        depth--;
+        if (depth === 0) return appSource.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Could not extract ${name}`);
+  };
+
+  await t.test("initially closed modals carry aria-hidden='true', inert, and data-nosnippet while siteready-ga4-id stays intact", () => {
+    const dialogTags = htmlSource.match(/<div\b[^>]*role="dialog"[^>]*>/g) || [];
+    assert.ok(dialogTags.length >= 13, `Expected >= 13 dialog modals, found ${dialogTags.length}`);
+    for (const tag of dialogTags) {
+      assert.match(tag, /aria-hidden="true"/, `Closed modal missing aria-hidden="true": ${tag}`);
+      assert.match(tag, /\binert\b/, `Closed modal missing inert: ${tag}`);
+      assert.match(tag, /\bdata-nosnippet\b/, `Closed modal missing data-nosnippet: ${tag}`);
+    }
+    assert.match(htmlSource, /<div class="app-layout" data-nosnippet>/);
+    assert.match(htmlSource, /<div id="toast" class="toast" role="status" aria-live="polite" data-nosnippet>/);
+    assert.match(htmlSource, /<meta name="siteready-ga4-id" content="" \/>/);
+  });
+
+  await t.test("index.html and sitemap.xml declare en, ar (?lang=ar), and x-default hreflang links plus crawlable Arabic summary", () => {
+    assert.match(htmlSource, /<link rel="alternate" hreflang="en" href="https:\/\/sitereadyai\.vercel\.app\/" \/>/);
+    assert.match(htmlSource, /<link rel="alternate" hreflang="ar" href="https:\/\/sitereadyai\.vercel\.app\/\?lang=ar" \/>/);
+    assert.match(htmlSource, /<link rel="alternate" hreflang="x-default" href="https:\/\/sitereadyai\.vercel\.app\/" \/>/);
+    assert.match(htmlSource, /<p lang="ar" dir="rtl"/);
+    assert.match(sitemapSource, /hreflang="ar" href="https:\/\/sitereadyai\.vercel\.app\/\?lang=ar"/);
+  });
+
+  await t.test("app.js activates Arabic on ?lang=ar initialization and toggles aria-hidden/inert on modal open/close", () => {
+    let appliedLang = null;
+    const loadFn = new Function(
+      "window",
+      "localStorage",
+      "setLanguage",
+      `${extractFn("loadLanguagePreference")}\nreturn loadLanguagePreference;`
+    )(
+      { location: { search: "?lang=ar" } },
+      { getItem: () => "en" },
+      (lang) => { appliedLang = lang; }
+    );
+    loadFn();
+    assert.equal(appliedLang, "ar", "?lang=ar must override saved preference and activate Arabic");
+
+    const attrs = new Map([["aria-hidden", "true"], ["inert", ""]]);
+    const fakeModal = {
+      inert: true,
+      setAttribute: (k, v) => attrs.set(k, v),
+      removeAttribute: (k) => attrs.delete(k),
+      contains: () => false,
+    };
+    const syncFn = new Function(
+      "document",
+      `${extractFn("syncModalA11y")}\nreturn syncModalA11y;`
+    )({ activeElement: null });
+
+    syncFn(fakeModal, true);
+    assert.equal(attrs.get("aria-hidden"), "false");
+    assert.equal(attrs.has("inert"), false);
+    assert.equal(fakeModal.inert, false);
+
+    syncFn(fakeModal, false);
+    assert.equal(attrs.get("aria-hidden"), "true");
+    assert.equal(attrs.has("inert"), true);
+    assert.equal(fakeModal.inert, true);
+  });
+});
+
 
 
 
