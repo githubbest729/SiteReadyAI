@@ -3986,6 +3986,11 @@ if (catChipGroup) {
         moreBtn.textContent = "More…";
       }
       manualCategoryEl.dispatchEvent(new Event("change", { bubbles: true }));
+      catChipGroup.querySelectorAll("[data-category-chip]").forEach((c) => {
+        const active = c === btn;
+        c.setAttribute("aria-pressed", String(active));
+        c.classList.toggle("is-selected", active);
+      });
     }
   });
 }
