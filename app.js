@@ -208,7 +208,9 @@
    if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
    const dialogs = document.querySelectorAll('[role="dialog"]');
    const syncEl = (el) => {
-   const isOpen = el.classList.contains("open") && !el.classList.contains("hidden");
+   const isOpen = el.id === "guidedTourOverlay"
+     ? !el.classList.contains("hidden")
+     : (el.classList.contains("open") && !el.classList.contains("hidden"));
    syncModalA11y(el, isOpen);
    };
    const observer = new MutationObserver((mutations) => {
@@ -9354,6 +9356,8 @@ if (catChipGroup) {
   tourOverlay.setAttribute("aria-hidden", "false");
    tourOpen = true;
    tourOverlay.classList.remove("hidden");
+   tourOverlay.removeAttribute("inert");
+   if ("inert" in tourOverlay) tourOverlay.inert = false;
    tourOverlay.setAttribute("aria-hidden", "false");
    stepModeBtn.setAttribute("aria-pressed", "true");
    renderTourStep();
