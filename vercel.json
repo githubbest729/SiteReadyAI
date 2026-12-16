@@ -91,6 +91,16 @@
       ]
     }
   ],
+  "rewrites": [
+    {
+      "source": "/ar",
+      "destination": "/?lang=ar"
+    },
+    {
+      "source": "/ar/",
+      "destination": "/?lang=ar"
+    }
+  ],
   "crons": [
     {
       "path": "/api/monitor",
