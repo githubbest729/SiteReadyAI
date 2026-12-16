@@ -1,114 +1,118 @@
 {
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https:; font-src 'self' data: https:; frame-src 'self' https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains"
-        }
-      ]
-    },
-    {
-      "source": "/",
-      "headers": [
-        {
-          "key": "Link",
-          "value": "</llms.txt>; rel=\"describedby\", </.well-known/api-catalog>; rel=\"api-catalog\""
-        },
-        {
-          "key": "Vary",
-          "value": "Accept"
-        }
-      ]
-    },
-    {
-      "source": "/.well-known/api-catalog",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/linkset+json; charset=utf-8"
-        },
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        }
-      ]
-    },
-    {
-      "source": "/.well-known/(.*).json",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json; charset=utf-8"
-        },
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        }
-      ]
-    },
-    {
-      "source": "/.well-known/(oauth-authorization-server|openid-configuration|oauth-protected-resource)",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json; charset=utf-8"
-        },
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        }
-      ]
-    },
-    {
-      "source": "/auth.md",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/markdown; charset=utf-8"
-        }
-      ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/ar",
-      "destination": "/?lang=ar"
-    },
-    {
-      "source": "/ar/",
-      "destination": "/?lang=ar"
-    },
-    {
-      "source": "/favicon.ico",
-      "destination": "/assets/favicon.svg"
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/monitor",
-      "schedule": "0 6 * * *"
-    }
-  ]
+    "headers":  [
+                    {
+                        "source":  "/(.*)",
+                        "headers":  [
+                                        {
+                                            "key":  "Content-Security-Policy",
+                                            "value":  "default-src \u0027self\u0027; script-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://challenges.cloudflare.com https:; style-src \u0027self\u0027 \u0027unsafe-inline\u0027 https:; img-src \u0027self\u0027 data: blob: https:; media-src \u0027self\u0027 blob: data:; connect-src \u0027self\u0027 https:; font-src \u0027self\u0027 data: https:; frame-src \u0027self\u0027 https://challenges.cloudflare.com; worker-src \u0027self\u0027; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027self\u0027;"
+                                        },
+                                        {
+                                            "key":  "X-Content-Type-Options",
+                                            "value":  "nosniff"
+                                        },
+                                        {
+                                            "key":  "Referrer-Policy",
+                                            "value":  "strict-origin-when-cross-origin"
+                                        },
+                                        {
+                                            "key":  "X-Frame-Options",
+                                            "value":  "SAMEORIGIN"
+                                        },
+                                        {
+                                            "key":  "Permissions-Policy",
+                                            "value":  "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()"
+                                        },
+                                        {
+                                            "key":  "Strict-Transport-Security",
+                                            "value":  "max-age=63072000; includeSubDomains"
+                                        }
+                                    ]
+                    },
+                    {
+                        "source":  "/",
+                        "headers":  [
+                                        {
+                                            "key":  "Link",
+                                            "value":  "\u003c/llms.txt\u003e; rel=\"describedby\", \u003c/.well-known/api-catalog\u003e; rel=\"api-catalog\""
+                                        },
+                                        {
+                                            "key":  "Vary",
+                                            "value":  "Accept"
+                                        }
+                                    ]
+                    },
+                    {
+                        "source":  "/.well-known/api-catalog",
+                        "headers":  [
+                                        {
+                                            "key":  "Content-Type",
+                                            "value":  "application/linkset+json; charset=utf-8"
+                                        },
+                                        {
+                                            "key":  "Access-Control-Allow-Origin",
+                                            "value":  "*"
+                                        }
+                                    ]
+                    },
+                    {
+                        "source":  "/.well-known/(.*).json",
+                        "headers":  [
+                                        {
+                                            "key":  "Content-Type",
+                                            "value":  "application/json; charset=utf-8"
+                                        },
+                                        {
+                                            "key":  "Access-Control-Allow-Origin",
+                                            "value":  "*"
+                                        }
+                                    ]
+                    },
+                    {
+                        "source":  "/.well-known/(oauth-authorization-server|openid-configuration|oauth-protected-resource)",
+                        "headers":  [
+                                        {
+                                            "key":  "Content-Type",
+                                            "value":  "application/json; charset=utf-8"
+                                        },
+                                        {
+                                            "key":  "Access-Control-Allow-Origin",
+                                            "value":  "*"
+                                        }
+                                    ]
+                    },
+                    {
+                        "source":  "/auth.md",
+                        "headers":  [
+                                        {
+                                            "key":  "Content-Type",
+                                            "value":  "text/markdown; charset=utf-8"
+                                        }
+                                    ]
+                    }
+                ],
+    "rewrites":  [
+                     {
+                         "source":  "/ar",
+                         "destination":  "/?lang=ar"
+                     },
+                     {
+                         "source":  "/ar/",
+                         "destination":  "/?lang=ar"
+                     },
+                     {
+                         "source":  "/favicon.ico",
+                         "destination":  "/assets/favicon.svg"
+                     },
+                     {
+                         "source":  "/ai.txt",
+                         "destination":  "/ai.txt"
+                     }
+                 ],
+    "crons":  [
+                  {
+                      "path":  "/api/monitor",
+                      "schedule":  "0 6 * * *"
+                  }
+              ]
 }
