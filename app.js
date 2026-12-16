@@ -169,7 +169,8 @@
    }
    modalEl.setAttribute("aria-hidden", "false");
    modalEl.removeAttribute("inert");
-   if ("inert" in modalEl) modalEl.inert = false;
+   modalEl.removeAttribute("inert");
+  if ("inert" in modalEl) modalEl.inert = false;
    } else {
    if (typeof document !== "undefined" && document.activeElement && modalEl.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
    document.activeElement.blur();
@@ -9347,7 +9348,9 @@ if (catChipGroup) {
    stopSpeech();
    tourIdx = Math.max(0, Math.min(TOUR_STEPS.length, Number(startIndex) || 0));
   tourOverlay.removeAttribute("inert");
+  tourOverlay.removeAttribute("inert");
   if ("inert" in tourOverlay) tourOverlay.inert = false;
+  tourOverlay.setAttribute("aria-hidden", "false");
   tourOverlay.setAttribute("aria-hidden", "false");
    tourOpen = true;
    tourOverlay.classList.remove("hidden");
