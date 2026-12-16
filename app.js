@@ -219,7 +219,7 @@
    });
    dialogs.forEach((el) => {
    syncEl(el);
-   observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+   observer.observe(el, { attributes: true, attributeFilter: ["class", "inert", "aria-hidden"] });
    });
   }
   function openSignInModal() {
@@ -5659,7 +5659,7 @@ if (catChipGroup) {
    }
    });
    document.querySelectorAll(".modal-overlay, #guidedTourOverlay").forEach((node) => {
-   observer.observe(node, { attributes: true, attributeFilter: ["class"] });
+   observer.observe(node, { attributes: true, attributeFilter: ["class", "inert", "aria-hidden"] });
    });
    }
   })();
@@ -9346,6 +9346,9 @@ if (catChipGroup) {
    if (!tourOverlay) return;
    stopSpeech();
    tourIdx = Math.max(0, Math.min(TOUR_STEPS.length, Number(startIndex) || 0));
+  tourOverlay.removeAttribute("inert");
+  if ("inert" in tourOverlay) tourOverlay.inert = false;
+  tourOverlay.setAttribute("aria-hidden", "false");
    tourOpen = true;
    tourOverlay.classList.remove("hidden");
    tourOverlay.setAttribute("aria-hidden", "false");
@@ -9357,6 +9360,9 @@ if (catChipGroup) {
    if (!tourOverlay) return;
    stopSpeech();
    tourOpen = false;
+    tourOverlay.setAttribute("inert", "");
+    if ("inert" in tourOverlay) tourOverlay.inert = true;
+    tourOverlay.setAttribute("aria-hidden", "true");
    tourOverlay.classList.add("hidden");
    tourOverlay.setAttribute("aria-hidden", "true");
    if (tourSpotlight) tourSpotlight.classList.add("hidden");
