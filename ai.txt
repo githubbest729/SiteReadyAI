@@ -1,0 +1,15 @@
+# SiteReadyAI AI & Agent Access Policy
+# Website: https://sitereadyai.vercel.app/
+# Agent Identity: did:web:knowthat.ai:agent:sitereadyai-hse-agent
+
+User-Agent: *
+Allow: /
+
+User-Agent: GPTBot
+Allow: /
+
+User-Agent: ClaudeBot
+Allow: /
+
+User-Agent: PerplexityBot
+Allow: /
