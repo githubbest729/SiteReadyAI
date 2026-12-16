@@ -2635,3 +2635,30 @@ test("48. Report New Hazard Modal Cleanup (No Competing Step Bars, Submit Report
 
 
 
+
+test("49. Category Chip Hold/Toggle, Sticky Modal Footer & Final 3 Gap 2 Bindings", async (t) => {
+  await t.test("highlights selected Category chips, collapses #manualCategory on chip pick, and toggles More...", async () => {
+    const { readFileSync } = await import("node:fs");
+    const assertMod = (await import("node:assert/strict")).default;
+    const cssText = readFileSync("styles.css", "utf8");
+    const appText = readFileSync("app.js", "utf8");
+    assertMod.match(cssText, /\.quick-hazard-chip\[aria-pressed="true"\]/);
+    assertMod.match(cssText, /#hazardModal \.modal-form\{padding-bottom:0\}/);
+    assertMod.match(cssText, /#hazardSampleChips\{display:none !important\}/);
+    assertMod.match(appText, /function syncCategoryChipsFromSelect\(/);
+    assertMod.match(appText, /manualCategoryEl\.classList\.add\("hidden"\)/);
+    assertMod.match(appText, /moreBtn\.textContent = expanded \? "Hide more" : "More/);
+  });
+
+  await t.test("wires #highPriorityConfirmRow visibility, #sodReporterName/#sodApproverName pre-disable, and dynamic #aiClauseSummary", async () => {
+    const { readFileSync } = await import("node:fs");
+    const assertMod = (await import("node:assert/strict")).default;
+    const appText = readFileSync("app.js", "utf8");
+    assertMod.match(appText, /function syncHighPriorityConfirmVisibility\(/);
+    assertMod.match(appText, /function syncSodIdentityDisplay\(/);
+    assertMod.match(appText, /approveSuggestionBtn\.disabled = !sod\.allowed/);
+    assertMod.match(appText, /syncHighPriorityConfirmVisibility\(normalized\.severity, true\)/);
+    const clauseMatches = appText.match(/aiClauseEl\.textContent = meta\.clauseSummary/g) || [];
+    assertMod.ok(clauseMatches.length >= 2, "aiClauseSummary must update in both live analysis and draft restore");
+  });
+});

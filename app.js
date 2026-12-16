@@ -3336,6 +3336,62 @@ function screenHazardInput(text) {
    const riskText = r.risk || `${sev} priority — likelihood × impact requires HSE Officer verification on site.`;
    return { confidenceText, regulationRef, clauseSummary, riskText };
   }
+function syncHighPriorityConfirmVisibility(priorityValue, resetCheckbox) {
+  const row = document.getElementById("highPriorityConfirmRow");
+  const cb = document.getElementById("confirmHighPriorityCheckbox");
+  const p = String(priorityValue || "").trim();
+  const isHighOrCrit = p === "High" || p === "Critical";
+  if (row) row.classList.toggle("hidden", !isHighOrCrit);
+  if (cb && (resetCheckbox || !isHighOrCrit)) cb.checked = false;
+  return isHighOrCrit;
+}
+function syncSodIdentityDisplay(reporterOverride) {
+  const approverIdentity = (typeof currentUser !== "undefined" && currentUser && currentUser.email)
+    || (appSettings && appSettings.officerName) || "HSE Officer";
+  const descVal = (typeof descriptionInput !== "undefined" && descriptionInput && descriptionInput.value || "").trim().toLowerCase();
+  const matchingHazard = (typeof hazards !== "undefined" && Array.isArray(hazards) && descVal)
+    ? hazards.find((h) => String(h.description || "").trim().toLowerCase() === descVal)
+    : null;
+  const reporterIdentity = reporterOverride !== undefined
+    ? String(reporterOverride || "").trim()
+    : ((matchingHazard && matchingHazard.reportedBy) || "Field Reporter");
+  const repEl = document.getElementById("sodReporterName");
+  const appEl = document.getElementById("sodApproverName");
+  if (repEl) repEl.textContent = reporterIdentity || "Field Reporter";
+  if (appEl) appEl.textContent = approverIdentity || "HSE Officer";
+  const sod = checkSeparationOfDuties({
+    reporter: reporterOverride !== undefined ? reporterIdentity : (matchingHazard ? matchingHazard.reportedBy : ""),
+    approver: approverIdentity,
+    overrideEnabled: Boolean(typeof window !== "undefined" && window.__SITEREADY_ALLOW_SELF_APPROVAL_OVERRIDE),
+  });
+  if (typeof approveSuggestionBtn !== "undefined" && approveSuggestionBtn) {
+    approveSuggestionBtn.disabled = !sod.allowed;
+    approveSuggestionBtn.title = sod.allowed ? "" : sod.reason;
+  }
+  return sod;
+}
+function syncCategoryChipsFromSelect() {
+  const group = document.getElementById("categoryChipGroup");
+  const moreBtn = document.getElementById("moreCategoriesChipBtn");
+  if (!group || !manualCategoryEl) return;
+  const currentVal = String(manualCategoryEl.value || "");
+  const chips = Array.from(group.querySelectorAll("[data-category-chip]"));
+  let matched = false;
+  chips.forEach((chip) => {
+    const isMatch = Boolean(currentVal) && !matched && chip.getAttribute("data-category-chip") === currentVal;
+    if (isMatch) matched = true;
+    chip.setAttribute("aria-pressed", String(isMatch));
+    chip.classList.toggle("is-selected", isMatch);
+  });
+  if (moreBtn) {
+    const expanded = !manualCategoryEl.classList.contains("hidden");
+    const extraSelected = Boolean(currentVal) && !matched;
+    moreBtn.setAttribute("aria-expanded", String(expanded));
+    moreBtn.setAttribute("aria-pressed", String(extraSelected));
+    moreBtn.classList.toggle("is-selected", extraSelected);
+    moreBtn.textContent = expanded ? "Hide more" : "More…";
+  }
+}
   function validateHumanDecision({ mode, rationale, priority, highPriorityConfirmed, edited }) {
    const cleanRationale = String(rationale || "").trim();
    if ((mode === "reject" || edited === true) && !cleanRationale) {
@@ -3490,6 +3546,10 @@ function screenHazardInput(text) {
    const aiRegEl = document.getElementById("aiRegRef");
    if (aiConfEl) aiConfEl.textContent = meta.confidenceText;
    if (aiRegEl) aiRegEl.textContent = meta.regulationRef;
+  const aiClauseEl = document.getElementById("aiClauseSummary");
+  if (aiClauseEl && meta.clauseSummary) aiClauseEl.textContent = meta.clauseSummary;
+  syncHighPriorityConfirmVisibility(severity, false);
+  syncSodIdentityDisplay();
    aiRisk.textContent = meta.riskText;
    aiAction.textContent = actions;
    aiRole.textContent = r.role || "HSE Officer";
@@ -3542,6 +3602,9 @@ function screenHazardInput(text) {
    rejectSuggestionBtn.removeAttribute("data-confirm-reject");
    rejectSuggestionBtn.textContent = "Reject";
    }
+  if (manualCategoryEl && !manualCategoryEl.value) manualCategoryEl.classList.add("hidden");
+  syncCategoryChipsFromSelect();
+  syncHighPriorityConfirmVisibility(prioritySelect ? prioritySelect.value : "", false);
    updateWorkflowGuidance("report");
    renderFallbackNotice();
    descriptionInput.focus();
@@ -3606,6 +3669,8 @@ function screenHazardInput(text) {
   if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
   locationInput.addEventListener("input", saveHazardDraft);
   prioritySelect.addEventListener("change", saveHazardDraft);
+prioritySelect.addEventListener("change", () => syncHighPriorityConfirmVisibility(prioritySelect.value, false));
+if (manualCategoryEl) manualCategoryEl.addEventListener("change", syncCategoryChipsFromSelect);
   analyzeHazardBtn.addEventListener("click", async () => {
    escalationAcknowledged = false;
    const description = descriptionInput.value.trim();
@@ -3718,6 +3783,10 @@ function screenHazardInput(text) {
    const aiRegEl = document.getElementById("aiRegRef");
    if (aiConfEl) aiConfEl.textContent = meta.confidenceText;
    if (aiRegEl) aiRegEl.textContent = meta.regulationRef;
+  const aiClauseEl = document.getElementById("aiClauseSummary");
+  if (aiClauseEl && meta.clauseSummary) aiClauseEl.textContent = meta.clauseSummary;
+  syncHighPriorityConfirmVisibility(normalized.severity, true);
+  syncSodIdentityDisplay();
    aiRisk.textContent = meta.riskText;
    aiAction.textContent = normalized.actions.join(" ");
    aiRole.textContent = normalized.role;
@@ -3880,21 +3949,38 @@ function screenHazardInput(text) {
   const mobileReportFabBtn = document.getElementById("mobileReportFabBtn");
   if (mobileReportFabBtn) mobileReportFabBtn.addEventListener("click", openModal);
   const catChipGroup = document.getElementById("categoryChipGroup");
-  if (catChipGroup) {
-   catChipGroup.addEventListener("click", (ev) => {
-   const btn = ev.target.closest("button");
-   if (!btn) return;
-   if (btn.id === "moreCategoriesChipBtn") {
-   if (manualCategoryEl) manualCategoryEl.classList.toggle("hidden");
-   return;
-   }
-   const val = btn.getAttribute("data-category-chip");
-   if (val && manualCategoryEl) {
-   manualCategoryEl.value = val;
-   catChipGroup.querySelectorAll("[data-category-chip]").forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
-   }
-   });
-  }
+if (catChipGroup) {
+  catChipGroup.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    if (btn.id === "moreCategoriesChipBtn") {
+      if (manualCategoryEl) {
+        const nowHidden = manualCategoryEl.classList.toggle("hidden");
+        if (!nowHidden && typeof manualCategoryEl.focus === "function") manualCategoryEl.focus();
+      }
+      syncCategoryChipsFromSelect();
+      return;
+    }
+    const val = btn.getAttribute("data-category-chip");
+    if (val && manualCategoryEl) {
+      manualCategoryEl.value = val;
+      manualCategoryEl.classList.add("hidden");
+      catChipGroup.querySelectorAll("[data-category-chip]").forEach((c) => {
+        const active = c === btn;
+        c.setAttribute("aria-pressed", String(active));
+        c.classList.toggle("is-selected", active);
+      });
+      const moreBtn = document.getElementById("moreCategoriesChipBtn");
+      if (moreBtn) {
+        moreBtn.setAttribute("aria-expanded", "false");
+        moreBtn.setAttribute("aria-pressed", "false");
+        moreBtn.classList.remove("is-selected");
+        moreBtn.textContent = "More…";
+      }
+      manualCategoryEl.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+}
   createActionBtn.addEventListener("click", () => {
    if (!lastAiAnalysis || aiApprovalState !== "approved") {
    showToast("HSE approval is required before creating a corrective action.", "error");
