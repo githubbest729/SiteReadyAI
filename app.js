@@ -203,12 +203,6 @@
     if ("inert" in appLayout) appLayout.inert = !isWorkspace;
   }
 }
-   if (appLayout) {
-   appLayout.setAttribute("aria-hidden", String(!isWorkspace));
-   if (!isWorkspace) appLayout.setAttribute("inert", ""); else appLayout.removeAttribute("inert");
-   if ("inert" in appLayout) appLayout.inert = !isWorkspace;
-   }
-  }
   function initModalA11yObserver() {
    if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
    const dialogs = document.querySelectorAll('[role="dialog"]');
