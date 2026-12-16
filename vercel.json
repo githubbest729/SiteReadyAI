@@ -91,24 +91,6 @@
                                     ]
                     }
                 ],
-    "rewrites":  [
-                     {
-                         "source":  "/ar",
-                         "destination":  "/?lang=ar"
-                     },
-                     {
-                         "source":  "/ar/",
-                         "destination":  "/?lang=ar"
-                     },
-                     {
-                         "source":  "/favicon.ico",
-                         "destination":  "/assets/favicon.svg"
-                     },
-                     {
-                         "source":  "/ai.txt",
-                         "destination":  "/ai.txt"
-                     }
-                 ],
     "crons":  [
                   {
                       "path":  "/api/monitor",
