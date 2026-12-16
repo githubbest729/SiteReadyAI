@@ -184,14 +184,25 @@
    }
   }
   function syncActiveViewInert(isWorkspace) {
-   if (typeof document === "undefined") return;
-   const landing = document.getElementById("productLandingView");
-   const appLayout = document.querySelector(".app-layout");
-   if (landing) {
-   landing.setAttribute("aria-hidden", String(!!isWorkspace));
-   if (isWorkspace) landing.setAttribute("inert", ""); else landing.removeAttribute("inert");
-   if ("inert" in landing) landing.inert = !!isWorkspace;
-   }
+  if (typeof document === "undefined") return;
+  const landing = document.getElementById("productLandingView");
+  const appLayout = document.querySelector(".app-layout");
+  const activeEl = document.activeElement;
+  const hiddenContainer = isWorkspace ? landing : appLayout;
+  if (hiddenContainer && activeEl && hiddenContainer.contains(activeEl) && typeof activeEl.blur === "function") {
+    activeEl.blur();
+  }
+  if (landing) {
+    landing.setAttribute("aria-hidden", String(!!isWorkspace));
+    if (isWorkspace) landing.setAttribute("inert", ""); else landing.removeAttribute("inert");
+    if ("inert" in landing) landing.inert = !!isWorkspace;
+  }
+  if (appLayout) {
+    appLayout.setAttribute("aria-hidden", String(!isWorkspace));
+    if (!isWorkspace) appLayout.setAttribute("inert", ""); else appLayout.removeAttribute("inert");
+    if ("inert" in appLayout) appLayout.inert = !isWorkspace;
+  }
+}
    if (appLayout) {
    appLayout.setAttribute("aria-hidden", String(!isWorkspace));
    if (!isWorkspace) appLayout.setAttribute("inert", ""); else appLayout.removeAttribute("inert");
@@ -7675,7 +7686,6 @@ if (catChipGroup) {
   cancelModalBtn.addEventListener("click", closeModal);
   const discardDraftBtn = document.getElementById("discardDraftBtn");
   if (discardDraftBtn) discardDraftBtn.addEventListener("click", () => {
-   if (!requireAccess()) return;
    clearHazardDraft();
    closeModal();
    showToast("Draft discarded.", "info");
