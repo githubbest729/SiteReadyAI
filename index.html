@@ -198,6 +198,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <section id="landingUseCases" class="landing-section">
 <div class="landing-container">
 <h2 class="landing-h2" data-l-i18n="rolesTitle">How Each Team Role Uses SiteReady AI</h2>
+<p class="landing-capsule">Workers report hazards, Site Supervisors coordinate site fixes, and HSE Officers review, approve, or close actions under separation-of-duties rules.</p>
 <div class="landing-grid-3">
 <article class="landing-card">
 <h3 class="landing-h3" data-l-i18n="roleWorkers">Site Workers</h3>
@@ -217,6 +218,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <section id="landingCapabilities" class="landing-section landing-section--alt" aria-label="Capabilities and honest limitations">
 <div class="landing-container">
 <h2 class="landing-h2">What It Can and Cannot Do</h2>
+<p class="landing-capsule">SiteReady AI triages hazards and checks permits or rules for reference, while never auto-closing high-risk items without human HSE approval.</p>
 <p class="landing-lead">Clear safety rules so AI helps without taking over real site decisions.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;">
 <article class="landing-card">
@@ -241,6 +243,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <section id="landingIntegrations" class="landing-section" aria-label="Connected stack and security safeguards">
 <div class="landing-container">
 <h2 class="landing-h2">Tools &amp; Privacy Protection</h2>
+<p class="landing-capsule">Workspace records default to local browser storage with optional cloud sync, PII redaction, and human-gated exports or CMMS actions.</p>
 <p class="landing-lead">The AI tools and privacy checks built into SiteReady AI today.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-bottom:18px;">
 <article class="landing-card" style="display:flex;align-items:flex-start;gap:10px;">
@@ -333,6 +336,10 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 </div>
 </footer>
 </div>
+
+<section id="methodologyReviewSection" class="landing-container" aria-label="How This Was Built, Tested, and Reviewed" style="margin-top:16px;">
+  <p><strong>How This Was Built, Tested &amp; Reviewed:</strong> SiteReady AI is developed and maintained by Christian Tosita Espinosa with human-authored HSE workflow logic, AI-assisted drafting, automated test suites (<code>gate_test.js</code> and <code>logic_test.mjs</code>), reference-only UAE regulatory guidance, and mandatory human HSE sign-off before action creation or closure.</p>
+</section>
 <div id="landingVideoModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" inert data-nosnippet aria-labelledby="landingVideoModalTitle">
 <div class="modal-card" style="max-width:680px;padding:16px;">
 <div class="modal-header">
