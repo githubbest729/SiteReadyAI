@@ -74,6 +74,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous" defer></script>
 <style id="landingVideoModalVisibilityFix">#landingVideoModal:not(.open):not(.is-open){display:none !important;}#landingVideoModal #closeLandingVideoModalBtn,#landingVideoModal #landingModalOpenAppBtn{visibility:visible !important;}</style>
 <style id="adminAndToolbarVisibilityFix">#adminDemoDrawer:not(.open){display:none !important;}#closeAdminDrawerBtn,#demoModeToggleBtn,#simulateAiOfflineBtn,#startCleanPilotDrawerBtn,#restoreDemoDataBtn,#loadDemoBtn,#resetDemoBtn,#toggleGuideBtn,#openLogBtn,#triggerAgentDemoBtn,#liveFeedToggleBtn{visibility:visible !important;}</style>
+<style id="landingStripAndFallbackFix">#landingStripOpenBtn{position:relative !important;z-index:5 !important;visibility:visible !important;}#landingFallbackOpenBtn{position:relative !important;z-index:5 !important;visibility:visible !important;}</style>
 </head>
 <body>
 <a href="#mainContent" class="skip-to-main">Skip to main content</a>
@@ -105,6 +106,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <h1 id="landingHeroHeadline" class="landing-h1" data-l-i18n="heroTitle">Spot Site Hazards Fast. Let a Safety Officer Approve Every Fix.</h1>
 <p id="landingHeroSub" class="landing-sub" data-l-i18n="heroSub">An autonomous safety operations agent for UAE construction teams — triages EN/AR hazards, runs permit &amp; regulation tool checks, monitors overdue risks, and routes governed escalations for mandatory human HSE approval.</p>
 <div class="landing-cta-row">
+<button type="button" id="landingFallbackOpenBtn" class="landing-btn-primary" onclick="document.getElementById('landingLaunchDemoBtn')?.click()">Launch Sandbox Demo</button>
 <button type="button" id="landingLaunchDemoBtn" class="landing-btn-primary" data-l-i18n="ctaPrimary">Try Interactive Sandbox Demo — No Sign-Up</button>
 <button type="button" id="landingWatchDemoBtn" class="landing-btn-ghost" data-l-i18n="ctaSecondary">Interactive 4-Step Tour</button>
 <button type="button" id="landingFallbackDemoBtn" class="landing-btn-ghost">Open Sandbox Directly</button>
@@ -133,7 +135,7 @@ body:not(.workspace-active) .app-layout,body.workspace-active #productLandingVie
 <div class="landing-flow-step"><strong>4. Action &amp; Verified Closure</strong><span>Action tracked &amp; verified closed</span></div>
 </div>
 <p class="landing-video-note">Explore the interactive 4-step HSE workflow directly in your browser — no sign-up required.</p>
-<button type="button" id="landingFallbackOpenBtn" class="landing-btn-primary" onclick="document.getElementById('landingLaunchDemoBtn')?.click()">Launch Sandbox Demo</button>
+
 </div>
 </div>
 </div>
