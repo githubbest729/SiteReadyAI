@@ -1,21 +1,22 @@
 {
-  "name": "siteready-ai",
-  "version": "2.0.0",
-  "private": true,
-  "type": "module",
-  "description": "Construction site safety management workspace and bounded autonomous hazard-triage assistant for UAE SME contractors.",
-  "license": "MIT",
-  "engines": {
-    "node": ">=22.0.0"
-  },
-  "scripts": {
-    "test": "node gate_test.js && node --test logic_test.mjs",
-    "test:gate": "node gate_test.js",
-    "test:logic": "node --test logic_test.mjs",
-    "verify:e2e": "node scripts/verify-live-e2e.mjs",
-    "eval": "node scripts/run-evaluation.mjs"
-  },
-  "dependencies": {
-    "@google/genai": "^3.9.0"
-  }
+    "name":  "siteready-ai",
+    "version":  "2.0.0",
+    "private":  true,
+    "type":  "module",
+    "description":  "Construction site safety management workspace and bounded autonomous hazard-triage assistant for UAE SME contractors.",
+    "license":  "MIT",
+    "engines":  {
+                    "node":  "\u003e=22.0.0"
+                },
+    "scripts":  {
+                    "test":  "node gate_test.js \u0026\u0026 node --test logic_test.mjs",
+                    "test:gate":  "node gate_test.js",
+                    "test:logic":  "node --test logic_test.mjs",
+                    "verify:e2e":  "node scripts/verify-live-e2e.mjs",
+                    "eval":  "node scripts/run-evaluation.mjs",
+                    "build":  "node -e \"const fs=require(\\\"fs\\\"),path=require(\\\"path\\\");fs.mkdirSync(\\\"dist\\\",{recursive:true});for(const f of fs.readdirSync(\\\".\\\")){if([\\\"node_modules\\\",\\\".git\\\",\\\".vercel\\\",\\\"dist\\\",\\\"api\\\",\\\"netlify\\\",\\\"supabase\\\",\\\".github\\\",\\\".agents\\\"].includes(f))continue;fs.cpSync(f,path.join(\\\"dist\\\",f),{recursive:true});}\""
+                },
+    "dependencies":  {
+                         "@google/genai":  "^3.9.0"
+                     }
 }
