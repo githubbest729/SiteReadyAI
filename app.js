@@ -8953,7 +8953,7 @@ if (catChipGroup) {
   if (wipeDataBtn) wipeDataBtn.addEventListener("click", wipeAppData);
   if (openLogBtn) openLogBtn.addEventListener("click", () => {
    const isOpen = !executionLogDrawer.classList.contains("hidden");
-   executionLogDrawer.classList.toggle("hidden", !isOpen);
+   executionLogDrawer.classList.toggle("hidden", isOpen);
    openLogBtn.classList.toggle("active-toggle", !isOpen);
    openLogBtn.setAttribute("aria-expanded", String(!isOpen));
    renderExecutionLog();
