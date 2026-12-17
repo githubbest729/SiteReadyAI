@@ -174,8 +174,13 @@ if(event==="SIGNED_IN"&&typeof switchSection==="function"){syncOfficerRoleContro
    }
    modalEl.setAttribute("aria-hidden", "false");
    modalEl.removeAttribute("inert");
-   modalEl.removeAttribute("inert");
-  if ("inert" in modalEl) modalEl.inert = false;
+   if ("inert" in modalEl) modalEl.inert = false;
+   if (typeof modalEl.querySelectorAll === "function") {
+     modalEl.querySelectorAll("[inert]").forEach((child) => {
+       child.removeAttribute("inert");
+       if ("inert" in child) child.inert = false;
+     });
+   }
    } else {
    if (typeof document !== "undefined" && document.activeElement && modalEl.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
    document.activeElement.blur();

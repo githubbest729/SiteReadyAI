@@ -7,3 +7,6 @@
 #categoryChipGroup .quick-hazard-chip:hover{background:#e6f4f5;border-color:#087e8b;color:#06646f}
 #hazardModal .form-group > *{max-width:100%;box-sizing:border-box}
 #hazardModal input:not([type="checkbox"]):not([type="radio"]),#hazardModal select,#hazardModal textarea{width:100%;max-width:100%;box-sizing:border-box}
+
+#hazardModal,#hazardModal .modal-dialog,#hazardModal form,#hazardModal button,#hazardModal input,#hazardModal select,#hazardModal textarea{pointer-events:auto !important}
+#hazardModal .modal-dialog{inert:none}
