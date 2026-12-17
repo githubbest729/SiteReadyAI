@@ -3655,7 +3655,7 @@ function syncCategoryChipsFromSelect() {
    updateWorkflowGuidance("analyze");
    showToast("Demo electrical hazard loaded. Click Analyze Hazard to continue.", "info");
   }
-  descriptionInput.addEventListener("input", () => {
+  descriptionInput?.addEventListener("input", () => {
    const hasText = descriptionInput.value.trim().length > 0;
    if (hasText) {
    analyzeHazardBtn.classList.remove("hidden");
