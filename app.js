@@ -3581,7 +3581,7 @@ function syncCategoryChipsFromSelect() {
    if (!isOnline || !hasSpeechApi) {
    return { supported: false, message: "Voice needs a connection. Type or take a photo." };
    }
-   return { supported: true, message: "READY: Patient Mode (20s pauses allowed)." };
+   return { supported: true, message: "Voice ready — pauses up to 20s won't cut you off." };
   }
   function validateClosureProofFallback({ hasPhoto, hasGps, fallbackReason }) {
    const cleanReason = String(fallbackReason || "").trim();
