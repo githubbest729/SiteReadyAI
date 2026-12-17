@@ -29,3 +29,20 @@ body[data-role-mode="worker"] .sync-local-prompt,
 body[data-role-mode="worker"] .readonly-guidance-banner {
   display: none !important;
 }
+
+/* worker-full-lockdown-v1 */
+body[data-role-mode="worker"] #openAdminDrawerBtn,
+body[data-role-mode="worker"] #adminDemoDrawer,
+body[data-role-mode="worker"] #settingsSection,
+body[data-role-mode="worker"] #demoBanner,
+body[data-role-mode="worker"] #aiStatusBar,
+body[data-role-mode="worker"] #aiStatusHint,
+body[data-role-mode="worker"] #readOnlyGuidanceBanner,
+body[data-role-mode="worker"] #executionLogDrawer,
+body[data-role-mode="worker"] #systemStatusPill,
+body[data-role-mode="worker"] #summaryGrid,
+body[data-role-mode="worker"] #hazardOpsSummary,
+body[data-role-mode="worker"] #controlTowerMetrics,
+body[data-role-mode="worker"] #autonomousAgentPanel {
+  display: none !important;
+}
