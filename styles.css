@@ -213,3 +213,45 @@ a[href]:focus-visible,
   border: 1px dashed #94a3b8 !important;
   color: #1e293b !important;
 }
+
+
+/* MizanHSE Voice Anchor & Cleanup Polish v6 */
+#captureLangSelect,
+#voiceSilenceTimeoutSelect {
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  font-weight: 500;
+}
+#voiceInputBtn {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border: 1px solid #0f766e !important;
+  min-height: 44px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
+}
+#voiceInputBtn:hover:not(:disabled) {
+  background: #115e59 !important;
+  border-color: #115e59 !important;
+}
+#cleanupReviewBox {
+  background: transparent !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+}
+#keepOriginalCleanupBtn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-inline: 4px !important;
+  min-height: 34px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #0f766e !important;
+  text-decoration: underline !important;
+}
+#keepOriginalCleanupBtn:hover {
+  color: #115e59 !important;
+  background: #f0fdfa !important;
+}
