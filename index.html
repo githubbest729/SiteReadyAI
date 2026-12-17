@@ -501,9 +501,19 @@
           <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span>
         </div>
         <section id="summaryGrid">
-  <div id="awaitingHseKpiCard" class="kpi-chunk">1. Needs Action &mdash; <span id="awaitingHseCount">0</span> Awaiting HSE Approval</div>
-  <div class="kpi-chunk">2. Active Work</div>
-  <div class="kpi-chunk">3. Verified Safe</div>
+  <div id="awaitingHseKpiCard" class="kpi-chunk">
+    <div class="kpi-chunk-title">1. Needs Action &mdash; <span id="awaitingHseCount">0</span> Awaiting HSE Approval</div>
+    <div class="stat-card"><span id="openHazardsCount" class="stat-value">0</span><span class="stat-meta"></span></div>
+    <div class="stat-card"><span id="overdueActionsCount" class="stat-value">0</span><span class="stat-meta"></span></div>
+  </div>
+  <div class="kpi-chunk">
+    <div class="kpi-chunk-title">2. Active Work</div>
+    <div class="stat-card"><span id="inProgressCount" class="stat-value">0</span><span class="stat-meta"></span></div>
+  </div>
+  <div class="kpi-chunk">
+    <div class="kpi-chunk-title">3. Verified Safe</div>
+    <div class="stat-card"><span id="resolvedCount" class="stat-value">0</span><span class="stat-meta"></span></div>
+  </div>
 </section>
 
         <!-- ===================================================================
@@ -1296,8 +1306,7 @@
 
         <div class="form-group">
           <label for="manualCategory" class="form-label">Category</label>
-          <div id="categoryChipGroup"><button type="button" data-category-chip="Electrical">Electrical</button><button type="button" data-category-chip="Fall Protection">Fall Protection</button><button type="button" data-category-chip="PPE">PPE</button><button type="button" data-category-chip="Fire Safety">Fire Safety</button><button type="button" data-category-chip="Excavation">Excavation</button><button type="button" id="moreCategoriesChipBtn">More…</button></div>
-<select id="manualCategory" class="form-select">
+          <div id="categoryChipGroup"><button type="button" class="quick-hazard-chip" data-category-chip="Electrical">Electrical</button><button type="button" class="quick-hazard-chip" data-category-chip="Fall Protection">Fall Protection</button><button type="button" class="quick-hazard-chip" data-category-chip="PPE">PPE</button><button type="button" class="quick-hazard-chip" data-category-chip="Fire Safety">Fire Safety</button><button type="button" class="quick-hazard-chip" data-category-chip="Excavation">Excavation</button><button type="button" class="quick-hazard-chip" id="moreCategoriesChipBtn">More…</button></div><select id="manualCategory" class="form-select">
             <option value="">Choose a category</option>
             <option value="Electrical Hazard">Electrical Hazard</option>
             <option value="Working at Height / Fall Hazard">Working at Height / Fall Hazard</option>
