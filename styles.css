@@ -59,3 +59,15 @@ body[data-role-mode="worker"] [href*="pilot" i],
 body[data-role-mode="worker"] [id*="pilot" i]:not(body):not(html) {
   display: none !important;
 }
+
+/* worker-hide-governance-v1 */
+body[data-role-mode="worker"] .boundaries-split,
+body[data-role-mode="worker"] #agentActivityFeedCard,
+body[data-role-mode="worker"] #agentActivityFeedList,
+body[data-role-mode="worker"] #sampleAgentTraceBox,
+body[data-role-mode="worker"] #runSampleAgentFlowBtn,
+body[data-role-mode="worker"] #simulateAiOfflineBtn,
+body[data-role-mode="worker"] #demoModeToggleBtn,
+body[data-role-mode="worker"] #demoDevTools {
+  display: none !important;
+}
