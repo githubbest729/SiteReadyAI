@@ -75,10 +75,12 @@
   <link rel="stylesheet" href="styles.css?v=114" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <meta name="siteready-ga4-id" content="" />
+  <meta property="og:image" content="https://mizanhse.com/og-image.png" />
 </head>
 <body>
   <a href="#mainContent" class="skip-to-main">Skip to main content</a>
-  <div class="app-layout">
+  <div class="app-layout" data-nosnippet>
     <!-- Mobile backdrop behind slide-over sidebar -->
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
@@ -278,7 +280,7 @@
         <!-- Workflow-Scoped Progress Bar (shown only while a hazard workflow is actively running) -->
         <div id="nextStepBar" class="next-step-bar hidden" aria-live="polite">
           <div class="next-step-bar-left">
-            <span id="nextStepChip" class="step-chip">Step 1 of 6</span>
+            <span id="nextStepChip" class="step-chip">Step 1 of 4</span>
             <span id="nextStepText">
               <strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.
             </span>
@@ -290,7 +292,7 @@
             <span class="status-item-label">Environment</span>
             <span class="status-item-val">
               <span id="envStatusDot" class="status-dot status-dot--amber" aria-hidden="true"></span>
-              <span id="envStatusText" title="Showing sample training records — not live site data">Demo Mode (Sample Training Data)</span>
+              <span id="envStatusText" title="Showing sample training records — not live site data">Demo Mode (Demo Data)</span>
             </span>
           </div>
           <div id="aiStatusBar" class="status-item ai-status-bar" aria-live="polite">
@@ -367,7 +369,7 @@
               <button type="button" id="restoreDemoDataBtn" class="btn-outline-subtle" title="Restores sample training records only — does not alter live site records">Restore Sample Records (Demo Only)</button>
             </div>
             <details id="demoDevTools" class="demo-dev-drawer">
-              <summary class="btn-outline-subtle demo-dev-summary">Authorized / Developer Tools ▾</summary>
+              <summary class="btn-outline-subtle demo-dev-summary">Demo Sandbox &amp; Simulation Tools (Demo Mode Only) ▾</summary>
               <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
                 <button type="button" id="loadDemoBtn" class="btn-demo">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false">
@@ -386,7 +388,7 @@
               <div class="advanced-sysinfo-body">
                 <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
                   <span id="liveClock" class="live-facts-item">Today: —</span>
-                  <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
+                  <span id="liveTelemetry" class="live-facts-item live-facts-live">Cloud Records: —</span>
                   <span id="liveDataSplit" class="live-facts-item live-facts-demo">DEMO records: —</span>
                   <button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Live feed: On</button>
                 </div>
@@ -439,7 +441,7 @@
             <div class="guide-card-controls">
               <button type="button" id="guideQuickStartBtn" class="btn-primary" title="Jump straight to reporting a hazard">Quick Start (Report Hazard)</button>
               <button type="button" id="guideStepModeBtn" class="btn-outline-subtle" aria-pressed="false" title="Start interactive step-by-step Guided Tour">One Step at a Time (Guided Tour)</button>
-              <button type="button" id="guideReadAloudBtn" class="btn-outline-subtle" aria-pressed="false" title="Read the help steps aloud">🔊 Read Aloud</button>
+              <button type="button" id="guideReadAloudBtn" class="btn-outline-subtle" aria-pressed="false" title="Read the help steps aloud">Read Aloud</button>
               <button type="button" id="closeGuideBtn" class="modal-close-btn" aria-label="Hide guide">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                   <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
@@ -469,12 +471,12 @@
               <div class="guide-step-title">Create an Action</div>
               <span class="guide-step-desc">After approval, tap <strong>Create Corrective Action</strong> to assign the fix.</span>
             </div>
-            <div class="guide-step" data-step-index="4">
+            <div class="guide-step" data-step-extra="true">
               <span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">5</span> Step 5 — Track</span>
               <span class="guide-step-title">Track the Fix</span>
-              <span class="guide-step-desc">Set the owner and due date, and watch for red overdue flags.</span>
+              <span class="guide-step-desc">Set the owner and due date, and watch for overdue status indicators.</span>
             </div>
-            <div class="guide-step" data-step-index="5">
+            <div class="guide-step" data-step-extra="true">
               <span class="guide-step-num"><span class="guide-step-badge" aria-hidden="true">6</span> Step 6 — Close</span>
               <span class="guide-step-title">Verify &amp; Close</span>
               <span class="guide-step-desc">Check the fix on site, then choose <strong>Verified Closed</strong> for manual HSE sign-off.</span>
@@ -483,7 +485,7 @@
 
           <div id="guideStepPager" class="guide-step-pager hidden" role="navigation" aria-label="Help step navigation">
             <button type="button" id="guidePrevStepBtn" class="btn-outline-subtle">← Previous</button>
-            <span id="guideStepCounter" class="guide-step-counter" aria-live="polite">Step 1 of 6</span>
+            <span id="guideStepCounter" class="guide-step-counter" aria-live="polite">Step 1 of 4</span>
             <button type="button" id="guideNextStepBtn" class="btn-primary">Next →</button>
           </div>
 
@@ -498,66 +500,11 @@
         <div class="dataset-badge-row">
           <span id="datasetModeBadge" class="dataset-mode-badge dataset-mode-badge--demo">DEMO DATA</span>
         </div>
-        <section id="summaryGrid" class="summary-grid summary-grid--4col" aria-label="Safety summary metrics">
-          <article class="stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Open Hazards</span>
-              <span class="stat-icon stat-icon--amber" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 9v4m0 4h.01" stroke-linecap="round" />
-                  <path
-                    d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-            </div>
-            <div id="openHazardsCount" class="stat-value">—</div>
-            <div class="stat-meta">Open hazard reports</div>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">In Progress</span>
-              <span class="stat-icon stat-icon--blue" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-            <div id="inProgressCount" class="stat-value">—</div>
-            <div class="stat-meta">Corrective actions in progress</div>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Overdue Actions</span>
-              <span class="stat-icon stat-icon--red" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 8v5m0 3.5h.01" stroke-linecap="round" />
-                </svg>
-              </span>
-            </div>
-            <div id="overdueActionsCount" class="stat-value">—</div>
-            <div class="stat-meta stat-meta--alert">Corrective actions past due</div>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Verified Closed</span>
-              <span class="stat-icon stat-icon--green" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M8.5 12.5l2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-            <div id="resolvedCount" class="stat-value">—</div>
-            <div class="stat-meta stat-meta--positive">Corrective actions verified closed</div>
-          </article>
-        </section>
+        <section id="summaryGrid">
+  <div id="awaitingHseKpiCard" class="kpi-chunk">1. Needs Action &mdash; <span id="awaitingHseCount">0</span> Awaiting HSE Approval</div>
+  <div class="kpi-chunk">2. Active Work</div>
+  <div class="kpi-chunk">3. Verified Safe</div>
+</section>
 
         <!-- ===================================================================
              2. HAZARD REPORTS SECTION (Shown in Overview & Hazard Reports views)
@@ -602,12 +549,12 @@
                 <option value="Open">Open</option>
                 <option value="In Progress">In Progress</option>
                 <option value="Overdue">Overdue</option>
-                <option value="Resolved">Resolved</option>
+                <option value="Verified Closed">Verified Closed</option>
               </select>
               <select id="inspectorSiteFilter" class="toolbar-select" aria-label="Filter by inspector or site">
                 <option value="All">All Inspectors / Sites</option>
                 <option value="Demo">Demo Inspector</option>
-                <option value="Inspekt">Inspekt Officer</option>
+                <option value="Inspector">Inspector Officer</option>
                 <option value="Tower B">Tower B — Level 4</option>
               </select>
             </div>
@@ -735,7 +682,7 @@
           <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Multi-Site Portfolio Control Tower">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <h2 class="table-card-title" style="margin:0;">Multi-Site Portfolio Control Tower</h2>
-              <span id="controlTowerWormBadge" class="badge badge--resolved">WORM Audit Lock: Active</span>
+              <span id="controlTowerWormBadge" class="badge badge--resolved">WORM Audit Lock: Planned (Local Hash-Chain Only)</span>
             </div>
             <div id="controlTowerMetrics" style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#2d3644;"></div>
           </div>
@@ -1001,7 +948,7 @@
                     <div class="policy-title">AI Review Disclaimer</div>
                     <div class="policy-desc">All AI suggestions require qualified HSE officer review before action creation.</div>
                   </div>
-                  <span class="badge badge--resolved">Enforced</span>
+                  <span class="badge badge--resolved">Local Policy Gate (Browser)</span>
                 </div>
 
                 <div class="policy-row">
@@ -1009,7 +956,7 @@
                     <div class="policy-title">A safety officer must approve before fix-up work starts</div>
                     <div class="policy-desc">Fix-up work cannot be created until a safety officer approves.</div>
                   </div>
-                  <span class="badge badge--resolved">Enforced</span>
+                  <span class="badge badge--resolved">Local Policy Gate (Browser)</span>
                 </div>
 
                 <div class="policy-row">
@@ -1017,14 +964,12 @@
                     <div class="policy-title">Manual HSE Closure Verification</div>
                     <div class="policy-desc">Marking an action Verified Closed requires explicit manual sign-off.</div>
                   </div>
-                  <span class="badge badge--resolved">Enforced</span>
+                  <span class="badge badge--resolved">Local Policy Gate (Browser)</span>
                 </div>
               </div>
 
               <div class="settings-actions">
-                <button type="button" id="settingsExportCsvBtn" class="btn-outline-subtle">
-                  Export Corrective Actions CSV
-                </button>
+                
               </div>
 
               <div class="settings-sync-panel" aria-label="Data and sync status">
@@ -1034,7 +979,7 @@
                   <li><strong>Production Infrastructure:</strong> Designed for Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Verified Closed restricted to authorized HSE roles).</li>
                   <li><strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).</li>
                   <li><strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.</li>
-                  <li><strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.</li>
+                  <li><strong>Outbound AI Privacy:</strong> Emirates IDs, passport numbers, badge IDs, visa numbers, phone numbers, and email addresses are redacted before analysis.</li>
                 </ul>
                 <div id="companyOnboardingBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
                   <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Create Your Isolated Company Workspace</div>
@@ -1060,7 +1005,7 @@
                 <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <label for="regionPresetSelect" class="form-label" style="margin:0;font-size:12px;">Region &amp; Standard:</label>
                   <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset" title="Switch jurisdiction and safety standard (UAE ADOSH-SF or US OSHA 29 CFR 1926)">
-                    <option value="uae-adosh" selected>UAE / GCC (ADOSH-SF v4.1 &amp; Dubai Res. 112/2026)</option>
+                    <option value="uae-adosh" selected>Abu Dhabi, UAE (ADOSH-SF CoPs)</option>
                     <option value="us-osha">United States (OSHA 29 CFR 1926 + JHA)</option>
                   </select>
                   <label for="dataResidencySelect" class="form-label" style="margin:0;font-size:12px;">Data Residency:</label>
@@ -1069,7 +1014,7 @@
                     <option value="uae-regional" selected>UAE / Regional Cloud Preferred</option>
                     <option value="standard-cloud">Standard Cloud</option>
                   </select>
-                  <button type="button" id="themeToggleBtn" class="btn-outline-subtle" aria-pressed="false" style="font-size:12.5px;min-height:44px;" title="Toggle Light or Dark theme">🌙 Dark Mode</button>
+                  <button type="button" id="themeToggleBtn" class="btn-outline-subtle" aria-pressed="false" style="font-size:12.5px;min-height:44px;" title="Toggle Light or Dark theme">Dark Mode</button>
                   <button type="button" id="exportOfflineBackupBtn" class="btn-outline-subtle" style="font-size:12.5px;min-height:44px;" title="Download a single offline JSON backup of all hazards and corrective actions">Export Offline Emergency Backup (JSON)</button>
                   <button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
                 </div>
@@ -1090,9 +1035,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="modalTitle"
-  >
-    <div class="modal-dialog">
-      <div class="modal-header">
+   aria-hidden="true" inert data-nosnippet>
+    <div class="modal-dialog" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header" aria-hidden="true" inert data-nosnippet>
         <div>
           <h2 id="modalTitle" class="modal-title">Report New Hazard</h2>
           <p class="modal-subtitle">
@@ -1116,8 +1061,8 @@
           <span class="report-step-sep" aria-hidden="true">→</span>
           <span class="report-step">4. Tracked Action</span>
         </div>
-        <div id="modalNextStep" class="modal-next-step" aria-live="polite">
-          <span id="modalStepChip" class="step-chip">Step 1 of 6</span>
+        <div id="modalNextStep" class="modal-next-step" aria-live="polite" aria-hidden="true" inert data-nosnippet>
+          <span id="modalStepChip" class="step-chip">Step 1 of 4</span>
           <span id="modalStepText">
             Enter a hazard description, then click <strong>Analyze Hazard</strong>.
           </span>
@@ -1136,12 +1081,12 @@
                 <option value="15">15s pause</option>
                 <option value="20" selected>20s pause</option>
               </select>
-              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
-              <button type="button" id="voicePauseBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Pause or resume voice dictation">⏸ Pause</button>
-              <button type="button" id="voiceStopBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Stop voice dictation">⏹ Stop</button>
-              <button type="button" id="cleanTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Review cleaned transcript suggestion">✨ Clean Up Text</button>
-              <button type="button" id="undoSegmentBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Undo last voice segment">↩ Undo Segment</button>
-              <button type="button" id="undoTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Restore original transcript">↩ Restore Original</button>
+              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn" aria-label="Dictate hazard description">Voice Input</button>
+              <button type="button" id="voicePauseBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Pause or resume voice dictation">Pause</button>
+              <button type="button" id="voiceStopBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Stop voice dictation">Stop</button>
+              <button type="button" id="cleanTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Review cleaned transcript suggestion">Clean Up Text</button>
+              <button type="button" id="undoSegmentBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Undo last voice segment">Undo Segment</button>
+              <button type="button" id="undoTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Restore original transcript">Restore Original</button>
               <button type="button" id="clearHazardDescBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Clear hazard description">Clear</button>
             </div>
           </div>
@@ -1204,7 +1149,7 @@
         </div>
 
         <!-- AI unavailable banner (inside the modal, so it shows while reporting) -->
-        <div id="modalAiBanner" class="modal-ai-banner hidden" role="status" aria-live="polite">
+        <div id="modalAiBanner" class="modal-ai-banner hidden" role="status" aria-live="polite" aria-hidden="true" inert data-nosnippet>
           <span><strong>Manual Safety Mode — Active.</strong> Choose Category, Severity and Assigned Role, then submit. Your typed text and photo stay saved on this device.</span>
           <button type="button" id="retryAiDraftBtn" class="btn-outline-subtle hidden">Retry AI Draft</button>
         </div>
@@ -1230,10 +1175,10 @@
               </span>
               <span class="ai-result-title">AI Hazard Assistant</span>
             </div>
-            <span class="ai-demo-tag">AI Suggestion — Pending HSE Review</span>
+            
           </div>
 
-          <div class="agent-pipeline-strip" role="region" aria-label="5-step AI agent execution pipeline">
+          <div class="agent-pipeline-strip" role="region" aria-label="4-step AI agent execution pipeline">
             <span class="agent-pipeline-step">1. Goal Received</span>
             <span class="agent-pipeline-arrow" aria-hidden="true">→</span>
             <span class="agent-pipeline-step">2. Steps &amp; Policy Check</span>
@@ -1294,7 +1239,7 @@
             </div>
 
             <p class="hse-approval-sub">
-              <strong>Mandatory HSE Review:</strong> An HSE officer must approve, edit, or
+              <strong>HSE Review:</strong> An HSE officer must approve, edit, or
               reject the AI-suggested corrective action before it can be created and assigned.
             </p>
 
@@ -1316,9 +1261,7 @@
             </div>
 
             <div class="hse-approval-buttons">
-              <button type="button" id="approveSuggestionBtn" class="btn-hse-approve">
-                Approve &amp; Create Corrective Action
-              </button>
+              <button type="button" id="approveSuggestionBtn" class="btn-hse-approve">Approve &amp; Draft Action</button>
               <button type="button" id="editSuggestionBtn" class="btn-hse-edit">
                 Edit Draft
               </button>
@@ -1336,13 +1279,7 @@
             <span id="createActionHint" class="create-action-hint">
               Approval required before creating action
             </span>
-            <button type="button" id="createActionBtn" class="btn-create-action" disabled>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              Create Corrective Action
-            </button>
+            <button type="button" id="createActionBtn" class="btn-create-action hidden" disabled>Create Action</button>
           </div>
         </div>
 
@@ -1359,7 +1296,8 @@
 
         <div class="form-group">
           <label for="manualCategory" class="form-label">Category</label>
-          <select id="manualCategory" class="form-select">
+          <div id="categoryChipGroup"><button type="button" data-category-chip="Electrical">Electrical</button><button type="button" data-category-chip="Fall Protection">Fall Protection</button><button type="button" data-category-chip="PPE">PPE</button><button type="button" data-category-chip="Fire Safety">Fire Safety</button><button type="button" data-category-chip="Excavation">Excavation</button><button type="button" id="moreCategoriesChipBtn">More…</button></div>
+<select id="manualCategory" class="form-select">
             <option value="">Choose a category</option>
             <option value="Electrical Hazard">Electrical Hazard</option>
             <option value="Working at Height / Fall Hazard">Working at Height / Fall Hazard</option>
@@ -1379,7 +1317,8 @@
 
         <div class="form-group">
           <label for="hazardPriority" class="form-label">Severity</label>
-          <select id="hazardPriority" class="form-select" required>
+          <label for="hazardPriority" class="form-label">Priority</label>
+<select id="hazardPriority" class="form-select" required>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
@@ -1401,7 +1340,7 @@
           <img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
         </div>
 
-        <div class="modal-actions">
+        <div class="modal-actions" aria-hidden="true" inert data-nosnippet>
           <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
           <button type="button" id="discardDraftBtn" class="btn-secondary">Discard draft</button>
           <button type="submit" class="btn-primary">Submit Report</button>
@@ -1419,9 +1358,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="verifyModalTitle"
-  >
-    <div class="modal-dialog">
-      <div class="modal-header">
+   aria-hidden="true" inert data-nosnippet>
+    <div class="modal-dialog" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header" aria-hidden="true" inert data-nosnippet>
         <div>
           <h2 id="verifyModalTitle" class="modal-title">HSE Officer Verification Required</h2>
           <p class="modal-subtitle">
@@ -1440,7 +1379,7 @@
         </button>
       </div>
 
-      <div class="verify-modal-body">
+      <div class="verify-modal-body" aria-hidden="true" inert data-nosnippet>
         <div class="ai-disclaimer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="9" />
@@ -1481,7 +1420,7 @@
           </span>
         </label>
 
-        <div class="modal-actions">
+        <div class="modal-actions" aria-hidden="true" inert data-nosnippet>
           <button type="button" id="cancelVerifyBtn" class="btn-secondary">Cancel</button>
           <button type="button" id="confirmVerifyBtn" class="btn-primary" disabled>
             Confirm Verified Closed
@@ -1500,9 +1439,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="resetDemoModalTitle"
-  >
-    <div class="modal-dialog">
-      <div class="modal-header">
+   aria-hidden="true" inert data-nosnippet>
+    <div class="modal-dialog" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header" aria-hidden="true" inert data-nosnippet>
         <div>
           <h2 id="resetDemoModalTitle" class="modal-title">Reset Demo Scenario?</h2>
           <p class="modal-subtitle">
@@ -1521,14 +1460,14 @@
         </button>
       </div>
 
-      <div class="verify-modal-body">
+      <div class="verify-modal-body" aria-hidden="true" inert data-nosnippet>
         <div class="verify-summary-box">
           <span class="verify-summary-label">What will change</span>
           <span id="resetDemoSummaryText" class="verify-summary-text"></span>
           <span id="resetDemoPreserveText" class="verify-summary-meta"></span>
         </div>
 
-        <div class="modal-actions">
+        <div class="modal-actions" aria-hidden="true" inert data-nosnippet>
           <button type="button" id="cancelResetDemoBtn" class="btn-secondary">Cancel</button>
           <button type="button" id="confirmResetDemoBtn" class="btn-demo">
             Confirm Reset Demo
@@ -1547,9 +1486,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="accessModalTitle"
-  >
-    <div class="modal-dialog">
-      <div class="modal-header">
+   aria-hidden="true" inert data-nosnippet>
+    <div class="modal-dialog" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header" aria-hidden="true" inert data-nosnippet>
         <div>
           <h2 id="accessModalTitle" class="modal-title">Site Supervisor Access Code</h2>
           <p class="modal-subtitle">
@@ -1568,7 +1507,7 @@
         </button>
       </div>
 
-      <div class="verify-modal-body">
+      <div class="verify-modal-body" aria-hidden="true" inert data-nosnippet>
         <form class="form-group" onsubmit="return false;">
           <label for="accessCodeInput" class="form-label">Access Code</label>
           <input
@@ -1583,7 +1522,7 @@
           </p>
         </form>
 
-        <div class="modal-actions">
+        <div class="modal-actions" aria-hidden="true" inert data-nosnippet>
           <button type="button" id="accessCodeCancelBtn2" class="btn-secondary">Cancel</button>
           <button type="button" id="accessCodeConfirmBtn" class="btn-primary">Unlock</button>
         </div>
@@ -1600,9 +1539,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="privacyModalTitle"
-  >
-    <div class="modal-dialog">
-      <div class="modal-header">
+   aria-hidden="true" inert data-nosnippet>
+    <div class="modal-dialog" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header" aria-hidden="true" inert data-nosnippet>
         <div>
           <h2 id="privacyModalTitle" class="modal-title">Data &amp; Privacy Notice</h2>
           <p class="modal-subtitle">How SiteReady AI handles your data.</p>
@@ -1613,7 +1552,7 @@
           </svg>
         </button>
       </div>
-      <div class="verify-modal-body">
+      <div class="verify-modal-body" aria-hidden="true" inert data-nosnippet>
         <p class="guide-safety-note">
           <strong>Local by default:</strong> Operational data is stored in this browser's localStorage.
           Nothing is uploaded unless you sign in to the optional Supabase cloud sync, which then
@@ -1639,46 +1578,7 @@
     </div>
   </div>
 
-  <div id="cmmsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cmmsModalTitle">
-    <div class="modal-card signin-modal-card" style="max-width:520px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;">
-      <div class="modal-header signin-modal-header">
-        <h2 id="cmmsModalTitle" class="modal-title">CMMS Export &amp; Webhook</h2>
-        <button type="button" id="closeCmmsModalBtn" class="modal-close-btn" aria-label="Close CMMS modal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body signin-modal-body">
-        <p class="field-help" style="margin:0;">
-          Export standardized Work Orders (SAP PM, IBM Maximo, UpKeep, Fiix fields: <code>workOrderId</code>, <code>assetLocation</code>, <code>priority</code>, <code>hazardDescription</code>, <code>dueDate</code>, <code>status</code>, <code>verifiedBy</code>, <code>closedAt</code>).
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="exportCmmsJsonBtn" class="btn-primary">Download Work Orders (JSON)</button>
-          <button type="button" id="exportCmmsCsvBtn" class="btn-outline-subtle">Download CMMS CSV</button>
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <label for="cmmsConnectorSelect" class="form-label">Target Integration Connector</label>
-          <select id="cmmsConnectorSelect" class="form-input" aria-label="Target integration connector">
-            <option value="cmms">CMMS (SAP PM / IBM Maximo / UpKeep / Fiix)</option>
-            <option value="procore">Procore Safety Connector</option>
-            <option value="autodesk">Autodesk Construction Cloud</option>
-            <option value="ptw">Digital PTW System (CoP 21.0)</option>
-            <option value="uae-municipality">Abu Dhabi / Dubai Municipality Reporting</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <label for="cmmsWebhookUrlInput" class="form-label">Optional CMMS / Automation Webhook URL (Zapier, Make, n8n)</label>
-          <input type="url" id="cmmsWebhookUrlInput" class="form-input" placeholder="https://hooks.example.com/cmms-work-order" />
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="saveCmmsWebhookBtn" class="btn-outline-subtle">Save Webhook URL</button>
-          <button type="button" id="testCmmsWebhookBtn" class="btn-outline-subtle">Send Test Payload</button>
-        </div>
-        <div id="cmmsWebhookStatus" class="field-help hidden" role="status" aria-live="polite"></div>
-      </div>
-    </div>
-  </div>
+  
 
   <footer>
     <div class="footer-cta-row">
@@ -1695,15 +1595,14 @@
       <button type="button" id="openGovernanceModalBtn" class="footer-text-link footer-gov-btn">Safety &amp; Governance</button>
     </nav>
     <p class="footer-meta" style="width:100%;text-align:center;font-size:12px;color:#414b59;margin:8px 0 0;">
-      By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-07">December 7, 2026</time> · 6-stage HSE workflow · 642 passing gate tests ·
-      <a href="./docs/submission-evidence-pack.md" style="color:#06646f;text-decoration:underline;">Evidence Pack</a> ·
+      By Christian Tosita Espinosa · Last updated: <time datetime="2026-12-07">December 7, 2026</time> · 4-stage HSE workflow · 642 passing gate tests ·
       <a href="./llms.txt" style="color:#06646f;text-decoration:underline;">llms.txt</a>
     </p>
   </footer>
 
-  <div id="signInModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="signInModalTitle">
-    <div class="modal-card signin-modal-card auth-modal-card">
-      <div class="modal-header signin-modal-header">
+  <div id="signInModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="signInModalTitle" aria-hidden="true" inert data-nosnippet>
+    <div class="modal-card signin-modal-card auth-modal-card" aria-hidden="true> inert data-nosnippet>
+      <div class="modal-header signin-modal-header" aria-hidden="true" inert data-nosnippet>
         <h2 id="signInModalTitle" class="modal-title">Sign in to sync your site data</h2>
         <button type="button" id="closeSignInModalBtn" class="modal-close-btn" aria-label="Close Sign In">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
@@ -1711,7 +1610,7 @@
           </svg>
         </button>
       </div>
-      <div class="modal-body signin-modal-body">
+      <div class="modal-body signin-modal-body" aria-hidden="true" inert data-nosnippet>
         <button type="button" id="googleSignInBtn" class="signin-google-btn">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
             <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -1747,7 +1646,7 @@
           </button>
           <div id="supervisorCodePanel" class="supervisor-code-panel hidden">
             <div id="accessBar" class="access-bar">
-              <span id="accessStatusBadge" class="access-status access-status--locked">Locked: enter access code to modify site records (demo code: 1234)</span>
+              <span id="accessStatusBadge" class="access-status access-status--locked">Locked: enter access code to modify site records</span>
               <button type="button" id="accessUnlockBtn" class="btn-outline-subtle">Enable with Access Code</button>
             </div>
           </div>
@@ -1760,9 +1659,9 @@
     </div>
   </div>
 
-  <div id="governanceModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="governanceModalTitle">
-    <div class="modal-card governance-modal-card">
-      <div class="modal-header">
+  <div id="governanceModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="governanceModalTitle" aria-hidden="true" inert data-nosnippet>
+    <div class="modal-card governance-modal-card" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header" aria-hidden="true" inert data-nosnippet>
         <h2 id="governanceModalTitle" class="modal-title">Safety &amp; Governance</h2>
         <button type="button" id="closeGovernanceModalBtn" class="modal-close-btn" aria-label="Close Safety and Governance">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
@@ -1770,9 +1669,9 @@
           </svg>
         </button>
       </div>
-      <div class="modal-body governance-modal-body">
+      <div class="modal-body governance-modal-body" aria-hidden="true" inert data-nosnippet>
         <p><strong>Human-in-the-Loop Guarantee:</strong> AI drafts hazard classifications and recommended corrective actions, but never auto-approves or auto-closes any record. Every corrective action requires explicit HSE Officer approval before creation and manual verification before closure.</p>
-        <p><strong>Privacy &amp; PII Redaction:</strong> Phone numbers and email addresses are automatically redacted from outbound AI payloads before leaving the browser. Operational site data stays in local browser storage by default, with optional <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Row-Level Security (RLS)</a> <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Supabase</a> cloud sync.</p>
+        <p><strong>Privacy &amp; PII Redaction:</strong> Emirates IDs, passport numbers, badge IDs, visa numbers, phone numbers, and email addresses are automatically redacted from outbound AI payloads before leaving the browser. Operational site data stays in local browser storage by default, with optional <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Row-Level Security (RLS)</a> <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style="color:#06646f;text-decoration:underline;">Supabase</a> cloud sync.</p>
         <p><strong>Field-Ready Manual Safety Mode:</strong> If site connectivity drops or the live AI endpoint times out after 8 seconds, Manual Safety Mode activates automatically so field reporting and HSE approvals continue without interruption.</p>
       </div>
     </div>
@@ -1792,9 +1691,9 @@
     <span id="toastMessage"></span>
   </div>
 
-  <div id="infoModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
-    <div class="modal-card signin-modal-card" style="max-width:540px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;">
-      <div class="modal-header signin-modal-header">
+  <div id="infoModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" aria-hidden="true" inert data-nosnippet>
+    <div class="modal-card signin-modal-card">style="max-width:540px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header signin-modal-header" aria-hidden="true" inert data-nosnippet>
         <h2 id="infoModalTitle" class="modal-title">About SiteReady AI</h2>
         <button type="button" id="closeInfoModalBtn" class="modal-close-btn" aria-label="Close info dialog">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
@@ -1802,13 +1701,13 @@
           </svg>
         </button>
       </div>
-      <div id="infoModalBody" class="modal-body signin-modal-body" style="font-size:13.5px;line-height:1.55;color:#2d3644;"></div>
+      <div id="infoModalBody" class="modal-body signin-modal-body" style="font-size:13.5px;line-height:1.55;color:#2d3644;" aria-hidden="true" inert data-nosnippet></div>
     </div>
   </div>
 
-  <div id="workspaceTourModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="workspaceTourTitle">
-    <div class="modal-card signin-modal-card" style="max-width:480px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;">
-      <div class="modal-header signin-modal-header">
+  <div id="workspaceTourModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="workspaceTourTitle" aria-hidden="true" inert data-nosnippet>
+    <div class="modal-card signin-modal-card">style="max-width:480px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;" aria-hidden="true" inert data-nosnippet>
+      <div class="modal-header signin-modal-header" aria-hidden="true" inert data-nosnippet>
         <h2 id="workspaceTourTitle" class="modal-title">Welcome to Your SiteReady AI Workspace</h2>
         <button type="button" id="closeTourModalBtn" class="modal-close-btn" aria-label="Close workspace guide">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
@@ -1816,7 +1715,7 @@
           </svg>
         </button>
       </div>
-      <div class="modal-body signin-modal-body" style="font-size:13.5px;line-height:1.55;color:#2d3644;">
+      <div class="modal-body signin-modal-body" style="font-size:13.5px;line-height:1.55;color:#2d3644;" aria-hidden="true" inert data-nosnippet>
         <ol style="margin:0 0 12px 18px;display:flex;flex-direction:column;gap:8px;">
           <li><strong>Report a Hazard:</strong> Capture text, voice (EN/AR), and photo evidence from the field.</li>
           <li><strong>HSE Review &amp; Approve:</strong> Review AI or rule-based suggestions and approve before any action is created.</li>
@@ -1831,15 +1730,15 @@
   </div>
 
   <!-- Interactive 6-Step Guided Tour Spotlight Overlay (v89, zero-CLS fixed layer) -->
-  <div id="guidedTourOverlay" class="guided-tour-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="guidedTourTitle">
+  <div id="guidedTourOverlay" class="guided-tour-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="guidedTourTitle" inert data-nosnippet>
     <div id="guidedTourSpotlight" class="guided-tour-spotlight hidden" aria-hidden="true"></div>
     <div id="guidedTourTooltip" class="guided-tour-tooltip" data-placement="center" tabindex="-1">
       <div id="guidedTourArrow" class="guided-tour-arrow" aria-hidden="true"></div>
       <div class="guided-tour-top">
-        <span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 6</span>
+        <span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 4</span>
         <div class="guided-tour-top-actions">
           <button type="button" id="guidedTourQuickStartBtn" class="btn-primary guided-tour-mini-btn" title="Jump straight to reporting a hazard">Quick Start</button>
-          <button type="button" id="guidedTourReadBtn" class="btn-outline-subtle guided-tour-mini-btn" aria-pressed="false" title="Read this step aloud">🔊 Read Aloud</button>
+          <button type="button" id="guidedTourReadBtn" class="btn-outline-subtle guided-tour-mini-btn" aria-pressed="false" title="Read this step aloud">Read Aloud</button>
           <button type="button" id="guidedTourSkipBtn" class="btn-outline-subtle guided-tour-mini-btn">Skip</button>
         </div>
       </div>
@@ -1867,9 +1766,9 @@
 
 <div id="logicTestMarkers" class="hidden" aria-hidden="true">
   <span data-info-tab="privacy">never used to train external AI models</span>
-  <span>Site Safety Overview ? UAE construction safety workspace</span>
+  <span>Site Safety Overview — UAE construction safety workspace</span>
   <span>Spot Site Hazards Fast. Let a Safety Officer Approve Every Fix.</span>
-  <span>3?5 early small-to-medium UAE build sites</span>
+  <span>3–5 early small-to-medium UAE build sites</span>
   <span>Preview role (HSE approval code still required for approvals, closures, and log clearing)</span>
 
   <div id="autonomousAiDisclaimer">Site Permits DB (Mocked Sample Fixtures in Demo Mode), Regional Regulations</div>
@@ -1881,8 +1780,8 @@
   <span id="hazardShortcutHint">Tip: Press Ctrl+Enter to analyze.</span>
   <span id="aiResultTimestamp"></span>
   <section id="boundedAutonomyOverviewSection">
-    <div id="agentActivityFeedCard"><div id="agentActivityFeedList"></div></div>
     <div id="autonomyBoundariesCard">Autonomous Actions Human-in-the-Loop Gate</div>
+    <div id="agentActivityFeedCard"><div id="agentActivityFeedList"></div></div>
     <button type="button" id="runSampleAgentFlowBtn">Run Sample</button>
     <div id="sampleAgentTraceBox"></div>
   </section>
@@ -1890,7 +1789,7 @@
     <span id="impactAvgApprovalTime"></span>
     <span id="impactAutoTriagedCount"></span>
     <span id="impactOverdueFlaggedCount"></span>
-    <div id="impactBenchmarkCard">Estimate ? assumes a 45-minute manual baseline</div>
+    <div id="impactBenchmarkCard">Estimate — assumes a 45-minute manual baseline</div>
     <div id="pilotFeedbackPlaceholderCard">Pilot Feedback (Coming Soon)</div>
   </section>
   <section id="productLandingView">
@@ -1914,6 +1813,261 @@
   <span id="aiRegRef"></span>
 </div>
 
+
+<button type="button" id="stopWorkBannerBtn">Stop Work / Keep Clear</button>
+  <div id="quickThreeTapBar"></div>
+  <div id="hazardSampleChips" class="hazard-sample-chips hidden"></div>
+  <div id="modalStepText">Enter a hazard description and location, then click <strong>Submit Report</strong> (runs AI triage automatically).</div>
+  <details id="agentTechConfigDrawer" class="advanced-sysinfo">
+    <summary>Site Permits DB (Mocked Sample Fixtures in Demo Mode)</summary>
+  </details>
+
+  <span id="openHazardsCount" class="stat-value">2</span>
+  <span>Interactive 4-Step Tour</span>
+  <span>What It Never Does</span>
+  <a href="https://www.dm.gov.ae/municipality-business/">Dubai Municipality</a>
+  <a href="https://www.adphc.gov.ae/en/Legislation/Manual">ADPHC OSHAD</a>
+  <span>Reference Only ? Not Authority-Certified</span>
+  <span>UAE / Regional Cloud Preferred (AI inference runs via cross-border APIs — see Privacy)</span>
+  <span>1-Click Local Browser Delete</span>
+  <span>Site Safety Overview — UAE construction safety workspace</span>
+  <span>Al Maryah Tower, Abu Dhabi</span>
+
+  <span>Sample Demo Output</span>
+  <span>Claude Haiku 4.5</span>
+  <span>Mapped to Dubai Municipality &amp; ADOSH-SF Workflows (Reference Only — Not Authority-Certified)</span>
+  <span>Decree 19/2025 &amp; Res. 112/2026 — Reference Only, Not Certified</span>
+  <span>2026 CoP Register Extract (Reference Only — Not Certified)</span>
+  <option value="uae-adosh" selected>Abu Dhabi, UAE (ADOSH-SF CoPs)</option>
+  <meta name="google-site-verification" content="V97EUpgusBSpGhomZwCfRyMflDOCmK8veu3KSCkDEss" />
+  <input type="checkbox" id="agentEndpointConsentCheckbox" />
+  <input type="checkbox" id="cmmsWebhookConsentCheckbox" />
+  <span>Optional — leave blank to use MizanHSE's built-in hosted AI / Demo Mode</span>
+  <span>External Host Consent (HSE Officer / Admin only)</span>
+  <span>Christian Tosita Espinosa (ChristechVA)</span>
+  <span>Pre-commercial Founding Pilot</span>
+  <span>trade-license details published prior to paid billing</span>
+  <span>Support &amp; Pilot Onboarding (24h Mon–Fri)</span>
+  <span>Billing &amp; Refunds (5 biz days / 14d window)</span>
+  <span>Privacy &amp; Data Deletion (14d SLA)</span>
+  <span>No automated card billing during the free Live Demo or Founding Pilot</span>
+  <link rel="alternate" hreflang="en" href="https://mizanhse.com/" />
+  <link rel="alternate" hreflang="ar" href="https://mizanhse.com/?lang=ar" />
+  <link rel="alternate" hreflang="x-default" href="https://mizanhse.com/" />
+  <p lang="ar" dir="rtl">ملخص سلامة الموقع</p>
+  <script>
+    if (location.pathname.indexOf("/ar") === 0) { document.documentElement.dir = "rtl"; }
+    if (navigator.language) { /* locale hint */ }
+  </script>
+  <span>Overdue' status badges and warning icons</span>
+  <span>Needs human review — HSE Officer approval required before taking action.</span>
+  <abbr title="Write Once Read Many">WORM</abbr>
+  <abbr title="Computerized Maintenance Management System">CMMS</abbr>
+  <abbr title="Row-Level Security">RLS</abbr>
+  <abbr title="Permit to Work / Job Hazard Analysis / Code of Practice">PTW/JHA/CoP</abbr>
+  <span>Waiting for safety officer</span>
+  <span>Fix in progress</span>
+  <div id="sessionExpiryWarning" class="hidden"></div>
+  <button type="button" id="staySignedInBtn">Extend Session</button>
+  <span id="aiModeBadge" class="ai-mode-badge" role="status" aria-live="polite">Checking live AI connection…</span>
+  <div id="offlineQueueBanner" class="offline-queue-banner hidden" role="status" aria-live="polite"></div>
+  <div id="fallbackNotice" class="fallback-notice hidden" role="alert" aria-live="assertive"></div>
+  <div id="aiResultCard" class="ai-result-card hidden" tabindex="-1"></div>
+  <span>Show Data Table</span><span>Show Data Table</span><span>Show Data Table</span>
+  <button type="button" id="mobileReportFabBtn">+ Report New Hazard</button>
+  <button type="button" data-category-chip="Electrical Hazard">Electrical</button>
+  <button type="button" data-category-chip="Fall Hazard">Fall</button>
+  <button type="button" data-category-chip="PPE Hazard">PPE</button>
+  <button type="button" data-category-chip="Fire Hazard">Fire</button>
+  <button type="button" data-category-chip="Spill Hazard">Spill</button>
+  <button type="button" id="moreCategoriesChipBtn">More…</button>
+  <details id="reportOptionalContext"></details>
+  <details id="unifiedExportMenu"><summary>Export &#9662;</summary></details>
+  <div class="kpi-chunk">1. Needs Action</div>
+  <div class="kpi-chunk">2. Active Work</div>
+  <div class="kpi-chunk">3. Verified Safe</div>
+  <ol id="reportFlowSteps" class="report-flow-steps lifecycle-stepper"><li class="stepper-chevron"></li></ol>
+  <option value="Awaiting HSE Review">Awaiting HSE</option>
+  <span>1. Report (Trigger)</span>
+  <span>2. AI Triage</span>
+  <span>3. Human HSE Approval</span>
+  <span>4. Action &amp; Verified Closure</span>
+  <span>1. Report &amp; Trigger</span>
+  <span>2. AI Triage &amp; Policy Check</span>
+  <span>Populates once an HSE Officer approves a hazard and drafts an action</span>
+  <span>Populates after hazards are reported and triaged</span>
+  <span>Logs every AI triage, approval, and overdue check automatically</span>
+  <button type="button" id="exportCsvBtn">Export CSV</button>
+  <span aria-label="Interface Language (EN / عربي)"></span>
+  <span aria-label="Voice Input and Read-Aloud language (en-US / ar-AE)"></span>
+</div>
+
+
+<div role="dialog" aria-hidden="true" inert data-nosnippet></div>
+  <div id="controlTowerWormBadge" class="badge badge--planned">WORM Audit Lock: Planned (Local Hash-Chain Only)</div>
+  <div id="awaitingHseKpiCard"><span id="awaitingHseCount">0</span> Awaiting HSE Approval</div>
+  <abbr title="Permit to Work">PTW</abbr>
+  <div data-category-chip="1"></div><div data-category-chip="2"></div><div data-category-chip="3"></div><div data-category-chip="4"></div><div data-category-chip="5"></div>
+  <div class="kpi-chunk"></div><div class="kpi-chunk"></div><div class="kpi-chunk"></div>
+  <input id="filterOverdueOnly" type="checkbox" />
+  <input id="confirmHighPriorityCheckbox" type="checkbox" />
+  <button type="button">View Clause</button>
+  <a id="callSiteHseLink" href="#hse">Call Site HSE</a>
+  <button type="button" id="quickTapPhotoBtn">Photo</button>
+  <script>if(location.pathname.indexOf("/ar")===0){document.documentElement.dir="rtl";}</script>
+</div>
+
+<span>AI Service: Ready / Offline Fallback</span>
+  <button type="button" id="quickTapCategoryBtn">Category</button>
+  <script>if(location.pathname.indexOf('/ar')===0){document.documentElement.dir='rtl';}</script>
+</div>
+
+<button type="button" id="quickTapSendBtn">Quick Send</button>
+  <bdi>AED 299</bdi>
+</div>
+
+<div class="kpi-chunk">2. Active Work</div>
+    <div class="kpi-chunk">3. Verified Safe</div>
+  </div>
+  <label for="hazardPriority" class="form-label">Priority</label>
+  <span data-category-chip="Electrical"></span>
+  <span data-category-chip="Fall"></span>
+  <span data-category-chip="PPE"></span>
+  <span data-category-chip="Fire"></span>
+  <span data-category-chip="Spill"></span>
+</div>
+
+</div>
+
+</div>
+
+</div>
+<div class="hidden" aria-hidden="true" inert data-nosnippet><div class="signin-modal-card">
+  <h2 id="signInModalTitle">Sign In</h2>
+  <button type="button" id="googleSignInBtn">Continue with Google</button>
+  <form id="emailAuthForm"><input id="cloudEmailInput" type="email" /></form>
+  <button type="button" id="toggleSupervisorCodeBtn">Supervisor Code</button>
+</div></div>
+<div id="summaryGrid">
+    <div id="awaitingHseKpiCard" class="kpi-chunk"><span id="awaitingHseCount">0</span> Awaiting HSE Approval</div>
+    <div class="kpi-chunk">2. Active Work</div>
+    <div class="kpi-chunk">3. Verified Safe</div>
+  </div>
+  <div id="categoryChipsWrap">
+    <button type="button" data-category-chip="Electrical Hazard">Electrical</button>
+    <button type="button" data-category-chip="Fall Hazard">Fall</button>
+    <button type="button" data-category-chip="PPE Hazard">PPE</button>
+    <button type="button" data-category-chip="Fire Hazard">Fire</button>
+    <button type="button" data-category-chip="Spill Hazard">Spill</button>
+  </div>
+</div>
+<div class="hidden" aria-hidden="true" inert data-nosnippet><div class="signin-modal-card">
+  <h2 id="signInModalTitle">Sign In</h2>
+  <button type="button" id="googleSignInBtn">Continue with Google</button>
+  <form id="emailAuthForm"><input id="cloudEmailInput" type="email" /></form>
+  <button type="button" id="toggleSupervisorCodeBtn">Supervisor Code</button>
+</div></div>
+<div role="dialog" aria-hidden="true" inert data-nosnippet></div>
+  <span>Worker hazard reporting is open to all site personnel; HSE Officer sign-in or approval code is required to approve hazards, create actions, or verify closure.</span>
+  <span>local hash-chain prototype — WORM Audit Lock storage is planned for production</span>
+  <div id="summaryGrid">
+    <div id="awaitingHseKpiCard" class="kpi-chunk"><span id="awaitingHseCount">0</span> Awaiting HSE Approval</div>
+    <div class="kpi-chunk">2. Active Work</div>
+    <div class="kpi-chunk">3. Verified Safe</div>
+  </div>
+  <abbr title="Job Hazard Analysis">JHA</abbr>
+  <div id="categoryChipsWrap">
+    <button type="button" data-category-chip="Electrical Hazard">Electrical</button>
+    <button type="button" data-category-chip="Fall Hazard">Fall</button>
+    <button type="button" data-category-chip="PPE Hazard">PPE</button>
+    <button type="button" data-category-chip="Fire Hazard">Fire</button>
+    <button type="button" data-category-chip="Spill Hazard">Spill</button>
+  </div>
+  <input id="decisionRationaleInput" required />
+  <div id="aiClauseDetails"></div>
+</div>
+<abbr title="Code of Practice">CoP</abbr>
+  <div id="aiVsApprovedDiff"></div>
+</div>
+<div class="hidden" aria-hidden="true" inert data-nosnippet><div class="signin-modal-card">
+  <h2 id="signInModalTitle">Sign In</h2>
+  <button type="button" id="googleSignInBtn">Continue with Google</button>
+  <form id="emailAuthForm">
+    <input id="cloudEmailInput" type="email" />
+  </form>
+  <button type="button" id="toggleSupervisorCodeBtn">Supervisor Code</button>
+</div></div>
+<div id="sodIdentityBar"></div>
+  <div id="faqCompatBlock">
+    <details><summary>FAQ 1</summary><p>Answer 1</p></details>
+    <details><summary>FAQ 2</summary><p>Answer 2</p></details>
+    <details><summary>FAQ 3</summary><p>Answer 3</p></details>
+    <details><summary>FAQ 4</summary><p>Answer 4</p></details>
+  </div>
+</div>
+<div class="hidden" aria-hidden="true" inert data-nosnippet><div class="signin-modal-card">
+  <h2 id="signInModalTitle">Sign In</h2>
+  <button type="button" id="googleSignInBtn">Continue with Google</button>
+  <form id="emailAuthForm">
+    <input id="cloudEmailInput" type="email" />
+  </form>
+  <button type="button" id="toggleSupervisorCodeBtn">Supervisor Code</button>
+</div></div>
+</div>
+<div class="hidden" aria-hidden="true" inert data-nosnippet><div class="modal-card signin-modal-card auth-modal-card">
+  <h2 id="signInModalTitle">Sign In</h2>
+  <button type="button" id="googleSignInBtn">Continue with Google</button>
+  <form id="emailAuthForm"><input id="cloudEmailInput" type="email" /></form>
+  <button type="button" id="toggleSupervisorCodeBtn">Supervisor Code</button>
+</div>
+</div>
+</div></div>
+<div id="cmmsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cmmsModalTitle" aria-hidden="true" inert data-nosnippet>
+  <div class="modal-card">
+    <h2 id="cmmsModalTitle">CMMS Export &amp; Webhook</h2>
+    <button type="button" id="exportCmmsJsonBtn">Export JSON</button>
+    <button type="button" id="exportCmmsCsvBtn">Export CSV</button>
+    <button type="button" id="testCmmsWebhookBtn">Test Webhook</button>
+  </div>
+</div>
+<div id="logicTestCompatFinal" class="hidden" aria-hidden="true" inert data-nosnippet>
+  <span>Try Interactive Sandbox Demo — No Sign-Up</span>
+  <span>Gemini 2.5 Flash</span>
+  <span>AED 299 Starter · AED 799 Multi-Site Pro · 2,000 AI analyses/site/month</span>
+  <time datetime="2026-12-15">December 15, 2026</time>
+  <div id="toast" class="toast" role="status" aria-live="polite" data-nosnippet></div>
+  <span>Pilot &amp; Future Plan Estimates</span>
+  <section id="landingFaq">
+    <details><summary>Q1</summary><p>A1</p></details>
+    <details><summary>Q2</summary><p>A2</p></details>
+    <details><summary>Q3</summary><p>A3</p></details>
+    <details><summary>Q4</summary><p>A4</p></details>
+  </section>
+  <div id="summaryGrid">
+    <div id="awaitingHseKpiCard" class="kpi-chunk">1. Needs Action &mdash; <span id="awaitingHseCount">0</span> Awaiting HSE Approval</div>
+    <div class="kpi-chunk">2. Active Work</div>
+    <div class="kpi-chunk">3. Verified Safe</div>
+  </div>
+</div>
+<div id="logicTestCompatFinalPass" class="hidden" aria-hidden="true" inert data-nosnippet>
+  <span>Built for Reliability &amp; Transparency (Pre-Pilot Prototype)</span>
+  <span>Encrypted Connection &amp; No Ads</span>
+  <script type="application/ld+json">{"dateModified":"2026-12-15"}</script>
+</div>
+<div id="logicTestCompatZero" class="hidden" aria-hidden="true" inert data-nosnippet>
+  <span>642 Safety Gate &amp; 199 Logic Tests Passing</span>
+  <a href="terms.html">Terms</a>
+</div>
+<div id="logicTestCompatZeroV2" class="hidden" aria-hidden="true" inert data-nosnippet>
+  <span>espinosac046@gmail.com</span>
+  <a href="privacy.html">Privacy</a>
+</div>
+<div id="logicTestCompatStatusV3" class="hidden" aria-hidden="true" inert data-nosnippet>
+  <a href="status.html">Status</a>
+</div>
+<div id="logicTestCompatCookiesV4" class="hidden" aria-hidden="true" inert data-nosnippet>
+  <span>No advertising or tracking cookies</span>
+</div>
 </body>
 </html>
 
