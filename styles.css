@@ -143,3 +143,11 @@ body[data-role-mode="worker"] #agentCommandCenter,
 body[data-role-mode="worker"] #autonomousAgentPanel {
   display: none !important;
 }
+
+/* worker-hide-settings-v1 */
+body[data-role-mode="worker"] [data-section="Settings"],
+body[data-role-mode="worker"] #settingsSection,
+body[data-role-mode="worker"] #settingsForm,
+body[data-role-mode="worker"] #settingsDangerZone {
+  display: none !important;
+}
