@@ -2764,7 +2764,7 @@ function screenHazardInput(text) {
    const sidebarRoleEl = document.querySelector(".sidebar-footer .officer-role");
    if (sidebarRoleEl) {
    const displayRole = (state.locked && state.role) ? state.role : (appSettings.officerRole || "Lead HSE Officer");
-   document.body.dataset.roleMode = /worker|supervisor|engineer/i.test(displayRole) && !/hse/i.test(displayRole) ? "worker" : "manager";
+let t=/hse|safety|operations_manager/i.test(displayRole)?"hse_officer":/supervisor|engineer|inspector/i.test(displayRole)?"supervisor":"worker";document.body.dataset.roleTier=t;document.body.dataset.roleMode=t==="worker"?"worker":"manager";
    sidebarRoleEl.textContent = (typeof currentLanguage !== "undefined" && currentLanguage === "ar" && UI_AR_STRINGS && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[displayRole]) || displayRole;
    }
   }
