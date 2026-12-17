@@ -98,3 +98,26 @@ body[data-role-mode="worker"] #mobileReportFabBtn {
   font-size: 1rem;
   font-weight: 700;
 }
+
+/* worker-clutter-strip-v1 */
+body[data-role-mode="worker"] #hazardFilterToolbar,
+body[data-role-mode="worker"] #hazardSearchInput,
+body[data-role-mode="worker"] #hazardPriorityFilter,
+body[data-role-mode="worker"] #hazardStatusFilter,
+body[data-role-mode="worker"] #inspectorSiteFilter,
+body[data-role-mode="worker"] #logSearchInput,
+body[data-role-mode="worker"] #logTypeFilter,
+body[data-role-mode="worker"] .filter-group,
+body[data-role-mode="worker"] .status-strip,
+body[data-role-mode="worker"] #cloudSyncIndicator,
+body[data-role-mode="worker"] #lastSyncText,
+body[data-role-mode="worker"] .demo-data-pill,
+body[data-role-mode="worker"] #sidebarAuthStatus,
+body[data-role-mode="worker"] #exportCsvBtn,
+body[data-role-mode="worker"] #exportAuditPackPdfBtn,
+body[data-role-mode="worker"] #exportWorkflowLogBtn,
+body[data-role-mode="worker"] #wipeLogBtn,
+body[data-role-mode="worker"] #resetDemoBtn,
+body[data-role-mode="worker"] #resetSettingsBtn {
+  display: none !important;
+}
