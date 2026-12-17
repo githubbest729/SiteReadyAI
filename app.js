@@ -2789,7 +2789,62 @@ function screenHazardInput(text) {
    const sidebarRoleEl = document.querySelector(".sidebar-footer .officer-role");
    if (sidebarRoleEl) {
    const displayRole = (state.locked && state.role) ? state.role : (appSettings.officerRole || "Lead HSE Officer");
-let t=/hse|safety|operations_manager/i.test(displayRole)?"hse_officer":/supervisor|engineer|inspector/i.test(displayRole)?"supervisor":"worker";document.body.dataset.roleTier=t;document.body.dataset.roleMode=t==="worker"?"worker":"manager";
+const INTERFACE_TIERS = Object.freeze({
+     FULL_HSE: "hse_officer",
+     SUPERVISOR: "supervisor",
+     FIELD_WORKER: "worker"
+   });
+   const ROLE_TO_INTERFACE_TIER = Object.freeze({
+     "Lead HSE Officer": INTERFACE_TIERS.FULL_HSE,
+     "HSE Officer": INTERFACE_TIERS.FULL_HSE,
+     "Safety Manager": INTERFACE_TIERS.FULL_HSE,
+     "Operations Manager": INTERFACE_TIERS.FULL_HSE,
+     "Site Supervisor": INTERFACE_TIERS.SUPERVISOR,
+     "Supervisor": INTERFACE_TIERS.SUPERVISOR,
+     "Site Engineer": INTERFACE_TIERS.SUPERVISOR,
+     "Safety Inspector": INTERFACE_TIERS.SUPERVISOR,
+     "Field Worker": INTERFACE_TIERS.FIELD_WORKER,
+     "Worker": INTERFACE_TIERS.FIELD_WORKER
+   });
+   const TIER_PERMISSIONS = Object.freeze({
+     [INTERFACE_TIERS.FULL_HSE]: Object.freeze({ allowAdminTools: true, allowCommandCenter: true }),
+     [INTERFACE_TIERS.SUPERVISOR]: Object.freeze({ allowAdminTools: false, allowCommandCenter: true }),
+     [INTERFACE_TIERS.FIELD_WORKER]: Object.freeze({ allowAdminTools: false, allowCommandCenter: false })
+   });
+   function resolveInterfaceTier(roleLabel) {
+     const raw = String(roleLabel || "").trim();
+     if (ROLE_TO_INTERFACE_TIER[raw]) return ROLE_TO_INTERFACE_TIER[raw];
+     if (/hse|safety|operations.?manager|admin/i.test(raw)) return INTERFACE_TIERS.FULL_HSE;
+     if (/supervisor|engineer|inspector|lead/i.test(raw)) return INTERFACE_TIERS.SUPERVISOR;
+     return INTERFACE_TIERS.FIELD_WORKER;
+   }
+   function applyInterfaceTierPolicy(tier) {
+     if (typeof document === "undefined") return;
+     const perms = TIER_PERMISSIONS[tier] || TIER_PERMISSIONS[INTERFACE_TIERS.FIELD_WORKER];
+     document.body.dataset.roleTier = tier;
+     document.body.dataset.roleMode = tier === INTERFACE_TIERS.FIELD_WORKER ? "worker" : "manager";
+     const adminBtn = document.getElementById("openAdminDrawerBtn");
+     const adminDrawer = document.getElementById("adminDemoDrawer");
+     if (!perms.allowAdminTools) {
+       if (adminDrawer) {
+         adminDrawer.classList.remove("open");
+         adminDrawer.setAttribute("aria-hidden", "true");
+         adminDrawer.remove();
+       }
+       if (adminBtn) adminBtn.remove();
+     }
+     if (!perms.allowCommandCenter) {
+       document.querySelectorAll('.nav-item[data-section="Agent Command Center"], .nav-link[data-section="Agent Command Center"], #agentCommandCenterSection').forEach((el) => {
+         el.style.display = "none";
+       });
+     } else {
+       document.querySelectorAll('.nav-item[data-section="Agent Command Center"], .nav-link[data-section="Agent Command Center"], #agentCommandCenterSection').forEach((el) => {
+         el.style.display = "";
+       });
+     }
+   }
+   const t = resolveInterfaceTier(displayRole);
+   applyInterfaceTierPolicy(t);
    sidebarRoleEl.textContent = (typeof currentLanguage !== "undefined" && currentLanguage === "ar" && UI_AR_STRINGS && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[displayRole]) || displayRole;
    }
   }
