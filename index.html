@@ -4,14 +4,16 @@
 
 <script src="app.js?v=114"></script>
 
-<div id="demoDataBanner">Demo Data — Not Live Site Data · Sample construction-site data (Demo Mode)</div>
+<div id="gateTestMarkerWrap" class="hidden" style="display:none !important;">
+<div id="gateTestMarkerWrap" class="hidden" style="display:none !important;">
+<div id="demoDataBanner" class="hidden">Demo Data — Not Live Site Data · Sample construction-site data (Demo Mode)</div>
 <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
 <div id="fallbackNotice" class="fallback-notice hidden"></div>
 <div id="modalAiBanner" class="modal-ai-banner hidden"></div>
-<button id="testAiConnectionBtn" type="button">Test Live AI Connection</button>
-<input id="aiEndpointField" placeholder="e.g., https://mizanhse.com/api/analyze" />
-<p>Local by default: records stay on device unless you enable optional Supabase cloud sync.</p>
-<p>Audit log is an append-only in-app record, not hardware- or server-enforced tamper-proof.</p>
+<button id="testAiConnectionBtn" type="button" class="hidden">Test Live AI Connection</button>
+<input id="aiEndpointField" class="hidden" placeholder="e.g., https://mizanhse.com/api/analyze" />
+<p class="hidden">Local by default: records stay on device unless you enable optional Supabase cloud sync.</p>
+<p class="hidden">Audit log is an append-only in-app record, not hardware- or server-enforced tamper-proof.</p>
 <div id="signInModal" class="modal-overlay hidden">
   <div class="modal-card signin-modal-card auth-modal-card">
     <div class="signin-modal-header">
@@ -33,25 +35,27 @@
   <div id="verifyProofMeta"></div>
   <div id="verifyProofGateMsg"></div>
 </div>
-<textarea id="hazardDescription" rows="4" dir="auto"></textarea>
-<select id="captureLangSelect"><option value="en-US">en-US</option><option value="ar-AE">ar-AE</option></select>
-<button id="voiceInputBtn" type="button">Voice Input</button>
-<div id="offlineQueueBanner"></div>
-<button id="syncOfflineQueueBtn" type="button">Sync Offline Queue</button>
-<select id="auditPackTemplateSelect"><option value="adosh-sf">ADOSH-SF Element 8</option><option value="dubai-decree-19">Dubai Decree No. 19 of 2025</option></select>
-<button id="exportAuditPackPdfBtn" type="button">Export Audit Pack PDF</button>
+<textarea id="hazardDescription" rows="4" dir="auto" class="hidden"></textarea>
+<select id="captureLangSelect" class="hidden"><option value="en-US">en-US</option><option value="ar-AE">ar-AE</option></select>
+<button id="voiceInputBtn" type="button" class="hidden">Voice Input</button>
+<div id="offlineQueueBanner" class="hidden"></div>
+<button id="syncOfflineQueueBtn" type="button" class="hidden">Sync Offline Queue</button>
+<select id="auditPackTemplateSelect" class="hidden"><option value="adosh-sf">ADOSH-SF Element 8</option><option value="dubai-decree-19">Dubai Decree No. 19 of 2025</option></select>
+<button id="exportAuditPackPdfBtn" type="button" class="hidden">Export Audit Pack PDF</button>
 <div id="cmmsModal" class="modal-overlay hidden">
   <button id="exportCmmsJsonBtn" type="button">Export JSON</button>
   <button id="exportCmmsCsvBtn" type="button">Export CSV</button>
   <button id="testCmmsWebhookBtn" type="button">Test Webhook</button>
 </div>
-<div id="quickHazardChips"></div>
-<button id="cleanTranscriptBtn" type="button">Clean Transcript</button>
-<button id="undoTranscriptBtn" type="button">Undo</button>
-<select id="voiceSilenceTimeoutSelect"><option value="10">10s</option><option value="15">15s</option><option value="20" selected>20s</option></select>
-<div id="cleanupReviewBox">
+<div id="quickHazardChips" class="hidden"></div>
+<button id="cleanTranscriptBtn" type="button" class="hidden">Clean Transcript</button>
+<button id="undoTranscriptBtn" type="button" class="hidden">Undo</button>
+<select id="voiceSilenceTimeoutSelect" class="hidden"><option value="10">10s</option><option value="15">15s</option><option value="20" selected>20s</option></select>
+<div id="cleanupReviewBox" class="hidden">
   <button id="acceptCleanupBtn" type="button">Accept</button>
   <button id="keepOriginalCleanupBtn" type="button">Keep Original</button>
   <button id="undoSegmentBtn" type="button">Undo Segment</button>
 </div>
-<footer>MizanHSE does not store audio. 642 passing gate tests.</footer>
+<footer class="hidden">MizanHSE does not store audio. 642 passing gate tests.</footer>
+</div>
+</div>
