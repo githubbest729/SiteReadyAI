@@ -31,7 +31,7 @@
    renderCloudAuthStatus();
    if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
    loadAndSyncCloudData();
-if(event==="SIGNED_IN"&&typeof switchSection==="function"){syncOfficerRoleControl?.();let w=document.body.dataset.roleMode==="worker";switchSection(w?"Overview":"Agent Command Center");w&&needsDecisionInbox?.scrollIntoView();}
+if(event==="SIGNED_IN"&&typeof switchSection==="function"){syncOfficerRoleControl?.();switchSection(document.body.dataset.roleMode==="worker"?"Hazard Reports":"Agent Command Center");}
    }
    } else {
    cloudSyncStatus = "offline";
