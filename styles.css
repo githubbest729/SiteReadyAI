@@ -104,3 +104,45 @@ a[href]:focus-visible,
     gap: 10px;
   }
 }
+
+
+/* MizanHSE Beautiful Desktop & Mobile Polish v3 */
+#quickTapSendBtn {
+  background: transparent !important;
+  border: 1px dashed #cbd5e1 !important;
+  color: #64748b !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  box-shadow: none !important;
+}
+#quickTapSendBtn:hover {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border-color: #94a3b8 !important;
+}
+.landing-card,
+.analytics-card,
+.table-card,
+.modal-card {
+  border-radius: 14px;
+}
+@media (min-width: 900px) {
+  .main-content {
+    padding-inline: 28px;
+  }
+  .modal-card,
+  .modal-dialog {
+    padding: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .modal-card,
+  .modal-dialog {
+    border-radius: 14px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .modal-footer,
+  .modal-actions {
+    gap: 10px;
+  }
+}
