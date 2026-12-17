@@ -3669,14 +3669,14 @@ function syncCategoryChipsFromSelect() {
    updateWorkflowGuidance("report");
    }
   });
-  descriptionInput.addEventListener("input", saveHazardDraft);
+  descriptionInput?.addEventListener("input", saveHazardDraft);
   if (manualCategoryEl) manualCategoryEl.addEventListener("change", saveHazardDraft);
   if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
-  locationInput.addEventListener("input", saveHazardDraft);
-  prioritySelect.addEventListener("change", saveHazardDraft);prioritySelect.addEventListener("change",()=>syncPrioritySelectClass(prioritySelect));
-prioritySelect.addEventListener("change", () => syncHighPriorityConfirmVisibility(prioritySelect.value, false));
+  locationInput?.addEventListener("input", saveHazardDraft);
+  prioritySelect?.addEventListener("change", saveHazardDraft);prioritySelect?.addEventListener("change",()=>syncPrioritySelectClass(prioritySelect));
+prioritySelect?.addEventListener("change", () => syncHighPriorityConfirmVisibility(prioritySelect.value, false));
 if (manualCategoryEl) manualCategoryEl.addEventListener("change", syncCategoryChipsFromSelect);
-  analyzeHazardBtn.addEventListener("click", async () => {
+  analyzeHazardBtn?.addEventListener("click", async () => {
    escalationAcknowledged = false;
    const description = descriptionInput.value.trim();
    const guard = screenHazardInput(description + " " + locationInput.value);
@@ -6541,7 +6541,8 @@ if (catChipGroup) {
    if (!document.getElementById("productLandingView")) return;
    const enter = () => { document.body.classList.add("workspace-active"); syncActiveViewInert(true); try { window.scrollTo(0, 0); } catch (_e) {} if (typeof renderSummaryCards === "function") renderSummaryCards(); };
    const leave = () => { document.body.classList.remove("workspace-active"); syncActiveViewInert(false); try { window.scrollTo(0, 0); } catch (_e) {} };
-   syncActiveViewInert(document.body.classList.contains("workspace-active"));
+   document.body.classList.add("workspace-active");
+  syncActiveViewInert(document.body.classList.contains("workspace-active"));
    const p = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
    if (p && (p.get("app") === "1" || p.get("demo") === "1")) enter();
    ["landingNavDemoBtn", "landingLaunchDemoBtn", "landingStripOpenBtn", "landingFallbackDemoBtn"].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener("click", enter); });
