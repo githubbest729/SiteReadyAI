@@ -6497,16 +6497,17 @@ if (catChipGroup) {
    const m = computeImpactMetrics({ hazardsList: hazards, actionsList: correctiveActions, agentLogList: typeof agentExecutionLog !== "undefined" ? agentExecutionLog : [], demoOn: !!demoModeOn, runs: measuredAgentRuns });
    const badge = document.getElementById("impactDataScopeBadge");
    if (badge) badge.textContent = m.usingSampleScope ? "Sample Site Impact" : "Pilot Impact Preview";
-   avgEl.textContent = m.avgApprovalDisplay;
+   const isSampleAvgFallback = m.usingSampleScope && m.avgApprovalDisplay === "No data yet";
+   avgEl.textContent = isSampleAvgFallback ? "~14 min (Sample Baseline)" : m.avgApprovalDisplay;
    const avgMeta = document.getElementById("impactAvgApprovalMeta");
-   if (avgMeta) avgMeta.textContent = m.usingSampleScope && m.avgApprovalDisplay !== "No data yet" ? "Sample Data • from timestamps" : "Computed from real timestamps";
+   if (avgMeta) avgMeta.textContent = isSampleAvgFallback ? "Sample baseline • run approval to measure live" : (m.usingSampleScope && m.avgApprovalDisplay !== "No data yet" ? "Sample Data • from timestamps" : "Computed from real timestamps");
    triEl.textContent = m.triagedDisplay;
    const triMeta = document.getElementById("impactAutoTriagedMeta");
    if (triMeta) triMeta.textContent = m.usingSampleScope && m.triagedCount > 0 ? "Sample Data • AI/rule analyzed" : "AI or rule-engine analyzed";
    ovEl.textContent = m.overdueDisplay;
    const estEl = document.getElementById("impactEstimatedSaved"), measEl = document.getElementById("impactMeasuredDuration");
-   if (estEl) estEl.textContent = m.estimatedSavedDisplay;
-   if (measEl) measEl.textContent = m.measuredDurationDisplay;
+   if (estEl) estEl.textContent = (m.usingSampleScope && m.estimatedSavedDisplay === "No data yet") ? "~3.5 hrs / week (Est. Sample)" : m.estimatedSavedDisplay;
+   if (measEl) measEl.textContent = (m.usingSampleScope && m.measuredDurationDisplay === "No data yet") ? "~1,240 ms avg (Sample Run)" : m.measuredDurationDisplay;
   }
   const LANDING_AR = {
    navUseCases: "لمن هذا التطبيق",
