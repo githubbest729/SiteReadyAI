@@ -1,4 +1,4 @@
-# Access Control System Upgrade — SiteReady AI
+# Access Control System Upgrade — MizanHSE
 
 **Commit:** `4df610e` — "Upgrade access control: per-profile salted SHA-256 credentials, 3-strike lockout, 10-min session expiry, manual lock button, and cross-inspector isolation"
 
@@ -234,7 +234,7 @@ node gate_test.js
 
 ### Test Results
 ```
-=== SiteReady AI Access Control Gate Tests ===
+=== MizanHSE Access Control Gate Tests ===
 
 Test 1: Wrong passcode rejection ✓ (3 tests)
 Test 2: 3-strike brute-force lockout (60s) ✓ (7 tests)

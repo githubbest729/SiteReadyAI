@@ -5142,7 +5142,7 @@ if (catChipGroup) {
    </style></head><body>
    <h1>${escapeHtml(title)}</h1>
    <div class="ref-disclaimer" style="margin:0 0 12px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:6px;font-size:11.5px;color:#78350f;"><strong>REFERENCE ONLY — NOT AUTHORITY-CERTIFIED.</strong> Verify against official Dubai Municipality (<a href="https://www.dm.gov.ae/municipality-business/">dm.gov.ae</a> · <a href="https://dmpmedia.dm.gov.ae/uploads/2026/07/Safety-Guide-for-Construction-Works.pdf">2026 Construction Safety Guide PDF</a>) and ADPHC ADOSH-SF (<a href="https://www.adphc.gov.ae/en/Legislation/Manual">adphc.gov.ae</a>) texts.</div>
-   <div class="meta">Site: ${escapeHtml((settings && settings.siteName) || "SiteReady AI Site")} · Inspection Date: ${escapeHtml(stamp.gstLabel)} · Officer: ${escapeHtml((settings && settings.officerName) || "Lead HSE Officer")}</div>
+   <div class="meta">Site: ${escapeHtml((settings && settings.siteName) || "MizanHSE Site")} · Inspection Date: ${escapeHtml(stamp.gstLabel)} · Officer: ${escapeHtml((settings && settings.officerName) || "Lead HSE Officer")}</div>
    <div class="kpis">
    <div class="kpi"><strong>Total Actions:</strong> ${list.length}</div>
    <div class="kpi"><strong>Verified Closed:</strong> ${closedCount} (${closureRate}%)</div>
@@ -5199,17 +5199,17 @@ if (catChipGroup) {
   const closeInfoModalBtn = document.getElementById("closeInfoModalBtn");
   const INFO_CONTENT = {
    about: {
-   title: "About SiteReady AI",
+   title: "About MizanHSE",
    html: "<h3 class='info-subhead'>Mission &amp; Field Focus</h3>" +
    "<p>Replace fragmented WhatsApp threads and spreadsheets with <strong>Verified Corrective-Action Closure</strong> on UAE construction sites.</p>" +
    "<h3 class='info-subhead'>Human-in-the-Loop Governance</h3>" +
    "<p>AI drafts hazard triage and recommended actions, while qualified HSE officers approve every action and verify closure with before/after photo proof, UAE GST timestamps, and GPS/site location.</p>" +
    "<h3 class='info-subhead'>Regulatory Alignment</h3>" +
-   "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <a href='https://www.adphc.gov.ae/-/media/Project/ADPHC/ADPHC/PDF/OSHAD-SF/Manuals/Manual-Eng.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>ADOSH-SF Element 8</strong> (Section 3.5 close-out effectiveness review)</a> and <a href='https://dlp.dubai.gov.ae/Legislation%20Reference/2025/Decree%20No.%20(19)%20of%202025%20Concerning%20Safety%20in%20Construction%20Work.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong></a>. SiteReady AI is a decision-support tool and does not constitute statutory legal sign-off.</p>",
+   "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <a href='https://www.adphc.gov.ae/-/media/Project/ADPHC/ADPHC/PDF/OSHAD-SF/Manuals/Manual-Eng.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>ADOSH-SF Element 8</strong> (Section 3.5 close-out effectiveness review)</a> and <a href='https://dlp.dubai.gov.ae/Legislation%20Reference/2025/Decree%20No.%20(19)%20of%202025%20Concerning%20Safety%20in%20Construction%20Work.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong></a>. MizanHSE is a decision-support tool and does not constitute statutory legal sign-off.</p>",
    },
    usecases: {
    title: "Use Cases & Solutions",
-   html: "<h3 class='info-subhead'>Who Uses SiteReady AI</h3>" +
+   html: "<h3 class='info-subhead'>Who Uses MizanHSE</h3>" +
    "<ul style='margin:0 0 10px 18px;display:flex;flex-direction:column;gap:8px;'>" +
    "<li><strong>SME Specialty Subcontractors (MEP, Civil, Fit-Out, Scaffolding):</strong> Fast, independent before/after closure proof and 1-click audit PDFs without enterprise per-seat bloat.</li>" +
    "<li><strong>Site Supervisors &amp; HSE Officers:</strong> Bilingual English/Arabic (RTL) voice &amp; photo capture, offline sync queue, overdue tracking, and mandatory manual closure sign-off.</li>" +
@@ -5254,7 +5254,7 @@ if (catChipGroup) {
    terms: {
    title: "Terms of Service",
    html: "<h3 class='info-subhead'>1. Decision-Support Scope</h3>" +
-   "<p>SiteReady AI assists with hazard classification and corrective-action drafting. AI outputs are not legal advice, statutory ADOSH-SF / Dubai Municipality sign-off, or a substitute for qualified HSE inspections.</p>" +
+   "<p>MizanHSE assists with hazard classification and corrective-action drafting. AI outputs are not legal advice, statutory ADOSH-SF / Dubai Municipality sign-off, or a substitute for qualified HSE inspections.</p>" +
    "<h3 class='info-subhead'>2. Mandatory Human Verification</h3>" +
    "<p>Every corrective action and Verified Closed status requires explicit human HSE officer review and on-site verification.</p>" +
    "<h3 class='info-subhead'>3. Data Ownership &amp; Acceptable Use</h3>" +
@@ -6154,7 +6154,7 @@ if (catChipGroup) {
    const deleteStatusEl = document.getElementById("deleteAllDataStatus");
    if (deleteAllBtn) {
    deleteAllBtn.addEventListener("click", async () => {
-   if (!window.confirm("Delete all SiteReady AI data stored in this browser (hazards, corrective actions, drafts, agent logs, and preferences) and sign out if signed in? This cannot be undone.")) {
+   if (!window.confirm("Delete all MizanHSE data stored in this browser (hazards, corrective actions, drafts, agent logs, and preferences) and sign out if signed in? This cannot be undone.")) {
    return;
    }
    const res = await deleteAllSiteReadyUserData();
@@ -6163,7 +6163,7 @@ if (catChipGroup) {
    deleteStatusEl.classList.remove("hidden");
    }
    renderStoredMemoryViewer();
-   showToast("All local SiteReady AI data deleted.", "info");
+   showToast("All local MizanHSE data deleted.", "info");
    });
    }
    const reportHazardBtn = document.getElementById("reportAiProblemBtn");
@@ -6517,11 +6517,11 @@ if (catChipGroup) {
    ctaPrimary: "جرّب العرض المباشر — بدون تسجيل",
    ctaSecondary: "جولة تفاعلية من 4 خطوات",
    openPreview: "افتح لوحة التحكم التفاعلية ←",
-   videoTitle: "شاهد SiteReady AI أثناء العمل (أقل من 30 ثانية)",
+   videoTitle: "شاهد MizanHSE أثناء العمل (أقل من 30 ثانية)",
    videoSub: "الإبلاغ ← فرز الوكيل الذاتي وفحص الأدوات ← اعتماد مسؤول السلامة المحكوم ← الإغلاق الموثّق.",
    examplesTitle: "أمثلة سريعة للمدخلات والنتائج",
    trustTitle: "مصمم للوضوح والاعتمادية (عرض تجريبي)",
-   rolesTitle: "كيف يستخدم كل دور SiteReady AI",
+   rolesTitle: "كيف يستخدم كل دور MizanHSE",
    roleWorkers: "عمال الموقع",
    roleHse: "مسؤولو السلامة (HSE)",
    roleOps: "المديرون وأصحاب الأعمال",
@@ -6681,7 +6681,7 @@ if (catChipGroup) {
    }
    form.reset();
    form.querySelectorAll("label, input, select, textarea, button[type='submit']").forEach((el) => el.classList.add("hidden"));
-   const subject = encodeURIComponent(`SiteReady AI Pilot / Callback Request — ${company}`);
+   const subject = encodeURIComponent(`MizanHSE Pilot / Callback Request — ${company}`);
    const body = encodeURIComponent(
    `Name/Role: ${name}\nPhone/WhatsApp: ${phone}\nPreferred Callback Time: ${callbackTime}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`
    );
@@ -7427,7 +7427,7 @@ if (catChipGroup) {
    if (teamInviteStatus) {
    teamInviteStatus.textContent = data === "added"
    ? `Added ${email} as ${role}.`
-   : `${email} has not signed up yet — ask them to sign in at sitereadyai.vercel.app first, then re-invite.`;
+   : `${email} has not signed up yet — ask them to sign in at mizanhse.com first, then re-invite.`;
    teamInviteStatus.classList.remove("hidden");
    }
    }
@@ -7736,7 +7736,7 @@ if (catChipGroup) {
   });
   
   const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze";  // same-origin (Netlify deploy)
-  const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze";  // live HTTPS default for GitHub Pages
+  const AI_ENDPOINT_PRODUCTION = "https://mizanhse.com/api/analyze";  // live HTTPS default for GitHub Pages
   const AI_ENDPOINT_KEY = "siteready_ai_endpoint";
   const AI_TIMEOUT_MS = 8000;
   const MAX_AUTO_AI_RETRIES = 2; // automatic retries when back online; never loops
@@ -7841,7 +7841,7 @@ if (catChipGroup) {
   // Stored endpoint: window.SITEREADY_AI_ENDPOINT overrides localStorage; an empty saved value means unconfigured.
   function defaultAiEndpoint(hostname) {
    const host = typeof hostname === "string" ? hostname : (typeof window !== "undefined" && window.location ? window.location.hostname : "");
-   if (/(^|\.)vercel\.app$/.test(host)) return "/api/analyze";
+   if (/(^|\.)(vercel\.app|mizanhse\.com)$/.test(host)) return "/api/analyze";
    if (/(^|\.)github\.io$/.test(host)) return AI_ENDPOINT_PRODUCTION;
    if (/(^|\.)netlify\.app$/.test(host)) return AI_ENDPOINT_DEFAULT;
    return AI_ENDPOINT_PRODUCTION;
@@ -8678,7 +8678,7 @@ if (catChipGroup) {
    }
    const check = resolveAiEndpoint(raw);
    if (raw && check.error) {
-   if (el) el.textContent = check.error + ". Use a public https:// URL or leave blank for SiteReady's built-in hosted AI.";
+   if (el) el.textContent = check.error + ". Use a public https:// URL or leave blank for MizanHSE's built-in hosted AI.";
    return;
    }
    try { localStorage.setItem(AI_ENDPOINT_KEY, raw); } catch (e) {}
@@ -9472,7 +9472,7 @@ if (catChipGroup) {
    if (!ctx) return;
    ctx.registerTool({
    name: "get_safety_overview",
-   description: "Return current SiteReady AI safety overview counts (read-only; respects Demo Mode and HITL rules).",
+   description: "Return current MizanHSE safety overview counts (read-only; respects Demo Mode and HITL rules).",
    inputSchema: { type: "object", properties: {} },
    execute: async () => {
    const openEl = document.getElementById("openHazardsCount");

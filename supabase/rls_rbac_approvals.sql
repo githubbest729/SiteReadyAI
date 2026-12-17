@@ -1,5 +1,5 @@
 -- ============================================================================
--- SiteReady AI — Server-Side Role & Separation-of-Duties Approval RLS
+-- MizanHSE — Server-Side Role & Separation-of-Duties Approval RLS
 --
 -- How to apply (Pilot Deployments):
 --   1. Open your Supabase project -> SQL Editor -> New Query.

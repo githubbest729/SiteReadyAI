@@ -1,5 +1,5 @@
 -- ============================================================================
--- SiteReady AI — Supabase schema + Row Level Security (run in SQL Editor)
+-- MizanHSE — Supabase schema + Row Level Security (run in SQL Editor)
 --
 -- Every row is owned by the signed-in user (user_id = auth.uid()). Primary keys
 -- are (user_id, id), so two users with the same local id (e.g. "hz-sample-1")

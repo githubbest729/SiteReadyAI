@@ -1,4 +1,4 @@
-# SiteReady AI — Access Control Gate Upgrade: Final Summary
+# MizanHSE — Access Control Gate Upgrade: Final Summary
 
 **Date:** 3 December 2026  
 **Commit:** `4df610e`  

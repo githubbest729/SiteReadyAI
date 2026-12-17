@@ -1,4 +1,4 @@
-/* SiteReady AI — offline app-shell service worker.
+/* MizanHSE — offline app-shell service worker.
    Caches the app shell after first load so F5 works offline. localStorage data is unaffected.
    Live AI / Supabase / Netlify calls are never cached: they always go to the network. */
 

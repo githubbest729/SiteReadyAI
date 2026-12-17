@@ -1,7 +1,7 @@
-# SiteReady AI — Architecture & Engineering Boundaries
+# MizanHSE — Architecture & Engineering Boundaries
 
 ## 1. Agent Purpose, Scope & Boundaries
-SiteReady AI is a construction site safety management workspace and bounded autonomous hazard-triage assistant built for UAE SME contractors (aligned with Dubai Municipality Safety Framework and Abu Dhabi ADOSH-SF workflows, with optional US OSHA 29 CFR 1926 presets).
+MizanHSE is a construction site safety management workspace and bounded autonomous hazard-triage assistant built for UAE SME contractors (aligned with Dubai Municipality Safety Framework and Abu Dhabi ADOSH-SF workflows, with optional US OSHA 29 CFR 1926 presets).
 
 - **In-Scope Autonomous Actions:**
   - Detect and classify site hazard descriptions submitted in English or Arabic.
@@ -16,7 +16,7 @@ SiteReady AI is a construction site safety management workspace and bounded auto
   - If site connectivity drops or live AI exceeds an 8-second timeout, built-in offline Backup Rules take over automatically.
 
 ## 2. Backend Framework Choice
-SiteReady AI uses **Node.js ESM Serverless Functions** deployed on Vercel (`api/*.mjs`), sharing core triage logic with Netlify-compatible handlers (`netlify/functions/analyze.mjs`).
+MizanHSE uses **Node.js ESM Serverless Functions** deployed on Vercel (`api/*.mjs`), sharing core triage logic with Netlify-compatible handlers (`netlify/functions/analyze.mjs`).
 
 - **Why Node.js Serverless over a long-running Express/FastAPI/NestJS server:**
   - Zero always-on server maintenance and automatic HTTPS + strict Content Security Policy (CSP) headers via `vercel.json`.
@@ -50,7 +50,7 @@ Configuration adapts automatically across three environments without code edits:
 
 - **Development (`localhost` / `127.0.0.1`):** Static preview uses local browser storage and offline Backup Rules; serverless functions can be tested locally with `.env.local` (copied from `.env.example`).
 - **Staging / Preview (`VERCEL_ENV=preview`):** Vercel automatically builds isolated preview URLs for pull requests and branches using preview environment variables.
-- **Production (`VERCEL_ENV=production`):** Live site served at `https://sitereadyai.vercel.app/` (with GitHub Pages mirror at `https://githubbest729.github.io/SiteReadyAI/` routing live AI calls to Vercel over an explicit HTTPS CORS allowlist).
+- **Production (`VERCEL_ENV=production`):** Live site served at `https://mizanhse.com/` (with GitHub Pages mirror at `https://githubbest729.github.io/SiteReadyAI/` routing live AI calls to Vercel over an explicit HTTPS CORS allowlist).
 
 ## 6. Secrets Management
 - All third-party credentials (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `CRON_SECRET`, webhook URLs) are stored exclusively in **Vercel Environment Variables** and **GitHub Actions Secrets**.
@@ -58,7 +58,7 @@ Configuration adapts automatically across three environments without code edits:
 - `.env.example` documents required keys with placeholder values only, while `.gitignore` blocks local `.env` files from being committed.
 
 ## 7. DNS-AID (Custom Domain Setup)
-- **Why `sitereadyai.vercel.app` Cannot Publish DNS-AID or DNSSEC Directly:** `sitereadyai.vercel.app` sits on Vercel's shared `vercel.app` DNS zone (`ns1.vercel-dns-3.com`). Application code and Vercel project settings cannot publish authoritative `SVCB` (type 64) / `HTTPS` (type 65) records or enable DNSSEC signing (`AD: true`) on the shared `vercel.app` zone.
+- **Why `mizanhse.com` Cannot Publish DNS-AID or DNSSEC Directly:** `mizanhse.com` sits on Vercel's shared `vercel.app` DNS zone (`ns1.vercel-dns-3.com`). Application code and Vercel project settings cannot publish authoritative `SVCB` (type 64) / `HTTPS` (type 65) records or enable DNSSEC signing (`AD: true`) on the shared `vercel.app` zone.
 - **Custom Domain DNS-AID Setup (per `draft-mozleywilliams-dnsop-dnsaid` & RFC 9460):** If a custom domain (such as `sitereadyai.site` or `sitereadyai.online`) is attached and hosted on a DNS provider supporting `SVCB`/`HTTPS` records and DNSSEC (e.g., Cloudflare DNS or AWS Route 53), publish `ServiceMode` (priority `>= 1`) records under `_agents`:
 
 ```dns

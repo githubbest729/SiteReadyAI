@@ -1,4 +1,4 @@
-/* SiteReady AI — Auto-Wired UI Micro-Interactions (Zero app.js edits required) */
+/* MizanHSE — Auto-Wired UI Micro-Interactions (Zero app.js edits required) */
 (function () {
   "use strict";
 

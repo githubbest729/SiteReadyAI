@@ -5,7 +5,7 @@
  */
 import { checkRateLimit } from "./rate-limit.mjs";
 
-const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
+const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://mizanhse.com", "https://www.mizanhse.com", "https://sitereadyai.vercel.app"];
 const MAX_ERROR_BYTES = 4096;
 
 async function readBody(req, maxBytes = MAX_ERROR_BYTES) {

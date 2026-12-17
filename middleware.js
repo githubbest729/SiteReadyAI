@@ -6,23 +6,23 @@
 
 const MARKDOWN_BODY = `---
 agent:
-  endpoint: "https://sitereadyai.vercel.app/.well-known/search?q={query}"
+  endpoint: "https://mizanhse.com/.well-known/search?q={query}"
   method: "GET"
   instructions: "Query construction HSE capabilities, governance rules, API endpoints, and compliance docs using GET /.well-known/search?q={query}. All hazard actions require human HSE Officer approval (autoClosure: false)."
-  documentation: "https://sitereadyai.vercel.app/llms.txt"
+  documentation: "https://mizanhse.com/llms.txt"
 ---
 
-# SiteReady AI — Autonomous HSE Safety Operations Agent
+# MizanHSE — Autonomous HSE Safety Operations Agent
 
 > Governed Business AI Agent for construction HSE operations in the UAE & beyond — autonomous hazard triage, permit & regulation tool actions, continuous monitoring, and mandatory human HSE Officer sign-off (\`autoClosure: false\`).
 
-- **Live Workspace:** https://sitereadyai.vercel.app/
-- **API Catalog (RFC 9727):** https://sitereadyai.vercel.app/.well-known/api-catalog
-- **MCP Server Card (SEP-1649):** https://sitereadyai.vercel.app/.well-known/mcp/server-card.json
-- **Agent Skills Index:** https://sitereadyai.vercel.app/.well-known/agent-skills/index.json
-- **AI Catalog (ARD):** https://sitereadyai.vercel.app/.well-known/ai-catalog.json
-- **Agent Access & Auth Policy:** https://sitereadyai.vercel.app/auth.md
-- **Service Status:** https://sitereadyai.vercel.app/status.html
+- **Live Workspace:** https://mizanhse.com/
+- **API Catalog (RFC 9727):** https://mizanhse.com/.well-known/api-catalog
+- **MCP Server Card (SEP-1649):** https://mizanhse.com/.well-known/mcp/server-card.json
+- **Agent Skills Index:** https://mizanhse.com/.well-known/agent-skills/index.json
+- **AI Catalog (ARD):** https://mizanhse.com/.well-known/ai-catalog.json
+- **Agent Access & Auth Policy:** https://mizanhse.com/auth.md
+- **Service Status:** https://mizanhse.com/status.html
 
 ## Bounded Autonomy & Safety Governance
 - **Autonomous Actions:** Bilingual (EN/AR) hazard intake, outbound PII redaction, prompt-injection screening, regulation & site-permit lookups, corrective action drafting, and overdue risk monitoring.
@@ -37,63 +37,63 @@ agent:
 
 const SEARCH_INDEX = [
   {
-    title: "SiteReady AI — Live Autonomous HSE Safety Operations Agent",
-    url: "https://sitereadyai.vercel.app/",
+    title: "MizanHSE — Live Autonomous HSE Safety Operations Agent",
+    url: "https://mizanhse.com/",
     summary: "Bilingual (EN/AR) construction HSE workspace with bounded autonomous hazard triage, permit & regulation tool checks, continuous monitoring, and mandatory human HSE Officer sign-off (autoClosure: false).",
     keywords: "hse safety hazard triage construction dubai uae adosh osha autonomous agent demo workspace rtl arabic english hitl approval closure",
   },
   {
     title: "LLM Product Summary (llms.txt)",
-    url: "https://sitereadyai.vercel.app/llms.txt",
-    summary: "Concise overview of SiteReady AI core capabilities, PII redaction, prompt-injection screening, deterministic offline fallback, and mandatory human-in-the-loop HSE approval gates.",
+    url: "https://mizanhse.com/llms.txt",
+    summary: "Concise overview of MizanHSE core capabilities, PII redaction, prompt-injection screening, deterministic offline fallback, and mandatory human-in-the-loop HSE approval gates.",
     keywords: "llms docs overview summary capabilities pii redaction offline fallback rules",
   },
   {
     title: "Bounded Autonomous Agent Architecture",
-    url: "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
+    url: "https://mizanhse.com/docs/ARCHITECTURE.md",
     summary: "Technical architecture covering bounded multi-step agent execution (max 5 steps), outbound PII scrubbing, Upstash Redis / in-memory fail-open rate limiting, and localStorage persistence.",
     keywords: "architecture backend serverless upstash redis rate limit fail-open localstorage supabase rls security csp",
   },
   {
     title: "Agent Access & Authentication Policy (auth.md)",
-    url: "https://sitereadyai.vercel.app/auth.md",
+    url: "https://mizanhse.com/auth.md",
     summary: "Public no-signup access rules for discovery/health endpoints, rate-limit behavior (429 + Retry-After), local-first browser storage, and optional human Supabase sign-in.",
     keywords: "auth authentication access registration oauth login supabase passcode rate limit 429",
   },
   {
     title: "API Catalog (RFC 9727)",
-    url: "https://sitereadyai.vercel.app/.well-known/api-catalog",
+    url: "https://mizanhse.com/.well-known/api-catalog",
     summary: "Machine-readable linkset catalog for POST /api/analyze and POST /api/agent with service descriptions, documentation, and health/status links.",
     keywords: "api catalog linkset analyze agent endpoints rfc 9727 rest json",
   },
   {
     title: "MCP Server Card (SEP-1649)",
-    url: "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json",
-    summary: "SEP-1649 manifest exposing HTTP transport (https://sitereadyai.vercel.app/api/agent) and bounded HSE tools: search_regulations, check_permit_status, draft_corrective_action, request_human_approval.",
+    url: "https://mizanhse.com/.well-known/mcp/server-card.json",
+    summary: "SEP-1649 manifest exposing HTTP transport (https://mizanhse.com/api/agent) and bounded HSE tools: search_regulations, check_permit_status, draft_corrective_action, request_human_approval.",
     keywords: "mcp server card sep-1649 tools search_regulations check_permit_status draft_corrective_action request_human_approval",
   },
   {
     title: "Agent Skills Index",
-    url: "https://sitereadyai.vercel.app/.well-known/agent-skills/index.json",
+    url: "https://mizanhse.com/.well-known/agent-skills/index.json",
     summary: "Verified skill entries (hse-hazard-triage, bounded-agent-architecture, agent-auth-and-access) with SHA-256 content digests.",
     keywords: "skills index sha256 digest hse-hazard-triage bounded-agent-architecture",
   },
   {
     title: "AI Catalog (ARD Manifest)",
-    url: "https://sitereadyai.vercel.app/.well-known/ai-catalog.json",
-    summary: "Agentic Resource Discovery (ARD) catalog with urn:air identifiers, IANA types, and representative queries for SiteReady AI resources.",
+    url: "https://mizanhse.com/.well-known/ai-catalog.json",
+    summary: "Agentic Resource Discovery (ARD) catalog with urn:air identifiers, IANA types, and representative queries for MizanHSE resources.",
     keywords: "ard ai-catalog urn air discovery resources",
   },
   {
     title: "Service Status & Health",
-    url: "https://sitereadyai.vercel.app/status.html",
+    url: "https://mizanhse.com/status.html",
     summary: "Public operational status page alongside GET /api/health and GET /api/ready JSON checks.",
     keywords: "status health ready uptime monitoring probe",
   },
   {
     title: "Privacy Policy & Terms of Service",
-    url: "https://sitereadyai.vercel.app/privacy.html",
-    summary: "Privacy safeguards (PII scrubbing, AI training opt-out, local data deletion) and Terms of Service (https://sitereadyai.vercel.app/terms.html).",
+    url: "https://mizanhse.com/privacy.html",
+    summary: "Privacy safeguards (PII scrubbing, AI training opt-out, local data deletion) and Terms of Service (https://mizanhse.com/terms.html).",
     keywords: "privacy terms legal pii opt-out delete data gdpr compliance",
   },
 ];
@@ -140,12 +140,12 @@ function handleAgentSearch(request, url) {
     });
   }
   const query = sanitizeQuery(url.searchParams.get("q") || "");
-  const label = query || "all SiteReady AI resources";
+  const label = query || "all MizanHSE resources";
   const matches = searchEntries(query);
   const lines = [
     `# Search results for: ${label}`,
     "",
-    `Showing ${matches.length} matching SiteReady AI resource(s). All hazard triage and corrective actions enforce mandatory human HSE Officer sign-off (\`autoClosure: false\`, \`humanApprovalRequired: true\`).`,
+    `Showing ${matches.length} matching MizanHSE resource(s). All hazard triage and corrective actions enforce mandatory human HSE Officer sign-off (\`autoClosure: false\`, \`humanApprovalRequired: true\`).`,
     "",
   ];
   for (const item of matches) {
@@ -186,7 +186,7 @@ export default function middleware(request) {
         "Vary": "Accept",
         "X-Markdown-Tokens": String(tokenEstimate),
         "Cache-Control": "public, max-age=300",
-        "Link": '<https://sitereadyai.vercel.app/>; rel="canonical", </llms.txt>; rel="describedby", </.well-known/api-catalog>; rel="api-catalog"',
+        "Link": '<https://mizanhse.com/>; rel="canonical", </llms.txt>; rel="describedby", </.well-known/api-catalog>; rel="api-catalog"',
       },
     });
   }

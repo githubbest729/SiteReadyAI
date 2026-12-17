@@ -1,6 +1,6 @@
 // scripts/run-evaluation.mjs
 //
-// Zero-fabrication evaluation harness for the SiteReady AI Live AI endpoint
+// Zero-fabrication evaluation harness for the MizanHSE Live AI endpoint
 // (https://sitereadyai.vercel.app/api/analyze).
 //
 // Runs 25 realistic HSE scenarios, verifies expected-vs-actual hazardCategory,
@@ -14,7 +14,7 @@
 import fs from "fs";
 import path from "path";
 
-const TARGET = process.env.ANALYZE_URL || "https://sitereadyai.vercel.app/api/analyze";
+const TARGET = process.env.ANALYZE_URL || "https://mizanhse.com/api/analyze";
 
 // ---- Per-scenario runs (default 3) ----
 // Each scenario runs N times so we can report per-scenario consistency
@@ -466,7 +466,7 @@ async function main() {
   );
 
   // ---- Console report ----
-  console.log(`\nSiteReady AI — Evaluation Summary`);
+  console.log(`\nMizanHSE — Evaluation Summary`);
   console.log(`Target: ${TARGET}`);
   console.log(
     `Total runs: ${summary.passed} / ${summary.totalRuns} (${summary.passRatePct}%)`

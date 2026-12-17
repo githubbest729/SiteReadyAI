@@ -1,4 +1,4 @@
-# SiteReady AI — Vercel Production Verification
+# MizanHSE — Vercel Production Verification
 
 - **Production URL:** https://sitereadyai.vercel.app/
 - **Live API URL:** https://sitereadyai.vercel.app/api/analyze

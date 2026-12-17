@@ -1,8 +1,8 @@
 {
-  "resource": "https://sitereadyai.vercel.app",
-  "resource_name": "SiteReady AI — Autonomous HSE Safety Operations Agent",
+  "resource": "https://mizanhse.com",
+  "resource_name": "MizanHSE — Autonomous HSE Safety Operations Agent",
   "authorization_servers": [
-    "https://sitereadyai.vercel.app"
+    "https://mizanhse.com"
   ],
   "scopes_supported": [
     "public:read",
@@ -11,5 +11,5 @@
   "bearer_methods_supported": [
     "header"
   ],
-  "resource_documentation": "https://sitereadyai.vercel.app/auth.md"
+  "resource_documentation": "https://mizanhse.com/auth.md"
 }

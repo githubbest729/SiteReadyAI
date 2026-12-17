@@ -1,7 +1,7 @@
-# SiteReady AI — AI Agent Business Canvas & Agent Card
+# MizanHSE — AI Agent Business Canvas & Agent Card
 
-> **Product:** SiteReady AI — UAE ADOSH-SF Construction Safety Governance & Human-Verified Hazard Closure
-> **Live Production:** https://sitereadyai.vercel.app/ | **Demo Mirror:** https://githubbest729.github.io/SiteReadyAI/
+> **Product:** MizanHSE — UAE ADOSH-SF Construction Safety Governance & Human-Verified Hazard Closure
+> **Live Production:** https://mizanhse.com/ | **Demo Mirror:** https://githubbest729.github.io/SiteReadyAI/
 > **Verification Artifacts:** [`docs/metrics.json`](metrics.json) (75/75 live benchmark) · [`docs/vercel-verification.md`](vercel-verification.md) · `node gate_test.js` (601/601)
 
 ---
@@ -17,7 +17,7 @@ Construction sites across the UAE rely on WhatsApp photos, paper checklists, and
 - **SOM (`[Assumed]`, 12–24 months):** 25–60 active construction sites (10–25 contracting companies) at planned post-pilot estimates of **AED 299/site/month** (Starter, 1 site) or **AED 799/month** (Multi-Site Pro, up to 3 sites) = **AED 90K–AED 215K ARR**.
 
 ### 3. Solution
-SiteReady AI is a lightweight, offline-capable HSE hazard triage and corrective-action workspace. Site supervisors report hazards in plain English (with optional photo evidence); a serverless AI agent classifies the hazard into 9 canonical HSE categories, assigns severity and corrective steps, and forces mandatory human HSE Officer review before any action is created or closed.
+MizanHSE is a lightweight, offline-capable HSE hazard triage and corrective-action workspace. Site supervisors report hazards in plain English (with optional photo evidence); a serverless AI agent classifies the hazard into 9 canonical HSE categories, assigns severity and corrective steps, and forces mandatory human HSE Officer review before any action is created or closed.
 
 ### 4. Current Solutions
 - **WhatsApp + Excel:** Fast to adopt, zero audit trail, no structured escalation, frequent lost closures.
@@ -39,7 +39,7 @@ SiteReady AI is a lightweight, offline-capable HSE hazard triage and corrective-
 4. **Privacy-First Outbound PII Redaction:** Emails, phone numbers, UAE Emirates IDs (`784-...`), and labeled passport, badge/employee & visa numbers are redacted on both client and server before analysis; operational records stay local or in RLS-isolated Supabase tables.
 
 ### 8. Competitors
-| Competitor | Strengths | Gaps SiteReady AI Exploits |
+| Competitor | Strengths | Gaps MizanHSE Exploits |
 |---|---|---|
 | **SafetyCulture (iAuditor)** | Mature mobile checklists | Per-seat pricing, no AI hazard triage with mandatory ADOSH-SF escalation gates |
 | **Procore Quality & Safety** | Deep ERP/BIM integration | High annual contract (\$20K+), complex setup for mid-tier UAE contractors |

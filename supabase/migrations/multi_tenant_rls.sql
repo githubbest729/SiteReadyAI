@@ -1,5 +1,5 @@
 -- ============================================================================
--- SiteReady AI — Multi-tenant schema + RLS (migration, safe to re-run)
+-- MizanHSE — Multi-tenant schema + RLS (migration, safe to re-run)
 --
 -- Run AFTER supabase_rls.sql (it extends that schema; it does not replace it).
 -- Judge/demo mode keeps working: anonymous and local-only use never touches

@@ -1,12 +1,12 @@
 {
   "serverInfo": {
-    "name": "SiteReady AI",
+    "name": "MizanHSE",
     "version": "2.0.0",
     "description": "Governed Business AI Agent for construction HSE safety operations — autonomous hazard triage, regulation & permit tool checks, monitoring, and mandatory human HSE Officer sign-off (autoClosure: false)."
   },
   "transport": {
     "type": "http",
-    "endpoint": "https://sitereadyai.vercel.app/api/agent"
+    "endpoint": "https://mizanhse.com/api/agent"
   },
   "capabilities": {
     "tools": {
@@ -23,7 +23,7 @@
   "authentication": {
     "required": false,
     "type": "none",
-    "documentation": "https://sitereadyai.vercel.app/auth.md"
+    "documentation": "https://mizanhse.com/auth.md"
   },
   "tools": [
     {

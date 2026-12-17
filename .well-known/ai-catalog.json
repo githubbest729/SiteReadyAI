@@ -1,67 +1,67 @@
 {
   "specVersion": "1.0",
   "host": {
-    "hostname": "sitereadyai.vercel.app",
-    "displayName": "SiteReady AI",
-    "url": "https://sitereadyai.vercel.app/"
+    "hostname": "mizanhse.com",
+    "displayName": "MizanHSE",
+    "url": "https://mizanhse.com/"
   },
   "entries": [
     {
-      "identifier": "urn:air:sitereadyai.vercel.app:doc:llms",
-      "displayName": "SiteReady AI Product & HSE Workflow Overview",
+      "identifier": "urn:air:mizanhse.com:doc:llms",
+      "displayName": "MizanHSE Product & HSE Workflow Overview",
       "type": "text/markdown",
-      "url": "https://sitereadyai.vercel.app/llms.txt",
-      "description": "Concise overview of SiteReady AI construction hazard triage, bilingual EN/AR workflows, and mandatory human HSE approval gates.",
+      "url": "https://mizanhse.com/llms.txt",
+      "description": "Concise overview of MizanHSE construction hazard triage, bilingual EN/AR workflows, and mandatory human HSE approval gates.",
       "representativeQueries": [
-        "What does SiteReady AI do for construction HSE safety?",
-        "How does SiteReady AI enforce human-in-the-loop HSE approval?",
-        "Does SiteReady AI support bilingual English and Arabic hazard reporting?"
+        "What does MizanHSE do for construction HSE safety?",
+        "How does MizanHSE enforce human-in-the-loop HSE approval?",
+        "Does MizanHSE support bilingual English and Arabic hazard reporting?"
       ]
     },
     {
-      "identifier": "urn:air:sitereadyai.vercel.app:doc:architecture",
+      "identifier": "urn:air:mizanhse.com:doc:architecture",
       "displayName": "Bounded Autonomous Agent Architecture",
       "type": "text/markdown",
-      "url": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
+      "url": "https://mizanhse.com/docs/ARCHITECTURE.md",
       "description": "Technical architecture for the bounded HSE safety agent, outbound PII redaction, rate limits, and offline fallback.",
       "representativeQueries": [
-        "How is the SiteReady AI bounded autonomous agent architected?",
-        "How does SiteReady AI handle PII redaction and offline fallback?",
+        "How is the MizanHSE bounded autonomous agent architected?",
+        "How does MizanHSE handle PII redaction and offline fallback?",
         "What rate limiting and safety guardrails protect /api/analyze and /api/agent?"
       ]
     },
     {
-      "identifier": "urn:air:sitereadyai.vercel.app:doc:auth",
+      "identifier": "urn:air:mizanhse.com:doc:auth",
       "displayName": "Agent Access & Authentication Policy",
       "type": "text/markdown",
-      "url": "https://sitereadyai.vercel.app/auth.md",
+      "url": "https://mizanhse.com/auth.md",
       "description": "Public access policy, rate-limit behavior, local-first storage, and optional human workspace sign-in rules.",
       "representativeQueries": [
-        "Does SiteReady AI require registration or OAuth for agents?",
-        "How do agents access SiteReady AI discovery and health endpoints?",
+        "Does MizanHSE require registration or OAuth for agents?",
+        "How do agents access MizanHSE discovery and health endpoints?",
         "How does local-first storage vs optional Supabase sign-in work?"
       ]
     },
     {
-      "identifier": "urn:air:sitereadyai.vercel.app:mcp:server-card",
-      "displayName": "SiteReady AI MCP Server Card",
+      "identifier": "urn:air:mizanhse.com:mcp:server-card",
+      "displayName": "MizanHSE MCP Server Card",
       "type": "application/json",
-      "url": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json",
-      "description": "SEP-1649 server card describing SiteReady AI HTTP transport, capabilities, and bounded HSE tools.",
+      "url": "https://mizanhse.com/.well-known/mcp/server-card.json",
+      "description": "SEP-1649 server card describing MizanHSE HTTP transport, capabilities, and bounded HSE tools.",
       "representativeQueries": [
-        "What MCP tools does SiteReady AI expose?",
-        "What is the SiteReady AI agent HTTP transport endpoint?"
+        "What MCP tools does MizanHSE expose?",
+        "What is the MizanHSE agent HTTP transport endpoint?"
       ]
     },
     {
-      "identifier": "urn:air:sitereadyai.vercel.app:page:status",
-      "displayName": "SiteReady AI Service Status",
+      "identifier": "urn:air:mizanhse.com:page:status",
+      "displayName": "MizanHSE Service Status",
       "type": "text/html",
-      "url": "https://sitereadyai.vercel.app/status.html",
-      "description": "Public operational status page for SiteReady AI safety triage and agent endpoints.",
+      "url": "https://mizanhse.com/status.html",
+      "description": "Public operational status page for MizanHSE safety triage and agent endpoints.",
       "representativeQueries": [
-        "What is the current operational status of SiteReady AI?",
-        "Are SiteReady AI hazard triage and agent endpoints online?"
+        "What is the current operational status of MizanHSE?",
+        "Are MizanHSE hazard triage and agent endpoints online?"
       ]
     }
   ]

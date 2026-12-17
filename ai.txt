@@ -1,5 +1,5 @@
-# SiteReadyAI AI & Agent Access Policy
-# Website: https://sitereadyai.vercel.app/
+# MizanHSE AI & Agent Access Policy
+# Website: https://mizanhse.com/
 # Agent Identity: did:web:knowthat.ai:agent:sitereadyai-hse-agent
 
 User-Agent: *

@@ -1,4 +1,4 @@
-# CONTRIBUTING.md — SiteReady AI
+# CONTRIBUTING.md — MizanHSE
 
 This file explains how to run this project locally, how to verify it, and the
 strict scope rules for anyone working in this codebase — including AI coding

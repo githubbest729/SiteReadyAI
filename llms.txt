@@ -1,8 +1,8 @@
-# SiteReady AI
+# MizanHSE
 
 > Construction site safety management and UAE construction HSE corrective action tracking mapped to Dubai Municipality (`dubai-dm` default), Abu Dhabi `ADOSH-SF`, and US OSHA 29 CFR 1926 (reference only — not authority-certified; verify against official Dubai Municipality at https://www.dm.gov.ae/municipality-business/ and ADPHC ADOSH-SF at https://www.adphc.gov.ae/en/Legislation/Manual) with mandatory human HSE approval.
 
-SiteReady AI helps UAE construction-site safety officers log hazards, generate structured safety guidance (live AI with automatic rule-based fallback when offline), require explicit HSE Officer approval before creating corrective actions, and verify closure with evidence.
+MizanHSE helps UAE construction-site safety officers log hazards, generate structured safety guidance (live AI with automatic rule-based fallback when offline), require explicit HSE Officer approval before creating corrective actions, and verify closure with evidence.
 
 ## Core Capabilities
 - **Hazard Reporting & Triage:** Structured hazard intake with PII redaction, prompt-injection screening, and Dubai Municipality (`dubai-dm`) / Abu Dhabi `ADOSH-SF` risk classification.
@@ -12,16 +12,16 @@ SiteReady AI helps UAE construction-site safety officers log hazards, generate s
 - **Planned Post-Pilot Pricing & Limits (Indicative):** Free Live Demo (no sign-up, browser-local sample data, rate-limited at 30 req/min burst / 200 req/day); Founding Pilot (60-day trial); Starter **AED 299/month** (1 active site) and Multi-Site Pro **AED 799/month** (up to 3 active sites) — unlimited manual hazard logging, up to **2,000 AI analyses/site/month**.
 
 ## Machine-Readable Discovery Endpoints
-- [API Catalog (RFC 9727)](https://sitereadyai.vercel.app/.well-known/api-catalog) — Linkset describing the public REST endpoints (`POST /api/analyze`, `POST /api/agent`, `GET /api/health`, `GET /api/ready`).
-- [MCP Server Card (SEP-1649)](https://sitereadyai.vercel.app/.well-known/mcp/server-card.json) — JSON manifest for the `/api/agent` HTTP transport and bounded HSE tools.
-- [Agent Skills Index](https://sitereadyai.vercel.app/.well-known/agent-skills/index.json) — JSON index of public documentation skills with SHA-256 digests.
-- [AI Catalog (ARD)](https://sitereadyai.vercel.app/.well-known/ai-catalog.json) — Catalog of public SiteReady AI documentation and API resources.
-- [Read-Only Resource Search](https://sitereadyai.vercel.app/.well-known/search?q=hazard) — `GET /.well-known/search?q={query}` returns Markdown search results over static SiteReady AI docs and manifests.
-- [Access & Auth Policy](https://sitereadyai.vercel.app/auth.md) — Plain-text description of public read-only access, rate limits, and human approval requirements (`autoClosure: false`).
+- [API Catalog (RFC 9727)](https://mizanhse.com/.well-known/api-catalog) — Linkset describing the public REST endpoints (`POST /api/analyze`, `POST /api/agent`, `GET /api/health`, `GET /api/ready`).
+- [MCP Server Card (SEP-1649)](https://mizanhse.com/.well-known/mcp/server-card.json) — JSON manifest for the `/api/agent` HTTP transport and bounded HSE tools.
+- [Agent Skills Index](https://mizanhse.com/.well-known/agent-skills/index.json) — JSON index of public documentation skills with SHA-256 digests.
+- [AI Catalog (ARD)](https://mizanhse.com/.well-known/ai-catalog.json) — Catalog of public MizanHSE documentation and API resources.
+- [Read-Only Resource Search](https://mizanhse.com/.well-known/search?q=hazard) — `GET /.well-known/search?q={query}` returns Markdown search results over static MizanHSE docs and manifests.
+- [Access & Auth Policy](https://mizanhse.com/auth.md) — Plain-text description of public read-only access, rate limits, and human approval requirements (`autoClosure: false`).
 
 ## Key Links
-- [Live Web App](https://sitereadyai.vercel.app/)
-- [Sitemap](https://sitereadyai.vercel.app/sitemap.xml)
-- [Overview Screenshot](https://sitereadyai.vercel.app/docs/overview.png)
-- [Agent Card & Canvas](https://sitereadyai.vercel.app/docs/agent-card-and-canvas.md)
-- [Submission Evidence Pack](https://sitereadyai.vercel.app/docs/submission-evidence-pack.md)
+- [Live Web App](https://mizanhse.com/)
+- [Sitemap](https://mizanhse.com/sitemap.xml)
+- [Overview Screenshot](https://mizanhse.com/docs/overview.png)
+- [Agent Card & Canvas](https://mizanhse.com/docs/agent-card-and-canvas.md)
+- [Submission Evidence Pack](https://mizanhse.com/docs/submission-evidence-pack.md)

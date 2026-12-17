@@ -1,25 +1,25 @@
-# SiteReady AI — Dubai Chamber Create AI Agents Championship Entry
+# MizanHSE — Dubai Chamber Create AI Agents Championship Entry
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg)](README.md#agent-identity)
-[![Live Agent](https://img.shields.io/badge/Live_Agent-sitereadyai.vercel.app-059669.svg)](https://sitereadyai.vercel.app/)
+[![Live Agent](https://img.shields.io/badge/Live_Agent-mizanhse.com-059669.svg)](https://mizanhse.com/)
 [![GitHub Pages Mirror](https://img.shields.io/badge/Mirror-GitHub_Pages-0f766e.svg)](https://githubbest729.github.io/SiteReadyAI/)
 
-> **Live Autonomous HSE Safety Operations Agent:** [https://sitereadyai.vercel.app/](https://sitereadyai.vercel.app/) (governed Business AI Agent for construction HSE operations — autonomous hazard triage, permit & regulation tool actions, continuous monitoring, and mandatory human HSE Officer approval)
+> **Live Autonomous HSE Safety Operations Agent:** [https://mizanhse.com/](https://mizanhse.com/) (governed Business AI Agent for construction HSE operations — autonomous hazard triage, permit & regulation tool actions, continuous monitoring, and mandatory human HSE Officer approval)
 > **Static Mirror (GitHub Pages):** https://githubbest729.github.io/SiteReadyAI/
 > **Vercel Production Verification:** live headers, `x-vercel-id` proofs, 75/75 benchmark, commit `1d55cc9` (`deploymentEnv: "production"`) proof, and Demo-Mode-OFF E2E check in [`docs/vercel-verification.md`](docs/vercel-verification.md) — reproduce live in one command with `node scripts/verify-live-e2e.mjs`.
 > **Jury Pack:** [Championship Submission Evidence Pack](docs/submission-evidence-pack.md) · [12-Section AI Agent Business Canvas & Agent Card](docs/agent-card-and-canvas.md) · [Judge 60-Second Test & Verification Guide](docs/demo-playbook.md#judge-60-second-test--verification-guide)
 >
-> **Live AI endpoint (HTTPS, absolute URL):** `https://sitereadyai.vercel.app/api/analyze`
+> **Live AI endpoint (HTTPS, absolute URL):** `https://mizanhse.com/api/analyze`
 > - Fresh browsers on GitHub Pages use this URL automatically and run a short probe on page load.
 > - Status as of 5 Dec 2026: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:true`. The badge shows **Live AI Connected** when the page-load probe succeeds, and **Manual Safety Mode — Active** with the reason otherwise.
 > - Do not use a relative path such as `/api/analyze` as the judge instruction. It only resolves on the Vercel site itself, not on GitHub Pages.
 
 **Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Vercel serverless function that calls **Claude Haiku 4.5**. If the live call fails, a rule engine takes over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
 
-### Why SiteReady AI Qualifies as an AI Agent
+### Why MizanHSE Qualifies as an AI Agent
 
-| Agent Step | SiteReady AI Implementation | Live vs. Simulated Disclosure |
+| Agent Step | MizanHSE Implementation | Live vs. Simulated Disclosure |
 |---|---|---|
 | **1. Receive a goal** | Supervisor submits a plain-English hazard report (or scheduled monitoring triggers a site-risk cycle). | Sample records are explicitly badged **Demo Data / Simulated** when Demo Mode is On. |
 | **2. Determine steps** | Classifies into 9 canonical HSE categories, scores severity & confidence, and evaluates deterministic safety/escalation policies (`HIGH_RISK_RE`, `isPpeMissingReport`, `isVagueSiteReport`). | Runs live via `/api/analyze` (Claude Haiku 4.5 primary, Gemini 3.5 Flash Lite fallback) or transparently switches to **Manual Safety Mode** after 8 s / offline. |
@@ -33,7 +33,7 @@
 
 | Field | Value |
 |---|---|
-| **Agent name** | SiteReady AI |
+| **Agent name** | MizanHSE |
 | **Version** | 2.0.0 (v2, Real AI Agent) |
 | **Category** | Best Business AI Agent — site safety & HSE workflow assistant |
 | **Domain** | Construction / industrial site safety (Dubai/Abu Dhabi site context) |
@@ -47,13 +47,13 @@
 **Demo link:** https://githubbest729.github.io/SiteReadyAI/
 
 > **Status:** the static GitHub Pages build is the canonical demo URL. The live Vercel
-> analysis endpoint (`https://sitereadyai.vercel.app/api/analyze`) is the default
+> analysis endpoint (`https://mizanhse.com/api/analyze`) is the default
 > for fresh browsers on GitHub Pages, so judges get live AI without entering a URL.
 
 **3-step end-to-end test for judges (one real task):**
 
 1. Open **Hazard Reports** and tap **Analyze**.
-2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The app posts the hazard text, location and officer name (as reporter) to `https://sitereadyai.vercel.app/api/analyze` (Claude Haiku) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
+2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The app posts the hazard text, location and officer name (as reporter) to `https://mizanhse.com/api/analyze` (Claude Haiku) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
 3. Check the status badge. It shows **Live AI Connected** only after the page-load probe succeeds. Otherwise it shows **Manual Safety Mode — Active** with the exact reason (for example, "AI endpoint returned HTTP 400"). Manual mode is a supported path: the officer picks Category, Severity and Role and the report still needs HSE approval. Open the **Execution Log & Metrics** drawer to see the audit entry for the action.
 
 ---
@@ -67,7 +67,7 @@
 **Workflow:**
 
 1. **Report** — user submits a free-text hazard report and location.
-2. **Analyze** — agent posts `{reportText, location, reporter}` to `https://sitereadyai.vercel.app/api/analyze` (live Claude Haiku); on failure, automatically falls back to the rule engine. Mode badge updates (Live/Fallback).
+2. **Analyze** — agent posts `{reportText, location, reporter}` to `https://mizanhse.com/api/analyze` (live Claude Haiku); on failure, automatically falls back to the rule engine. Mode badge updates (Live/Fallback).
 3. **Human Approval (Human Escalation)** — if confidence < 75% or `outOfScope`, an **ESCALATION** warning requires an explicit HSE Officer review/acknowledge before the action can be created.
 4. **Create** — an action record is created with a suggested corrective action.
 5. **Track** — corrective actions are tracked with status and due dates.
@@ -79,7 +79,7 @@
 
 | Tool / Integration | Role | Status |
 |---|---|---|
-| `https://sitereadyai.vercel.app/api/analyze` (Vercel serverless function) | AI analysis endpoint | **Live** (probe verified 5 Dec 2026) |
+| `https://mizanhse.com/api/analyze` (Vercel serverless function) | AI analysis endpoint | **Live** (probe verified 5 Dec 2026) |
 | **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`) | Inference for hazard analysis | **Live** via server-side env vars |
 | Rule-based engine (vanilla JS) | Fallback classifier when AI is unavailable | **Live** (always runs as fallback) |
 | `localStorage` (browser) | Audit trail + app data | Live |
@@ -143,8 +143,8 @@
 
 | Screen | Image |
 |---|---|
-| **Overview — hazard table & action cards** | ![SiteReady AI Overview](docs/overview.png) |
-| **Analytics — safety metrics & latency charts** | ![SiteReady AI Safety Analytics](docs/analytics.png) |
+| **Overview — hazard table & action cards** | ![MizanHSE Overview](docs/overview.png) |
+| **Analytics — safety metrics & latency charts** | ![MizanHSE Safety Analytics](docs/analytics.png) |
 
 ---
 
@@ -233,9 +233,9 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 
 | Resource | URL |
 |---|---|
-| **Live App (Vercel — Primary)** | https://sitereadyai.vercel.app/ |
+| **Live App (Vercel — Primary)** | https://mizanhse.com/ |
 | **Live Demo Mirror (GitHub Pages)** | https://githubbest729.github.io/SiteReadyAI/ |
-| **System Status Page** | https://sitereadyai.vercel.app/status.html |
+| **System Status Page** | https://mizanhse.com/status.html |
 | **Source Code (GitHub)** | https://github.com/githubbest729/SiteReadyAI |
 | **Serverless function source** | `netlify/functions/analyze.mjs` (shared handler) and `api/analyze.mjs` (Vercel entry point) |
 | **Evaluation harness** | `scripts/run-evaluation.mjs` |

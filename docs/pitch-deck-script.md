@@ -1,8 +1,8 @@
-# SiteReady AI — 5-Minute Championship Pitch & Demo Script
+# MizanHSE — 5-Minute Championship Pitch & Demo Script
 
 **Competition:** Dubai Chamber Create AI Agents Championship
 **Window:** 0:00 – 5:00 (5 minutes)
-**Live demo URL:** https://sitereadyai.vercel.app/
+**Live demo URL:** https://mizanhse.com/
 **Target wedge:** UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) needing fast, independent **Verified Corrective-Action Closure** aligned with **ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review)** and **Dubai's Construction Safety Guide (Decree No. 19 of 2025 / Administrative Resolution No. 112 of 2026)**, without the bloat of Procore, HammerTech, or SafetyCulture. Adjacent expansion: UAE industrial maintenance teams.
 **Target judges:** Safety officers, HSE/safety-tech buyers, accelerator judges
 **Tone:** Clear, factual, confident. No overpromising. Lead with the problem, then the human-approved agentic design, then the live demo, then the business model, then Q&A.
@@ -33,7 +33,7 @@ The buyers we talk to: HSE and Operations Managers who **evaluate** the tool, an
 
 **What to say:**
 
-"Let me be transparent about what SiteReady AI actually is. It's **not** an autonomous multi-agent swarm. It's a **single classification agent with a fixed workflow** — and we made that choice deliberately.
+"Let me be transparent about what MizanHSE actually is. It's **not** an autonomous multi-agent swarm. It's a **single classification agent with a fixed workflow** — and we made that choice deliberately.
 
 Here's the design:
 
@@ -132,12 +132,12 @@ A: "The app detects the AI function is unreachable — network error, timeout, o
 A: "Because the cost of a wrong action is too high. A false positive means a worker loses a shift. A false negative means a life. In construction HSE, we don't have the tolerance for autonomous decisions over human safety. The AI classifies, the human decides. The officer edits, approves, rejects, or closes. That's the last line of defense — and we make it explicit."
 
 **Q3: "The 25-scenario evaluation returned 0% — is that a failure?"**
-A: "On the live Vercel production deployment (`https://sitereadyai.vercel.app/api/analyze`), our 75-run evaluation harness (`docs/metrics.json`) passes **75/75 (100%)** across all 25 scenarios × 3 runs with 2,343 ms average latency and $0.000638 average cost per task, backed by automatic Gemini fallback and 608/608 automated gate tests."
+A: "On the live Vercel production deployment (`https://mizanhse.com/api/analyze`), our 75-run evaluation harness (`docs/metrics.json`) passes **75/75 (100%)** across all 25 scenarios × 3 runs with 2,343 ms average latency and $0.000638 average cost per task, backed by automatic Gemini fallback and 608/608 automated gate tests."
 
 **Q4: "What's next after pilot interviews?"**
 A: "We convert the top 3 founding customers, measure reporting time, overdue actions, and closure percentage over 60 days, and then launch the AED 299/mo Starter tier. The pilot is the evidence — we're not shipping a pitch; we're shipping a measurement."
 
-> **Close:** "SiteReady AI: one agent, one human in control, zero downtime. Thank you — questions?"
+> **Close:** "MizanHSE: one agent, one human in control, zero downtime. Thank you — questions?"
 
 ---
 

@@ -1,6 +1,6 @@
 {
-  "name": "SiteReady AI",
-  "short_name": "SiteReady",
+  "name": "MizanHSE",
+  "short_name": "MizanHSE",
   "description": "Construction site hazard reporting and HSE approval, with offline app shell.",
   "start_url": "./index.html",
   "scope": "./",

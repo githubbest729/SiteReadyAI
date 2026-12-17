@@ -1,11 +1,11 @@
 {
-  "issuer": "https://sitereadyai.vercel.app",
+  "issuer": "https://mizanhse.com",
   "poppy_domains": [
-    "sitereadyai.vercel.app"
+    "mizanhse.com"
   ],
-  "token_endpoint": "https://sitereadyai.vercel.app/api/health",
-  "revocation_endpoint": "https://sitereadyai.vercel.app/api/health",
-  "service_documentation": "https://sitereadyai.vercel.app/auth.md",
+  "token_endpoint": "https://mizanhse.com/api/health",
+  "revocation_endpoint": "https://mizanhse.com/api/health",
+  "service_documentation": "https://mizanhse.com/auth.md",
   "scopes_supported": [
     "public:read",
     "hse:triage:draft"
@@ -15,13 +15,13 @@
   "token_endpoint_auth_methods_supported": [
     "none"
   ],
-  "op_policy_uri": "https://sitereadyai.vercel.app/privacy.html",
-  "op_tos_uri": "https://sitereadyai.vercel.app/terms.html",
+  "op_policy_uri": "https://mizanhse.com/privacy.html",
+  "op_tos_uri": "https://mizanhse.com/terms.html",
   "agent_auth": {
-    "skill": "https://sitereadyai.vercel.app/auth.md",
+    "skill": "https://mizanhse.com/auth.md",
     "registration_policy": "disabled-read-only-public",
     "registration_required": false,
-    "register_uri": "https://sitereadyai.vercel.app/auth.md",
+    "register_uri": "https://mizanhse.com/auth.md",
     "identity_types_supported": [
       "anonymous-readonly",
       "human-hse-officer",
@@ -54,6 +54,6 @@
     "revocation_url": null,
     "human_approval_required": true,
     "auto_closure": false,
-    "documentation": "https://sitereadyai.vercel.app/auth.md"
+    "documentation": "https://mizanhse.com/auth.md"
   }
 }

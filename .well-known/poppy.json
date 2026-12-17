@@ -1,79 +1,79 @@
 {
   "protocol_version": "0.1",
   "organization": {
-    "name": "SiteReady AI",
-    "domain": "sitereadyai.vercel.app",
-    "url": "https://sitereadyai.vercel.app/",
-    "privacy_policy": "https://sitereadyai.vercel.app/privacy.html",
-    "terms_of_service": "https://sitereadyai.vercel.app/terms.html"
+    "name": "MizanHSE",
+    "domain": "mizanhse.com",
+    "url": "https://mizanhse.com/",
+    "privacy_policy": "https://mizanhse.com/privacy.html",
+    "terms_of_service": "https://mizanhse.com/terms.html"
   },
   "auth": {
-    "issuer": "https://sitereadyai.vercel.app",
+    "issuer": "https://mizanhse.com",
     "poppy_domains": [
-      "sitereadyai.vercel.app"
+      "mizanhse.com"
     ],
     "mode": "public-read-human-governed-write",
     "registration_required": false,
-    "documentation": "https://sitereadyai.vercel.app/auth.md",
-    "authorization_server_metadata": "https://sitereadyai.vercel.app/.well-known/oauth-authorization-server",
-    "protected_resource_metadata": "https://sitereadyai.vercel.app/.well-known/oauth-protected-resource"
+    "documentation": "https://mizanhse.com/auth.md",
+    "authorization_server_metadata": "https://mizanhse.com/.well-known/oauth-authorization-server",
+    "protected_resource_metadata": "https://mizanhse.com/.well-known/oauth-protected-resource"
   },
   "web": {
-    "url": "https://sitereadyai.vercel.app/",
+    "url": "https://mizanhse.com/",
     "public_access": true,
     "registration_required": false,
-    "auth_documentation": "https://sitereadyai.vercel.app/auth.md",
-    "search_endpoint": "https://sitereadyai.vercel.app/.well-known/search?q={query}"
+    "auth_documentation": "https://mizanhse.com/auth.md",
+    "search_endpoint": "https://mizanhse.com/.well-known/search?q={query}"
   },
   "apis": [
     {
       "name": "hazard-triage",
       "type": "rest",
-      "url": "https://sitereadyai.vercel.app/api/analyze",
+      "url": "https://mizanhse.com/api/analyze",
       "method": "POST",
       "auth": "none",
       "description": "Structured construction hazard triage with outbound PII redaction, prompt-injection screening, and deterministic safety fallback (autoClosure: false).",
-      "documentation": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md"
+      "documentation": "https://mizanhse.com/docs/ARCHITECTURE.md"
     },
     {
       "name": "bounded-hse-agent",
       "type": "rest",
-      "url": "https://sitereadyai.vercel.app/api/agent",
+      "url": "https://mizanhse.com/api/agent",
       "method": "POST",
       "auth": "none",
       "description": "Bounded multi-step HSE safety operations agent (max 5 steps) with regulation lookup, site permit checks, corrective action drafting, and mandatory human HSE approval.",
-      "documentation": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json"
+      "documentation": "https://mizanhse.com/.well-known/mcp/server-card.json"
     }
   ],
   "agent": {
-    "name": "SiteReady AI",
+    "name": "MizanHSE",
     "mode": "bounded-autonomous",
     "protocols": [
       {
         "type": "mcp",
-        "endpoint": "https://sitereadyai.vercel.app/api/agent",
+        "endpoint": "https://mizanhse.com/api/agent",
         "description": "Bounded multi-step HSE safety operations agent over HTTP+JSON (max 5 steps) with regulation lookup, site permit checks, corrective action drafting, and mandatory human HSE Officer approval (autoClosure: false, humanApprovalRequired: true)."
       },
       {
         "type": "http-json",
-        "endpoint": "https://sitereadyai.vercel.app/api/analyze",
+        "endpoint": "https://mizanhse.com/api/analyze",
         "description": "Structured construction hazard triage endpoint with outbound PII redaction, prompt-injection screening, and deterministic safety fallback (autoClosure: false, humanApprovalRequired: true)."
       },
       {
         "type": "markdown-search",
-        "endpoint": "https://sitereadyai.vercel.app/.well-known/search?q={query}",
-        "description": "Read-only Markdown search endpoint for SiteReady AI HSE capabilities, governance rules, manifests, and compliance documentation."
+        "endpoint": "https://mizanhse.com/.well-known/search?q={query}",
+        "description": "Read-only Markdown search endpoint for MizanHSE HSE capabilities, governance rules, manifests, and compliance documentation."
       }
     ],
     "human_in_the_loop_required": true,
     "auto_closure": false,
-    "api_catalog": "https://sitereadyai.vercel.app/.well-known/api-catalog",
-    "mcp_server_card": "https://sitereadyai.vercel.app/.well-known/mcp/server-card.json",
+    "api_catalog": "https://mizanhse.com/.well-known/api-catalog",
+    "mcp_server_card": "https://mizanhse.com/.well-known/mcp/server-card.json",
     "auth": {
       "type": "none",
-      "issuer": "https://sitereadyai.vercel.app",
-      "documentation": "https://sitereadyai.vercel.app/auth.md",
-      "protected_resource_metadata": "https://sitereadyai.vercel.app/.well-known/oauth-protected-resource"
+      "issuer": "https://mizanhse.com",
+      "documentation": "https://mizanhse.com/auth.md",
+      "protected_resource_metadata": "https://mizanhse.com/.well-known/oauth-protected-resource"
     }
   }
 }

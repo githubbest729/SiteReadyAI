@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — SiteReady AI Technical Architecture
+# ARCHITECTURE.md — MizanHSE Technical Architecture
 
 **Audience:** Judges, evaluators, and technical reviewers
 **Scope:** End-to-end system design, data flow, JSON schemas, fallback rules, privacy, and failure modes
@@ -8,7 +8,7 @@
 
 ## 1. Architecture Overview
 
-SiteReady AI is a single-agent, human-supervised safety system. One agent
+MizanHSE is a single-agent, human-supervised safety system. One agent
 handles each hazard report through a fixed workflow. It classifies the hazard
 with Claude Haiku 4.5 (via a Vercel serverless function). If the AI is
 unavailable, it falls back to a deterministic rule engine and says so.
@@ -20,7 +20,7 @@ agents. None of them can act alone. Each step's output goes to a human HSE
 officer, who approves, edits or rejects it. No role creates or closes an action
 without a human decision.
 
-**Live endpoint:** `https://sitereadyai.vercel.app/api/analyze`
+**Live endpoint:** `https://mizanhse.com/api/analyze`
 (absolute HTTPS URL, the only value the GitHub Pages build should use). Current
 status: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:true` (verified 5 Dec 2026).
 
@@ -313,9 +313,9 @@ An **Execution Log & Metrics** drawer shows the audit trail in real time.
 - **Model:** Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) called via `ANTHROPIC_BASE_URL` + `ANTHROPIC_API_KEY`.
 - **Env vars:** MUST stay server-side. No hardcoded keys in `app.js` or public assets.
 - **Demo:** https://githubbest729.github.io/SiteReadyAI/ (GitHub Pages) holds the latest build.
-- **Deploy:** the Vercel project serves the analysis function at `https://sitereadyai.vercel.app/api/analyze`. Redeploy it from this repository after changes; the app's probe needs the `probe` action to be present in the deployed build.
+- **Deploy:** the Vercel project serves the analysis function at `https://mizanhse.com/api/analyze`. Redeploy it from this repository after changes; the app's probe needs the `probe` action to be present in the deployed build.
 - **Scheduled monitoring:** `.github/workflows/scheduled-monitoring.yml` runs a read-only probe every 6 hours. Optional `ESCALATION_WEBHOOK_URL` (Vercel env var) enables Critical/overdue notifications through `escalation_check`. Notify-only: it never closes or edits actions.
-- **Latest evaluation metrics (`docs/metrics.json`, 2026-12-05, Vercel commit `588fa74`):** **75 of 75 runs passed (100%)** across 25 scenarios × 3 runs against `https://sitereadyai.vercel.app/api/analyze` (25/25 scenarios passing 3/3); average latency **2,343 ms** (2.34 s); average estimated cost **$0.000638** per task.
+- **Latest evaluation metrics (`docs/metrics.json`, 2026-12-05, Vercel commit `588fa74`):** **75 of 75 runs passed (100%)** across 25 scenarios × 3 runs against `https://mizanhse.com/api/analyze` (25/25 scenarios passing 3/3); average latency **2,343 ms** (2.34 s); average estimated cost **$0.000638** per task.
 
 ---
 

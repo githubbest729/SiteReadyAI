@@ -1,4 +1,4 @@
-name: SiteReady AI Evaluation (25x3)
+name: MizanHSE Evaluation (25x3)
 
 on:
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
       - name: Publish summary to Actions page
         if: always()
         run: |
-          echo "### SiteReady AI — Live Evaluation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "### MizanHSE — Live Evaluation Summary" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           tail -n 12 eval-output.txt >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY

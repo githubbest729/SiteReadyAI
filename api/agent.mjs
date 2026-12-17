@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import { checkRateLimit } from "./rate-limit.mjs";
 
-const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app", "https://claude.ai"];
+const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://mizanhse.com", "https://www.mizanhse.com", "https://sitereadyai.vercel.app", "https://claude.ai"];
 const MAX_BODY_BYTES = 16384;
 const MAX_STEPS = 5;
 const AGENT_TIMEOUT_MS = 8000;
@@ -323,7 +323,7 @@ async function readBody(req, maxBytes = MAX_BODY_BYTES) {
 const MCP_TOOLS = [
   {
     name: "triage_site_hazard",
-    description: "Run the bounded multi-step SiteReady AI HSE triage agent (max 5 steps) on a construction site hazard goal. Scrubs PII, checks regulations and permits, drafts corrective actions, and always requires human HSE Officer approval (autoClosure: false).",
+    description: "Run the bounded multi-step MizanHSE HSE triage agent (max 5 steps) on a construction site hazard goal. Scrubs PII, checks regulations and permits, drafts corrective actions, and always requires human HSE Officer approval (autoClosure: false).",
     inputSchema: {
       type: "object",
       properties: {
@@ -530,7 +530,7 @@ export default async function agentHandler(req, res) {
         result: {
           protocolVersion: "2025-06-18",
           capabilities: { tools: {} },
-          serverInfo: { name: "SiteReady AI", version: "2.0.0" },
+          serverInfo: { name: "MizanHSE", version: "2.0.0" },
         },
       }));
       return;

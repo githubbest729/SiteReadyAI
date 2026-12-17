@@ -1,9 +1,9 @@
-# SiteReady AI — Auth.md (Agent Access & Authentication)
+# MizanHSE — Auth.md (Agent Access & Authentication)
 
-SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Agent** for construction HSE safety operations with mandatory human-in-the-loop (HITL) approval (`autoClosure: false`, `humanApprovalRequired: true`).
+MizanHSE (`https://mizanhse.com/`) is a **Governed Business AI Agent** for construction HSE safety operations with mandatory human-in-the-loop (HITL) approval (`autoClosure: false`, `humanApprovalRequired: true`).
 
 ## 1. Public Access (No Registration Required)
-- **Interactive Web Workspace & Live Demo:** Accessible immediately at `https://sitereadyai.vercel.app/` with zero sign-up required.
+- **Interactive Web Workspace & Live Demo:** Accessible immediately at `https://mizanhse.com/` with zero sign-up required.
 - **Discovery & Health Endpoints (Read-Only):**
   - `GET /llms.txt` — LLM-readable product summary
   - `GET /.well-known/api-catalog` — RFC 9727 API catalog (`application/linkset+json`)
@@ -23,12 +23,12 @@ SiteReady AI (`https://sitereadyai.vercel.app/`) is a **Governed Business AI Age
 - **Local-First Mode:** Hazards, corrective actions, and audit logs persist in browser `localStorage` without an account.
 - **Site Supervisor Passcode (Local):** Protects local approval/settings mutations in the browser (`1234` in Demo Mode sandbox only — disabled in Clean Pilot, which requires a custom 6+ character code).
 - **Optional Cloud Sync (Supabase Auth):** Human HSE officers may optionally sign in via email/password or Google OAuth inside the web workspace to sync records to Supabase with Row-Level Security (RLS).
-- **Third-Party OAuth / Dynamic Client Registration:** Not offered. SiteReady AI does not expose a public OAuth 2.0 authorization server or dynamic client registration endpoint for external agents.
+- **Third-Party OAuth / Dynamic Client Registration:** Not offered. MizanHSE does not expose a public OAuth 2.0 authorization server or dynamic client registration endpoint for external agents.
 
 ## 4. Agent Registration
-- **Agent Registration Flow & Policy:** Agent registration for external automated self-service is **not enabled** (`registration_required: false`; no `/agent/identity` or token-minting endpoints exist). Agents inspect this policy at `register_uri` (`https://sitereadyai.vercel.app/auth.md`), access public discovery and reference endpoints read-only via the `anonymous` flow, and route any operational HSE hazard or corrective action request through human-governed authentication with mandatory human approval and no unauthenticated auto-closure (`autoClosure: false`, `humanApprovalRequired: true`).
-- **`skill`:** `https://sitereadyai.vercel.app/.well-known/agent-skills/index.json`
-- **`register_uri`:** `https://sitereadyai.vercel.app/auth.md` (canonical human-reviewed agent registration and access policy URL; automated dynamic client registration is disabled).
+- **Agent Registration Flow & Policy:** Agent registration for external automated self-service is **not enabled** (`registration_required: false`; no `/agent/identity` or token-minting endpoints exist). Agents inspect this policy at `register_uri` (`https://mizanhse.com/auth.md`), access public discovery and reference endpoints read-only via the `anonymous` flow, and route any operational HSE hazard or corrective action request through human-governed authentication with mandatory human approval and no unauthenticated auto-closure (`autoClosure: false`, `humanApprovalRequired: true`).
+- **`skill`:** `https://mizanhse.com/.well-known/agent-skills/index.json`
+- **`register_uri`:** `https://mizanhse.com/auth.md` (canonical human-reviewed agent registration and access policy URL; automated dynamic client registration is disabled).
 - **`identity_types_supported`:** `["anonymous-readonly", "human-site-supervisor", "human-hse-officer"]` (open read-only access to public discovery and documentation endpoints; workspace/HSE mutations require human identity).
 - **`credential_types_supported`:** `["none", "local-passcode", "supabase-session"]` (no API keys or agent tokens are issued; supervisor access codes are stored as browser-local salted hashes, and optional cloud sync uses authenticated human Supabase sessions).
 - **`identity_assertion`:** `assertion_types_supported: []`, `credential_types_supported: ["local-passcode", "supabase-session"]` (no external automated agent assertion tokens are accepted; human operators authenticate via local passcode unlock or Supabase workspace session).

@@ -5,7 +5,7 @@
  */
 import { checkRateLimit } from "./rate-limit.mjs";
 
-const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
+const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://mizanhse.com", "https://www.mizanhse.com", "https://sitereadyai.vercel.app"];
 const MAX_TEXT_CHARS = 1500;
 const MAX_TTS_BODY_BYTES = 8192;
 const ALLOWED_VOICES = new Set(["alloy", "echo", "fable", "onyx", "nova", "shimmer"]);

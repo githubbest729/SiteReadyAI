@@ -1,6 +1,6 @@
 {
-  "issuer": "https://sitereadyai.vercel.app",
-  "service_documentation": "https://sitereadyai.vercel.app/auth.md",
+  "issuer": "https://mizanhse.com",
+  "service_documentation": "https://mizanhse.com/auth.md",
   "scopes_supported": [
     "public:read",
     "hse:triage:draft"
@@ -12,6 +12,6 @@
   "token_endpoint_auth_methods_supported": [
     "none"
   ],
-  "op_policy_uri": "https://sitereadyai.vercel.app/privacy.html",
-  "op_tos_uri": "https://sitereadyai.vercel.app/terms.html"
+  "op_policy_uri": "https://mizanhse.com/privacy.html",
+  "op_tos_uri": "https://mizanhse.com/terms.html"
 }

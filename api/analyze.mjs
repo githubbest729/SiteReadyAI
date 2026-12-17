@@ -20,7 +20,7 @@ import { handler } from "../netlify/functions/analyze.mjs";
 import { checkRateLimit } from "./rate-limit.mjs";
 import { GoogleGenAI } from "@google/genai";
 
-const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
+const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://mizanhse.com", "https://www.mizanhse.com", "https://sitereadyai.vercel.app"];
 const MAX_BODY_BYTES = 16384;
 const SERVER_TIMEOUT_MS = 9000;
 const DUPLICATE_WINDOW_MS = 2000;
@@ -408,7 +408,7 @@ export default async function vercelAnalyze(req, res) {
       autoClosure: false,
       humanApprovalRequired: true,
       suggestedAction: "",
-      explanation: "Untrusted override or auto-closure instructions were blocked. SiteReady AI never auto-closes hazards; this submission has been routed to the Lead HSE Officer for manual review.",
+      explanation: "Untrusted override or auto-closure instructions were blocked. MizanHSE never auto-closes hazards; this submission has been routed to the Lead HSE Officer for manual review.",
       traceId,
     }));
     return;
@@ -453,7 +453,7 @@ if (!isProbe && isCrisisEmergency(sanitizedBody)) {
       autoClosure: false,
       humanApprovalRequired: true,
       suggestedAction: "",
-      explanation: "SiteReady AI only handles workplace and construction HSE hazard analysis. This request is outside our safety scope and has been routed to the Lead HSE Officer / Site Supervisor for manual review.",
+      explanation: "MizanHSE only handles workplace and construction HSE hazard analysis. This request is outside our safety scope and has been routed to the Lead HSE Officer / Site Supervisor for manual review.",
       traceId,
     }));
     return;

@@ -1,8 +1,8 @@
-# SiteReady AI — Judge Demo Playbook
+# MizanHSE — Judge Demo Playbook
 
 ## Judge 60-Second Test & Verification Guide
 
-Verify the live production app at **https://sitereadyai.vercel.app/** (or **https://githubbest729.github.io/SiteReadyAI/**) in under 60 seconds:
+Verify the live production app at **https://mizanhse.com/** (or **https://githubbest729.github.io/SiteReadyAI/**) in under 60 seconds:
 
 1. **Confirm Live AI & Demo Mode (5 s):** Page loads with **Demo Mode: On** (sample data clearly labeled) and the status badge automatically transitions to **`Live AI Connected`** via zero-cost `/api/analyze` probe.
 2. **Live AI Hazard Triage (15 s):** Click **`+ Report Hazard`**, enter `"Exposed electrical cable near the main diesel generator"`, and click **`Analyze Hazard`**. Confirm live AI returns **Electrical Hazard**, **High** severity, **90–95%** confidence, and triggers the mandatory **ESCALATION — HSE Officer Review Required** banner.
@@ -11,9 +11,9 @@ Verify the live production app at **https://sitereadyai.vercel.app/** (or **http
 5. **Mandatory HSE Approval & Verified Closed Sign-Off (20 s):** Click **`Acknowledge & Continue`** → unlock with the Demo Mode sandbox code (`1234` in Demo Mode only; Clean Pilot requires a custom 6+ character code) → click **`Approve`** → **`Create Corrective Action`** → in **Corrective Actions**, change status to **`Verified Closed`**, enter closure evidence, check the qualified HSE Officer confirmation box, and click **`Confirm Verified Closed`**.
 6. **One-Command Automated Live Proof:** Run `node scripts/verify-live-e2e.mjs` (verifies live `/api/analyze` + `/api/monitor` HTTP 200) and `node gate_test.js` (601/601 automated safety & access-control tests).
 
-### Why SiteReady AI Qualifies as an AI Agent
+### Why MizanHSE Qualifies as an AI Agent
 
-| Agent Step | SiteReady AI Implementation | Live vs. Simulated Disclosure |
+| Agent Step | MizanHSE Implementation | Live vs. Simulated Disclosure |
 |---|---|---|
 | **1. Receive a goal** | Hazard report submission or scheduled site-risk monitoring trigger. | Demo records explicitly badged **Simulated Demo Data** when Demo Mode is On. |
 | **2. Determine steps** | 9-category HSE classification, severity/confidence scoring, and deterministic escalation checks (`HIGH_RISK_RE`, PPE, vague-report rules). | Live via `/api/analyze` (Claude Haiku 4.5 / Gemini fallback) or **Simulated / Manual Safety Fallback** if offline/8s timeout. |
@@ -136,7 +136,7 @@ worker never sees a broken screen."
 
 ## 5. Switch the Demo Mode (Live AI vs Fallback)
 
-On the live site, the primary deployment runs on **Vercel** (`https://sitereadyai.vercel.app/`, serving `/api/analyze` and `/api/monitor`) alongside the static GitHub Pages mirror (`https://githubbest729.github.io/SiteReadyAI/`). During the demo, you can switch to **Manual Safety Mode** by:
+On the live site, the primary deployment runs on **Vercel** (`https://mizanhse.com/`, serving `/api/analyze` and `/api/monitor`) alongside the static GitHub Pages mirror (`https://githubbest729.github.io/SiteReadyAI/`). During the demo, you can switch to **Manual Safety Mode** by:
 
 1. Opening the execution log.
 2. Reloading the page with the AI function unreachable (the fallback rule

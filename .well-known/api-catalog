@@ -1,43 +1,43 @@
 {
   "linkset": [
     {
-      "anchor": "https://sitereadyai.vercel.app/api/analyze",
+      "anchor": "https://mizanhse.com/api/analyze",
       "service-desc": [
         {
-          "href": "https://sitereadyai.vercel.app/docs/ARCHITECTURE.md",
+          "href": "https://mizanhse.com/docs/ARCHITECTURE.md",
           "type": "text/markdown"
         }
       ],
       "service-doc": [
         {
-          "href": "https://sitereadyai.vercel.app/llms.txt",
+          "href": "https://mizanhse.com/llms.txt",
           "type": "text/plain"
         }
       ],
       "status": [
         {
-          "href": "https://sitereadyai.vercel.app/api/health",
+          "href": "https://mizanhse.com/api/health",
           "type": "application/json"
         }
       ]
     },
     {
-      "anchor": "https://sitereadyai.vercel.app/api/agent",
+      "anchor": "https://mizanhse.com/api/agent",
       "service-desc": [
         {
-          "href": "https://sitereadyai.vercel.app/docs/agent-card-and-canvas.md",
+          "href": "https://mizanhse.com/docs/agent-card-and-canvas.md",
           "type": "text/markdown"
         }
       ],
       "service-doc": [
         {
-          "href": "https://sitereadyai.vercel.app/auth.md",
+          "href": "https://mizanhse.com/auth.md",
           "type": "text/markdown"
         }
       ],
       "status": [
         {
-          "href": "https://sitereadyai.vercel.app/status.html",
+          "href": "https://mizanhse.com/status.html",
           "type": "text/html"
         }
       ]

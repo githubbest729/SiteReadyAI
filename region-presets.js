@@ -1,5 +1,5 @@
 /**
- * Canonical Region & Regulatory Preset configuration for SiteReady AI.
+ * Canonical Region & Regulatory Preset configuration for MizanHSE.
  * Default preset: "dubai-dm" (Dubai Municipality Safety Framework).
  * Also selectable: "uae-adosh" (Abu Dhabi ADOSH-SF) and "us-osha" (US OSHA 29 CFR 1926).
  */

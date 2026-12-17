@@ -1,4 +1,4 @@
--- SiteReady AI — Enterprise Concurrency & RLS Hardening
+-- MizanHSE — Enterprise Concurrency & RLS Hardening
 -- Note: For any direct server-side Postgres connections (DATABASE_URL),
 -- always use Supabase's Supavisor transaction pooler (port 6543), not direct port 5432.
 

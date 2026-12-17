@@ -10,7 +10,7 @@
 import crypto from "node:crypto";
 import { sendEscalationAlert } from "../netlify/functions/escalation-alert.mjs";
 
-const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
+const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://mizanhse.com", "https://www.mizanhse.com", "https://sitereadyai.vercel.app"];
 const CRON_SCHEDULE = "0 6 * * *";
 const MAX_MONITOR_BODY_BYTES = 65536;
 

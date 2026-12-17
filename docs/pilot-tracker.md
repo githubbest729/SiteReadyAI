@@ -1,4 +1,4 @@
-# SiteReady AI — Founding Customer Pilot Tracker
+# MizanHSE — Founding Customer Pilot Tracker
 
 **Purpose:** Track **Verified Corrective-Action Closure** pilot applicants and 10 discovery interviews with UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) — with UAE industrial maintenance teams as the adjacent expansion segment.
 **Regulatory Alignment:** ADOSH-SF Element 8 (Section 3.5 close-out effectiveness review) & Dubai's Construction Safety Guide (Decree No. 19 of 2025 / Administrative Resolution No. 112 of 2026).
@@ -95,11 +95,11 @@
 
 ---
 
-## 2-Week Live Pilot Scorecard (Baseline vs. SiteReady AI)
+## 2-Week Live Pilot Scorecard (Baseline vs. MizanHSE)
 
 Use this scorecard at Day 0 (baseline from WhatsApp/spreadsheets) and Day 14 (end of 2-week UAE field pilot):
 
-| Metric | Baseline (WhatsApp / Spreadsheets) | SiteReady AI (2-Week Pilot) | Delta / Target |
+| Metric | Baseline (WhatsApp / Spreadsheets) | MizanHSE (2-Week Pilot) | Delta / Target |
 |---|---|---|---|
 | **Submission Completion Rate (%)** | ___ % | ___ % | Target: +25% |
 | **Average Closure Time (Hours)** | ___ hrs | ___ hrs | Target: -30% to -50% |

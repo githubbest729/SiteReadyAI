@@ -119,9 +119,9 @@ test("2. API Handler Validation (api/analyze.mjs)", async (t) => {
     assert.equal(resGet.getJson().error, "method_not_allowed");
 
     const resOpt = createMockRes();
-    await vercelAnalyze({ method: "OPTIONS", headers: { origin: "https://sitereadyai.vercel.app" } }, resOpt);
+    await vercelAnalyze({ method: "OPTIONS", headers: { origin: "https://mizanhse.com" } }, resOpt);
     assert.equal(resOpt.statusCode, 204);
-    assert.equal(resOpt.getHeader("access-control-allow-origin"), "https://sitereadyai.vercel.app");
+    assert.equal(resOpt.getHeader("access-control-allow-origin"), "https://mizanhse.com");
   });
 
   await t.test("enforces 16 KB payload size limit with 413 and fallbackRecommended: true", async () => {
@@ -494,7 +494,7 @@ test("8. Emergency / Crisis Readiness & Offline Backup Export (api/analyze.mjs &
 test("9. UX Error Handling: Branded 404.html & Human-Readable Retry Messages", async (t) => {
   await t.test("404.html exists with branded copy and Return to Site Safety Overview CTA", () => {
     const html404 = fs.readFileSync(path.join(__dirname, "404.html"), "utf8");
-    assert.match(html404, /SiteReady AI/);
+    assert.match(html404, /MizanHSE/);
     assert.match(html404, /Return to Site Safety Overview/);
   });
 
@@ -808,7 +808,7 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
 test("15. Privacy, Data Control & Problem Reporting (Checklist Items 70–73, 77, 80)", async (t) => {
   const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 
-  await t.test("Item 70: Delete All My Data clears SiteReady localStorage keys and signs out of Supabase", async () => {
+  await t.test("Item 70: Delete All My Data clears MizanHSE localStorage keys and signs out of Supabase", async () => {
     assert.match(htmlSource, /id="deleteAllMyDataBtn"/);
     const fnSrc = appSource.slice(
       appSource.indexOf("async function deleteAllSiteReadyUserData("),
@@ -1107,7 +1107,7 @@ test("19. Product Landing View (1-Click No-Signup Demo, Honest Pre-Pilot Proof, 
     assert.match(htmlSource, /href="status\.html"/);
     assert.match(htmlSource, /No advertising or tracking cookies/);
     assert.doesNotMatch(htmlSource, /SOC 2 (certified|compliant)|ISO 27001 (certified|compliant)/i);
-    assert.match(htmlSource, /property="og:image" content="https:\/\/sitereadyai\.vercel\.app\/og-image\.png"/);
+    assert.match(htmlSource, /property="og:image" content="https:\/\/mizanhse\.com\/og-image\.png"/);
     assert.match(htmlSource, /property="og:type" content="website"/);
     assert.match(htmlSource, /name="twitter:card" content="summary_large_image"/);
     for (const f of ["terms.html", "privacy.html", "status.html", "og-image.png"]) {
@@ -1611,7 +1611,7 @@ test("29. Outbound URL SSRF Hardening, Role Gate & External Host Consent", async
 
     assert.match(htmlSource, /id="agentEndpointConsentCheckbox"/);
     assert.match(htmlSource, /id="cmmsWebhookConsentCheckbox"/);
-    assert.match(htmlSource, /Optional — leave blank to use SiteReady's built-in hosted AI \/ Demo [mM]ode/);
+    assert.match(htmlSource, /Optional — leave blank to use MizanHSE's built-in hosted AI \/ Demo [mM]ode/);
     assert.match(htmlSource, /External Host Consent \(HSE Officer \/ Admin only\)/);
   });
 });
@@ -1730,10 +1730,10 @@ test("32. Visible Last-Updated Dates & sitemap.xml <lastmod> Consistency", async
     for (const [loc, lastmod] of Object.entries(byLoc)) {
       assert.match(lastmod, /^\d{4}-\d{2}-\d{2}$/, `${loc} <lastmod> must be YYYY-MM-DD`);
     }
-    assert.equal(byLoc["https://sitereadyai.vercel.app/"], "2026-12-15");
-    assert.equal(byLoc["https://sitereadyai.vercel.app/privacy.html"], "2026-12-15");
-    assert.equal(byLoc["https://sitereadyai.vercel.app/terms.html"], "2026-12-15");
-    assert.equal(byLoc["https://sitereadyai.vercel.app/status.html"], "2026-12-15");
+    assert.equal(byLoc["https://mizanhse.com/"], "2026-12-15");
+    assert.equal(byLoc["https://mizanhse.com/privacy.html"], "2026-12-15");
+    assert.equal(byLoc["https://mizanhse.com/terms.html"], "2026-12-15");
+    assert.equal(byLoc["https://mizanhse.com/status.html"], "2026-12-15");
   });
 });
 
@@ -1770,11 +1770,11 @@ test("33. Modal Assistive-Tech Hiding, Search Snippet Hygiene & Arabic hreflang/
   });
 
   await t.test("index.html and sitemap.xml declare en, ar (?lang=ar), and x-default hreflang links plus crawlable Arabic summary", () => {
-    assert.match(htmlSource, /<link rel="alternate" hreflang="en" href="https:\/\/sitereadyai\.vercel\.app\/" \/>/);
-    assert.match(htmlSource, /<link rel="alternate" hreflang="ar" href="https:\/\/sitereadyai\.vercel\.app\/\?lang=ar" \/>/);
-    assert.match(htmlSource, /<link rel="alternate" hreflang="x-default" href="https:\/\/sitereadyai\.vercel\.app\/" \/>/);
+    assert.match(htmlSource, /<link rel="alternate" hreflang="en" href="https:\/\/mizanhse\.com\/" \/>/);
+    assert.match(htmlSource, /<link rel="alternate" hreflang="ar" href="https:\/\/mizanhse\.com\/\?lang=ar" \/>/);
+    assert.match(htmlSource, /<link rel="alternate" hreflang="x-default" href="https:\/\/mizanhse\.com\/" \/>/);
     assert.match(htmlSource, /<p lang="ar" dir="rtl"/);
-    assert.match(sitemapSource, /hreflang="ar" href="https:\/\/sitereadyai\.vercel\.app\/\?lang=ar"/);
+    assert.match(sitemapSource, /hreflang="ar" href="https:\/\/mizanhse\.com\/\?lang=ar"/);
   });
 
   await t.test("app.js activates Arabic on ?lang=ar initialization and toggles aria-hidden/inert on modal open/close", () => {

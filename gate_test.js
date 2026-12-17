@@ -1,5 +1,5 @@
 /* ============================================================================
-   SiteReady AI — Access Control Gate Tests (gate_test.js)
+   MizanHSE — Access Control Gate Tests (gate_test.js)
    Per-profile credential hashing, brute-force lockout, session expiry, 
    manual lock, and cross-inspector isolation verification.
    Version: styles.css v19 / app.js v22 (live AI endpoint option, agent labels, scheduled monitoring, reasoning trace)
@@ -105,7 +105,7 @@
     }
   }
 
-  console.log("=== SiteReady AI Access Control Gate Tests ===\n");
+  console.log("=== MizanHSE Access Control Gate Tests ===\n");
 
   // Test 1: Wrong passcode rejection
   console.log("Test 1: Wrong passcode rejection");
@@ -1990,11 +1990,11 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("PPE: out-of-scope wins over PPE wording", normalizeAnalysis(mediumAi("PPE Compliance Issue", { outOfScope: true }), "Write a poem about missing hard hats").hazardCategory === "Not a Safety Hazard");
 
   // ── Default endpoint routing (fresh browsers) ──
-  await assert("Endpoint: production default is the live Vercel HTTPS analyze URL", appJs.includes('AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze"'));
+  await assert("Endpoint: production default is the live Vercel HTTPS analyze URL", appJs.includes('AI_ENDPOINT_PRODUCTION = "https://mizanhse.com/api/analyze"'));
   await assert("Endpoint: GitHub Pages hosts default to the production URL", /github\\\.io\$\/\.test\(host\)\)\s*return AI_ENDPOINT_PRODUCTION/.test(appJs));
   await assert("Endpoint: window.SITEREADY_AI_ENDPOINT still overrides the default", appJs.includes('if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;'));
   await assert("Endpoint: localStorage override is still read before the default", appJs.includes("const saved = localStorage.getItem(AI_ENDPOINT_KEY);"));
-  await assert("Endpoint: production URL passes the https validator", /^https:\/\/sitereadyai\.vercel\.app\/api\/analyze$/.test(new URL("https://sitereadyai.vercel.app/api/analyze").href));
+  await assert("Endpoint: production URL passes the https validator", /^https:\/\/mizanhse\.com\/api\/analyze$/.test(new URL("https://mizanhse.com/api/analyze").href));
 
   // ── Consistent summary counts (single source) ──
   await assert("Counts: nav hazard/action badges use the demo-aware filter", appJs.includes("hazards.filter((h) => demoModeOn || !h.isDemo).length") && appJs.includes("correctiveActions.filter((a) => demoModeOn || !a.isDemo).length"));
@@ -2067,7 +2067,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("AutoProbe: skipped when Simulate AI Offline is on or browser offline", appJs.includes("if (simulateAiOffline || navigator.onLine === false || !/^https?:$/.test(window.location.protocol))"), true);
     assertEq("AutoProbe: badge shows neutral 'Checking live AI connection' while pending", appJs.includes("Checking live AI connection") && appJs.includes("aiAutoProbePending && aiMode !== \"live\""), true);
     assertEq("AutoProbe: a successful probe marks the badge Live AI Connected", appJs.includes("live: aiMode === \"live\" || probeOk"), true);
-    assertEq("AutoProbe: AI_ENDPOINT_PRODUCTION is the absolute https Vercel URL", appJs.includes('const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze"'), true);
+    assertEq("AutoProbe: AI_ENDPOINT_PRODUCTION is the absolute https Vercel URL", appJs.includes('const AI_ENDPOINT_PRODUCTION = "https://mizanhse.com/api/analyze"'), true);
     assertEq("AutoProbe: index.html no longer ships 'AI Unavailable' or 'did not respond' copy", !indexHtml.includes("AI Unavailable") && !indexHtml.includes("did not respond"), true);
     assertEq("AutoProbe: index.html initial badge is the neutral checking state", indexHtml.includes(">Checking live AI connection…</span>") && !indexHtml.includes('id="aiModeBadge" class="ai-mode-badge">Manual Safety Mode'), true);
 
@@ -2091,7 +2091,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const archSrc = (await import("node:fs")).readFileSync(new URL("./ARCHITECTURE.md", import.meta.url), "utf8");
     assertEq("Docs: no 'paused' Netlify claim remains", !/paused on operational credits|is paused/i.test(readmeSrc + archSrc), true);
     assertEq("Docs: no 'never sent to a server' privacy claim remains", !/never sent to a server|nothing is uploaded to any server by default/i.test(readmeSrc + archSrc), true);
-    assertEq("Docs: judge instructions use the absolute HTTPS endpoint", readmeSrc.includes("https://sitereadyai.vercel.app/api/analyze") && !/\(`\/\.netlify\/functions\/analyze`\)/.test(readmeSrc), true);
+    assertEq("Docs: judge instructions use the absolute HTTPS endpoint", readmeSrc.includes("https://mizanhse.com/api/analyze") && !/\(`\/\.netlify\/functions\/analyze`\)/.test(readmeSrc), true);
     assertEq("Docs: 4 Command Center roles are described as stages, not autonomous agents", archSrc.includes("**not** four autonomous") , true);
   }
 
@@ -2108,7 +2108,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const vmod = await import(new URL("./api/analyze.mjs", import.meta.url).href);
     await assert("Vercel: api/analyze.mjs exports a default handler function", typeof vmod.default === "function");
     await assert("Vercel: adapter reuses the Netlify handler (single source of truth)", vercelSrc.includes('from "../netlify/functions/analyze.mjs"'));
-    await assert("Vercel: CORS allowlist has GitHub Pages and Vercel origins, no wildcard", vercelSrc.includes('"https://githubbest729.github.io"') && vercelSrc.includes('"https://sitereadyai.vercel.app"') && !vercelSrc.includes('"*"'));
+    await assert("Vercel: CORS allowlist has GitHub Pages and Vercel origins, no wildcard", vercelSrc.includes('"https://githubbest729.github.io"') && vercelSrc.includes('"https://mizanhse.com"') && !vercelSrc.includes('"*"'));
     await assert("Vercel: Netlify handler still exports handler and HIGH_RISK_RE", /export async function handler/.test(nfSrc) && /export const HIGH_RISK_RE/.test(nfSrc));
     await assert("Vercel: secrets are read only from process.env inside the function", !/ANTHROPIC_API_KEY\s*=\s*["'`]/.test(vercelSrc + nfSrc) && !/sk-ant-/.test(vercelSrc + nfSrc + idxSrc + appSrcV29));
 
@@ -2177,15 +2177,15 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const savedKeyV30 = process.env.ANTHROPIC_API_KEY;
     delete process.env.ANTHROPIC_API_KEY;
     const vercelOptRes = fakeResV30();
-    await vmodV30.default({ method: "OPTIONS", headers: { origin: "https://sitereadyai.vercel.app" } }, vercelOptRes);
+    await vmodV30.default({ method: "OPTIONS", headers: { origin: "https://mizanhse.com" } }, vercelOptRes);
     const vercelBadRes = fakeResV30();
     await vmodV30.default({ method: "POST", headers: { origin: "https://evil.example" }, body: JSON.stringify({ action: "probe" }) }, vercelBadRes);
     if (savedKeyV30 !== undefined) process.env.ANTHROPIC_API_KEY = savedKeyV30;
-    await assert("v30 Vercel: allowlist contains GitHub Pages and sitereadyai.vercel.app origins", apiSrcV30.includes('"https://githubbest729.github.io"') && apiSrcV30.includes('"https://sitereadyai.vercel.app"'));
-    await assert("v30 Vercel: allowed origin sitereadyai.vercel.app is echoed back", vercelOptRes.headers["access-control-allow-origin"] === "https://sitereadyai.vercel.app");
+    await assert("v30 Vercel: allowlist contains GitHub Pages and mizanhse.com origins", apiSrcV30.includes('"https://githubbest729.github.io"') && apiSrcV30.includes('"https://mizanhse.com"'));
+    await assert("v30 Vercel: allowed origin mizanhse.com is echoed back", vercelOptRes.headers["access-control-allow-origin"] === "https://mizanhse.com");
     await assert("v30 Vercel: unknown origin gets no Access-Control-Allow-Origin header", vercelBadRes.headers["access-control-allow-origin"] === undefined);
     await assert("v30 Vercel: adapter does not hardcode ANTHROPIC_API_KEY or ANTHROPIC_BASE_URL", !/ANTHROPIC_API_KEY\s*=\s*["'`]/.test(apiSrcV30) && !/ANTHROPIC_BASE_URL\s*=\s*["'`]/.test(apiSrcV30));
-    await assert("v30 Eval: run-evaluation.mjs default target is https://sitereadyai.vercel.app/api/analyze", evalSrcV30.includes('process.env.ANALYZE_URL || "https://sitereadyai.vercel.app/api/analyze"'));
+    await assert("v30 Eval: run-evaluation.mjs default target is https://mizanhse.com/api/analyze", evalSrcV30.includes('process.env.ANALYZE_URL || "https://mizanhse.com/api/analyze"'));
     await assert("v30 Endpoint: window.SITEREADY_AI_ENDPOINT override still wins over the production default", appSrcV30.includes('if (typeof window.SITEREADY_AI_ENDPOINT === "string") return window.SITEREADY_AI_ENDPOINT;'));
     await assert("v30 Endpoint: localStorage override is still read", appSrcV30.includes("const saved = localStorage.getItem(AI_ENDPOINT_KEY);"));
     await assert("v30 Endpoint: GitHub Pages hosts default to the Vercel URL", appSrcV30.includes('if (/(^|\\.)github\\.io$/.test(host)) return AI_ENDPOINT_PRODUCTION;'));
@@ -2219,7 +2219,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     await assert("v31 normalizeAnalysis: missing PPE with active falling object keeps 'Falling Object / Struck-by'", ppeWithFalling.hazardCategory === "Falling Object / Struck-by");
     await assert("v31 normalizeAnalysis: missing PPE with active falling object escalates", ppeWithFalling.requiresEscalation === true);
 
-    await assert("v31 Placeholder: index.html uses sitereadyai.vercel.app placeholder", idxV31.includes('placeholder="e.g., https://sitereadyai.vercel.app/api/analyze"'));
+    await assert("v31 Placeholder: index.html uses mizanhse.com placeholder", idxV31.includes('placeholder="e.g., https://mizanhse.com/api/analyze"'));
   }
 
   // ── v32: defaultAiEndpoint host routing & live AI wording ──
@@ -2230,13 +2230,13 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const idxV32 = fsV32.readFileSync(new URL("./index.html", import.meta.url), "utf8");
     const fnMatch = appSrcV32.match(/function defaultAiEndpoint\([\s\S]*?\n  \}/);
     const makeDefaultAiEndpoint = new Function(
-      'const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze"; const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze"; ' +
+      'const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze"; const AI_ENDPOINT_PRODUCTION = "https://mizanhse.com/api/analyze"; ' +
       (fnMatch ? fnMatch[0] : "") +
       "; return defaultAiEndpoint;"
     );
     const defaultAiEndpointFn = makeDefaultAiEndpoint();
-    await assert("v32 Endpoint: sitereadyai.vercel.app resolves to same-origin /api/analyze", defaultAiEndpointFn("sitereadyai.vercel.app") === "/api/analyze");
-    await assert("v32 Endpoint: githubbest729.github.io resolves to https://sitereadyai.vercel.app/api/analyze", defaultAiEndpointFn("githubbest729.github.io") === "https://sitereadyai.vercel.app/api/analyze");
+    await assert("v32 Endpoint: mizanhse.com resolves to same-origin /api/analyze", defaultAiEndpointFn("mizanhse.com") === "/api/analyze");
+    await assert("v32 Endpoint: githubbest729.github.io resolves to https://mizanhse.com/api/analyze", defaultAiEndpointFn("githubbest729.github.io") === "https://mizanhse.com/api/analyze");
     await assert("v32 Endpoint: demo.netlify.app resolves to /.netlify/functions/analyze", defaultAiEndpointFn("demo.netlify.app") === "/.netlify/functions/analyze");
     await assert("v32 Copy: index.html no longer labels AI results 'simulated AI-generated'", !idxV32.includes("simulated AI-generated"));
   }
@@ -2361,7 +2361,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     if (savedCronSecret === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = savedCronSecret;
 
-    await assert("v36 E2E script: targets /api/analyze and /api/monitor", e2eSrc.includes("https://sitereadyai.vercel.app/api/analyze") && e2eSrc.includes("https://sitereadyai.vercel.app/api/monitor"));
+    await assert("v36 E2E script: targets /api/analyze and /api/monitor", e2eSrc.includes("https://mizanhse.com/api/analyze") && e2eSrc.includes("https://mizanhse.com/api/monitor"));
     await assert("v36 Monitor: includes commitSha and deploymentEnv", typeof getBody.commitSha === "string" && typeof getBody.deploymentEnv === "string" && typeof healthBody.commitSha === "string" && typeof healthBody.deploymentEnv === "string");
     const analyzeAdapterSrc = fsV36.readFileSync(new URL("./api/analyze.mjs", import.meta.url), "utf8");
     await assert("v36 Analyze probe: attaches commitSha and deploymentEnv from Vercel env", analyzeAdapterSrc.includes('process.env.VERCEL_GIT_COMMIT_SHA || "local"') && analyzeAdapterSrc.includes('process.env.VERCEL_ENV || "local"'));
@@ -2614,7 +2614,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
       idxV46.includes('id="undoSegmentBtn"')
     );
     await assert("v46 Privacy & Footer: voice privacy note & updated 639 test count in index.html",
-      idxV46.includes("SiteReady AI does not store audio") &&
+      idxV46.includes("MizanHSE does not store audio") &&
       idxV46.includes("642 passing gate tests")
     );
     const normMatch = appV46.match(/function normalizeHazardTranscript\([\s\S]*?\n  \}/);

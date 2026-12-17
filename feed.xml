@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>SiteReady AI Updates</title>
-    <link>https://sitereadyai.vercel.app/</link>
+    <title>MizanHSE Updates</title>
+    <link>https://mizanhse.com/</link>
     <description>Construction site safety management and bounded hazard-triage updates for UAE SME contractors.</description>
     <language>en</language>
     <lastBuildDate>Wed, 16 Dec 2026 18:00:00 +0000</lastBuildDate>
     <item>
-      <title>SiteReady AI v2.0.0 — Governed HSE Hazard Triage &amp; RTL Support</title>
-      <link>https://sitereadyai.vercel.app/</link>
-      <guid>https://sitereadyai.vercel.app/#v2-0-0</guid>
+      <title>MizanHSE v2.0.0 — Governed HSE Hazard Triage &amp; RTL Support</title>
+      <link>https://mizanhse.com/</link>
+      <guid>https://mizanhse.com/#v2-0-0</guid>
       <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
       <description>Bilingual EN/AR hazard triage, human-in-the-loop HSE approval gates, and automated verification checks.</description>
     </item>

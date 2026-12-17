@@ -1,4 +1,4 @@
-name: SiteReady AI CI
+name: MizanHSE CI
 
 on:
   push:

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Automated Live E2E Proof Script for SiteReady AI (Vercel Production).
+ * Automated Live E2E Proof Script for MizanHSE (Vercel Production).
  * Usage: node scripts/verify-live-e2e.mjs
  *
  * Verifies:
@@ -10,8 +10,8 @@
  *    (HTTP 200, ok: true, autoClosure: false, humanApprovalRequired: true)
  */
 
-const ANALYZE_URL = process.env.ANALYZE_URL || "https://sitereadyai.vercel.app/api/analyze";
-const MONITOR_URL = process.env.MONITOR_URL || "https://sitereadyai.vercel.app/api/monitor";
+const ANALYZE_URL = process.env.ANALYZE_URL || "https://mizanhse.com/api/analyze";
+const MONITOR_URL = process.env.MONITOR_URL || "https://mizanhse.com/api/monitor";
 const SAMPLE_HAZARD = "Exposed electrical cable near the main diesel generator";
 
 async function main() {
