@@ -22,3 +22,10 @@
 #signInModal .form-label { font-size: 0.95rem; font-weight: 700; color: #0f172a; }
 #signInModal .signin-secondary-toggle,
 #signInModal .signin-tertiary-link { display: inline-flex; align-items: center; justify-content: center; width: 100%; }
+
+/* worker-hide-sync-v1 */
+body[data-role-mode="worker"] #readOnlyGuidanceBanner,
+body[data-role-mode="worker"] .sync-local-prompt,
+body[data-role-mode="worker"] .readonly-guidance-banner {
+  display: none !important;
+}
