@@ -121,3 +121,25 @@ body[data-role-mode="worker"] #resetDemoBtn,
 body[data-role-mode="worker"] #resetSettingsBtn {
   display: none !important;
 }
+
+
+/* worker-hide-analytics-v1 */
+body[data-role-mode="worker"] [data-section="Safety Analytics"],
+body[data-role-mode="worker"] #analyticsSection,
+body[data-role-mode="worker"] #liveTelemetry,
+body[data-role-mode="worker"] #analyticsDatasetBadge,
+body[data-role-mode="worker"] #analyticsDecisionSupport,
+body[data-role-mode="worker"] #analyticsTotalActions,
+body[data-role-mode="worker"] #analyticsClosureRate,
+body[data-role-mode="worker"] #analyticsOverdueCount,
+body[data-role-mode="worker"] #analyticsHighPriorityCount,
+body[data-role-mode="worker"] #analyticsStatusStackedBar,
+body[data-role-mode="worker"] #analyticsStatusLegend,
+body[data-role-mode="worker"] #analyticsCategoryBars,
+body[data-role-mode="worker"] #analyticsPriorityBars,
+body[data-role-mode="worker"] [data-section="Agent Command Center"],
+body[data-role-mode="worker"] #agentCommandCenterSection,
+body[data-role-mode="worker"] #agentCommandCenter,
+body[data-role-mode="worker"] #autonomousAgentPanel {
+  display: none !important;
+}
