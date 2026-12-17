@@ -428,8 +428,9 @@ const AGENT_CYCLE_SCHEMA = {
 
 async function runAgentCycle(rawContext, startTime) {
   const cfg = readConfig();
-  if (!cfg.apiKey) {
-    return cleanError("missing_api_key", "ANTHROPIC_API_KEY is not configured on this function.", startTime, undefined, 500);
+  const geminiKey = process.env.GEMINI_API_KEY || "";
+  if (!cfg.apiKey && !geminiKey) {
+    return cleanError("missing_api_key", "ANTHROPIC_API_KEY (or GEMINI_API_KEY) is not configured on this function.", startTime, undefined, 500);
   }
   const context = sanitizeAgentContext(rawContext);
   const systemPrompt =
@@ -443,23 +444,82 @@ async function runAgentCycle(rawContext, startTime) {
     "riskLevel (Low|Medium|High|Critical), escalations (prioritized list, max 5, each with priority, description, rationale), " +
     "preventiveInterventions (max 5 concrete preventive steps), handoffNotes (one sentence for the next role).";
 
-  const { apiResponse, errorResponse } = await callMessages(cfg, {
-    model: cfg.model,
-    max_tokens: 1200,
-    system: systemPrompt,
-    messages: [{ role: "user", content: userPrompt }],
-    response_format: {
-      type: "json_schema",
-      json_schema: { name: "agent_cycle", description: "Multi-step agent reasoning for construction safety.", schema: AGENT_CYCLE_SCHEMA },
-    },
-  }, startTime);
-  if (errorResponse) return errorResponse;
-
   let parsed = null;
-  try { parsed = JSON.parse(firstTextBlock(apiResponse)); } catch (_) {
-    return cleanError("invalid_response", "AI agent response was not valid JSON.", startTime, undefined, 502);
+  let usedModel = cfg.model;
+  let usedEndpoint = cfg.baseUrl;
+  let lastErrorResponse = null;
+
+  if (cfg.apiKey) {
+    let attempt = await callMessages(cfg, {
+      model: cfg.model,
+      max_tokens: 1200,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userPrompt }],
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "agent_cycle", description: "Multi-step agent reasoning for construction safety.", schema: AGENT_CYCLE_SCHEMA },
+      },
+    }, startTime);
+
+    if (attempt.errorResponse) {
+      attempt = await callMessages(cfg, {
+        model: cfg.model,
+        max_tokens: 1200,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }],
+      }, startTime);
+    }
+
+    if (!attempt.errorResponse) {
+      try {
+        parsed = JSON.parse(firstTextBlock(attempt.apiResponse));
+      } catch (_) {
+        lastErrorResponse = cleanError("invalid_response", "AI agent response was not valid JSON.", startTime, undefined, 502);
+      }
+    } else {
+      lastErrorResponse = attempt.errorResponse;
+    }
   }
-  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.escalations)) {
+
+  if (!parsed && geminiKey) {
+    try {
+      const gemUrl = `${GEMINI_BASE_URL}/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const gemRes = await fetch(gemUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.1,
+          },
+        }),
+      });
+      if (gemRes.ok) {
+        const gemJson = await gemRes.json();
+        const rawText = gemJson?.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === "string")?.text || "";
+        const cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+        parsed = JSON.parse(cleaned);
+        usedModel = GEMINI_MODEL;
+        usedEndpoint = GEMINI_BASE_URL;
+        lastErrorResponse = null;
+      } else if (!lastErrorResponse) {
+        let errBody = null;
+        try { errBody = await gemRes.json(); } catch (_) { errBody = null; }
+        lastErrorResponse = cleanError("api_error", `Gemini API responded HTTP ${gemRes.status}`, startTime, errBody, 502);
+      }
+    } catch (err) {
+      if (!lastErrorResponse) {
+        lastErrorResponse = cleanError("api_error", "AI agent fallback request failed.", startTime, err?.message, 502);
+      }
+    }
+  }
+
+  if (!parsed) {
+    return lastErrorResponse || cleanError("invalid_response", "AI agent response was not valid JSON.", startTime, undefined, 502);
+  }
+  if (typeof parsed !== "object" || !Array.isArray(parsed.escalations)) {
     return cleanError("invalid_response", "AI agent response missing escalations.", startTime, undefined, 502);
   }
 
@@ -485,8 +545,8 @@ async function runAgentCycle(rawContext, startTime) {
     mode: "agent_cycle",
     agentCycle: cycle,
     latency_ms: Date.now() - startTime,
-    model: cfg.model,
-    endpoint: cfg.baseUrl,
+    model: usedModel,
+    endpoint: usedEndpoint,
   });
 }
 
