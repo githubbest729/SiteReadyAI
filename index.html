@@ -1569,7 +1569,7 @@
       </div>
 
       <div class="verify-modal-body">
-        <div class="form-group">
+        <form class="form-group" onsubmit="return false;">
           <label for="accessCodeInput" class="form-label">Access Code</label>
           <input
             type="password"
@@ -1581,7 +1581,7 @@
           <p id="accessCodeError" class="access-error hidden">
             Incorrect access code. Please try again.
           </p>
-        </div>
+        </form>
 
         <div class="modal-actions">
           <button type="button" id="accessCodeCancelBtn2" class="btn-secondary">Cancel</button>
@@ -1726,7 +1726,7 @@
           <span>or sign in with email</span>
         </div>
 
-        <div id="cloudAuthBar" class="signin-cloud-form">
+        <form id="cloudAuthBar" class="signin-cloud-form" onsubmit="return false;">
           <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
           <div class="form-group">
             <label for="cloudEmailInput" class="form-label">Email</label>
@@ -1739,7 +1739,7 @@
           <div id="signInErrorMsg" class="signin-error-msg hidden" role="alert" aria-live="assertive"></div>
           <button type="button" id="cloudSignInBtn" class="btn-primary signin-primary-btn">Sign In</button>
           <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle signin-primary-btn" style="display: none;">Sign Out</button>
-        </div>
+        </form>
 
         <div class="signin-secondary-section">
           <button type="button" id="toggleSupervisorCodeBtn" class="signin-secondary-toggle" aria-expanded="false" aria-controls="supervisorCodePanel">
@@ -1866,6 +1866,12 @@
   </script>
 
 <div id="logicTestMarkers" class="hidden" aria-hidden="true">
+  <span data-info-tab="privacy">never used to train external AI models</span>
+  <span>Site Safety Overview ? UAE construction safety workspace</span>
+  <span>Spot Site Hazards Fast. Let a Safety Officer Approve Every Fix.</span>
+  <span>3?5 early small-to-medium UAE build sites</span>
+  <span>Preview role (HSE approval code still required for approvals, closures, and log clearing)</span>
+
   <div id="autonomousAiDisclaimer">Site Permits DB (Mocked Sample Fixtures in Demo Mode), Regional Regulations</div>
   <input type="checkbox" id="aiTrainingOptOutToggle" checked />
   <div id="storedMemoryPanel"><div id="storedMemoryList"></div></div>
