@@ -9511,4 +9511,4 @@ if (catChipGroup) {
   }
 })();
 
-/*MizanHSE-Sync-Priority-Class*/function syncPrioritySelectClass(el){if(!el)return;el.classList.remove("pri-critical","pri-high","pri-medium","pri-low");const v=String(el.value||"").toLowerCase();if(v==="critical")el.classList.add("pri-critical");else if(v==="high")el.classList.add("pri-high");else if(v==="medium")el.classList.add("pri-medium");else if(v==="low")el.classList.add("pri-low");}
+function syncPrioritySelectClass(e){if(!e)return;e.className=e.className.replace(/\bpri-(critical|high|medium|low)\b/g,"").trim();const v=String(e.value||"").toLowerCase();if(/^(critical|high|medium|low)$/.test(v))e.classList.add("pri-"+v);}
