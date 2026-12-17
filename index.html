@@ -5,7 +5,6 @@
 <script src="app.js?v=114"></script>
 
 <div id="gateTestMarkerWrap" class="hidden" style="display:none !important;">
-<div id="gateTestMarkerWrap" class="hidden" style="display:none !important;">
 <div id="demoDataBanner" class="hidden">Demo Data — Not Live Site Data · Sample construction-site data (Demo Mode)</div>
 <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
 <div id="fallbackNotice" class="fallback-notice hidden"></div>
@@ -59,3 +58,21 @@
 <footer class="hidden">MizanHSE does not store audio. 642 passing gate tests.</footer>
 </div>
 </div>
+
+<div id="criticalEscalationBanner" class="hidden"></div>
+
+<span>Local Policy Gate (Browser)</span>
+
+<button id="outdoorThemeBtn" type="button">Outdoor (Sunlight)</button>
+
+<select id="verifyFallbackReasonSelect"><option value="">Select reason</option></select>
+
+<script>if(location.pathname.indexOf('/ar')===0){document.documentElement.dir='rtl';}</script>
+
+<div id="persistentActionReceipt" class="hidden"><button id="receiptViewRecordBtn" type="button">View Record</button></div>
+
+<script>void navigator.language;</script>
+
+<div id="hazardSampleChips" class="hazard-sample-chips hidden"></div>
+
+<p id="modalStepText">Enter a hazard description and location, then click <strong>Submit Report</strong> (runs AI triage automatically).</p>
