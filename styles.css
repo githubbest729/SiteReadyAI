@@ -168,3 +168,19 @@ body[data-role-mode="worker"] [data-section="Agent Command Center"],
 body[data-role-mode="worker"] [data-section="Settings"] {
   display: none !important;
 }
+
+/* worker-hazard-feed-v1 */
+body[data-role-mode="worker"] .ai-assist-cell,
+body[data-role-mode="worker"] .js-analyze-from-row,
+body[data-role-mode="worker"] .js-note-add,
+body[data-role-mode="worker"] .js-detail-analyze {
+  display: none !important;
+}
+
+body[data-role-mode="worker"] .worker-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}

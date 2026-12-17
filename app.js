@@ -3048,8 +3048,36 @@ const INTERFACE_TIERS = Object.freeze({
   function isWorkerModeActive() {
     return typeof document !== "undefined" && document.body && document.body.dataset.roleMode === "worker";
   }
+  /* worker-hazard-feed-v1 */
+  function matchesWorkerSubmission(record) {
+    if (!isWorkerModeActive()) return true;
+    const identityTokens = ["worker", "field worker", "field reporter"];
+    if (typeof currentUser !== "undefined" && currentUser) {
+      if (currentUser.email) identityTokens.push(String(currentUser.email).toLowerCase());
+      if (currentUser.user_metadata && currentUser.user_metadata.full_name) {
+        identityTokens.push(String(currentUser.user_metadata.full_name).toLowerCase());
+      }
+    }
+    if (typeof reporterIdentity !== "undefined" && reporterIdentity) {
+      identityTokens.push(String(reporterIdentity).toLowerCase());
+    }
+    const submitterFields = [
+      record && record.reportedBy,
+      record && record.reporterName,
+      record && record.submittedBy,
+      record && record.createdBy,
+    ]
+      .filter(Boolean)
+      .map((v) => String(v).toLowerCase());
+    if (submitterFields.length === 0) return true;
+    return submitterFields.some((val) => identityTokens.some((tok) => tok && val.includes(tok)));
+  }
+
   function matchesWorkerAssignment(record) {
     if (!isWorkerModeActive()) return true;
+    if (record && (record.reportedBy || record.reporterName || record.submittedBy || record.createdBy)) {
+      return matchesWorkerSubmission(record);
+    }
     const identityTokens = ["worker", "field worker"];
     if (typeof currentUser !== "undefined" && currentUser) {
       if (currentUser.email) identityTokens.push(String(currentUser.email).toLowerCase());
@@ -3060,8 +3088,6 @@ const INTERFACE_TIERS = Object.freeze({
     const fields = [
       record && record.assignedTo,
       record && record.responsibleRole,
-      record && record.reportedBy,
-      record && record.reporterName,
     ]
       .filter(Boolean)
       .map((v) => String(v).toLowerCase());
