@@ -1075,34 +1075,29 @@ if(event==="SIGNED_IN"&&typeof switchSection==="function"){syncOfficerRoleContro
    if (error) throw error;
    return data || [];
   }
-  async function loadCompanyMembership() {
-   if (!supabaseClient || !currentAuthUser) return null;
-   const { data, error } = await supabaseClient
-   .from("company_members")
-   .select("company_id, role")
-   .eq("user_id", currentAuthUser.id)
-   .limit(1);
-   if (error) throw error;
-   const row = data && data[0];
-   currentCompanyId = row ? row.company_id : null;
-   currentCompanyRole = row ? row.role : null;
-   currentSiteRole = null;
-   try {
-   const activeSiteId = (typeof appSettings !== "undefined" && appSettings && appSettings.siteId) || "";
-   const { data: siteRows, error: siteErr } = await supabaseClient
-   .from("site_members")
-   .select("site_id, role")
-   .eq("user_id", currentAuthUser.id);
-   if (!siteErr && Array.isArray(siteRows) && siteRows.length > 0) {
-   const matched = (activeSiteId && siteRows.find((r) => r.site_id === activeSiteId)) || siteRows[0];
-   currentSiteRole = matched && matched.role ? matched.role : null;
-   }
-   } catch (_) {
-   currentSiteRole = null;
-   }
-   if (typeof syncOfficerRoleControl === "function") syncOfficerRoleControl();
-   return row || null;
-  }
+async function loadCompanyMembership(){
+if(!supabaseClient||!currentAuthUser)return null;
+const{data,error}=await supabaseClient.from("company_members").select("company_id, role").eq("user_id",currentAuthUser.id).limit(1);
+if(error)throw error;
+const row=data&&data[0];
+currentCompanyId=row?row.company_id:null;
+currentCompanyRole=row?row.role:null;
+currentSiteRole=null;
+try{
+const sId=(typeof appSettings!=="undefined"&&appSettings&&appSettings.siteId)||"";
+const{data:siteRows,error:siteErr}=await supabaseClient.from("site_members").select("site_id, role").eq("user_id",currentAuthUser.id);
+if(!siteErr&&Array.isArray(siteRows)&&siteRows.length>0){
+const m=(sId&&siteRows.find((r)=>r.site_id===sId))||siteRows[0];
+currentSiteRole=m&&m.role?m.role:null;
+}
+if(!currentSiteRole){
+const{data:pRow}=await supabaseClient.from("profiles").select("role").eq("id",currentAuthUser.id).maybeSingle();
+if(pRow&&pRow.role)currentSiteRole=pRow.role;
+}
+}catch(_){currentSiteRole=null;}
+if(typeof syncOfficerRoleControl==="function")syncOfficerRoleControl();
+return row||null;
+}
   const ACTION_STATUSES = [
    "Open",
    "In Progress",
