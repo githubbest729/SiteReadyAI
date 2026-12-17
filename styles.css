@@ -184,3 +184,45 @@ body[data-role-mode="worker"] .worker-status-pill {
   border-radius: 999px;
   font-weight: 600;
 }
+
+/* worker-modal-streamline-v1 */
+body[data-role-mode="worker"] #reportFlowSteps,
+body[data-role-mode="worker"] #modalNextStep,
+body[data-role-mode="worker"] #quickThreeTapBar,
+body[data-role-mode="worker"] #hazardSampleChips,
+body[data-role-mode="worker"] #modalAiBanner,
+body[data-role-mode="worker"] #retryAiDraftBtn,
+body[data-role-mode="worker"] #aiResultCard,
+body[data-role-mode="worker"] #aiClauseSummary,
+body[data-role-mode="worker"] #voiceSilenceTimeoutSelect,
+body[data-role-mode="worker"] #captureLangSelect,
+body[data-role-mode="worker"] #cleanTranscriptBtn,
+body[data-role-mode="worker"] #undoSegmentBtn,
+body[data-role-mode="worker"] #undoTranscriptBtn {
+  display: none !important;
+}
+
+body[data-role-mode="worker"] .js-worker-mark-complete {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+
+body[data-role-mode="worker"] .worker-due-static {
+  display: inline-block;
+  font-weight: 500;
+}
+
+body[data-role-mode="worker"] .worker-due-static--overdue {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+body[data-role-mode="worker"] .worker-completed-label {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

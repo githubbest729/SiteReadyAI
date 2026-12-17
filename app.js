@@ -3207,8 +3207,12 @@ const INTERFACE_TIERS = Object.freeze({
    btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
    });
   }
+  /* worker-mark-complete-v1 */
   function renderCorrectiveActions(highlightFirstRow = false) {
-   const visibleActions = correctiveActions.filter((item) =>
+   const workerScopedActions = isWorkerModeActive()
+     ? correctiveActions.filter((item) => matchesWorkerAssignment(item))
+     : correctiveActions;
+   const visibleActions = workerScopedActions.filter((item) =>
    matchesActionFilter(item, activeActionFilter)
    );
    if (visibleActions.length === 0) {
@@ -3270,33 +3274,47 @@ const INTERFACE_TIERS = Object.freeze({
    ${escapeHtml(item.priority)}
    </span>
    </td>
-   <td>
-   <input
-   type="text"
-   class="inline-input js-role-input"
-   list="roleSuggestions"
-   value="${escapeHtml(item.responsibleRole)}"
-   aria-label="Responsible role"
-   />
-   </td>
-   <td>
-   <input
-   type="date"
-   class="${dateInputClass}"
-   value="${escapeHtml(item.dueDate || "")}"
-   aria-label="Due date"
-   />
-   ${overdueTag}
-   </td>
-   <td>
-   <select
-   class="inline-status-select ${statusSelectClass} js-status-select"
-   aria-label="Corrective action status"
-   >
-   ${statusOptions}
-   </select>
-   ${verifiedBadge}
-   </td>
+   ${isWorkerModeActive() ? `
+    <td>
+    <span class="worker-due-static${overdue ? " worker-due-static--overdue" : ""}">${escapeHtml(item.dueDate || "No due date")}</span>
+    ${overdueTag}
+    </td>
+    <td class="worker-action-status-cell">
+    <span class="badge ${statusSelectClass} worker-status-pill">${escapeHtml(item.status)}</span>
+    ${item.status !== "Awaiting HSE Review" && item.status !== "Verified Closed"
+      ? `<button type="button" class="btn-demo js-worker-mark-complete" data-action-id="${escapeHtml(item.id)}">Mark Complete</button>`
+      : `<span class="worker-completed-label">Submitted for review</span>`}
+    ${verifiedBadge}
+    </td>
+    ` : `
+    <td>
+    <input
+    type="text"
+    class="inline-input js-role-input"
+    list="roleSuggestions"
+    value="${escapeHtml(item.responsibleRole)}"
+    aria-label="Responsible role"
+    />
+    </td>
+    <td>
+    <input
+    type="date"
+    class="${dateInputClass}"
+    value="${escapeHtml(item.dueDate || "")}"
+    aria-label="Due date"
+    />
+    ${overdueTag}
+    </td>
+    <td>
+    <select
+    class="inline-status-select ${statusSelectClass} js-status-select"
+    aria-label="Corrective action status"
+    >
+    ${statusOptions}
+    </select>
+    ${verifiedBadge}
+    </td>
+    `}
    </tr>
    `;
    })
@@ -4500,6 +4518,37 @@ if (catChipGroup) {
    showToast(overdueNote, isActionOverdue(action) ? "info" : "success");
    return;
    }
+   /* worker-mark-complete-v1 click handler */
+   document.addEventListener("click", (clickEvent) => {
+     const btn = clickEvent.target && clickEvent.target.closest ? clickEvent.target.closest(".js-worker-mark-complete") : null;
+     if (!btn) return;
+     const actionRow = btn.closest("tr[data-action-id]");
+     const targetActionId = btn.getAttribute("data-action-id") || (actionRow && actionRow.getAttribute("data-action-id"));
+     const targetAction = correctiveActions.find((entry) => entry.id === targetActionId);
+     if (!targetAction) return;
+     if (typeof requireAccess === "function" && !requireAccess()) return;
+     const nextStatus = "Awaiting HSE Review";
+     targetAction.status = nextStatus;
+     if (typeof recordAuditEvent === "function") recordAuditEvent("track");
+     targetAction.verifiedByHse = false;
+     if (typeof appendStatusHistory === "function" && typeof buildStatusHistoryEntry === "function") {
+       targetAction.statusHistory = appendStatusHistory(
+         targetAction.statusHistory,
+         buildStatusHistoryEntry(nextStatus, appSettings.officerName || "Field Worker", appSettings.officerRole || "Field Worker", new Date().toISOString(), "Marked complete by field worker")
+       );
+     }
+     if (typeof saveCorrectiveActions === "function") saveCorrectiveActions();
+     if (typeof isCloudAuthenticated === "function" && isCloudAuthenticated() && typeof syncActionsToCloud === "function") {
+       syncActionsToCloud(correctiveActions, appSettings.siteId, appSettings.inspectorId);
+       if (typeof syncAuditEventsToCloud === "function") {
+         syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
+       }
+     }
+     renderCorrectiveActions();
+     if (typeof updateWorkflowGuidance === "function") updateWorkflowGuidance("verify");
+     if (typeof showToast === "function") showToast("Action marked complete and sent for HSE review.", "success");
+   });
+
    if (target.classList.contains("js-status-select")) {
    const nextStatus = target.value;
    if (!requireAccess()) { target.value = action.status; return; }
