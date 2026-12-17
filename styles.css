@@ -255,3 +255,20 @@ a[href]:focus-visible,
   color: #115e59 !important;
   background: #f0fdfa !important;
 }
+
+
+/* MizanHSE Tactile Inactive Chips v7 */
+#quickHazardChips .chip,
+#quickHazardChips button {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  min-height: 40px;
+}
+#quickHazardChips .chip:hover,
+#quickHazardChips button:hover {
+  border-color: #94a3b8 !important;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08) !important;
+}
