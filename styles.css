@@ -187,3 +187,29 @@ a[href]:focus-visible,
   font-size: 0.95rem;
   font-weight: 600;
 }
+
+
+/* MizanHSE Clear Role Hierarchy v5.1 */
+#clearHazardDescBtn,
+.photo-dropzone-input {
+  min-height: 36px;
+}
+#clearHazardDescBtn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-inline: 4px !important;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #0f766e !important;
+  text-decoration: underline !important;
+}
+#clearHazardDescBtn:hover {
+  color: #115e59 !important;
+  background: #f0fdfa !important;
+}
+.photo-dropzone-input {
+  background: transparent !important;
+  border: 1px dashed #94a3b8 !important;
+  color: #1e293b !important;
+}
