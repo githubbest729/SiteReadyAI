@@ -146,3 +146,44 @@ a[href]:focus-visible,
     gap: 10px;
   }
 }
+
+
+/* MizanHSE Role-Friendly Modal Hierarchy v4 */
+#analyzeHazardBtn {
+  min-height: 48px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+#quickTapSendBtn {
+  background: #ffffff !important;
+  border: 1px solid #94a3b8 !important;
+  color: #475569 !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+#quickTapSendBtn:hover {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+#cleanTranscriptBtn,
+#undoTranscriptBtn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-inline: 6px !important;
+  min-height: 36px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #0f766e !important;
+  text-decoration: underline !important;
+}
+#cleanTranscriptBtn:hover,
+#undoTranscriptBtn:hover {
+  color: #115e59 !important;
+  background: #f0fdfa !important;
+}
+.modal-card .form-label,
+.modal-dialog .form-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
