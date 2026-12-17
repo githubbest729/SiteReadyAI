@@ -80,3 +80,27 @@ a[href]:focus-visible,
   color: #0f172a !important;
   border-color: #94a3b8 !important;
 }
+
+
+/* MizanHSE Desktop & Mobile Polish v2 */
+@media (min-width: 900px) {
+  .main-content {
+    padding-inline: 28px;
+  }
+  .landing-card,
+  .analytics-card,
+  .table-card {
+    border-radius: 14px;
+  }
+}
+@media (max-width: 640px) {
+  .modal-card,
+  .modal-dialog {
+    border-radius: 14px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .modal-footer,
+  .modal-actions {
+    gap: 10px;
+  }
+}
