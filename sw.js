@@ -28,7 +28,7 @@ function routeRequest(method, url, scopeUrl) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting())
+    caches.open(SHELL_CACHE).then((c) => Promise.all(SHELL_FILES.map((url) => c.add(url).catch(() => null)))).then(() => self.skipWaiting())
   );
 });
 
@@ -70,8 +70,8 @@ self.addEventListener("fetch", (event) => {
       .catch(() =>
         caches.match(event.request, { ignoreSearch: true }).then((hit) => {
           if (hit) return hit;
-          if (event.request.mode === "navigate") return caches.match("./index.html");
-          return Response.error();
+          if (event.request.mode === "navigate") return caches.match("./index.html").then((fb) => fb || new Response("Offline", { status: 503, statusText: "Offline" }));
+          return new Response("", { status: 503, statusText: "Offline" });
         })
       )
   );
