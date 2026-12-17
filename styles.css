@@ -40,4 +40,4 @@ a[href]:focus-visible,
 .modal-card button[type="submit"],
 .modal-dialog button[type="submit"]{min-height: 48px;font-weight: 700}@media (max-width: 640px){.modal-form .form-group,
  .modal-card .form-group{margin-bottom: 10px}.modal-form textarea,
- .modal-card textarea{min-height: 84px}}
+ .modal-card textarea{min-height: 84px}}/*MizanHSE-Compact-Bar-HighContrast-v10*/#captureLangSelect,#voiceSilenceTimeoutSelect,#voiceInputBtn{min-height:44px}.voice-toolbar,.voice-controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.modal-card label,.modal-dialog label,.form-label{color:#0f172a!important;font-weight:700!important}#quickHazardChips{margin-top:10px!important;gap:8px!important}@media(max-width:640px){.modal-card,.modal-dialog{padding:16px!important}.modal-form .form-group,.modal-card .form-group{margin-bottom:8px!important}}
