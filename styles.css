@@ -40,8 +40,6 @@ a[href]:focus-visible,
   transition: none !important;
 }
 
-
-/* MizanHSE Championship Polish v1 */
 .landing-card, .analytics-card, .table-card {
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
@@ -66,8 +64,6 @@ a[href]:focus-visible,
   color: #334155;
 }
 
-
-/* MizanHSE Quick Send Visual Hierarchy */
 #quickTapSendBtn {
   background: transparent !important;
   border: 1px solid #cbd5e1 !important;
@@ -81,8 +77,6 @@ a[href]:focus-visible,
   border-color: #94a3b8 !important;
 }
 
-
-/* MizanHSE Desktop & Mobile Polish v2 */
 @media (min-width: 900px) {
   .main-content {
     padding-inline: 28px;
@@ -105,8 +99,6 @@ a[href]:focus-visible,
   }
 }
 
-
-/* MizanHSE Beautiful Desktop & Mobile Polish v3 */
 #quickTapSendBtn {
   background: transparent !important;
   border: 1px dashed #cbd5e1 !important;
@@ -147,8 +139,6 @@ a[href]:focus-visible,
   }
 }
 
-
-/* MizanHSE Role-Friendly Modal Hierarchy v4 */
 #analyzeHazardBtn {
   min-height: 48px;
   font-weight: 700;
@@ -188,8 +178,6 @@ a[href]:focus-visible,
   font-weight: 600;
 }
 
-
-/* MizanHSE Clear Role Hierarchy v5.1 */
 #clearHazardDescBtn,
 .photo-dropzone-input {
   min-height: 36px;
@@ -214,8 +202,6 @@ a[href]:focus-visible,
   color: #1e293b !important;
 }
 
-
-/* MizanHSE Voice Anchor & Cleanup Polish v6 */
 #captureLangSelect,
 #voiceSilenceTimeoutSelect {
   background-color: #f8fafc !important;
@@ -256,8 +242,6 @@ a[href]:focus-visible,
   background: #f0fdfa !important;
 }
 
-
-/* MizanHSE Tactile Inactive Chips v7 */
 #quickHazardChips .chip,
 #quickHazardChips button {
   border: 1px solid #cbd5e1 !important;
@@ -273,8 +257,6 @@ a[href]:focus-visible,
   box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08) !important;
 }
 
-
-/* MizanHSE Custom Priority Select & Safety Encoding v8 */
 #hazardPriority,
 #hazardPriorityFilter {
   appearance: none;
@@ -327,8 +309,6 @@ a[href]:focus-visible,
   padding-left: 34px !important;
 }
 
-
-/* MizanHSE Photo Trigger, Submit Hierarchy & Compact Form v9 */
 .photo-dropzone-input {
   display: flex;
   align-items: center;
