@@ -46,3 +46,16 @@ body[data-role-mode="worker"] #controlTowerMetrics,
 body[data-role-mode="worker"] #autonomousAgentPanel {
   display: none !important;
 }
+
+/* worker-clean-feed-v1 */
+body[data-role-mode="worker"] .impact-dashboard-section,
+body[data-role-mode="worker"] .autonomy-overview-grid,
+body[data-role-mode="worker"] .demo-baseline-note,
+body[data-role-mode="worker"] .demo-record-tag,
+body[data-role-mode="worker"] .demo-data-pill,
+body[data-role-mode="worker"] .demo-banner,
+body[data-role-mode="worker"] .landing-pilot-cta,
+body[data-role-mode="worker"] [href*="pilot" i],
+body[data-role-mode="worker"] [id*="pilot" i]:not(body):not(html) {
+  display: none !important;
+}
