@@ -9,7 +9,7 @@
     {
       "identifier": "urn:air:mizanhse.com:doc:llms",
       "displayName": "MizanHSE Product & HSE Workflow Overview",
-      "type": "text/markdown",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://mizanhse.com/llms.txt",
       "description": "Concise overview of MizanHSE construction hazard triage, bilingual EN/AR workflows, and mandatory human HSE approval gates.",
       "representativeQueries": [
@@ -21,7 +21,7 @@
     {
       "identifier": "urn:air:mizanhse.com:doc:architecture",
       "displayName": "Bounded Autonomous Agent Architecture",
-      "type": "text/markdown",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://mizanhse.com/docs/ARCHITECTURE.md",
       "description": "Technical architecture for the bounded HSE safety agent, outbound PII redaction, rate limits, and offline fallback.",
       "representativeQueries": [
@@ -33,7 +33,7 @@
     {
       "identifier": "urn:air:mizanhse.com:doc:auth",
       "displayName": "Agent Access & Authentication Policy",
-      "type": "text/markdown",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://mizanhse.com/auth.md",
       "description": "Public access policy, rate-limit behavior, local-first storage, and optional human workspace sign-in rules.",
       "representativeQueries": [
@@ -56,7 +56,7 @@
     {
       "identifier": "urn:air:mizanhse.com:page:status",
       "displayName": "MizanHSE Service Status",
-      "type": "text/html",
+      "type": "application/json",
       "url": "https://mizanhse.com/status.html",
       "description": "Public operational status page for MizanHSE safety triage and agent endpoints.",
       "representativeQueries": [

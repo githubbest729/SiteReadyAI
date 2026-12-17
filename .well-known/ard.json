@@ -1,0 +1,42 @@
+{
+  "ardVersion": "1.0",
+  "name": "MizanHSE",
+  "url": "https://mizanhse.com/",
+  "resources": [
+    {
+      "id": "urn:air:mizanhse.com:doc:llms",
+      "title": "MizanHSE Product & HSE Workflow Overview",
+      "url": "https://mizanhse.com/llms.txt",
+      "mediaType": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "description": "Concise overview of MizanHSE construction hazard triage, bilingual EN/AR workflows, and mandatory human HSE approval gates."
+    },
+    {
+      "id": "urn:air:mizanhse.com:doc:architecture",
+      "title": "Bounded Autonomous Agent Architecture",
+      "url": "https://mizanhse.com/docs/ARCHITECTURE.md",
+      "mediaType": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "description": "Technical architecture for the bounded HSE safety agent, outbound PII redaction, rate limits, and offline fallback."
+    },
+    {
+      "id": "urn:air:mizanhse.com:doc:auth",
+      "title": "Agent Access & Authentication Policy",
+      "url": "https://mizanhse.com/auth.md",
+      "mediaType": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "description": "Public access policy, rate-limit behavior, local-first storage, and optional human workspace sign-in rules."
+    },
+    {
+      "id": "urn:air:mizanhse.com:mcp:server-card",
+      "title": "MizanHSE MCP Server Card",
+      "url": "https://mizanhse.com/.well-known/mcp/server-card.json",
+      "mediaType": "application/json",
+      "description": "SEP-1649 server card describing MizanHSE HTTP transport, capabilities, and bounded HSE tools."
+    },
+    {
+      "id": "urn:air:mizanhse.com:page:status",
+      "title": "MizanHSE Service Status",
+      "url": "https://mizanhse.com/status.html",
+      "mediaType": "application/json",
+      "description": "Public operational status page for MizanHSE safety triage and agent endpoints."
+    }
+  ]
+}
