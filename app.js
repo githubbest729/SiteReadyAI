@@ -176,18 +176,31 @@ if(event==="SIGNED_IN"&&typeof switchSection==="function"){syncOfficerRoleContro
    modalEl.removeAttribute("inert");
    if ("inert" in modalEl) modalEl.inert = false;
    if (typeof modalEl.querySelectorAll === "function") {
-     modalEl.querySelectorAll("[inert]").forEach((child) => {
+     modalEl.querySelectorAll(".modal-dialog, [inert]").forEach((child) => {
        child.removeAttribute("inert");
        if ("inert" in child) child.inert = false;
+       if (child.classList && child.classList.contains("modal-dialog")) {
+         child.setAttribute("aria-hidden", "false");
+       }
      });
    }
    } else {
-   if (typeof document !== "undefined" && document.activeElement && modalEl.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
-   document.activeElement.blur();
+   if (typeof document !== "undefined" && document.activeElement && modalEl.contains(document.activeElement)) {
+     if (typeof document.activeElement.blur === "function") document.activeElement.blur();
    }
    modalEl.setAttribute("aria-hidden", "true");
    modalEl.setAttribute("inert", "");
    if ("inert" in modalEl) modalEl.inert = true;
+   if (typeof modalEl.querySelectorAll === "function") {
+     modalEl.querySelectorAll(".modal-dialog").forEach((dlg) => {
+       if (dlg.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+         document.activeElement.blur();
+       }
+       dlg.setAttribute("aria-hidden", "true");
+       dlg.setAttribute("inert", "");
+       if ("inert" in dlg) dlg.inert = true;
+     });
+   }
    if (modalEl._prevFocus && typeof modalEl._prevFocus.focus === "function") {
    try { modalEl._prevFocus.focus(); } catch (_e) {}
    modalEl._prevFocus = null;
