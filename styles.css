@@ -71,3 +71,30 @@ body[data-role-mode="worker"] #demoModeToggleBtn,
 body[data-role-mode="worker"] #demoDevTools {
   display: none !important;
 }
+
+/* worker-singular-report-v1 */
+body[data-role-mode="worker"] #summaryGrid,
+body[data-role-mode="worker"] #hazardOpsSummary,
+body[data-role-mode="worker"] #controlTowerMetrics,
+body[data-role-mode="worker"] #analyticsStatusStackedBar,
+body[data-role-mode="worker"] #analyticsStatusLegend,
+body[data-role-mode="worker"] #systemStatusPill,
+body[data-role-mode="worker"] #aiStatusBar,
+body[data-role-mode="worker"] #aiStatusHint,
+body[data-role-mode="worker"] #boundedAutonomyOverviewSection,
+body[data-role-mode="worker"] #agentActivityFeedCard,
+body[data-role-mode="worker"] #pilotFeedbackPlaceholderCard,
+body[data-role-mode="worker"] #liveFeedToggleBtn,
+body[data-role-mode="worker"] .recent-hazards-section,
+body[data-role-mode="worker"] .hazard-list-section {
+  display: none !important;
+}
+
+body[data-role-mode="worker"] #mobileReportFabBtn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  font-size: 1rem;
+  font-weight: 700;
+}
