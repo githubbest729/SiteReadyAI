@@ -272,3 +272,57 @@ a[href]:focus-visible,
   border-color: #94a3b8 !important;
   box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08) !important;
 }
+
+
+/* MizanHSE Custom Priority Select & Safety Encoding v8 */
+#hazardPriority,
+#hazardPriorityFilter {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(circle, currentColor 42%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat;
+  background-position: left 12px center, right 12px center;
+  background-size: 9px 9px, 14px 14px;
+  padding-left: 28px !important;
+  padding-right: 34px !important;
+  border: 1.5px solid #64748b !important;
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  color: #1e293b;
+}
+#hazardPriority:focus,
+#hazardPriorityFilter:focus {
+  border-color: #0f766e !important;
+  outline: 2px solid rgba(15, 118, 110, 0.25);
+  outline-offset: 1px;
+}
+#hazardPriority option[value="Critical"],
+#hazardPriorityFilter option[value="Critical"] {
+  color: #991b1b;
+  font-weight: 700;
+}
+#hazardPriority option[value="High"],
+#hazardPriorityFilter option[value="High"] {
+  color: #c2410c;
+  font-weight: 700;
+}
+#hazardPriority option[value="Medium"],
+#hazardPriorityFilter option[value="Medium"] {
+  color: #92400e;
+  font-weight: 600;
+}
+#hazardPriority option[value="Low"],
+#hazardPriorityFilter option[value="Low"] {
+  color: #15803d;
+  font-weight: 600;
+}
+[dir="rtl"] #hazardPriority,
+[dir="rtl"] #hazardPriorityFilter {
+  background-position: right 12px center, left 12px center;
+  padding-right: 28px !important;
+  padding-left: 34px !important;
+}
