@@ -3044,6 +3044,30 @@ const INTERFACE_TIERS = Object.freeze({
    .join("") +
    '<p class="ops-note">' + escapeHtml(summaryScopeText(c.demoRecords, demoModeOn)) + " AI suggestions require HSE approval and are not confirmed closure.</p>";
   }
+/* worker-assigned-filter-v1 */
+  function isWorkerModeActive() {
+    return typeof document !== "undefined" && document.body && document.body.dataset.roleMode === "worker";
+  }
+  function matchesWorkerAssignment(record) {
+    if (!isWorkerModeActive()) return true;
+    const identityTokens = ["worker", "field worker"];
+    if (typeof currentUser !== "undefined" && currentUser) {
+      if (currentUser.email) identityTokens.push(String(currentUser.email).toLowerCase());
+      if (currentUser.user_metadata && currentUser.user_metadata.full_name) {
+        identityTokens.push(String(currentUser.user_metadata.full_name).toLowerCase());
+      }
+    }
+    const fields = [
+      record && record.assignedTo,
+      record && record.responsibleRole,
+      record && record.reportedBy,
+      record && record.reporterName,
+    ]
+      .filter(Boolean)
+      .map((v) => String(v).toLowerCase());
+    return fields.some((val) => identityTokens.some((tok) => tok && val.includes(tok)));
+  }
+
   function renderHazardsTable(highlightFirstRow = false) {
    const useFilters = activeSection === "Hazard Reports";
    const query = useFilters ? hazardSearchQuery.trim().toLowerCase() : "";
