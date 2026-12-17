@@ -3676,7 +3676,7 @@ function syncCategoryChipsFromSelect() {
   if (manualCategoryEl) manualCategoryEl.addEventListener("change", saveHazardDraft);
   if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
   locationInput.addEventListener("input", saveHazardDraft);
-  prioritySelect.addEventListener("change", saveHazardDraft);
+  prioritySelect.addEventListener("change", saveHazardDraft);prioritySelect.addEventListener("change",()=>syncPrioritySelectClass(prioritySelect));
 prioritySelect.addEventListener("change", () => syncHighPriorityConfirmVisibility(prioritySelect.value, false));
 if (manualCategoryEl) manualCategoryEl.addEventListener("change", syncCategoryChipsFromSelect);
   analyzeHazardBtn.addEventListener("click", async () => {
@@ -9510,3 +9510,5 @@ if (catChipGroup) {
    });
   }
 })();
+
+/*MizanHSE-Sync-Priority-Class*/function syncPrioritySelectClass(el){if(!el)return;el.classList.remove("pri-critical","pri-high","pri-medium","pri-low");const v=String(el.value||"").toLowerCase();if(v==="critical")el.classList.add("pri-critical");else if(v==="high")el.classList.add("pri-high");else if(v==="medium")el.classList.add("pri-medium");else if(v==="low")el.classList.add("pri-low");}
