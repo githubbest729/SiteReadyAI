@@ -10,3 +10,15 @@
 
 #hazardModal,#hazardModal .modal-dialog,#hazardModal form,#hazardModal button,#hazardModal input,#hazardModal select,#hazardModal textarea{pointer-events:auto !important}
 #hazardModal .modal-dialog{inert:none}
+
+/* signin-usability-v1 */
+#signInModal .signin-modal-card { padding: 24px; max-width: 440px; }
+#signInModal .signin-modal-header .modal-title { font-size: 1.25rem; line-height: 1.3; color: #0f172a; }
+#signInModal .signin-google-btn,
+#signInModal .signin-primary-btn,
+#signInModal .form-input,
+#signInModal .signin-secondary-toggle,
+#signInModal .signin-tertiary-link { min-height: 48px; font-size: 1rem; }
+#signInModal .form-label { font-size: 0.95rem; font-weight: 700; color: #0f172a; }
+#signInModal .signin-secondary-toggle,
+#signInModal .signin-tertiary-link { display: inline-flex; align-items: center; justify-content: center; width: 100%; }
