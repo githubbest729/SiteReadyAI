@@ -30,7 +30,11 @@
    }
    renderCloudAuthStatus();
    if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
-   loadAndSyncCloudData();
+   const __nextKey = String(currentAuthUser.id || "") + ":" + String(session?.access_token || "").slice(-12);
+   if (!__cloudSyncPromise && __lastCloudSyncKey !== __nextKey) {
+     __lastCloudSyncKey = __nextKey;
+     __cloudSyncPromise = Promise.resolve().then(() => loadAndSyncCloudData()).finally(() => { __cloudSyncPromise = null; });
+   }
 if(event==="SIGNED_IN"&&typeof switchSection==="function"){syncOfficerRoleControl?.();switchSection(document.body.dataset.roleMode==="worker"?"Hazard Reports":"Agent Command Center");}
    }
    } else {
@@ -1075,8 +1079,11 @@ if(event==="SIGNED_IN"&&typeof switchSection==="function"){syncOfficerRoleContro
    if (error) throw error;
    return data || [];
   }
+let __cloudSyncPromise = null;
+let __lastCloudSyncKey = "";
 async function loadCompanyMembership(){
 if(!supabaseClient||!currentAuthUser)return null;
+if(__cloudSyncPromise)return __cloudSyncPromise;
 const{data,error}=await supabaseClient.from("company_members").select("company_id, role").eq("user_id",currentAuthUser.id).limit(1);
 if(error)throw error;
 const row=data&&data[0];

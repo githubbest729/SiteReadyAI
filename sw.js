@@ -49,7 +49,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       caches.open(CDN_CACHE).then((cache) =>
         cache.match(event.request).then((hit) => {
-          const net = fetch(event.request).then((res) => { cache.put(event.request, res.clone()); return res; }).catch(() => hit);
+          const net = fetch(event.request).then((res) => { if (res && (res.ok || res.type === "opaque")) { cache.put(event.request, res.clone()); } return res; }).catch(() => hit || Response.error());
           return hit || net;
         })
       )
@@ -70,8 +70,8 @@ self.addEventListener("fetch", (event) => {
       .catch(() =>
         caches.match(event.request, { ignoreSearch: true }).then((hit) => {
           if (hit) return hit;
-          if (event.request.mode === "navigate") return caches.match("./index.html").then((fb) => fb || new Response("Offline", { status: 503, statusText: "Offline" }));
-          return new Response("", { status: 503, statusText: "Offline" });
+          if (event.request.mode === "navigate") return caches.match("./index.html").then((fb) => fb || fetch(event.request).catch(() => Response.error()));
+          return fetch(event.request).catch(() => Response.error());
         })
       )
   );

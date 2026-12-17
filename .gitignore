@@ -6,3 +6,4 @@
 # Dependencies & build/test artifacts
 node_modules/
 dist/
+.vercel
