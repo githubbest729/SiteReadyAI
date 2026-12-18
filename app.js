@@ -3248,7 +3248,7 @@ let _hzE,_hzR;function _hzW(r,h){const H=56,O=6;if(h||r.length<=60)return{r,t:0,
    const statusOptions = ACTION_STATUSES.map((statusOption) => {
    const selected = item.status === statusOption ? "selected" : "";
    return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(statusOption)}</option>`;
-   }).join("") + S(w.b);
+   }).join("");
    const demoTag = item.isDemo ? `<span class="demo-record-tag">Demo Data</span>` : "";
    const overdueTag = overdue ? `<div class="overdue-pill">Overdue</div>` : "";
    const verifiedBadge =
