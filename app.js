@@ -4786,11 +4786,11 @@ function screenHazardInput(text) {
         "<h3 class='info-subhead'>Human-in-the-Loop Governance</h3>" +
         "<p>AI drafts hazard triage and recommended actions, while qualified HSE officers approve every action and verify closure with before/after photo proof, UAE GST timestamps, and GPS/site location.</p>" +
         "<h3 class='info-subhead'>Regulatory Alignment</h3>" +
-        "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <a href='https://www.adphc.gov.ae/-/media/Project/ADPHC/ADPHC/PDF/OSHAD-SF/Manuals/Manual-Eng.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>ADOSH-SF Element 8</strong> (Section 3.5 close-out effectiveness review)</a> and <a href='https://dlp.dubai.gov.ae/Legislation%20Reference/2025/Decree%20No.%20(19)%20of%202025%20Concerning%20Safety%20in%20Construction%20Work.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong></a>. SiteReady AI is a decision-support tool and does not constitute statutory legal sign-off.</p>",
+        "<p>Built by <strong>Christian Tosita Espinosa</strong> and aligned with <a href='https://www.adphc.gov.ae/-/media/Project/ADPHC/ADPHC/PDF/OSHAD-SF/Manuals/Manual-Eng.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>ADOSH-SF Element 8</strong> (Section 3.5 close-out effectiveness review)</a> and <a href='https://dlp.dubai.gov.ae/Legislation%20Reference/2025/Decree%20No.%20(19)%20of%202025%20Concerning%20Safety%20in%20Construction%20Work.pdf' target='_blank' rel='noopener noreferrer' style='color:#06646f;text-decoration:underline;'><strong>Dubai Municipality Construction Safety (Decree No. 19 of 2025)</strong></a>. MizanHSE is a decision-support tool and does not constitute statutory legal sign-off.</p>",
     },
     usecases: {
       title: "Use Cases & Solutions",
-      html: "<h3 class='info-subhead'>Who Uses SiteReady AI</h3>" +
+      html: "<h3 class='info-subhead'>Who Uses MizanHSE</h3>" +
         "<ul style='margin:0 0 10px 18px;display:flex;flex-direction:column;gap:8px;'>" +
         "<li><strong>SME Specialty Subcontractors (MEP, Civil, Fit-Out, Scaffolding):</strong> Fast, independent before/after closure proof and 1-click audit PDFs without enterprise per-seat bloat.</li>" +
         "<li><strong>Site Supervisors &amp; HSE Officers:</strong> Bilingual English/Arabic (RTL) voice &amp; photo capture, offline sync queue, overdue tracking, and mandatory manual closure sign-off.</li>" +
@@ -4835,7 +4835,7 @@ function screenHazardInput(text) {
     terms: {
       title: "Terms of Service",
       html: "<h3 class='info-subhead'>1. Decision-Support Scope</h3>" +
-        "<p>SiteReady AI assists with hazard classification and corrective-action drafting. AI outputs are not legal advice, statutory ADOSH-SF / Dubai Municipality sign-off, or a substitute for qualified HSE inspections.</p>" +
+        "<p>MizanHSE assists with hazard classification and corrective-action drafting. AI outputs are not legal advice, statutory ADOSH-SF / Dubai Municipality sign-off, or a substitute for qualified HSE inspections.</p>" +
         "<h3 class='info-subhead'>2. Mandatory Human Verification</h3>" +
         "<p>Every corrective action and Verified Closed status requires explicit human HSE officer review and on-site verification.</p>" +
         "<h3 class='info-subhead'>3. Data Ownership &amp; Acceptable Use</h3>" +
@@ -5637,7 +5637,7 @@ function screenHazardInput(text) {
         }
         form.reset();
         form.querySelectorAll("label, input, select, textarea, button[type='submit']").forEach((el) => el.classList.add("hidden"));
-        const subject = encodeURIComponent(`SiteReady AI Pilot / Callback Request — ${company}`);
+        const subject = encodeURIComponent(`MizanHSE Pilot / Callback Request — ${company}`);
         const body = encodeURIComponent(
           `Name/Role: ${name}\nPhone/WhatsApp: ${phone}\nPreferred Callback Time: ${callbackTime}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`
         );
