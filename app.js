@@ -4808,7 +4808,7 @@ function screenHazardInput(text) {
     contact: {
       title: "Contact, Support & Pilot Walkthrough",
       html: "<h3 class='info-subhead'>Direct Contact</h3>" +
-        "<p><strong>Product Lead:</strong> Christian Tosita Espinosa · <a href='mailto:espinosac046@gmail.com' style='color:#06646f;text-decoration:underline;'>espinosac046@gmail.com</a></p>" +
+        "<p><strong>Product Lead:</strong> Christian Tosita Espinosa · <a href='mailto:support@mizanhse.com' style='color:#06646f;text-decoration:underline;'>support@mizanhse.com</a></p>" +
         "<h3 class='info-subhead'>Request a 2-Week Pilot or Walkthrough</h3>" +
         "<form id='pilotInquiryForm' style='display:flex;flex-direction:column;gap:8px;margin-top:6px;' novalidate>" +
         "<label for='pilotNameInput' class='form-label' style='margin:0;font-size:12px;'>Full Name &amp; Role *</label>" +
@@ -5641,7 +5641,7 @@ function screenHazardInput(text) {
         const body = encodeURIComponent(
           `Name/Role: ${name}\nPhone/WhatsApp: ${phone}\nPreferred Callback Time: ${callbackTime}\nCompany/Trade: ${company}\nEmail: ${email}\nDetails: ${notes}`
         );
-        window.location.href = `mailto:espinosac046@gmail.com?subject=${subject}&body=${body}`;
+        window.location.href = `mailto:support@mizanhse.com?subject=${subject}&body=${body}`;
       });
     }
     const feedbackForm = document.getElementById("pilotFeedbackForm");
