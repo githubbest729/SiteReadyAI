@@ -159,17 +159,20 @@ test("2. API Handler Validation (api/analyze.mjs)", async (t) => {
   });
 
   await t.test("returns structured probe response with traceId", async () => {
-    const reqBody = JSON.stringify({ action: "probe" });
-    const res = createMockRes();
-    await vercelAnalyze(
-      { method: "POST", headers: { "x-forwarded-for": "10.0.0.3" }, body: reqBody },
-      res
-    );
-    assert.equal(res.statusCode, 200);
-    const data = res.getJson();
-    assert.equal(data.mode, "probe");
-    assert.ok(data.traceId, "Expected traceId in probe response");
-    assert.equal(res.getHeader("x-request-id"), data.traceId);
+    const prevKey = process.env.ANTHROPIC_API_KEY;
+    process.env.ANTHROPIC_API_KEY = prevKey || "test-ci-probe-key";
+    try {
+      const reqBody = JSON.stringify({ action: "probe" });
+      const res = createMockRes();
+      await vercelAnalyze({ method: "POST", headers: { "x-forwarded-for": "10.0.0.3" }, body: reqBody }, res);
+      assert.equal(res.statusCode, 200);
+      const data = res.getJson();
+      assert.equal(data.mode, "probe");
+      assert.ok(data.traceId, "Expected traceId in probe response");
+      assert.equal(res.getHeader("x-request-id"), data.traceId);
+    } finally {
+      if (prevKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = prevKey;
+    }
   });
 });
 
