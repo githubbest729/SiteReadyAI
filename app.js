@@ -2533,7 +2533,7 @@ function screenHazardInput(text) {
     }
 
     saveWorkspaceState();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   /* --------------------------------------------------------------------------
@@ -3307,7 +3307,7 @@ function screenHazardInput(text) {
     modal.classList.add("open");
     updateWorkflowGuidance("report");
     renderFallbackNotice();
-    descriptionInput.focus();
+    requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
   }
 
   function clearPendingEvidence() {
@@ -3388,7 +3388,7 @@ function screenHazardInput(text) {
       }
 
       if (!description) {
-        descriptionInput.focus();
+        requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
         showToast("Please enter a hazard description before analyzing.", "error");
       return;
     }
@@ -3589,7 +3589,7 @@ function screenHazardInput(text) {
 
     const description = descriptionInput.value.trim();
     if (!description) {
-      descriptionInput.focus();
+      requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
       showToast("Please enter a hazard description.", "error");
       return;
     }

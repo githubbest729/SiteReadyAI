@@ -1324,14 +1324,6 @@ textarea {
   gap: 8px;
 }
 
-@keyframes rowHighlight {
-  0% {
-    background-color: var(--accent-green-soft);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
 
 .row-new {
   animation: rowHighlight 1.8s ease-out;
