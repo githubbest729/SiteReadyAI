@@ -2695,12 +2695,9 @@ function screenHazardInput(text) {
    window.scrollTo(0, 0);
   }
   
-  function renderSummaryCards() {
-   const c = summarizeRecordCounts(hazards, correctiveActions, demoModeOn, isActionOverdue);
-   openHazardsDisplay.textContent = c.open;
-   inProgressDisplay.textContent = c.inProgress;
-   overdueActionsDisplay.textContent = c.overdue;
-   resolvedDisplay.textContent = c.closed;
+let _kpi=null,_kpiKey="",_kpiBusy=0;
+async function _loadKpi(){if(_kpiBusy||!supabaseClient||!currentAuthUser||demoModeOn||!currentCompanyId)return;const s=(appSettings&&appSettings.siteId)||"";if(!s)return;const k=currentCompanyId+":"+s;_kpiBusy=1;try{const{data:d,error:e}=await supabaseClient.from("site_kpi_summaries").select("open_count,awaiting_hse_count,overdue_count,closed_count,critical_open_count,refreshed_at").eq("company_id",currentCompanyId).eq("site_id",s).maybeSingle();if(!e&&d){_kpi=d;_kpiKey=k;}}catch(_){}finally{_kpiBusy=0;}}
+function renderSummaryCards(){const c=summarizeRecordCounts(hazards,correctiveActions,demoModeOn,isActionOverdue);openHazardsDisplay.textContent=c.open;inProgressDisplay.textContent=c.inProgress;overdueActionsDisplay.textContent=c.overdue;resolvedDisplay.textContent=c.closed;const s=(appSettings&&appSettings.siteId)||"";if(supabaseClient&&currentAuthUser&&!demoModeOn&&currentCompanyId&&s){const k=currentCompanyId+":"+s,a=()=>{if(!demoModeOn&&currentCompanyId&&appSettings&&appSettings.siteId===s&&_kpiKey===k&&_kpi){openHazardsDisplay.textContent=_kpi.open_count??c.open;overdueActionsDisplay.textContent=_kpi.overdue_count??c.overdue;resolvedDisplay.textContent=_kpi.closed_count??c.closed;}};a();_loadKpi().then(a);}
    const activeAlerts = getActiveHeatAlerts();
    const heatAlertCountEl = document.getElementById("heatStressAlertCount");
    const heatAlertMetaEl = document.getElementById("heatStressAlertMeta");
