@@ -6798,8 +6798,9 @@ if (catChipGroup) {
    if (!document.getElementById("productLandingView")) return;
    const enter = () => { document.body.classList.add("workspace-active"); syncActiveViewInert(true); try { window.scrollTo(0, 0); } catch (_e) {} if (typeof renderSummaryCards === "function") renderSummaryCards(); };
    const leave = () => { document.body.classList.remove("workspace-active"); syncActiveViewInert(false); try { window.scrollTo(0, 0); } catch (_e) {} };
-   document.body.classList.add("workspace-active");
-  syncActiveViewInert(document.body.classList.contains("workspace-active"));
+     const wantsWorkspace = /^#(overview|hazards|actions|analytics|agent|settings)$/i.test(window.location.hash || "");
+  document.body.classList.toggle("workspace-active", wantsWorkspace);
+  syncActiveViewInert(wantsWorkspace);
    const p = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
    if (p && (p.get("app") === "1" || p.get("demo") === "1")) enter();
    ["landingNavDemoBtn", "landingLaunchDemoBtn", "landingStripOpenBtn", "landingFallbackDemoBtn"].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener("click", enter); });
