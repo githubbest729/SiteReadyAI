@@ -242,7 +242,7 @@ test("4. Internationalization & Region Preset Architecture (region-presets.js & 
   });
 
   await t.test("index.html & app.js provide Quick Start, Workspace & Sync shortcut, and honest local-until-synced residency copy", () => {
-    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    const htmlSource = fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, "demo.html")) ? "demo.html" : "index.html"), "utf8");
     assert.match(htmlSource, /id="guideQuickStartBtn"/);
     assert.match(htmlSource, /id="guidedTourQuickStartBtn"/);
     assert.match(htmlSource, /id="demoOpenSettingsBtn"/);
@@ -513,7 +513,7 @@ test("10. Security & Validation Hardening (Upload Limits, Link Safety & CSP)", a
   });
 
   await t.test("all target=_blank external links in index.html & app.js include rel=noopener noreferrer", () => {
-    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    const htmlSource = fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, "demo.html")) ? "demo.html" : "index.html"), "utf8");
     const combined = htmlSource + "\n" + appSource;
     const blankLinks = combined.match(/<a\b[^>]*target=["']_blank["'][^>]*>/gi) || [];
     assert.ok(blankLinks.length > 0, "Expected at least one external target=_blank link");
@@ -535,7 +535,7 @@ test("10. Security & Validation Hardening (Upload Limits, Link Safety & CSP)", a
 
 test("11. Performance & Code Hygiene (Images, Fonts & Shell Bundle Budget)", async (t) => {
   await t.test("index.html uses non-blocking font-display: swap and has no unguarded external <img> tags", () => {
-    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    const htmlSource = fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, "demo.html")) ? "demo.html" : "index.html"), "utf8");
     assert.match(htmlSource, /rel="preload"\s+as="style"[^>]*display=swap/);
     const externalImgs = (htmlSource.match(/<img\b[^>]*src=["']https?:\/\//gi) || []);
     assert.equal(externalImgs.length, 0, "Expected zero external render-blocking <img> tags in index.html");
@@ -611,7 +611,7 @@ test("12. Observability & Rollout Controls (/api/log-error, trackEvent & isFeatu
 });
 
 test("13. Accessibility Audit (Skip Link, Landmarks, Focus-Visible, Live Regions & Icon Labels)", async (t) => {
-  const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const htmlSource = fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, "demo.html")) ? "demo.html" : "index.html"), "utf8");
   const cssSource = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
 
   await t.test("index.html includes Skip to main content link, #mainContent landmark, and zero positive tabindex", () => {
@@ -734,7 +734,7 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
   });
 
   await t.test("Agentic Workflow UI wires /api/agent with explicit Approve/Edit/Reject HITL controls", () => {
-    const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    const htmlSource = fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, "demo.html")) ? "demo.html" : "index.html"), "utf8");
     assert.match(htmlSource, /id="runAutonomousAgentBtn"/);
     assert.match(htmlSource, /id="autonomousGoalInput"/);
     assert.match(htmlSource, /id="autonomousSiteSelect"/);
