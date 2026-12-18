@@ -44,6 +44,10 @@
     {
       "source": "/favicon.ico",
       "destination": "/assets/favicon.svg"
+    },
+    {
+      "source": "/demo",
+      "destination": "/demo.html"
     }
   ],
   "crons": [

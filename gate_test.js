@@ -1716,7 +1716,7 @@ const WORKPLACE_CONTEXT_RE = /\b(hazard\w*|unsafe|danger\w*|risk\w*|injur\w*|acc
   await assert("Follow-ups: repeated identical cycle items do not stack", (() => { const q = []; queueDedupeT(q, "overdue_escalation", "2 overdue"); queueDedupeT(q, "overdue_escalation", "2 overdue"); return q.length === 1; })());
   await assert("Follow-ups: different descriptions still queue separately", (() => { const q = []; queueDedupeT(q, "overdue_escalation", "2 overdue"); queueDedupeT(q, "overdue_escalation", "3 overdue"); return q.length === 2; })());
 
-  const indexHtml = (await import("node:fs")).readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  const indexHtml = (await import("node:fs")).readFileSync(new URL("./demo.html", import.meta.url), "utf8");
   const swJs = (await import("node:fs")).readFileSync(new URL("./sw.js", import.meta.url), "utf8");
   const appJs = (await import("node:fs")).readFileSync(new URL("./app.js", import.meta.url), "utf8");
   await assert("Versions: SW cache bumped to shell-v15", swJs.includes('siteready-shell-v109'));
@@ -2101,7 +2101,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     const fsMod = await import("node:fs");
     const vercelSrc = fsMod.readFileSync(new URL("./api/analyze.mjs", import.meta.url), "utf8");
     const nfSrc = fsMod.readFileSync(new URL("./netlify/functions/analyze.mjs", import.meta.url), "utf8");
-    const idxSrc = fsMod.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxSrc = fsMod.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appSrcV29 = fsMod.readFileSync(new URL("./app.js", import.meta.url), "utf8");
 
     // Module contract: default export is a request handler; logic is reused, not copied.
@@ -2196,7 +2196,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   {
     const fsV31 = await import("node:fs");
     const { normalizeAnalysis } = await import(new URL("./netlify/functions/analyze.mjs", import.meta.url).href);
-    const idxV31 = fsV31.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV31 = fsV31.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
 
     const oos = normalizeAnalysis(
       { hazardCategory: "Not Applicable", severity: "Low", confidence: 95, recommendedActions: [], requiresEscalation: false, escalationReason: "", outOfScope: true },
@@ -2227,7 +2227,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   {
     const fsV32 = await import("node:fs");
     const appSrcV32 = fsV32.readFileSync(new URL("./app.js", import.meta.url), "utf8");
-    const idxV32 = fsV32.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV32 = fsV32.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const fnMatch = appSrcV32.match(/function defaultAiEndpoint\([\s\S]*?\n  \}/);
     const makeDefaultAiEndpoint = new Function(
       'const AI_ENDPOINT_DEFAULT = "/.netlify/functions/analyze"; const AI_ENDPOINT_PRODUCTION = "https://sitereadyai.vercel.app/api/analyze"; ' +
@@ -2304,7 +2304,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv35: no 'AI-Generated Suggestion (Demo)' regression check");
   {
     const fsV35 = await import("node:fs");
-    const idxV35 = fsV35.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV35 = fsV35.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV35 = fsV35.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     await assert("v35 Copy: index.html has no 'AI-Generated Suggestion (Demo)'", !/AI-Generated Suggestion \(Demo\)/i.test(idxV35));
     await assert("v35 Copy: app.js has no 'AI-Generated Suggestion (Demo)'", !/AI-Generated Suggestion \(Demo\)/i.test(appV35));
@@ -2428,7 +2428,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv38: Dedicated Sign In modal, empty-field validation & Admin/Demo separation");
   {
     const fsV38 = await import("node:fs");
-    const idxV38 = fsV38.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV38 = fsV38.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV38 = fsV38.readFileSync(new URL("./app.js", import.meta.url), "utf8");
 
     const adminDrawerMatch = idxV38.match(/<aside id="adminDemoDrawer"[\s\S]*?<\/aside>/);
@@ -2468,7 +2468,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv40: Sign In white modal card, Google OAuth & GitHub Pages concurrency");
   {
     const fsV40 = await import("node:fs");
-    const idxV40 = fsV40.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV40 = fsV40.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV40 = fsV40.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     const pagesV40 = fsV40.readFileSync(new URL("./.github/workflows/pages.yml", import.meta.url), "utf8");
     const cardMatch = idxV40.match(/<div class="modal-card signin-modal-card auth-modal-card">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/);
@@ -2492,7 +2492,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv41: Phase 1 Verified Closure Proof Gate");
   {
     const fsV41 = await import("node:fs");
-    const idxV41 = fsV41.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV41 = fsV41.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV41 = fsV41.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     await assert("v41 DOM: #verifyAfterPhoto input with capture=environment exists in #hseVerifyModal", idxV41.includes('id="verifyAfterPhoto"') && idxV41.includes('capture="environment"'));
     await assert("v41 DOM: #verifyProofMeta and #verifyProofGateMsg exist in #hseVerifyModal", idxV41.includes('id="verifyProofMeta"') && idxV41.includes('id="verifyProofGateMsg"'));
@@ -2504,7 +2504,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv42: Phase 2 Bilingual Voice Input & Offline Field Sync Queue");
   {
     const fsV42 = await import("node:fs");
-    const idxV42 = fsV42.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV42 = fsV42.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV42 = fsV42.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     await assert("v42 Voice: #captureLangSelect (en-US / ar-AE), #voiceInputBtn & dir=auto exist in index.html",
       idxV42.includes('id="captureLangSelect"') &&
@@ -2531,7 +2531,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv43: Phase 3 Audit Pack PDF Export & CMMS Work Order Integration");
   {
     const fsV43 = await import("node:fs");
-    const idxV43 = fsV43.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV43 = fsV43.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV43 = fsV43.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     await assert("v43 Audit Pack: ADOSH-SF Element 8 and Dubai Decree No. 19 of 2025 templates exist",
       idxV43.includes('id="auditPackTemplateSelect"') &&
@@ -2559,7 +2559,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv44: Inclusive Patient-Mode Voice Input, Textarea & One-Tap Hazard Chips");
   {
     const fsV44 = await import("node:fs");
-    const idxV44 = fsV44.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV44 = fsV44.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV44 = fsV44.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     await assert("v44 Textarea: #hazardDescription is a 4-row textarea with dir=auto", idxV44.includes("<textarea") && idxV44.includes('id="hazardDescription"') && idxV44.includes('rows="4"'));
     await assert("v44 Chips: #quickHazardChips and #cleanTranscriptBtn exist in index.html", idxV44.includes('id="quickHazardChips"') && idxV44.includes('id="cleanTranscriptBtn"'));
@@ -2574,7 +2574,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv45: Voice Reliability Safeguards");
   {
     const fsV45 = await import("node:fs");
-    const idxV45 = fsV45.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV45 = fsV45.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV45 = fsV45.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     await assert("v45 Undo: #undoTranscriptBtn exists in index.html and restores lastRawTranscript in app.js",
       idxV45.includes('id="undoTranscriptBtn"') &&
@@ -2593,7 +2593,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   console.log("\nv46: Voice Engine v2 State Machine & Safety-Critical Transcript Review");
   {
     const fsV46 = await import("node:fs");
-    const idxV46 = fsV46.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+    const idxV46 = fsV46.readFileSync(new URL("./demo.html", import.meta.url), "utf8");
     const appV46 = fsV46.readFileSync(new URL("./app.js", import.meta.url), "utf8");
     await assert("v46 States: explicit READY/LISTENING/PAUSED/INTERRUPTED/ERROR/REVIEW state machine",
       appV46.includes('READY: "READY"') &&
