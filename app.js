@@ -3091,6 +3091,7 @@ const INTERFACE_TIERS = Object.freeze({
     return fields.some((val) => identityTokens.some((tok) => tok && val.includes(tok)));
   }
 
+let _hzE,_hzR;function _hzW(r,h){const H=56,O=6;if(h||r.length<=60)return{r,t:0,b:0};const e=_hzE||(tableBody&&tableBody.closest(".table-wrap,.hazard-table-scroll,.table-responsive"));if(e&&!e.dataset.hzV){e.dataset.hzV="1";e.addEventListener("scroll",()=>{if(!_hzR)_hzR=requestAnimationFrame(()=>{_hzR=0;renderHazardsTable(0);});},{passive:true});}_hzE=e;const y=e?e.scrollTop:0,v=(e&&e.clientHeight)||560,s=Math.max(0,(y/H|0)-O),x=Math.min(r.length,s+(v/H|0)+O*2+2);return{r:r.slice(s,x),t:s*H,b:(r.length-x)*H};}
   function renderHazardsTable(highlightFirstRow = false) {
    const useFilters = activeSection === "Hazard Reports";
    const query = useFilters ? hazardSearchQuery.trim().toLowerCase() : "";
@@ -3132,7 +3133,8 @@ const INTERFACE_TIERS = Object.freeze({
    </tr>
    `;
    } else {
-   tableBody.innerHTML = visibleHazards
+   const w=_hzW(visibleHazards,highlightFirstRow),S=(p)=>p?'<tr class=hz-v-sp><td colspan=7 style=height:'+p+'px;padding:0;border:0></td></tr>':'';
+   tableBody.innerHTML = S(w.t) + w.r
    .map((item, index) => {
    const isOverdueHazard = item.status === "Overdue";
    const isHighPriorityHazard =
@@ -3246,7 +3248,7 @@ const INTERFACE_TIERS = Object.freeze({
    const statusOptions = ACTION_STATUSES.map((statusOption) => {
    const selected = item.status === statusOption ? "selected" : "";
    return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(statusOption)}</option>`;
-   }).join("");
+   }).join("") + S(w.b);
    const demoTag = item.isDemo ? `<span class="demo-record-tag">Demo Data</span>` : "";
    const overdueTag = overdue ? `<div class="overdue-pill">Overdue</div>` : "";
    const verifiedBadge =
