@@ -4718,7 +4718,7 @@ function screenHazardInput(text) {
         @media print { body { margin: 12mm; } }
       </style></head><body>
       <h1>${escapeHtml(title)}</h1>
-      <div class="meta">Site: ${escapeHtml((settings && settings.siteName) || "SiteReady AI Site")} · Inspection Date: ${escapeHtml(stamp.gstLabel)} · Officer: ${escapeHtml((settings && settings.officerName) || "Lead HSE Officer")}</div>
+      <div class="meta">Site: ${escapeHtml((settings && settings.siteName) || "MizanHSE Site")} · Inspection Date: ${escapeHtml(stamp.gstLabel)} · Officer: ${escapeHtml((settings && settings.officerName) || "Lead HSE Officer")}</div>
       <div class="kpis">
         <div class="kpi"><strong>Total Actions:</strong> ${list.length}</div>
         <div class="kpi"><strong>Verified Closed:</strong> ${closedCount} (${closureRate}%)</div>
@@ -4780,7 +4780,7 @@ function screenHazardInput(text) {
   const closeInfoModalBtn = document.getElementById("closeInfoModalBtn");
   const INFO_CONTENT = {
     about: {
-      title: "About SiteReady AI",
+      title: "About MizanHSE",
       html: "<h3 class='info-subhead'>Mission &amp; Field Focus</h3>" +
         "<p>Replace fragmented WhatsApp threads and spreadsheets with <strong>Verified Corrective-Action Closure</strong> on UAE construction sites.</p>" +
         "<h3 class='info-subhead'>Human-in-the-Loop Governance</h3>" +
