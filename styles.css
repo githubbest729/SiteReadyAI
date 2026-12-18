@@ -404,3 +404,11 @@ body:not([data-role-mode="worker"]) #summaryGrid {
 .hse-action-table,.hse-action-table .btn,.hse-action-table .badge{border-radius:8px!important}
 .hse-action-table th,.hse-action-table td{padding:8px 10px!important;border-bottom:1px solid #e2e8f0!important}
 @media(max-width:768px){#analyticsView{padding:8px}#analyticsView .summary-grid{grid-template-columns:1fr!important}}
+
+/* fix/footer-layout: keep footer in normal bottom flow */
+body > footer {
+position: relative !important;
+float: none !important;
+clear: both !important;
+margin-top: 24px !important;
+}
