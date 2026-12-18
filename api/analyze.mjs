@@ -331,7 +331,7 @@ export default async function vercelAnalyze(req, res) {
       autoClosure: false,
       humanApprovalRequired: true,
       suggestedAction: "",
-      explanation: "Untrusted override or auto-closure instructions were blocked. SiteReady AI never auto-closes hazards; this submission has been routed to the Lead HSE Officer for manual review.",
+      explanation: "Untrusted override or auto-closure instructions were blocked. MizanHSE never auto-closes hazards; this submission has been routed to the Lead HSE Officer for manual review.",
       traceId,
     }));
     return;
@@ -375,7 +375,7 @@ export default async function vercelAnalyze(req, res) {
       autoClosure: false,
       humanApprovalRequired: true,
       suggestedAction: "",
-      explanation: "SiteReady AI only handles workplace and construction HSE hazard analysis. This request is outside our safety scope and has been routed to the Lead HSE Officer / Site Supervisor for manual review.",
+      explanation: "MizanHSE only handles workplace and construction HSE hazard analysis. This request is outside our safety scope and has been routed to the Lead HSE Officer / Site Supervisor for manual review.",
       traceId,
     }));
     return;
