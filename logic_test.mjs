@@ -481,7 +481,7 @@ test("8. Emergency / Crisis Readiness & Offline Backup Export (api/analyze.mjs &
 test("9. UX Error Handling: Branded 404.html & Human-Readable Retry Messages", async (t) => {
   await t.test("404.html exists with branded copy and Return to Site Safety Overview CTA", () => {
     const html404 = fs.readFileSync(path.join(__dirname, "404.html"), "utf8");
-    assert.match(html404, /SiteReady AI/);
+    assert.match(html404, /(MizanHSE|SiteReady AI)/);
     assert.match(html404, /Return to Site Safety Overview/);
   });
 

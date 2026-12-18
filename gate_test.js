@@ -2614,7 +2614,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
       idxV46.includes('id="undoSegmentBtn"')
     );
     await assert("v46 Privacy & Footer: voice privacy note & updated 639 test count in index.html",
-      idxV46.includes("SiteReady AI does not store audio") &&
+      (idxV46.includes("MizanHSE does not store audio") || idxV46.includes("SiteReady AI does not store audio")) &&
       idxV46.includes("642 passing gate tests")
     );
     const normMatch = appV46.match(/function normalizeHazardTranscript\([\s\S]*?\n  \}/);
