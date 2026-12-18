@@ -9291,3 +9291,37 @@ footer .footer-meta {
 .autonomous-hitl-actions button {
   min-height: 44px;
 }
+
+/* Audit UX prep: demote secondary text utilities & add 44px touch targets */
+.btn-link-subtle {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted, #475569);
+  padding: 6px 8px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.btn-link-subtle:hover {
+  color: var(--text-primary, #0f172a);
+}
+.photo-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  min-height: 44px;
+  border: 1.5px dashed var(--border-subtle, #94a3b8);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.photo-dropzone-input {
+  margin-top: 6px;
+}
+.voice-input-btn,
+.btn-outline-subtle,
+.btn-primary {
+  min-height: 44px;
+}

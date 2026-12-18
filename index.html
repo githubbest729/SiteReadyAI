@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1139,10 +1139,10 @@
               <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
               <button type="button" id="voicePauseBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Pause or resume voice dictation">⏸ Pause</button>
               <button type="button" id="voiceStopBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Stop voice dictation">⏹ Stop</button>
-              <button type="button" id="cleanTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Review cleaned transcript suggestion">✨ Clean Up Text</button>
-              <button type="button" id="undoSegmentBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Undo last voice segment">↩ Undo Segment</button>
-              <button type="button" id="undoTranscriptBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Restore original transcript">↩ Restore Original</button>
-              <button type="button" id="clearHazardDescBtn" class="btn-outline-subtle voice-input-btn hidden" aria-label="Clear hazard description">Clear</button>
+              <button type="button" id="cleanTranscriptBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Review cleaned transcript suggestion">Clean up text</button>
+              <button type="button" id="undoSegmentBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Undo last voice segment">Undo segment</button>
+              <button type="button" id="undoTranscriptBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Restore original transcript">Restore original</button>
+              <button type="button" id="clearHazardDescBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Clear hazard description">Clear</button>
             </div>
           </div>
           <span id="voiceInputStatus" class="field-help" aria-live="polite">READY: Patient Mode (20s pauses allowed).</span>
@@ -1466,7 +1466,11 @@
 
         <div class="form-group">
           <label for="verifyAfterPhoto" class="form-label">After Fix Proof Photo <span style="color:#b91c1c;">*</span></label>
-          <input type="file" id="verifyAfterPhoto" class="form-input" accept="image/*" capture="environment" aria-label="Capture or upload After Fix proof photo" />
+          <label for="verifyAfterPhoto" class="photo-dropzone">
+            <span class="photo-dropzone-title">Tap to capture or choose After Fix photo</span>
+            <span class="photo-dropzone-meta">Rear camera or image file · compressed before upload</span>
+            <input type="file" id="verifyAfterPhoto" class="form-input photo-dropzone-input" accept="image/*" capture="environment" aria-label="Capture or upload After Fix proof photo" />
+          </label>
           <div id="verifyAfterPhotoPreview" class="verify-photo-preview hidden"></div>
           <div id="verifyProofMeta" class="verify-proof-meta">Timestamp &amp; GPS stamp will be recorded automatically.</div>
         </div>
@@ -1866,3 +1870,4 @@
   </script>
 </body>
 </html>
+
