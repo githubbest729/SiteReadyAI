@@ -1,0 +1,13 @@
+﻿# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & build/test artifacts
+node_modules/
+dist/
+.vercel/
+supabase/.temp/
+
+# Local pilot notes
+pilot-notes/
