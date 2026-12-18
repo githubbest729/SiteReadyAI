@@ -384,3 +384,23 @@ body:not([data-role-mode="worker"]) #needsDecisionInbox {
 body:not([data-role-mode="worker"]) #summaryGrid {
   order: 10;
 }
+
+#analyticsView{background:#f1f5f9;border-radius:8px;padding:10px}
+#analyticsView .analytics-card,#analyticsView .summary-grid .stat-card{background:#fff!important;border:1px solid #cbd5e1!important;border-radius:8px!important;box-shadow:none!important;padding:12px!important}
+#analyticsView .page-title,#analyticsView .analytics-card-title,#analyticsView .card-title{font-size:20px!important;font-weight:700!important;color:#0f172a!important}
+#analyticsView h3,#analyticsView .analytics-section-title{font-size:16px!important;font-weight:700!important;color:#0f172a!important}
+#analyticsView .page-subtitle,#analyticsView .analytics-card-sub,#analyticsView p{font-size:14px!important;color:#334155!important}
+#analyticsView .stat-label,#analyticsView .field-label{font-size:12px!important;font-weight:600!important;color:#475569!important}
+#analyticsView .stat-value,#analyticsView .metric-value{font-size:14px!important;font-weight:400!important;color:#0f172a!important}
+#analyticsView .summary-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#analyticsView .demo-banner,#analyticsView .advanced-sysinfo,#analyticsView .audit-log-panel{display:none!important}
+#analyticsView .bar-track,.analytics-bar-track{height:20px!important;border-radius:8px!important;background:#e2e8f0!important;display:flex;align-items:center}
+#analyticsView .bar-fill--critical,#analyticsView .severity-critical{background:#991b1b!important;color:#fff!important;height:20px!important;border-radius:8px!important}
+#analyticsView .bar-fill--high,#analyticsView .severity-high{background:#d97706!important;color:#fff!important;height:20px!important;border-radius:8px!important}
+#analyticsView .bar-fill--medium,#analyticsView .severity-medium{background:#ea580c!important;color:#fff!important;height:20px!important;border-radius:8px!important}
+#analyticsView .bar-fill--low,#analyticsView .severity-low,#analyticsView .bar-fill--resolved{background:#86efac!important;color:#0f172a!important;height:20px!important;border-radius:8px!important}
+#analyticsView .bar-count,.analytics-bar-val{margin-left:auto;font-size:12px;font-weight:700;color:#0f172a}
+#analyticsView .chart-drilldown-link{font-size:12px;font-weight:600;color:#0f172a;text-decoration:underline}
+.hse-action-table,.hse-action-table .btn,.hse-action-table .badge{border-radius:8px!important}
+.hse-action-table th,.hse-action-table td{padding:8px 10px!important;border-bottom:1px solid #e2e8f0!important}
+@media(max-width:768px){#analyticsView{padding:8px}#analyticsView .summary-grid{grid-template-columns:1fr!important}}
