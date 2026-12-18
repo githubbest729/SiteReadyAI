@@ -1,4 +1,4 @@
-# SiteReady AI — Judge Demo Playbook
+# MizanHSE — Judge Demo Playbook
 
 ## Judge 60-Second Test & Verification Guide
 
@@ -11,9 +11,9 @@ Verify the live production app at **https://sitereadyai.vercel.app/** (or **http
 5. **Mandatory HSE Approval & Verified Closed Sign-Off (20 s):** Click **`Acknowledge & Continue`** → unlock with the default Site Supervisor Access Code (`1234` or your configured site code) → click **`Approve`** → **`Create Corrective Action`** → in **Corrective Actions**, change status to **`Verified Closed`**, enter closure evidence, check the qualified HSE Officer confirmation box, and click **`Confirm Verified Closed`**.
 6. **One-Command Automated Live Proof:** Run `node scripts/verify-live-e2e.mjs` (verifies live `/api/analyze` + `/api/monitor` HTTP 200) and `node gate_test.js` (601/601 automated safety & access-control tests).
 
-### Why SiteReady AI Qualifies as an AI Agent
+### Why MizanHSE Qualifies as an AI Agent
 
-| Agent Step | SiteReady AI Implementation | Live vs. Simulated Disclosure |
+| Agent Step | MizanHSE Implementation | Live vs. Simulated Disclosure |
 |---|---|---|
 | **1. Receive a goal** | Hazard report submission or scheduled site-risk monitoring trigger. | Demo records explicitly badged **Simulated Demo Data** when Demo Mode is On. |
 | **2. Determine steps** | 9-category HSE classification, severity/confidence scoring, and deterministic escalation checks (`HIGH_RISK_RE`, PPE, vague-report rules). | Live via `/api/analyze` (Claude Haiku 4.5 / Gemini fallback) or **Simulated / Manual Safety Fallback** if offline/8s timeout. |

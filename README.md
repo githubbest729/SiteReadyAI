@@ -1,4 +1,4 @@
-# SiteReady AI — Dubai Chamber Create AI Agents Championship Entry
+# MizanHSE — Dubai Chamber Create AI Agents Championship Entry
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg)](README.md#agent-identity)
@@ -15,9 +15,9 @@
 
 **Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Vercel serverless function that calls **Claude Haiku 4.5**. If the live call fails, a rule engine takes over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
 
-### Why SiteReady AI Qualifies as an AI Agent
+### Why MizanHSE Qualifies as an AI Agent
 
-| Agent Step | SiteReady AI Implementation | Live vs. Simulated Disclosure |
+| Agent Step | MizanHSE Implementation | Live vs. Simulated Disclosure |
 |---|---|---|
 | **1. Receive a goal** | Supervisor submits a plain-English hazard report (or scheduled monitoring triggers a site-risk cycle). | Sample records are explicitly badged **Demo Data / Simulated** when Demo Mode is On. |
 | **2. Determine steps** | Classifies into 9 canonical HSE categories, scores severity & confidence, and evaluates deterministic safety/escalation policies (`HIGH_RISK_RE`, `isPpeMissingReport`, `isVagueSiteReport`). | Runs live via `/api/analyze` (Claude Haiku 4.5 primary, Gemini 3.5 Flash Lite fallback) or transparently switches to **Manual Safety Mode** after 8 s / offline. |
@@ -31,7 +31,7 @@
 
 | Field | Value |
 |---|---|
-| **Agent name** | SiteReady AI |
+| **Agent name** | MizanHSE |
 | **Version** | 2.0.0 (v2, Real AI Agent) |
 | **Category** | Best Business AI Agent — site safety & HSE workflow assistant |
 | **Domain** | Construction / industrial site safety (Dubai/Abu Dhabi site context) |
@@ -141,8 +141,8 @@
 
 | Screen | Image |
 |---|---|
-| **Overview — hazard table & action cards** | ![SiteReady AI Overview](docs/overview.png) |
-| **Analytics — safety metrics & latency charts** | ![SiteReady AI Safety Analytics](docs/analytics.png) |
+| **Overview — hazard table & action cards** | ![MizanHSE Overview](docs/overview.png) |
+| **Analytics — safety metrics & latency charts** | ![MizanHSE Safety Analytics](docs/analytics.png) |
 
 ---
 
