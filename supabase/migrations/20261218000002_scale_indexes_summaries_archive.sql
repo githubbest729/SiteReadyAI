@@ -3,13 +3,13 @@
 
 -- 1. High-frequency composite & partial indexes on hazards
 CREATE INDEX IF NOT EXISTS idx_hazards_company_site_reported
-  ON public.hazards (company_id, site_id, reported_at DESC);
+  ON public.hazards (company_id, site_id, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_hazards_company_site_status_priority
   ON public.hazards (company_id, site_id, status, priority);
 
 CREATE INDEX IF NOT EXISTS idx_hazards_awaiting_hse
-  ON public.hazards (company_id, site_id, reported_at DESC)
+  ON public.hazards (company_id, site_id, created_at DESC)
   WHERE status = 'Awaiting HSE Review';
 
 -- 2. Pre-computed overview KPI summary table (read by HSE overview instead of full scans)
@@ -33,6 +33,6 @@ CREATE TABLE IF NOT EXISTS public.hazards_archive (
 );
 
 CREATE INDEX IF NOT EXISTS idx_hazards_archive_company_site_reported
-  ON public.hazards_archive (company_id, site_id, reported_at DESC);
+  ON public.hazards_archive (company_id, site_id, created_at DESC);
 
 ALTER TABLE public.hazards_archive ENABLE ROW LEVEL SECURITY;
