@@ -4256,10 +4256,33 @@ if (catChipGroup) {
    });
    });
   }
+
+  function queueWorkerBackgroundTriage(hazardId, description, location, priority, category) {
+    if (typeof navigator === "undefined" || navigator.onLine === false || typeof resolveAiEndpoint !== "function") return;
+    const endpoint = resolveAiEndpoint();
+    if (!endpoint) return;
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "analyze", hazardId, description, location, priority, category, source: "worker-background-triage" })
+    })
+      .then((res) => (res && res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!payload || typeof hazards === "undefined") return;
+        const rec = hazards.find((h) => h.id === hazardId);
+        if (!rec) return;
+        rec.backgroundTriage = typeof sanitizeAiOutputShape === "function" ? sanitizeAiOutputShape(payload.analysis || payload) : (payload.analysis || payload);
+        rec.aiSkippedReason = "";
+        if (typeof saveHazards === "function") saveHazards();
+        if (typeof renderHazardsTable === "function") renderHazardsTable();
+      })
+      .catch(() => {});
+  }
+
   hazardForm.addEventListener("submit", (event) => {
    event.preventDefault();
    const description = descriptionInput.value.trim();
-   const location = locationInput.value.trim();
+   const location = locationInput.value.trim() || (isWorkerModeActive() ? (appSettings.siteName || appSettings.siteId || "Active Site") : "");
    const priority = prioritySelect.value;
    if (!description || !location) {
    showToast("Please enter both a hazard description and site location.", "error");
@@ -4272,7 +4295,7 @@ if (catChipGroup) {
    }
    const withoutAi = aiMode !== "live" || !lastAiAnalysis;
    const reviewTag = manualEntryTag(withoutAi);
-   const aiSkippedReason = withoutAi ? (aiFailReason || "AI not run for this report") : "";
+   const aiSkippedReason = isWorkerSubmit ? "Direct worker submission ? queued for HSE review and triage" : (withoutAi ? (aiFailReason || "AI not run for this report") : "");
    const manualCategory = (manualCategoryEl && manualCategoryEl.value) || "";
    const manualRole = (manualRoleEl && manualRoleEl.value.trim()) || "";
    const newHazardId = "hz-" + Date.now();
@@ -4316,6 +4339,7 @@ if (catChipGroup) {
    saveHazardLogs();
    recordAuditEvent("report", null, hazards[0] && hazards[0].id);
    saveHazards();
+   if (isWorkerModeActive() && typeof queueWorkerBackgroundTriage === "function") queueWorkerBackgroundTriage(newHazardId, description, location, priority, manualCategory);
    if (isCloudAuthenticated()) {
    syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
    if (hazards[0] && hazards[0].evidence) attachCloudEvidence(hazards[0]);
