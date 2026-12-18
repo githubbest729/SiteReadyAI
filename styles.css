@@ -412,22 +412,3 @@ float: none !important;
 clear: both !important;
 margin-top: 24px !important;
 }
-
-/* fix/landing-footer-and-agent-loop: keep post-landing workspace controls & footer hidden outside workspace */
-body:not(.workspace-active) #systemStatusPill,
-body:not(.workspace-active) #settingsDangerZone,
-body:not(.workspace-active) #aiDraftRegion,
-body:not(.workspace-active) #humanDecisionRegion,
-body:not(.workspace-active) #humanEditedTag,
-body:not(.workspace-active) #criticalEscalationBanner,
-body:not(.workspace-active) #outdoorThemeBtn,
-body:not(.workspace-active) #verifyFallbackReasonSelect,
-body:not(.workspace-active) #persistentActionReceipt,
-body:not(.workspace-active) #stopWorkBannerBtn,
-body:not(.workspace-active) #quickThreeTapBar,
-body:not(.workspace-active) #hazardSampleChips,
-body:not(.workspace-active) #modalStepText,
-body:not(.workspace-active) #agentTechConfigDrawer,
-body:not(.workspace-active) > footer {
-  display: none !important;
-}

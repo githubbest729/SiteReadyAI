@@ -8865,10 +8865,7 @@ if (catChipGroup) {
   }
   function agentScheduleKey() { return dataStorageKey("agent_schedule"); }
   const AGENT_SCHEDULE_INTERVAL_MS = 60000;
-  const AGENT_MAX_BACKOFF_MS = 900000;
   let agentScheduleTimer = null;
-  let agentConsecutiveFailures = 0;
-  let agentBackoffUntil = 0;
   function isAgentScheduleOn() {
    try { return localStorage.getItem(agentScheduleKey()) !== "off"; } catch (e) { return true; }
   }
@@ -8876,24 +8873,9 @@ if (catChipGroup) {
    try { localStorage.setItem(agentScheduleKey(), on ? "on" : "off"); } catch (e) {}
    clearInterval(agentScheduleTimer);
    agentScheduleTimer = null;
-   if (!on) {
-   agentConsecutiveFailures = 0;
-   agentBackoffUntil = 0;
-   }
    if (on) {
    agentScheduleTimer = setInterval(() => {
-   if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-   if (Date.now() < agentBackoffUntil) return;
    runAgentCycleWithAi().then((res) => {
-   const failed = !res || (res.llm && res.llm.mode === "fallback" && /failed|network|abort|error|5\d\d|4\d\d/i.test(String(res.llm.reason || "")));
-   if (failed) {
-   agentConsecutiveFailures += 1;
-   const delay = Math.min(AGENT_MAX_BACKOFF_MS, AGENT_SCHEDULE_INTERVAL_MS * Math.pow(2, Math.min(4, agentConsecutiveFailures)));
-   agentBackoffUntil = Date.now() + delay;
-   } else {
-   agentConsecutiveFailures = 0;
-   agentBackoffUntil = 0;
-   }
    renderAgentCommandCenter();
    if (typeof formatMonitorCycleFeedEntry === "function" && typeof appendAgentActivityFeed === "function") {
    const feedEntry = formatMonitorCycleFeedEntry(res, Boolean(typeof demoModeOn !== "undefined" && demoModeOn));
