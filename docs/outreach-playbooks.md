@@ -1,4 +1,4 @@
-# SiteReady AI — Outreach Playbooks
+# MizanHSE — Outreach Playbooks
 
 **For:** sales & founder-led outreach to UAE SME construction contractors
 **Goal:** Move raw leads into discovery interviews and 60-day Founding Customer Pilots
@@ -63,7 +63,7 @@ say "helps you track and close hazards faster" and let the pilot prove it.
 > Hi [First name],
 >
 > I lead safety tracking for UAE construction sites and I'm reaching out
-> because SiteReady AI helps contracting companies turn hazard reports into
+> because MizanHSE helps contracting companies turn hazard reports into
 > closed corrective actions — without adding per-worker costs.
 >
 > We're running a **60-day Founding Customer Pilot** for the first 3 sites in
@@ -85,7 +85,7 @@ closure. The pilot metrics will show you the real operational impact."
 
 > Hi [First name],
 >
-> Most construction safety tools charge per worker. We priced SiteReady AI
+> Most construction safety tools charge per worker. We priced MizanHSE
 > **per active site** instead — AED 299/month for one site, AED 799/month up
 > to three sites — because site managers want to see the cost against the
 > actual site, not the worker count.
@@ -102,7 +102,7 @@ closure. The pilot metrics will show you the real operational impact."
 
 > Hi [First name],
 >
-> SiteReady AI helps UAE construction sites track hazards and close
+> MizanHSE helps UAE construction sites track hazards and close
 > corrective actions faster, with one simple pricing model: per site, not per
 > worker.
 >
@@ -204,7 +204,7 @@ Append this to `docs/pilot-tracker.md` under a "## Pilot Conversion & Next Steps
 ## UAE Specialty Subcontractor Outreach Scripts (MEP, Civil, Fit-Out, Scaffolding)
 
 ### 1. WhatsApp / Quick DM (30 seconds)
-> Hi [Name], I'm building **SiteReady AI** for UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) to replace WhatsApp/Excel hazard chasing with **Verified Corrective-Action Closure** (before/after photo proof + UAE GST timestamp + ADOSH-SF Element 8 / Dubai Decree 19 audit PDF). Could I ask you 5 quick questions (10 mins) about how your team tracks overdue corrective actions today? No pitch — just field feedback.
+> Hi [Name], I'm building **MizanHSE** for UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) to replace WhatsApp/Excel hazard chasing with **Verified Corrective-Action Closure** (before/after photo proof + UAE GST timestamp + ADOSH-SF Element 8 / Dubai Decree 19 audit PDF). Could I ask you 5 quick questions (10 mins) about how your team tracks overdue corrective actions today? No pitch — just field feedback.
 
 ### 2. LinkedIn Connection / Message
 > Hi [Name] — I work on lightweight HSE closure tooling for UAE specialty subcontractors. Most teams I speak with still chase corrective-action proof over WhatsApp and spreadsheets. Would you be open to a 10-minute chat on how your HSE team verifies hazard closure and prepares ADOSH-SF / Dubai Municipality close-out packs?
@@ -216,10 +216,10 @@ Append this to `docs/pilot-tracker.md` under a "## Pilot Conversion & Next Steps
 >
 > I'm speaking with 10 UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) to understand how HSE managers verify corrective-action closure without enterprise bloat like Procore or HammerTech.
 >
-> We built a free 2-week pilot tool (**SiteReady AI**) with Arabic/English voice & photo capture, offline sync, and 1-click ADOSH-SF Element 8 / Dubai Decree 19 audit PDFs. Would you have 10 minutes this week for 5 quick questions?
+> We built a free 2-week pilot tool (**MizanHSE**) with Arabic/English voice & photo capture, offline sync, and 1-click ADOSH-SF Element 8 / Dubai Decree 19 audit PDFs. Would you have 10 minutes this week for 5 quick questions?
 >
 > Best,
-> Christian Tosita Espinosa — SiteReady AI (https://sitereadyai.vercel.app/)
+> Christian Tosita Espinosa — MizanHSE (https://sitereadyai.vercel.app/)
 
 ---
 

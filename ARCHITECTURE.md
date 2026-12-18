@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — SiteReady AI Technical Architecture
+# ARCHITECTURE.md — MizanHSE Technical Architecture
 
 **Audience:** Judges, evaluators, and technical reviewers
 **Scope:** End-to-end system design, data flow, JSON schemas, fallback rules, privacy, and failure modes
@@ -8,7 +8,7 @@
 
 ## 1. Architecture Overview
 
-SiteReady AI is a single-agent, human-supervised safety system. One agent
+MizanHSE is a single-agent, human-supervised safety system. One agent
 handles each hazard report through a fixed workflow. It classifies the hazard
 with Claude Haiku 4.5 (via a Vercel serverless function). If the AI is
 unavailable, it falls back to a deterministic rule engine and says so.

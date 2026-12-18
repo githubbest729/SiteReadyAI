@@ -1,4 +1,4 @@
-# SiteReady AI — Business Strategy & Go-to-Market Plan
+# MizanHSE — Business Strategy & Go-to-Market Plan
 
 **Target Wedge:** UAE specialty subcontractors (MEP, civil, fit-out, scaffolding; 1–5 active sites, ~50–500 workers) needing fast, independent **Verified Corrective-Action Closure** without the enterprise bloat of Procore, HammerTech, or SafetyCulture. **Adjacent Expansion:** UAE industrial maintenance teams.
 **Core Differentiator:** **Verified Corrective-Action Closure** with human-in-the-loop HSE verification — not generic hazard reporting.
@@ -9,7 +9,7 @@
 
 ## 1. Product Overview
 
-SiteReady AI helps UAE SME construction contractors run safer sites by turning
+MizanHSE helps UAE SME construction contractors run safer sites by turning
 subjective daily hazard reporting into a closed-loop corrective-action workflow.
 Construction workers submit hazards from the ground up; HSE and site safety
 officers review, assign, and approve closure — with an AI assist layer for
@@ -190,7 +190,7 @@ the real workflow, terminology, and priorities.
 
 ## 7. Summary
 
-SiteReady AI enters the UAE SME construction market with a **per-site,
+MizanHSE enters the UAE SME construction market with a **per-site,
 no-per-worker pricing model** targeting HSE/Operations Managers who pay and
 worker contractors who report. The **60-day Founding Customer Pilot** (first 3
 customers) and **AED 500–2,500 self-built prototype** keep the baseline lean and
