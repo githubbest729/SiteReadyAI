@@ -226,3 +226,66 @@ body[data-role-mode="worker"] .worker-completed-label {
   font-size: 0.85rem;
   opacity: 0.8;
 }
+
+/* worker-priority-chips-v1 */
+.worker-priority-chips {
+  display: none;
+}
+
+body[data-role-mode="worker"] #hazardPriority {
+  display: none;
+}
+
+body[data-role-mode="worker"] .worker-priority-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body[data-role-mode="worker"] .worker-priority-chip {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body[data-role-mode="worker"] .worker-priority-chip--low.is-active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+body[data-role-mode="worker"] .worker-priority-chip--medium.is-active {
+  background: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+body[data-role-mode="worker"] .worker-priority-chip--high.is-active {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
+body[data-role-mode="worker"] .worker-priority-chip--critical.is-active {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+body[data-role-mode="worker"] #hazardModal #cancelModalBtn,
+body[data-role-mode="worker"] #hazardModal #discardDraftBtn {
+  display: none !important;
+}
+
+body[data-role-mode="worker"] #hazardModal button[type="submit"].btn-primary {
+  width: 100%;
+  min-height: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+}

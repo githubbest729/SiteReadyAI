@@ -4279,6 +4279,61 @@ if (catChipGroup) {
       .catch(() => {});
   }
 
+
+  /* worker-priority-chips-v1 */
+  (function initWorkerPriorityChips() {
+    const prioritySelect = document.getElementById("hazardPriority");
+    const modalEl = document.getElementById("hazardModal");
+    if (!prioritySelect || !modalEl) return;
+    if (document.getElementById("workerPriorityChips")) return;
+
+    const chipsWrap = document.createElement("div");
+    chipsWrap.id = "workerPriorityChips";
+    chipsWrap.className = "worker-priority-chips";
+    chipsWrap.setAttribute("role", "group");
+    chipsWrap.setAttribute("aria-label", "Hazard priority");
+
+    const levels = [
+      { value: "Low", label: "Low" },
+      { value: "Medium", label: "Medium" },
+      { value: "High", label: "High" },
+      { value: "Critical", label: "Critical" },
+    ];
+
+    const syncActiveChips = () => {
+      const current = prioritySelect.value || "Medium";
+      chipsWrap.querySelectorAll(".worker-priority-chip").forEach((btn) => {
+        const active = btn.getAttribute("data-priority") === current;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    };
+
+    levels.forEach(({ value, label }) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "worker-priority-chip worker-priority-chip--" + value.toLowerCase();
+      btn.setAttribute("data-priority", value);
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        prioritySelect.value = value;
+        prioritySelect.dispatchEvent(new Event("change", { bubbles: true }));
+        syncActiveChips();
+      });
+      chipsWrap.appendChild(btn);
+    });
+
+    const hostGroup = prioritySelect.closest(".form-group") || prioritySelect.parentElement;
+    if (hostGroup) {
+      hostGroup.appendChild(chipsWrap);
+    } else {
+      prioritySelect.insertAdjacentElement("afterend", chipsWrap);
+    }
+
+    prioritySelect.addEventListener("change", syncActiveChips);
+    syncActiveChips();
+  })();
+
   hazardForm.addEventListener("submit", (event) => {
    event.preventDefault();
    const description = descriptionInput.value.trim();
