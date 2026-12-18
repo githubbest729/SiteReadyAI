@@ -236,3 +236,12 @@ body:not([data-role-mode="worker"]) #overviewContent {display: flex;
 body:not([data-role-mode="worker"]) #needsDecisionInbox {order: -10;
   margin-bottom: 16px;}
 body:not([data-role-mode="worker"]) #summaryGrid {order: 10;}
+
+/* footer-leak-guard */
+[hidden],
+.is-hidden,
+.modal:not(.open):not(.is-open),
+.drawer:not(.open):not(.is-open),
+.sheet:not(.open):not(.is-open) {
+  display: none !important;
+}
