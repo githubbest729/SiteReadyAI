@@ -9546,3 +9546,20 @@ table:has(#correctiveActionsBody) thead th {
   color: #64748b;
   font-size: 0.8125rem;
 }
+/* Demo UX polish: Mark Complete button in corrective actions */
+#correctiveActionsBody .js-mark-complete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  border: 1px solid #0f766e;
+  color: #0f766e;
+  background: #f0fdfa;
+  border-radius: 8px;
+}
+#correctiveActionsBody .js-mark-complete-btn:hover {
+  background: #ccfbf1;
+}
