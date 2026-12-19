@@ -2208,14 +2208,14 @@ function screenHazardInput(text) {
         dashboardHtml:
           "<strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.",
         modalHtml:
-          "Enter a hazard description and location, then click <strong>Analyze Hazard</strong>.",
+          "Enter a hazard description and location, then click <strong>Start Analysis</strong>.",
       },
       analyze: {
         chip: "Step 2 of 6",
         dashboardHtml:
-          "<strong>Next step:</strong> Click <em>Analyze Hazard</em> to run the AI Hazard Assistant.",
+          "<strong>Next step:</strong> Click <em>Start Analysis</em> to run the AI Hazard Assistant.",
         modalHtml:
-          "Click <strong>Analyze Hazard</strong> to generate a category, priority, and action.",
+          "Click <strong>Start Analysis</strong> to generate a category, priority, and action.",
       },
       approve: {
         chip: "Step 3 of 6",
@@ -2243,21 +2243,21 @@ function screenHazardInput(text) {
         dashboardHtml:
           "<strong>Next step:</strong> In <em>Corrective Actions</em>, update Responsible Role, Due Date, or Status (e.g., <em>In Progress</em> &rarr; <em>Awaiting HSE Review</em>).",
         modalHtml:
-          "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
+          "Enter a hazard description and click <strong>Start Analysis</strong>.",
       },
       verify: {
         chip: "Step 6 of 6",
         dashboardHtml:
           "<strong>Next step:</strong> Select <em>Verified Closed</em> on an action to demonstrate manual HSE officer closure verification.",
         modalHtml:
-          "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
+          "Enter a hazard description and click <strong>Start Analysis</strong>.",
       },
       complete: {
         chip: "Workflow Complete",
         dashboardHtml:
           "<strong>Demo complete:</strong> Full workflow demonstrated (Report &rarr; Analyze &rarr; HSE Approve &rarr; Create &rarr; Track &rarr; Verify Closure). Try <em>Export Corrective Actions CSV</em> or <em>Safety Analytics</em>.",
         modalHtml:
-          "Enter a hazard description and click <strong>Analyze Hazard</strong>.",
+          "Enter a hazard description and click <strong>Start Analysis</strong>.",
       },
     };
 
@@ -3339,9 +3339,9 @@ function screenHazardInput(text) {
     locationInput.value = "Tower , Level 4 Generator Compound";
     analyzeHazardBtn.classList.remove("hidden");
     aiBarHint.innerHTML =
-      "<strong>AI Hazard Assistant:</strong> Demo electrical hazard loaded — click Analyze Hazard.";
+      "<strong>AI Hazard Assistant:</strong> Demo electrical hazard loaded — click Start Analysis.";
     updateWorkflowGuidance("analyze");
-    showToast("Demo electrical hazard loaded. Click Analyze Hazard to continue.", "info");
+    showToast("Demo electrical hazard loaded. Click Start Analysis to continue.", "info");
   }
 
   descriptionInput.addEventListener("input", () => {
