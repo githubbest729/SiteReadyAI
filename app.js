@@ -3886,6 +3886,7 @@ function screenHazardInput(text) {
     }
   });
 
+  correctiveActionsBody.querySelectorAll('.js-status-select').forEach((sel) => { sel.dataset.status = sel.value; });
   correctiveActionsBody.addEventListener("change", (event) => {
     const target = event.target;
     const row = target.closest("tr[data-action-id]");
@@ -3930,6 +3931,7 @@ function screenHazardInput(text) {
     }
 
     if (target.classList.contains("js-status-select")) {
+      target.dataset.status = target.value;
       const nextStatus = target.value;
       if (!requireAccess()) { target.value = action.status; return; }
       if (nextStatus === "Verified Closed") {
