@@ -9397,11 +9397,26 @@ box-shadow: 0 1px 2px rgba(8, 126, 139, 0.14);
 .priority-dot--medium { background: #ca8a04; }
 .priority-dot--low { background: #087e8b; }
 
-/* Demo UX polish: modal scroll budget, label contrast, chip spacing, 44px targets */
-#hazardModal .modal-card,
+/* Demo UX polish: single scroll owner, label contrast, chip spacing, 44px targets */
+#hazardModal .modal-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  overflow: hidden;
+}
+#hazardModal .modal-card {
+  max-height: none;
+  overflow: visible;
+}
 #hazardModal .modal-body {
-  max-height: 86dvh;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
+  padding-bottom: 24px;
+}
+#hazardModal .modal-footer {
+  flex-shrink: 0;
 }
 #hazardModal .form-label {
   font-weight: 700;
