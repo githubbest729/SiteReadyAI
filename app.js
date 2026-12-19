@@ -3308,6 +3308,7 @@ function screenHazardInput(text) {
     aiBarHint.innerHTML = "<strong>Draft restored after refresh.</strong> " +
       (open ? "An HSE clarification is still open — acknowledge it, then approve or reject." : "Continue with HSE approval, then create the corrective action.");
     showToast("Draft restored after refresh.", "info");
+    if (typeof descriptionInput !== "undefined" && descriptionInput) { descriptionInput.dispatchEvent(new Event("input", { bubbles: true })); }
   }
 
   function openModal() {
