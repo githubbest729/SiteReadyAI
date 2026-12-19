@@ -9582,3 +9582,25 @@ table:has(#correctiveActionsBody) thead th {
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
 }
+/* Fix hazard modal real .modal-actions sticky masking */
+#hazardModal form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 12px;
+}
+#hazardModal .modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: 1px solid #cbd5e1;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  margin-top: 12px;
+  box-shadow: 0 -10px 18px -6px #ffffff;
+}
