@@ -3503,6 +3503,14 @@ function screenHazardInput(text) {
       setHseApprovalState("pending");
 
       prioritySelect.value = normalized.severity;
+      const liveSuggestedCategory = aiCategory.textContent.trim();
+      if (manualCategoryEl && !manualCategoryEl.value && liveSuggestedCategory) {
+        const hasOption = Array.from(manualCategoryEl.options || []).some((opt) => opt.value === liveSuggestedCategory);
+        if (hasOption) manualCategoryEl.value = liveSuggestedCategory;
+      }
+      if (manualRoleEl && !manualRoleEl.value && aiRole && aiRole.textContent) {
+        manualRoleEl.value = aiRole.textContent.trim();
+      }
 
             aiResultCard.classList.remove("hidden");
         saveHazardDraft();
