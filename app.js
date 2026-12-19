@@ -1,4 +1,4 @@
-/* ============================================================================
+﻿/* ============================================================================
    SiteReady AI — Application Logic (app.js)
    Pure vanilla JavaScript (no frameworks, no backend, no external AI API).
    Handles:
@@ -3223,7 +3223,7 @@ function screenHazardInput(text) {
     hseEditBox.classList.add("hidden");
     setHseApprovalState("pending");
     analyzeHazardBtn.disabled = false;
-    analyzeBtnLabel.textContent = "Analyze Hazard";
+    analyzeBtnLabel.textContent = "Start Analysis";
     analyzeHazardBtn.classList.add("hidden");
     aiResultCard.classList.add("hidden");
     aiBarHint.innerHTML =
@@ -3289,7 +3289,7 @@ function screenHazardInput(text) {
       prioritySelect.value = severity;
       aiResultCard.classList.remove("hidden");
       analyzeHazardBtn.classList.remove("hidden");
-      analyzeBtnLabel.textContent = "Re-analyze Hazard";
+      analyzeBtnLabel.textContent = "Analysis Ready — Re-run";
     }
     approvedActionText = draft.approvedActionText;
     setHseApprovalState(draft.approvalState);
@@ -3501,7 +3501,7 @@ function screenHazardInput(text) {
                         renderFallbackNotice();
                       } finally {
                         analyzeHazardBtn.disabled = false;
-                        analyzeBtnLabel.textContent = "Re-analyze Hazard";
+                        analyzeBtnLabel.textContent = "Analysis Ready — Re-run";
                         updateWorkflowGuidance("approve");
                       }
                     });
