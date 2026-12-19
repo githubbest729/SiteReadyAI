@@ -9380,3 +9380,19 @@ footer .footer-meta {
 .photo-dropzone-input::file-selector-button:hover {
   background-color: rgba(8, 126, 139, 0.08);
 }
+
+/* Safe visual polish: chips, priority dots, photo picker (no JS changes) */
+.photo-dropzone {
+border-style: dashed;
+border-width: 1.5px;
+border-radius: 10px;
+box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.photo-dropzone-input::file-selector-button {
+border-radius: 7px;
+box-shadow: 0 1px 2px rgba(8, 126, 139, 0.14);
+}
+.priority-dot--critical { background: #991b1b; }
+.priority-dot--high { background: #ea580c; }
+.priority-dot--medium { background: #ca8a04; }
+.priority-dot--low { background: #087e8b; }
