@@ -9801,3 +9801,6 @@ border-radius: 10px;
 #correctiveActionsBody .js-status-select[data-status='Awaiting HSE Review'] { background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; }
 #correctiveActionsBody .js-status-select[data-status='Verified Closed'] { background: #15803d; color: #ffffff; border: 1.5px solid #166534; }
 #correctiveActionsBody td:has(.js-status-select) + td, #correctiveActionsBody .js-role-meta { font-weight: 700; border-width: 1.5px; }
+
+/* v-local-v11: solid green badge for Verified Closed status select */
+#correctiveActionsBody select.js-status-select[data-status='Verified Closed'], #correctiveActionsBody select.js-status-select:has(option[value='Verified Closed']:checked) { background: #15803d !important; color: #ffffff !important; border-color: #166534 !important; }
