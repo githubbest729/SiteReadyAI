@@ -953,7 +953,7 @@
                       type="password"
                       id="settingAccessCode"
                       class="form-input"
-                      placeholder="e.g., 1234"
+                      placeholder="e.g., 1234" autocomplete="current-password"
                     />
                     <button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" style="min-height:38px;white-space:nowrap;">Show</button>
                   </div>
@@ -1736,7 +1736,6 @@
         <div id="cloudAuthBar" class="signin-cloud-form">
           <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
           <form onsubmit="return false;">
-          <input type="text" name="username" autocomplete="username" value="supervisor" tabindex="-1" aria-hidden="true" style="display:none;" />
           <div class="form-group">
             <label for="cloudEmailInput" class="form-label">Email</label>
             <input type="email" id="cloudEmailInput" class="form-input" placeholder="officer@company.ae" aria-label="Cloud account email" autocomplete="email" />
