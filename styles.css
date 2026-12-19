@@ -9755,3 +9755,40 @@ border-radius: 10px;
     border-radius: 10px;
   }
 }
+/* v-local-v8: corrective actions top-bar, meta row & toggle polish */
+@media (max-width: 900px) {
+  #correctiveActionsBody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #correctiveActionsBody .ca-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #correctiveActionsBody .ca-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: #475569;
+  }
+  #correctiveActionsBody .js-status-select {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  #correctiveActionsBody .js-mark-complete-btn {
+    min-height: 44px;
+    width: 100%;
+  }
+  #correctiveActionsSection .admin-notice,
+  #correctiveActionsSection .storage-note {
+    display: none;
+  }
+}
