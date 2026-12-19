@@ -3287,6 +3287,14 @@ function screenHazardInput(text) {
       aiRole.textContent = r.role || "HSE Officer";
       hseEditTextarea.value = actions;
       prioritySelect.value = severity;
+      const suggestedCategory = aiCategory.textContent.trim();
+      if (manualCategoryEl && !manualCategoryEl.value && suggestedCategory) {
+        const hasOption = Array.from(manualCategoryEl.options || []).some((opt) => opt.value === suggestedCategory);
+        if (hasOption) manualCategoryEl.value = suggestedCategory;
+      }
+      if (manualRoleEl && !manualRoleEl.value && aiRole && aiRole.textContent) {
+        manualRoleEl.value = aiRole.textContent.trim();
+      }
       aiResultCard.classList.remove("hidden");
       analyzeHazardBtn.classList.remove("hidden");
       analyzeBtnLabel.textContent = "Analysis Ready — Re-run";
