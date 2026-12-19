@@ -9804,3 +9804,9 @@ border-radius: 10px;
 
 /* v-local-v11: solid green badge for Verified Closed status select */
 #correctiveActionsBody select.js-status-select[data-status='Verified Closed'], #correctiveActionsBody select.js-status-select:has(option[value='Verified Closed']:checked) { background: #15803d !important; color: #ffffff !important; border-color: #166534 !important; }
+
+/* v-local-v12: segmented status pills & high-contrast role input */
+#correctiveActionsBody .js-role-input { border: 2px solid #0f172a; font-weight: 700; background: #ffffff; color: #0f172a; }
+.ca-status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ca-pill-btn { min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ca-pill-btn.is-active { border-color: #0f766e; background: #ccfbf1; color: #115e59; }

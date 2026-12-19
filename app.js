@@ -3044,6 +3044,7 @@ function screenHazardInput(text) {
     if (correctiveActionsBody && !correctiveActionsBody.dataset.markCompleteBound) {
       correctiveActionsBody.dataset.markCompleteBound = "1";
       correctiveActionsBody.addEventListener("click", (e) => {
+        const pill = e.target.closest(".ca-pill-btn"); if (pill && !pill.disabled) { const row = pill.closest("tr"); const select = row ? row.querySelector(".js-status-select") : null; if (select) { select.value = pill.dataset.status; select.dataset.status = pill.dataset.status; select.dispatchEvent(new Event("change", { bubbles: true })); } return; }
         const btn = e.target.closest(".js-mark-complete-btn");
         if (!btn) return;
         const row = btn.closest("tr");
@@ -3934,6 +3935,7 @@ function screenHazardInput(text) {
       target.dataset.status = target.value;
       const nextStatus = target.value;
       if (!requireAccess()) { target.value = action.status; return; }
+      if (action.status === "Verified Closed" && nextStatus !== "Verified Closed") { target.value = "Verified Closed"; target.dataset.status = "Verified Closed"; showToast("Verified Closed actions cannot be reopened; create a new linked action.", "info"); return; }
       if (nextStatus === "Verified Closed") {
         target.value = action.status;
         openHseVerifyModal(action);
