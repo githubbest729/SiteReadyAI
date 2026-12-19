@@ -9454,3 +9454,52 @@ gap: 8px;
 #hazardModal .quick-hazard-chip {
 min-height: 44px;
 }
+/* Demo UX polish: affordance zones and control vs note hierarchy */
+#hazardModal .form-help,
+#hazardModal .helper-text,
+#hazardModal .voice-privacy-note,
+#hazardModal [class*="help-text"],
+#hazardModal [class*="hint"] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #64748b;
+  font-weight: 400;
+  cursor: default;
+  pointer-events: none;
+  user-select: text;
+}
+#hazardModal button,
+#hazardModal .btn-primary,
+#hazardModal .btn-outline-subtle,
+#hazardModal .quick-hazard-chip {
+  cursor: pointer;
+  border-width: 1px;
+  border-style: solid;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+#hazardModal button:hover,
+#hazardModal .btn-primary:hover,
+#hazardModal .btn-outline-subtle:hover,
+#hazardModal .quick-hazard-chip:hover {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+#hazardModal button:active,
+#hazardModal .btn-primary:active,
+#hazardModal .btn-outline-subtle:active,
+#hazardModal .quick-hazard-chip:active {
+  transform: translateY(1px);
+}
+#hazardModal .modal-body > * + * {
+  margin-top: 12px;
+}
+#hazardModal .modal-footer {
+  border-top: 1px solid #cbd5e1;
+  padding-top: 14px;
+}
+#hazardModal #cleanupReviewBox,
+#hazardModal #cleanTranscriptBtn,
+#hazardModal #undoTranscriptBtn {
+  opacity: 0.85;
+  font-size: 0.875rem;
+}
