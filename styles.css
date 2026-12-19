@@ -1,4 +1,4 @@
-/* ============================================================================
+﻿/* ============================================================================
    SiteReady AI — Main Stylesheet (styles.css)
    Clean SaaS construction safety design:
    - White & light-gray surfaces
@@ -9324,4 +9324,12 @@ footer .footer-meta {
 .btn-outline-subtle,
 .btn-primary {
   min-height: 44px;
+}
+
+/* feat/modal-ui-polish: compact voice silence selector without altering DOM contracts */
+#voiceSilenceTimeoutSelect.capture-lang-select {
+  width: auto;
+  min-width: 5.5rem;
+  padding-inline: 0.55rem;
+  font-size: 0.85rem;
 }
