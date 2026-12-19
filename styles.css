@@ -9794,3 +9794,10 @@ border-radius: 10px;
 }
 /* v-local-v9: unstick actions column & unify mobile card flow */
 @media (max-width: 900px) { table.actions-table #correctiveActionsBody td:last-child { position: static !important; right: auto !important; z-index: auto !important; box-shadow: none !important; width: 100%; } #correctiveActionsBody tr { display: flex !important; flex-direction: column !important; gap: 10px !important; } #correctiveActionsBody .js-status-select, #correctiveActionsBody .js-mark-complete-btn { min-height: 44px; width: 100%; } }
+
+/* v-local-v10: distinct pill tints for status select & role field */
+#correctiveActionsBody .js-status-select[value='Open'] { background: #eff6ff; color: #1d4ed8; border: 1.5px solid #93c5fd; }
+#correctiveActionsBody .js-status-select[value='In Progress'] { background: #dbeafe; color: #1e40af; border: 1.5px solid #60a5fa; }
+#correctiveActionsBody .js-status-select[value='Awaiting HSE Review'] { background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; }
+#correctiveActionsBody .js-status-select[value='Verified Closed'] { background: #15803d; color: #ffffff; border: 1.5px solid #166534; }
+#correctiveActionsBody td:has(.js-status-select) + td, #correctiveActionsBody .js-role-meta { font-weight: 700; border-width: 1.5px; }
