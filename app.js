@@ -4346,6 +4346,15 @@ function screenHazardInput(text) {
   const hazardDescField = document.getElementById("hazardDescription");
   if (hazardDescField) {
     hazardDescField.addEventListener("input", updateHazardDescMeta);
+    hazardDescField.addEventListener("change", updateHazardDescMeta);
+    /* Sync char counter whenever modal opens or draft resets */
+    const hazardModalEl = document.getElementById("hazardModal");
+    if (hazardModalEl && typeof MutationObserver === "function") {
+      new MutationObserver(() => updateHazardDescMeta()).observe(hazardModalEl, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    }
     updateHazardDescMeta();
   }
 
