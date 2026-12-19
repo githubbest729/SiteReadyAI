@@ -4317,7 +4317,12 @@ function screenHazardInput(text) {
 
   function updateHazardDescMeta() {
     const descEl = document.getElementById("hazardDescription");
-    const len = descEl ? descEl.value.length : 0;
+    const raw = descEl ? String(descEl.value || "") : "";
+    const trimmed = raw.trim();
+    if (descEl && raw.length > 0 && trimmed.length === 0) {
+      descEl.value = "";
+    }
+    const len = descEl ? descEl.value.trim().length : 0;
     if (hazardCharCount) hazardCharCount.textContent = `${len} character${len === 1 ? "" : "s"}`;
     if (clearHazardDescBtn) clearHazardDescBtn.classList.toggle("hidden", len === 0);
     if (cleanTranscriptBtn) cleanTranscriptBtn.classList.toggle("hidden", len === 0);
