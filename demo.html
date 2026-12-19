@@ -1573,7 +1573,8 @@
       </div>
 
       <div class="verify-modal-body">
-        <div class="form-group">
+        <form onsubmit="return false;">
+          <div class="form-group">
           <label for="accessCodeInput" class="form-label">Access Code</label>
           <input
             type="password"
@@ -1582,6 +1583,7 @@
             placeholder="Enter the Site Supervisor access code"
             autocomplete="off"
           />
+          </form>
           <p id="accessCodeError" class="access-error hidden">
             Incorrect access code. Please try again.
           </p>
@@ -1732,16 +1734,16 @@
 
         <div id="cloudAuthBar" class="signin-cloud-form">
           <span id="cloudAuthStatus" class="status-strip-cloud">Cloud: Signed out</span>
+          <form onsubmit="return false;">
           <div class="form-group">
             <label for="cloudEmailInput" class="form-label">Email</label>
             <input type="email" id="cloudEmailInput" class="form-input" placeholder="officer@company.ae" aria-label="Cloud account email" autocomplete="email" />
           </div>
-          <form onsubmit="return false;">
           <div class="form-group">
             <label for="cloudPasswordInput" class="form-label">Password</label>
             <input type="password" id="cloudPasswordInput" class="form-input" placeholder="Enter your password" aria-label="Cloud account password" autocomplete="current-password" />
           </div>
-        </form>
+                </form>
           <div id="signInErrorMsg" class="signin-error-msg hidden" role="alert" aria-live="assertive"></div>
           <button type="button" id="cloudSignInBtn" class="btn-primary signin-primary-btn">Sign In</button>
           <button type="button" id="cloudSignOutBtn" class="btn-outline-subtle signin-primary-btn" style="display: none;">Sign Out</button>
