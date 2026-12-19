@@ -9571,3 +9571,14 @@ table:has(#correctiveActionsBody) thead th {
   background: #ffffff;
   border-top: 1px solid #cbd5e1;
 }
+/* Demo UX polish: full-width opaque footer mask for hazardModal */
+#hazardModal .modal-footer {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: 1px solid #cbd5e1;
+  box-shadow: 0 -14px 20px -10px #ffffff, 0 -4px 12px rgba(15, 23, 42, 0.08);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
