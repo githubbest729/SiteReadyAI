@@ -6358,8 +6358,8 @@ table.actions-table td:nth-child(5) {
 .btn-analyze,
 .js-analyze-btn,
 button[data-action="analyze"] {
-  background: #ffffff;
-  color: #087e8b;
+  background: #087e8b;
+  color: #ffffff;
   border: 1.5px solid #087e8b;
   border-radius: 7px;
   font-weight: 600;
@@ -6370,7 +6370,8 @@ button[data-action="analyze"] {
 .btn-analyze:hover,
 .js-analyze-btn:hover,
 button[data-action="analyze"]:hover {
-  background: #087e8b;
+  background: #066671;
+  border-color: #066671;
   color: #ffffff;
 }
 
