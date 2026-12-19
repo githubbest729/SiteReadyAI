@@ -9644,3 +9644,18 @@ table:has(#correctiveActionsBody) thead th {
     min-height: 44px;
   }
 }
+/* v-local-v3: sticky status/Mark Complete column on narrow scroll */
+@media (max-width: 900px) {
+.table-responsive:has(#correctiveActionsBody) {
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+}
+table.actions-table th:last-child,
+table.actions-table #correctiveActionsBody td:last-child {
+position: sticky;
+right: 0;
+z-index: 2;
+background: #ffffff;
+box-shadow: -8px 0 12px -8px rgba(15, 23, 42, 0.14);
+}
+}
