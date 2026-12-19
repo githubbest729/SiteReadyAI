@@ -3028,6 +3028,7 @@ function screenHazardInput(text) {
                 >
                   ${statusOptions}
                 </select>
+                ${item.status !== "Verified Closed" ? `<button type="button" class="btn-outline-subtle js-mark-complete-btn" data-action-id="${escapeHtml(item.id)}" aria-label="Mark action complete and verify closure">Mark Complete</button>` : ""}
                 ${verifiedBadge}
               </td>
             </tr>
@@ -3039,6 +3040,19 @@ function screenHazardInput(text) {
     actionCountBadge.textContent =
       visibleActions.length === 1 ? "1 action" : `${visibleActions.length} actions`;
     renderSummaryCards();
+    /* Demo UX polish: Mark Complete routes through status select */
+    if (correctiveActionsBody && !correctiveActionsBody.dataset.markCompleteBound) {
+      correctiveActionsBody.dataset.markCompleteBound = "1";
+      correctiveActionsBody.addEventListener("click", (e) => {
+        const btn = e.target.closest(".js-mark-complete-btn");
+        if (!btn) return;
+        const row = btn.closest("tr");
+        const select = row ? row.querySelector(".js-status-select") : null;
+        if (!select) return;
+        select.value = "Verified Closed";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
     if (activeSection === "Safety Analytics") {
       renderAnalytics();
     }
@@ -5824,6 +5838,7 @@ function screenHazardInput(text) {
     setActiveActionFilter("All");
     renderHazardsTable();
     renderCorrectiveActions();
+
     if (activeSection === "Safety Analytics") {
       renderAnalytics();
     }
