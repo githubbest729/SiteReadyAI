@@ -9792,3 +9792,5 @@ border-radius: 10px;
     display: none;
   }
 }
+/* v-local-v9: unstick actions column & unify mobile card flow */
+@media (max-width: 900px) { table.actions-table #correctiveActionsBody td:last-child { position: static !important; right: auto !important; z-index: auto !important; box-shadow: none !important; width: 100%; } #correctiveActionsBody tr { display: flex !important; flex-direction: column !important; gap: 10px !important; } #correctiveActionsBody .js-status-select, #correctiveActionsBody .js-mark-complete-btn { min-height: 44px; width: 100%; } }
