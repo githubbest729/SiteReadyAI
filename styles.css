@@ -9503,3 +9503,11 @@ min-height: 44px;
   opacity: 0.85;
   font-size: 0.875rem;
 }
+
+/* Demo UX polish: mask scrolled content peeking behind footer */
+#hazardModal .modal-footer {
+  position: relative;
+  z-index: 3;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 -10px 18px -12px rgba(15, 23, 42, 0.22);
+}
