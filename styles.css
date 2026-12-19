@@ -9398,49 +9398,59 @@ box-shadow: 0 1px 2px rgba(8, 126, 139, 0.14);
 .priority-dot--low { background: #087e8b; }
 
 /* Demo UX polish: single scroll owner, label contrast, chip spacing, 44px targets */
+body:has(#hazardModal.open),
+body:has(.modal-overlay.open) {
+overflow: hidden;
+}
+#hazardModal.modal-overlay {
+overflow: hidden;
+}
 #hazardModal .modal-dialog {
-  display: flex;
-  flex-direction: column;
-  max-height: 90dvh;
-  overflow: hidden;
+display: flex;
+flex-direction: column;
+max-height: 90dvh;
+overflow: hidden;
 }
 #hazardModal .modal-card {
-  max-height: none;
-  overflow: visible;
+max-height: none;
+overflow: visible;
 }
 #hazardModal .modal-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
-  overflow-y: auto;
-  padding-bottom: 24px;
+flex: 1 1 auto;
+min-height: 0;
+max-height: none;
+overflow-y: auto;
+padding-bottom: 84px;
 }
 #hazardModal .modal-footer {
-  flex-shrink: 0;
+flex-shrink: 0;
+background: var(--surface, #ffffff);
+position: relative;
+z-index: 2;
 }
 #hazardModal .form-label {
-  font-weight: 700;
-  color: #0f172a;
+font-weight: 700;
+color: #0f172a;
 }
 #hazardModal .capture-voice-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+flex-wrap: wrap;
 }
 #hazardModal .capture-voice-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+display: inline-flex;
+align-items: center;
+gap: 8px;
 }
 #hazardModal #quickHazardChips {
-  margin-top: 12px;
-  gap: 8px;
+margin-top: 12px;
+gap: 8px;
 }
 #hazardModal button,
 #hazardModal .btn-primary,
 #hazardModal .btn-outline-subtle,
 #hazardModal .quick-hazard-chip {
-  min-height: 44px;
+min-height: 44px;
 }
