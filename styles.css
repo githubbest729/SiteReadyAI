@@ -9563,3 +9563,11 @@ table:has(#correctiveActionsBody) thead th {
 #correctiveActionsBody .js-mark-complete-btn:hover {
   background: #ccfbf1;
 }
+/* Keep footer pinned and opaque over scrolled fields */
+#hazardModal .modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: #ffffff;
+  border-top: 1px solid #cbd5e1;
+}
