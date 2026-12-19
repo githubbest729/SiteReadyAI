@@ -9334,3 +9334,47 @@ footer .footer-meta {
   padding-inline: 0.55rem;
   font-size: 0.85rem;
 }
+/* Outline data-input styling for Category & Site Photo (no JS changes) */
+#manualCategory {
+  background-color: transparent;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+#manualCategory:hover,
+#manualCategory:focus {
+  background-color: rgba(8, 126, 139, 0.06);
+  border-color: #087e8b;
+  outline: none;
+}
+#manualCategory:valid {
+  border-color: #087e8b;
+  background-color: rgba(8, 126, 139, 0.06);
+}
+
+.photo-dropzone {
+  background-color: transparent;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.photo-dropzone:hover,
+.photo-dropzone:focus-within {
+  background-color: rgba(8, 126, 139, 0.06);
+  border-color: #087e8b;
+}
+.photo-dropzone-input::file-selector-button {
+  background-color: transparent;
+  color: #087e8b;
+  border: 1.5px solid #087e8b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 10px;
+  transition: background-color 0.15s ease;
+}
+.photo-dropzone-input::file-selector-button:hover {
+  background-color: rgba(8, 126, 139, 0.08);
+}
