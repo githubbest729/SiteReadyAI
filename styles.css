@@ -9990,3 +9990,31 @@ display: none;
 [data-severity="high"], .badge--high { border-color: var(--severity-high); }
 [data-severity="medium"], .badge--medium { border-color: var(--severity-medium); }
 [data-severity="low"], .badge--low { border-color: var(--severity-low); }
+
+/* RB-UX polish: severity tokens & worker-mode noise suppression */
+:root {
+  --sev-critical: #c62828;
+  --sev-high: #ef6c00;
+  --sev-medium: #f9a825;
+  --sev-low: #2e7d32;
+}
+
+body[data-ui-mode="worker"] .command-center-section,
+body[data-ui-mode="worker"] .agent-trace-log,
+body[data-ui-mode="worker"] .worm-badge,
+body[data-ui-mode="worker"] .worm,
+body[data-ui-mode="worker"] #syncLocalHazardsBanner {
+  display: none !important;
+}
+
+#workerDecisionQueue {
+  margin: 12px 0 18px;
+}
+
+.worker-decision-card {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #d5dde5;
+  background: #ffffff;
+  margin-bottom: 12px;
+}
