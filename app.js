@@ -275,6 +275,7 @@
       cloudSyncStatus = "syncing";
       renderCloudAuthStatus();
       await loadCompanyMembership();
+      try { syncCommandCenterNavVisibility(); } catch (_e) {}
       if (!currentCompanyId) {
         cloudSyncStatus = "unlinked";
         const obBox = document.getElementById("companyOnboardingBox");
@@ -7646,8 +7647,12 @@ function screenHazardInput(text) {
   // ── Render Agent Command Center
   // v-local-v26-role-command-center: hide Agent Command Center from field workers
 function canAccessCommandCenter() {
-  if (typeof currentUserRole === "string" && currentUserRole.trim()) {
-    return /hse|manager|admin/i.test(currentUserRole);
+  const effectiveRole =
+    (typeof currentCompanyRole === "string" && currentCompanyRole.trim()) ||
+    (typeof currentUserRole === "string" && currentUserRole.trim()) ||
+    "";
+  if (effectiveRole) {
+    return /hse|manager|admin/i.test(effectiveRole);
   }
   const role = (typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) || "";
   if (["Lead HSE Officer", "HSE Inspector"].includes(role)) return true;
