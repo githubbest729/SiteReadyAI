@@ -9872,3 +9872,18 @@ z-index: 2000 !important;
 grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 }
+/* v-local-v18: Responsive Safety Analytics KPI grid for split-screen & tablet widths */
+@media (min-width: 768px) {
+#safetyAnalyticsView .kpi-grid,
+#safetyAnalyticsView .metrics-grid,
+[data-view="analytics"] .summary-grid {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+}
+@media (max-width: 767px) {
+#safetyAnalyticsView .kpi-grid,
+#safetyAnalyticsView .metrics-grid,
+[data-view="analytics"] .summary-grid {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+}
