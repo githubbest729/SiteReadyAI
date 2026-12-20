@@ -9832,3 +9832,12 @@ border-radius: 10px;
 #verifyProofGateMsg,
 #hseVerifyModal .error-text,
 #hseVerifyModal .field-error { color: #b91c1c; font-weight: 600; }
+/* v-local-v15: Keep toasts clear of open modal footers */
+body:has(.modal-overlay.open) .toast,
+body:has(.modal-overlay.open) [class*="toast-container"],
+body:has(.modal-overlay.open) #toastContainer {
+bottom: auto !important;
+top: 16px !important;
+right: 16px !important;
+z-index: 2000 !important;
+}
