@@ -9962,3 +9962,31 @@ overflow-wrap: anywhere;
 
 /* v-local-v26-plain-tag */
 .muted-plain { font-weight: 400; color: #5b6778; font-size: 0.9em; }
+
+/* Worker UI Mode polish (non-manager / field view) */
+body[data-ui-mode="worker"] .hazard-card,
+body[data-ui-mode="worker"] .action-card,
+body[data-ui-mode="worker"] .nav-link,
+body[data-ui-mode="worker"] button.btn {
+min-height: 56px;
+}
+
+body[data-ui-mode="worker"] .chart-table,
+body[data-ui-mode="worker"] .chart-data-table,
+body[data-ui-mode="worker"] [data-worker-hide="true"],
+body[data-ui-mode="worker"] .worm-badge,
+body[data-ui-mode="worker"] .cron-meta {
+display: none;
+}
+
+:root {
+--severity-critical: #dc2626;
+--severity-high: #ea580c;
+--severity-medium: #d97706;
+--severity-low: #16a34a;
+}
+
+[data-severity="critical"], .badge--critical { border-color: var(--severity-critical); }
+[data-severity="high"], .badge--high { border-color: var(--severity-high); }
+[data-severity="medium"], .badge--medium { border-color: var(--severity-medium); }
+[data-severity="low"], .badge--low { border-color: var(--severity-low); }

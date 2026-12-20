@@ -7655,6 +7655,9 @@ function canAccessCommandCenter() {
 }
 function syncCommandCenterNavVisibility() {
   const allowed = canAccessCommandCenter();
+  if (typeof document !== "undefined" && document.body) {
+    document.body.dataset.uiMode = allowed ? "manager" : "worker";
+  }
   document.querySelectorAll('button.nav-link[data-section="Agent Command Center"]').forEach((el) => {
     el.style.display = allowed ? "" : "none";
   });
