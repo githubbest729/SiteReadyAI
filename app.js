@@ -7586,7 +7586,7 @@ function screenHazardInput(text) {
     agentScheduleTimer = null;
     if (on) {
       agentScheduleTimer = setInterval(() => {
-        runAgentCycleWithAi().then(() => renderAgentCommandCenter());
+        if (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter()) { runAgentCycleWithAi().then(() => renderAgentCommandCenter()); }
       }, AGENT_SCHEDULE_INTERVAL_MS);
     }
     agentStatusState.nextCycleAt = on ? new Date(Date.now() + AGENT_SCHEDULE_INTERVAL_MS).toISOString() : null;
@@ -7660,6 +7660,10 @@ function syncCommandCenterNavVisibility() {
   });
 }
 function renderAgentCommandCenter() {
+  try { syncCommandCenterNavVisibility(); } catch (_e) {}
+  if (typeof canAccessCommandCenter === "function" && !canAccessCommandCenter()) {
+    return;
+  }
     const container = document.getElementById("agentCommandCenter");
     if (!container) return;
     
@@ -7960,7 +7964,7 @@ function renderAgentCommandCenter() {
   wireAgentOptions();
   if (isAgentScheduleOn()) setAgentSchedule(true);
   if (isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun(), Date.now(), AGENT_SCHEDULE_INTERVAL_MS)) {
-    runAgentCycleWithAi().then(() => renderAgentCommandCenter());
+    if (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter()) { runAgentCycleWithAi().then(() => renderAgentCommandCenter()); }
   }
 
   // Initialize cloud auth UI on app load
