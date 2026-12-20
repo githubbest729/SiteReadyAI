@@ -9938,3 +9938,24 @@ overflow-x: clip;
 overflow-wrap: anywhere;
 }
 }
+
+/* v-local-v22: Plain-language visual hierarchy in Safety Analytics without breaking gates */
+#safetyAnalyticsView .demo-badge,
+#safetyAnalyticsView [data-demo-badge],
+#safetyAnalyticsView .control-tower-meta,
+#safetyAnalyticsView .audit-chain-note {
+  opacity: 0.72;
+  font-size: 0.75rem;
+}
+#safetyAnalyticsView .kpi-card .kpi-value {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+#safetyAnalyticsView .severity-critical,
+#safetyAnalyticsView [data-severity="critical"] { border-left-color: #dc2626; }
+#safetyAnalyticsView .severity-high,
+#safetyAnalyticsView [data-severity="high"] { border-left-color: #ea580c; }
+#safetyAnalyticsView .severity-medium,
+#safetyAnalyticsView [data-severity="medium"] { border-left-color: #d97706; }
+#safetyAnalyticsView .severity-low,
+#safetyAnalyticsView [data-severity="low"] { border-left-color: #16a34a; }
