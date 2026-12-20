@@ -276,6 +276,7 @@
       renderCloudAuthStatus();
       await loadCompanyMembership();
       try { syncCommandCenterNavVisibility(); } catch (_e) {}
+      try { syncSidebarRoleSubtitle(); } catch (_e) {}
       if (!currentCompanyId) {
         cloudSyncStatus = "unlinked";
         const obBox = document.getElementById("companyOnboardingBox");
@@ -7660,6 +7661,20 @@ function screenHazardInput(text) {
 
   // ── Render Agent Command Center
   // v-local-v26-role-command-center: hide Agent Command Center from field workers
+function syncSidebarRoleSubtitle() {
+  const roleEl = document.querySelector(".sidebar-footer .officer-role");
+  if (!roleEl) return;
+  const cloudRole = (typeof currentCompanyRole === "string" && currentCompanyRole.trim().toLowerCase()) || "";
+  const isWorkerRole = cloudRole === "viewer" || cloudRole === "worker";
+  const baseRole = isWorkerRole
+    ? "Field Worker"
+    : ((typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) || "Lead HSE Officer");
+  const isAr = document.documentElement.dir === "rtl" || document.body.dir === "rtl";
+  roleEl.textContent = (isAr && typeof UI_AR_STRINGS !== "undefined" && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[baseRole])
+    ? UI_AR_STRINGS.roles[baseRole]
+    : baseRole;
+}
+
 function canAccessCommandCenter() {
   const effectiveRole =
     (typeof currentCompanyRole === "string" && currentCompanyRole.trim()) ||
