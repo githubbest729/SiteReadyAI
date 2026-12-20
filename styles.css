@@ -9864,3 +9864,11 @@ z-index: 2000 !important;
   padding: 10px 14px;
   background: #f9fafb;
 }
+/* v-local-v17: Keep 4 Safety Analytics KPI cards on one desktop row */
+@media (min-width: 1024px) {
+#safetyAnalyticsView .kpi-grid,
+#safetyAnalyticsView .metrics-grid,
+[data-view="analytics"] .summary-grid {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+}
