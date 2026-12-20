@@ -11,3 +11,7 @@ supabase/.temp/
 
 # Local pilot notes
 pilot-notes/
+
+.vscode/
+
+scripts/ship-main.ps1
