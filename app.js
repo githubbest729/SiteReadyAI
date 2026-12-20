@@ -7646,9 +7646,11 @@ function screenHazardInput(text) {
   // ── Render Agent Command Center
   // v-local-v26-role-command-center: hide Agent Command Center from field workers
 function canAccessCommandCenter() {
-  const roleEl = document.querySelector(".profile-role, #currentRoleLabel, [data-user-role]");
-  const roleText = (roleEl && roleEl.textContent || "").toLowerCase();
-  if (roleText.includes("hse") || roleText.includes("manager") || roleText.includes("admin")) return true;
+  const role = (typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) || "";
+  if (["Lead HSE Officer", "HSE Inspector"].includes(role)) return true;
+  const roleEl = document.querySelector(".officer-role, .profile-role, #currentRoleLabel, [data-user-role]");
+  const roleText = ((roleEl && roleEl.textContent) || "").trim().toLowerCase();
+  if (/lead hse|hse inspector|manager|admin|مسؤول السلامة|مفتش السلامة/.test(roleText)) return true;
   return Boolean(typeof currentUserRole === "string" && /hse|manager|admin/i.test(currentUserRole));
 }
 function syncCommandCenterNavVisibility() {
