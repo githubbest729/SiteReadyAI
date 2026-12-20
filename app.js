@@ -909,7 +909,17 @@
       .eq("user_id", currentAuthUser.id)
       .limit(1);
     if (error) throw error;
-    const row = data && data[0];
+    let row = data && data[0];
+    if (!row) {
+      const { data: profData, error: profError } = await supabaseClient
+        .from("profiles")
+        .select("company_id, role")
+        .eq("id", currentAuthUser.id)
+        .limit(1);
+      if (!profError && profData && profData[0]) {
+        row = profData[0];
+      }
+    }
     currentCompanyId = row ? row.company_id : null;
     currentCompanyRole = row ? row.role : null;
     return row || null;
