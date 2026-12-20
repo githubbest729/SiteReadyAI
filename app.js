@@ -7681,7 +7681,7 @@ function canAccessCommandCenter() {
     (typeof currentUserRole === "string" && currentUserRole.trim()) ||
     "";
   if (effectiveRole) {
-    return /hse|manager|admin/i.test(effectiveRole);
+    return /owner|hse|manager|admin/i.test(effectiveRole);
   }
   const role = (typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) || "";
   if (["Lead HSE Officer", "HSE Inspector"].includes(role)) return true;
