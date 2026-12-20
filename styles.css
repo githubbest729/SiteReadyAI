@@ -9909,3 +9909,20 @@ grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 100%;
   }
 }
+/* v-local-v20: Force 4-col KPI row at >=768px & eliminate 320px overflow */
+@media (min-width: 768px) {
+#safetyAnalyticsView :is(.kpi-grid, .metrics-grid, .summary-grid, [class*="kpi"], [class*="summary"]),
+[data-view="analytics"] :is(.kpi-grid, .metrics-grid, .summary-grid, [class*="kpi"], [class*="summary"]) {
+grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+}
+@media (max-width: 480px) {
+html, body, #app, #mainContent, .main-wrapper, .app-shell, #safetyAnalyticsView, [data-view="analytics"] {
+max-width: 100vw !important;
+overflow-x: hidden !important;
+}
+#safetyAnalyticsView *, [data-view="analytics"] * {
+min-width: 0;
+box-sizing: border-box;
+}
+}
