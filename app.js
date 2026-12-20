@@ -277,6 +277,7 @@
       await loadCompanyMembership();
       try { syncCommandCenterNavVisibility(); } catch (_e) {}
       try { syncSidebarRoleSubtitle(); } catch (_e) {}
+      try { renderWorkerDecisionQueue(); } catch (_e) {}
       if (!currentCompanyId) {
         cloudSyncStatus = "unlinked";
         const obBox = document.getElementById("companyOnboardingBox");
@@ -7661,6 +7662,34 @@ function screenHazardInput(text) {
 
   // ── Render Agent Command Center
   // v-local-v26-role-command-center: hide Agent Command Center from field workers
+function renderWorkerDecisionQueue() {
+  const host = document.getElementById("workerDecisionQueue");
+  if (!host) return;
+  const isWorker = document.body && document.body.dataset && document.body.dataset.uiMode === "worker";
+  if (!isWorker) {
+    host.innerHTML = "";
+    host.hidden = true;
+    return;
+  }
+  const sourceActions = Array.isArray(typeof correctiveActions !== "undefined" ? correctiveActions : null)
+    ? correctiveActions
+    : [];
+  const openItems = sourceActions.filter((a) => a && a.status !== "Verified Closed").slice(0, 5);
+  host.hidden = false;
+  if (!openItems.length) {
+    host.innerHTML = '<div class="worker-decision-card"><strong>Needs My Decision</strong><p>No open site actions assigned right now.</p></div>';
+    return;
+  }
+  const cards = openItems.map((item) => {
+    const title = escapeHtml(item.action || item.title || item.hazardDescription || "Site Safety Action");
+    const loc = escapeHtml(item.siteLocation || item.location || "Active Site");
+    const sev = escapeHtml(item.priority || item.severity || "Medium");
+    const status = escapeHtml(item.status || "Open");
+    return `<div class="worker-decision-card"><div><strong>${title}</strong></div><div>${loc} · ${sev} · ${status}</div></div>`;
+  }).join("");
+  host.innerHTML = `<h3>Needs My Decision</h3>${cards}`;
+}
+
 function syncSidebarRoleSubtitle() {
   const roleEl = document.querySelector(".sidebar-footer .officer-role");
   if (!roleEl) return;
