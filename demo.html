@@ -847,6 +847,8 @@
               <h2 class="command-center-title">Monitoring &amp; HSE Escalation Controls</h2>
               <p class="command-center-subtitle">Scheduled checks, live AI endpoint status, and pending HSE follow-ups. Every escalation requires manual human approval.</p>
             </div>
+            <details class="command-center-diagnostics">
+              <summary>Diagnostics, Monitoring &amp; Agentic Check</summary>
             <div class="agent-options" role="region" aria-label="Agent monitoring options">
               <button type="button" id="agentScheduleToggleBtn" class="btn-outline-subtle" aria-pressed="true">Scheduled monitoring: On (every 60 s)</button>
               <p class="field-help">Server-side monitoring runs independently via Vercel Cron (/api/monitor, daily schedule) alongside optional 60-second live checks when the dashboard is open. It only queues items for HSE review and never approves or closes anything.</p>
@@ -879,6 +881,8 @@
               <div id="autonomousAgentStatus" class="field-help" aria-live="polite" style="margin-top:6px;"></div>
               <div id="autonomousAgentOutput" class="autonomous-agent-output hidden" aria-live="polite"></div>
             </div>
+
+            </details>
             <div id="agentCommandCenter" class="agent-command-center"></div>
           </div>
         </section>
