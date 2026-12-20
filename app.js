@@ -3114,10 +3114,11 @@ function screenHazardInput(text) {
       .map((s) => {
         const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
         const pct = total > 0 ? (count / total) * 100 : 0;
-        return `<div class="stacked-segment" style="width:${pct}%; background-color:${s.color};" title="${escapeHtml(s.label)}: ${count}"></div>`;
+        const sharePct = total > 0 ? Math.round(pct) : 0; return `<div class="stacked-segment" style="width:${pct}%; background-color:${s.color};" title="${escapeHtml(s.label)}: ${count} (${sharePct}%)" data-tooltip="${escapeHtml(s.label)}: ${count} (${sharePct}%)"></div>`;
       })
       .join("");
 
+    // v-local-v25-analytics-tooltips
     analyticsStatusLegend.innerHTML = statusConfig
       .map((s) => {
         const count = correctiveActionsInScope.filter((a) => a.status === s.label).length;
@@ -3146,13 +3147,13 @@ function screenHazardInput(text) {
         .map(([label, count]) => {
           const pct = Math.round((count / maxCat) * 100);
           return `
-            <div class="bar-item">
+            <div class="bar-item" title="${escapeHtml(label)}: ${count} (${pct}% of max)" data-tooltip="${escapeHtml(label)}: ${count} (${pct}% of max)">
               <div class="bar-item-header">
                 <span class="bar-item-label">${escapeHtml(label)}</span>
                 <span class="bar-item-value">${count}</span>
               </div>
               <div class="bar-track">
-                <div class="bar-fill bar-fill--navy" style="width:${pct}%;"></div>
+                <div class="bar-fill bar-fill--navy" style="width:${pct}%;" title="${escapeHtml(label)}: ${count}"></div>
               </div>
             </div>
           `;
@@ -3173,13 +3174,13 @@ function screenHazardInput(text) {
         const count = correctiveActionsInScope.filter((a) => a.priority === p.label).length;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
         return `
-          <div class="bar-item">
+          <div class="bar-item" title="${p.label}: ${count} (${pct}%)" data-tooltip="${p.label}: ${count} (${pct}%)">
             <div class="bar-item-header">
               <span class="bar-item-label">${p.label}</span>
               <span class="bar-item-value">${count} (${pct}%)</span>
             </div>
             <div class="bar-track">
-              <div class="bar-fill ${p.fillClass}" style="width:${pct}%;"></div>
+              <div class="bar-fill ${p.fillClass}" style="width:${pct}%;" title="${p.label}: ${count} (${pct}%)"></div>
             </div>
           </div>
         `;
