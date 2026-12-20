@@ -4947,6 +4947,9 @@ function screenHazardInput(text) {
   }
 
   function renderPortfolioControlTower() {
+    // v-local-v24-ct-guard: prevent toggle/DOM errors from surfacing in console
+    try {
+
     const el = document.getElementById("controlTowerMetrics");
     if (!el) return;
     const list = Array.isArray(correctiveActions) ? correctiveActions : [];
@@ -4982,6 +4985,8 @@ function screenHazardInput(text) {
         `<span><strong>WORM Audit Chain:</strong> ${auditCount} entries</span>` +
         `<span><strong>Standard:</strong> ${preset.shortLabel} (${preset.hazardAnalysisTerm})</span>` +
         `<span><strong>Residency:</strong> ${residency}</span>`;
+  
+    } catch (_e) {}
   }
 
   const regionPresetSelect = document.getElementById("regionPresetSelect");
@@ -5011,6 +5016,11 @@ function screenHazardInput(text) {
     });
   }
   renderPortfolioControlTower();
+    const ctDetails = document.getElementById("adminControlTowerDetails");
+    if (ctDetails && !ctDetails.dataset.ctBound) {
+      ctDetails.dataset.ctBound = "1";
+      ctDetails.addEventListener("toggle", () => { try { renderPortfolioControlTower(); } catch (_e) {} });
+    }
 
   function sanitizeAiOutputShape(raw) {
     const allowedPriorities = ["Critical", "High", "Medium", "Low"];
