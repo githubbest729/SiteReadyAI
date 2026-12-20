@@ -10018,3 +10018,6 @@ body[data-ui-mode="worker"] #syncLocalHazardsBanner {
   background: #ffffff;
   margin-bottom: 12px;
 }
+body[data-ui-mode="worker"] details:has(#controlTowerMetrics) {
+  display: none !important;
+}
