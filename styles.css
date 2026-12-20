@@ -9841,3 +9841,26 @@ top: 16px !important;
 right: 16px !important;
 z-index: 2000 !important;
 }
+/* v-local-v16: Safety Analytics summary grid, compact breakdowns & collapsible meta */
+#safetyAnalyticsView .kpi-grid,
+#safetyAnalyticsView .metrics-grid,
+[data-view="analytics"] .summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+#safetyAnalyticsView .card p,
+[data-view="analytics"] .breakdown-row p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#safetyAnalyticsView details.analytics-meta,
+[data-view="analytics"] .system-metadata-footer {
+  margin-top: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #f9fafb;
+}
