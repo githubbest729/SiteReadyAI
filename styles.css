@@ -9926,3 +9926,15 @@ min-width: 0;
 box-sizing: border-box;
 }
 }
+/* v-local-v21: Clip 320px mobile overflow without breaking gates */
+@media (max-width: 480px) {
+html, body, #mainContent, #safetyAnalyticsView, [data-view="analytics"] {
+max-width: 100%;
+overflow-x: clip;
+}
+#safetyAnalyticsView :is(.card, .analytics-card, .summary-card, .table-wrap, .data-table) {
+max-width: 100%;
+overflow-x: clip;
+overflow-wrap: anywhere;
+}
+}
