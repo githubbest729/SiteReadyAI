@@ -1776,7 +1776,11 @@
     });
     const roleEl = document.querySelector(".sidebar-footer .officer-role");
     if (roleEl) {
-      const baseRole = (typeof appSettings !== "undefined" && appSettings.officerRole) || "Lead HSE Officer";
+  const cloudRole = (typeof currentCompanyRole === "string" && currentCompanyRole.trim().toLowerCase()) || "";
+  const isWorkerRole = cloudRole === "viewer" || cloudRole === "worker";
+  const baseRole = isWorkerRole
+    ? "Field Worker"
+    : ((typeof appSettings !== "undefined" && appSettings.officerRole) || "Lead HSE Officer");
       roleEl.textContent = isAr ? (UI_AR_STRINGS.roles[baseRole] || baseRole) : baseRole;
     }
     const ctTitle = document.querySelector("#portfolioControlTowerCard .table-card-title");
