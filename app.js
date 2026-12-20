@@ -7644,7 +7644,20 @@ function screenHazardInput(text) {
   }
 
   // ── Render Agent Command Center
-  function renderAgentCommandCenter() {
+  // v-local-v26-role-command-center: hide Agent Command Center from field workers
+function canAccessCommandCenter() {
+  const roleEl = document.querySelector(".profile-role, #currentRoleLabel, [data-user-role]");
+  const roleText = (roleEl && roleEl.textContent || "").toLowerCase();
+  if (roleText.includes("hse") || roleText.includes("manager") || roleText.includes("admin")) return true;
+  return Boolean(typeof currentUserRole === "string" && /hse|manager|admin/i.test(currentUserRole));
+}
+function syncCommandCenterNavVisibility() {
+  const allowed = canAccessCommandCenter();
+  document.querySelectorAll('button.nav-link[data-section="Agent Command Center"]').forEach((el) => {
+    el.style.display = allowed ? "" : "none";
+  });
+}
+function renderAgentCommandCenter() {
     const container = document.getElementById("agentCommandCenter");
     if (!container) return;
     
@@ -7941,6 +7954,7 @@ function screenHazardInput(text) {
   loadAgentLog();
   loadFollowupQueue();
   renderAgentCommandCenter();
+  try { syncCommandCenterNavVisibility(); } catch (_e) {}
   wireAgentOptions();
   if (isAgentScheduleOn()) setAgentSchedule(true);
   if (isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun(), Date.now(), AGENT_SCHEDULE_INTERVAL_MS)) {
