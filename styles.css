@@ -9887,3 +9887,25 @@ grid-template-columns: repeat(4, minmax(0, 1fr));
 grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 }
+/* v-local-v19: Prevent 320px horizontal overflow & compact mobile toolbar wrapping */
+@media (max-width: 480px) {
+  html, body, #mainContent, .main-wrapper, [data-view="analytics"] {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  #safetyAnalyticsView .card,
+  #safetyAnalyticsView .kpi-card,
+  [data-view="analytics"] .card {
+    min-width: 0;
+  }
+  #safetyAnalyticsView .toolbar,
+  #safetyAnalyticsView .view-actions,
+  [data-view="analytics"] .header-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #safetyAnalyticsView .toolbar button,
+  [data-view="analytics"] .header-actions button {
+    max-width: 100%;
+  }
+}
