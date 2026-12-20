@@ -9810,3 +9810,13 @@ border-radius: 10px;
 .ca-status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ca-pill-btn { min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }
 .ca-pill-btn.is-active { border-color: #0f766e; background: #ccfbf1; color: #115e59; }
+
+/* v-local-v13: sticky HSE verify footer, compact spacing & dropzone styling */
+#hseVerifyModal .modal-dialog { display: flex; flex-direction: column; max-height: 90dvh; overflow: hidden; }
+#hseVerifyModal .verify-modal-body { flex: 1 1 auto; overflow-y: auto; padding-bottom: 12px; }
+#hseVerifyModal .form-group { margin-bottom: 10px; }
+#hseVerifyModal .modal-actions { position: sticky; bottom: 0; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 12px 0 4px; background: #ffffff; border-top: 1px solid #e2e8f0; z-index: 2; }
+#hseVerifyModal .modal-actions .btn-secondary { background: transparent; border: 1.5px solid #cbd5e1; color: #334155; }
+#hseVerifyModal .modal-actions .btn-primary:not(:disabled) { background: #15803d; border-color: #166534; color: #ffffff; }
+#hseVerifyModal .file-upload-box, #hseVerifyModal .upload-dropzone { border: 1.5px dashed #0f766e; border-radius: 12px; padding: 12px; background: #f0fdfa; }
+#verifyAfterPhoto { opacity: 1; position: static; }
