@@ -10467,3 +10467,71 @@ body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-chil
   body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(3) { width: 18% !important; }
   body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(5) { width: 18% !important; }
 }
+
+/* RTL bidi isolation & Corrective Actions overflow/wrapping polish */
+bdi {
+  unicode-bidi: isolate;
+}
+[dir="rtl"] #syncLocalPromptText {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+[dir="rtl"] .hazard-title-cell,
+[dir="rtl"] .location-cell,
+[dir="rtl"] .due-cell,
+[dir="rtl"] .action-primary-text,
+[dir="rtl"] .action-meta-item,
+[dir="rtl"] .action-category-pill,
+[dir="rtl"] .assignee-cell {
+  unicode-bidi: plaintext;
+}
+[dir="rtl"] #correctiveActionsSection {
+  overflow: hidden;
+}
+[dir="rtl"] #correctiveActionsSection .table-card-header {
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+[dir="rtl"] #correctiveActionsSection .actions-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  justify-content: flex-start;
+}
+[dir="rtl"] #correctiveActionsSection .actions-controls > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+[dir="rtl"] #correctiveActionsSection #auditPackTemplateSelect {
+  max-width: 280px;
+  min-width: 0;
+}
+[dir="rtl"] #correctiveActionsSection .table-responsive {
+  overflow-x: auto !important;
+  max-width: 100%;
+  padding-inline: 12px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+[dir="rtl"] #correctiveActionsSection .actions-table {
+  min-width: 720px;
+  width: 100%;
+  border-collapse: collapse;
+}
+[dir="rtl"] #correctiveActionsSection .actions-table th,
+[dir="rtl"] #correctiveActionsSection .actions-table td {
+  padding-inline: 10px;
+}
+[dir="rtl"] #correctiveActionsSection .actions-table td:nth-child(4),
+[dir="rtl"] #correctiveActionsSection .actions-table td:nth-child(5) {
+  min-width: 138px;
+  white-space: nowrap;
+}
+[dir="rtl"] #correctiveActionsSection .overdue-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  margin-top: 4px;
+}

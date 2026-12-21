@@ -1761,10 +1761,59 @@
       "HSE Inspector": "مفتش السلامة",
       "Site Supervisor": "مشرف الموقع",
     },
+    priorities: {
+      Critical: "حرج",
+      High: "عالي",
+      Medium: "متوسط",
+      Low: "منخفض",
+    },
+    statuses: {
+      Open: "مفتوح",
+      "In Progress": "قيد التنفيذ",
+      Overdue: "متأخر",
+      Resolved: "تم الحل",
+      "Awaiting HSE Review": "بانتظار مراجعة السلامة",
+      "Verified Closed": "مغلق ومعتمد",
+      Closed: "مغلق",
+    },
+    sectionNav: {
+      Overview: "نظرة عامة",
+      "Hazard Reports": "تقارير المخاطر",
+      "Corrective Actions": "الإجراءات التصحيحية",
+      "Safety Analytics": "تحليلات السلامة",
+      "Agent Command Center": "مركز قيادة الوكيل",
+      Settings: "الإعدادات",
+    },
+    filters: {
+      All: "الكل",
+      Open: "مفتوح",
+      "In Progress": "قيد التنفيذ",
+      Closed: "مغلق",
+    },
   };
+
+  function localizeLabel(mapName, value) {
+    if (typeof currentLanguage !== "undefined" && currentLanguage === "ar") {
+      const m = UI_AR_STRINGS[mapName];
+      if (m && Object.prototype.hasOwnProperty.call(m, value)) return m[value];
+    }
+    return value;
+  }
+
+  function setButtonTextKeepIcons(el, label) {
+    if (!el) return;
+    const textNodes = Array.from(el.childNodes).filter((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+    if (textNodes.length > 0) {
+      textNodes[textNodes.length - 1].textContent = " " + label;
+    } else {
+      el.textContent = label;
+    }
+  }
 
   function applyRtlUiLocalization(lang) {
     const isAr = lang === "ar";
+    const langToggleLabel = document.getElementById("languageToggleLabel");
+    if (langToggleLabel) langToggleLabel.textContent = isAr ? "EN / عربي" : "عربي / EN";
     document.querySelectorAll(".sidebar .nav-item[data-view]").forEach((btn) => {
       const view = btn.getAttribute("data-view");
       const entry = UI_AR_STRINGS.nav[view];
@@ -1782,6 +1831,43 @@
         textNode.textContent = " " + targetText + " ";
       }
     });
+    document.querySelectorAll(".sidebar .nav-link[data-section]").forEach((btn) => {
+      const sec = btn.getAttribute("data-section");
+      const targetText = isAr ? (UI_AR_STRINGS.sectionNav[sec] || sec) : sec;
+      const labelSpan = btn.querySelector(".nav-label") || Array.from(btn.children).find(
+        (el) => el.tagName === "SPAN" && !el.classList.contains("nav-badge") && !el.classList.contains("count-pill") && !el.id.includes("Count")
+      );
+      if (labelSpan) setButtonTextKeepIcons(labelSpan, targetText);
+      else setButtonTextKeepIcons(btn, targetText);
+    });
+    setButtonTextKeepIcons(document.getElementById("openModalBtn"), isAr ? "الإبلاغ عن خطر جديد" : "Report New Hazard");
+    setButtonTextKeepIcons(document.getElementById("openAdminDrawerBtn"), isAr ? "العرض التجريبي والإعداد" : "Demo & Setup");
+    const helpBtn = document.getElementById("openHelpDrawerBtn");
+    if (helpBtn) helpBtn.textContent = isAr ? "؟ مساعدة" : "? Help";
+    const hzTitle = document.getElementById("hazardSectionTitle");
+    if (hzTitle) {
+      const isHz = typeof activeSection !== "undefined" && activeSection === "Hazard Reports";
+      hzTitle.textContent = isHz
+        ? (isAr ? "جميع تقارير المخاطر" : "All Hazard Reports")
+        : (isAr ? "أحدث تقارير المخاطر" : "Recent Hazard Reports");
+    }
+    const caTitle = document.querySelector("#correctiveActionsSection .table-card-title");
+    if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
+    const syncPromptText = document.getElementById("syncLocalPromptText");
+    if (syncPromptText) {
+      syncPromptText.setAttribute("dir", "auto");
+      syncPromptText.textContent = isAr
+        ? "لديك تقارير مخاطر محفوظة محلياً في هذا المتصفح. هل تريد نسخها احتياطياً ومزامنتها مع حسابك السحابي ليتمكن فريقك من الوصول إليها؟"
+        : "You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?";
+    }
+    const syncNowBtn = document.getElementById("syncLocalNowBtn");
+    if (syncNowBtn) syncNowBtn.textContent = isAr ? "مزامنة المخاطر المحلية" : "Sync Local Hazards";
+    const dismissSyncBtn = document.getElementById("dismissSyncPromptBtn");
+    if (dismissSyncBtn) dismissSyncBtn.textContent = isAr ? "إخفاء" : "Dismiss";
+    document.querySelectorAll("#correctiveActionsSection .filter-btn[data-filter]").forEach((btn) => {
+      const f = btn.getAttribute("data-filter");
+      btn.textContent = isAr ? (UI_AR_STRINGS.filters[f] || f) : f;
+    });
     Object.keys(UI_AR_STRINGS.modals).forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.textContent = isAr ? UI_AR_STRINGS.modals[id].ar : UI_AR_STRINGS.modals[id].en;
@@ -1796,6 +1882,8 @@
     const ctTitle = document.querySelector("#portfolioControlTowerCard .table-card-title");
     if (ctTitle) ctTitle.textContent = isAr ? "برج التحكم متعدد المواقع" : "Multi-Site Portfolio Control Tower";
     if (typeof renderPortfolioControlTower === "function") renderPortfolioControlTower();
+    if (typeof renderHazardsTable === "function" && typeof tableBody !== "undefined" && tableBody) renderHazardsTable();
+    if (typeof renderCorrectiveActions === "function" && typeof correctiveActionsBody !== "undefined" && correctiveActionsBody) renderCorrectiveActions();
   }
 
   function setLanguage(lang) {
@@ -2598,7 +2686,10 @@ function screenHazardInput(text) {
     hazardReportsSection.classList.toggle("hidden", !(isOverview || isHazards));
     hazardFilterToolbar.classList.toggle("hidden", !isHazards);
     hazardFilterToolbar.dataset.sectionHidden = isHazards ? "false" : "true";
-    hazardSectionTitle.textContent = isHazards ? "All Hazard Reports" : "Recent Hazard Reports";
+    const isArSection = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+    hazardSectionTitle.textContent = isHazards
+      ? (isArSection ? "جميع تقارير المخاطر" : "All Hazard Reports")
+      : (isArSection ? "أحدث تقارير المخاطر" : "Recent Hazard Reports");
 
     correctiveActionsSection.classList.toggle("hidden", !(isOverview || isActions));
     correctiveActionsSection.dataset.sectionHidden = (isOverview || isActions) ? "false" : "true";
@@ -2979,26 +3070,26 @@ function screenHazardInput(text) {
 
           return `
             <tr class="${rowClass}" data-hazard-id="${escapeHtml(item.id)}">
-              <td class="hazard-title-cell">${escapeHtml(item.hazard)}</td>
-              <td class="location-cell">${escapeHtml(item.location)}</td>
+              <td class="hazard-title-cell"><bdi dir="auto">${escapeHtml(item.hazard)}</bdi></td>
+              <td class="location-cell"><bdi dir="auto">${escapeHtml(item.location)}</bdi></td>
               <td>
                 <span class="badge ${priorityClass}">
                   <span class="badge-dot"></span>
-                  ${escapeHtml(item.priority)}
+                  ${escapeHtml(localizeLabel("priorities", item.priority))}
                 </span>
               </td>
               <td>
                 <span class="assignee-cell">
                   <span class="assignee-avatar">${escapeHtml(initials)}</span>
-                  ${escapeHtml(item.assignedTo)}
+                  <bdi dir="auto">${escapeHtml(item.assignedTo)}</bdi>
                 </span>
               </td>
               <td>
                 <span class="badge ${statusClass}">
-                  ${escapeHtml(item.status)}
+                  ${escapeHtml(localizeLabel("statuses", item.status))}
                 </span>
               </td>
-              <td class="due-cell${dueInfo.overdue ? " due-cell--overdue" : ""}">${escapeHtml(dueInfo.text)}</td>
+              <td class="due-cell${dueInfo.overdue ? " due-cell--overdue" : ""}"><bdi dir="auto">${escapeHtml(dueInfo.text)}</bdi></td>
               <td class="ai-assist-cell">
                 <span class="ai-assist-state ${aiAssist.cls}" title="AI suggestion only — requires HSE approval">${escapeHtml(aiAssist.label)}</span>
                 <button
@@ -3086,40 +3177,43 @@ function screenHazardInput(text) {
 
           const statusOptions = ACTION_STATUSES.map((statusOption) => {
             const selected = item.status === statusOption ? "selected" : "";
-            return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(statusOption)}</option>`;
+            return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(localizeLabel("statuses", statusOption))}</option>`;
           }).join("");
 
           const demoTag = item.isDemo ? `<span class="demo-record-tag">Demo Data</span>` : "";
-          const overdueTag = overdue ? `<div class="overdue-pill">Overdue</div>` : "";
+          const overdueTag = overdue ? `<div class="overdue-pill">${currentLanguage === "ar" ? "متأخر" : "Overdue"}</div>` : "";
           const verifiedBadge =
             item.status === "Verified Closed" && item.verifiedByHse
               ? `<div class="verified-note">Manually confirmed for HSE closure</div>`
               : "";
+          const roleDisplayHint = (currentLanguage === "ar" && UI_AR_STRINGS.roles[item.responsibleRole]) ? UI_AR_STRINGS.roles[item.responsibleRole] : "";
 
           return `
             <tr class="${rowClasses.join(" ")}" data-action-id="${escapeHtml(item.id)}">
               <td class="action-cell">
-                <div class="action-primary-text">${escapeHtml(item.suggestedAction)}</div>
+                <div class="action-primary-text"><bdi dir="auto">${escapeHtml(item.suggestedAction)}</bdi></div>
                 <div class="action-meta">
                   ${demoTag}
-                  <span class="action-category-pill">${escapeHtml(item.category)}</span>
-                  <span class="action-meta-item">${escapeHtml(item.hazardDescription)}</span>
-                  <span class="action-meta-item action-meta-loc">${escapeHtml(item.siteLocation)}</span>
-                  ${item.contractor ? '<span class="action-meta-item">Contractor: ' + escapeHtml(item.contractor) + '</span>' : ''}
+                  <span class="action-category-pill"><bdi dir="auto">${escapeHtml(item.category)}</bdi></span>
+                  <span class="action-meta-item"><bdi dir="auto">${escapeHtml(item.hazardDescription)}</bdi></span>
+                  <span class="action-meta-item action-meta-loc"><bdi dir="auto">${escapeHtml(item.siteLocation)}</bdi></span>
+                  ${item.contractor ? '<span class="action-meta-item"><bdi dir="auto">Contractor: ' + escapeHtml(item.contractor) + '</bdi></span>' : ''}
                 </div>
               </td>
               <td>
                 <span class="badge ${priorityClass}">
                   <span class="badge-dot"></span>
-                  ${escapeHtml(item.priority)}
+                  ${escapeHtml(localizeLabel("priorities", item.priority))}
                 </span>
               </td>
               <td>
                 <input
                   type="text"
                   class="inline-input js-role-input"
+                  dir="auto"
                   list="roleSuggestions"
                   value="${escapeHtml(item.responsibleRole)}"
+                  ${roleDisplayHint ? `title="${escapeHtml(roleDisplayHint)}" placeholder="${escapeHtml(roleDisplayHint)}"` : ""}
                   aria-label="Responsible role"
                 />
               </td>
