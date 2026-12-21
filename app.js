@@ -36,6 +36,8 @@
       // Listen for auth state changes
       if (supabaseClient.auth) {
         supabaseClient.auth.onAuthStateChange((event, session) => {
+    /* SESSION_DEBUG_REF_WIRED */
+    try { if (typeof window !== 'undefined') { window.__supabaseSession = session || null; } } catch (_e) {}
     /* AUTO_AUTH_ROUTING_WIRED */
     try { if (typeof syncUiModeFromAuthEvent === 'function') { syncUiModeFromAuthEvent(event, session); } } catch (_e) {}
           currentAuthUser = session?.user || null;
