@@ -43,7 +43,7 @@ begin
     into v_role, v_company_id
   from public.site_members sm
   where sm.user_id = v_user_id
-  order by sm.updated_at desc nulls last
+  order by sm.created_at desc nulls last
   limit 1;
 
   claims := jsonb_set(
