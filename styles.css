@@ -10079,3 +10079,11 @@ body[data-ui-mode="worker"] #portfolioControlTowerCard {
   white-space: normal;
   pointer-events: none;
 }
+/* Hide manager/compliance export controls in worker UI mode */
+body[data-ui-mode="worker"] #exportAuditPackPdfBtn,
+body[data-ui-mode="worker"] #auditPackTemplateSelect,
+body[data-ui-mode="worker"] #openCmmsModalBtn,
+body[data-ui-mode="worker"] [id*="exportActionsCsv"],
+body[data-ui-mode="worker"] [id*="ExportActionsCsv"] {
+  display: none;
+}

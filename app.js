@@ -7674,7 +7674,7 @@ function renderWorkerDecisionQueue() {
   const sourceActions = Array.isArray(typeof correctiveActions !== "undefined" ? correctiveActions : null)
     ? correctiveActions
     : [];
-  const openItems = sourceActions.filter((a) => a && a.status !== "Verified Closed").slice(0, 5);
+  const openItems = sourceActions.filter((a) => a && (typeof demoModeOn === "undefined" || demoModeOn || !a.isDemo) && a.status !== "Verified Closed").slice(0, 5);
   host.hidden = false;
   if (!openItems.length) {
     host.innerHTML = '<div class="worker-decision-card"><strong>Needs My Decision</strong><p>No open site actions assigned right now.</p></div>';
