@@ -8562,3 +8562,24 @@ function renderAgentCommandCenter() {
     });
   })();
 })();
+
+/* Additive auth-driven UI mode guard (preserves gate_test.js markers) */
+function applyRoleRoutingUiMode(roleOrSession, opts) {
+  try {
+    const router = typeof SiteReadyRoleRouting !== "undefined" ? SiteReadyRoleRouting : null;
+    const fallback = (typeof currentCompanyRole === "string" && ["viewer", "worker"].includes(currentCompanyRole.trim().toLowerCase()))
+      ? "worker"
+      : "manager";
+    const mode = router ? router.resolveUiModeFromRole(roleOrSession, fallback) : fallback;
+    if (document && document.body && document.body.dataset) {
+      document.body.dataset.uiMode = mode;
+    }
+    const switcher = document && document.getElementById ? document.getElementById("roleSwitcherWrap") : null;
+    if (switcher && router) {
+      switcher.hidden = !router.shouldShowManualRoleSwitcher(opts);
+    }
+    return mode;
+  } catch (_e) {
+    return "manager";
+  }
+}
