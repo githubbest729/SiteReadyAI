@@ -109,6 +109,14 @@ Why per-seat pricing is rejected in favor of site-based tiers:
 - **No autonomous approval or closure:** AI never auto-approves or auto-closes hazards (`autoClosure: false`, `needs_human_approval: true`).
 - **Clear separation of duties:** AI provides **PII-redacted** triage drafts and priority cues (with a zero-cost offline deterministic rule fallback when connectivity drops); qualified human HSE officers retain exclusive authority over corrective-action creation and `Verified Closed` sign-off.
 
+### 4.4 Crisis & Natural-Hazard Limitations (Judge FAQ)
+- **What MizanHSE does NOT do:** MizanHSE **cannot predict earthquakes, detect seismic activity, extinguish fires, or automatically dispatch emergency hardware or first responders**.
+- **What MizanHSE DOES support during and after a crisis:**
+  1. **Post-event damage logging:** Rapid bilingual (EN / Arabic RTL) capture of fire, smoke, heat, or structural aftermath with offline-first persistence and optional compressed site photos (capped at 250 KB) when cellular networks are congested.
+  2. **Stop-work escalation & evacuation tracking:** Clear `EMERGENCY / STOP-WORK` alerts and muster-point / evacuation review checks routed directly to qualified human HSE officers.
+  3. **Audit trails for recovery & compliance:** Structured timestamps, officer rationales, and manual `Verified Closed` sign-offs (`autoClosure: false`) supporting insurers, contractors, and municipal re-entry inspections.
+- **Active Emergency Reminder:** For any live fire, structural collapse, or earthquake emergency, evacuate immediately and contact **UAE Civil Defence (`997`)**, **Ambulance (`998`)**, or **Police (`999`)** (or the local emergency number).
+
 ---
 
 ## 5. Caveats & Assumptions

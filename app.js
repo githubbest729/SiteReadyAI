@@ -1909,6 +1909,17 @@
     if (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.email && typeof updateAuthChrome === "function") {
       updateAuthChrome(currentAuthUser.email, false);
     }
+    const crisisNotice = document.getElementById("crisisEmergencyNotice");
+    if (crisisNotice) {
+      crisisNotice.setAttribute("dir", isAr ? "rtl" : "ltr");
+      crisisNotice.innerHTML = isAr
+        ? '<bdi dir="rtl">حالة حريق أو زلزال نشطة؟ قم بالإخلاء فوراً واتصل بالدفاع المدني (<bdi dir="ltr">997</bdi>) أو الإسعاف (<bdi dir="ltr">998</bdi>) أو الشرطة (<bdi dir="ltr">999</bdi>) — أو رقم الطوارئ المحلي. يدعم <bdi dir="ltr">MizanHSE</bdi> تسجيل أضرار ما بعد الحدث وتصعيد إيقاف العمل وسجلات التدقيق فقط (دون استدعاء آلي أو إغلاق تلقائي).</bdi>'
+        : '<bdi dir="auto">Active fire or earthquake emergency? Evacuate immediately and call UAE Civil Defence (997), Ambulance (998), or Police (999) — or your local emergency number. MizanHSE supports post-event damage logging, stop-work escalation, and HSE audit trails only (no automated dispatch or auto-closure).</bdi>';
+    }
+    const postFireChip = document.querySelector('#quickHazardChips [data-hazard-chip^="Post-fire aftermath"]');
+    if (postFireChip) postFireChip.textContent = isAr ? "أضرار ما بعد الحريق" : "Post-fire aftermath";
+    const postQuakeChip = document.querySelector('#quickHazardChips [data-hazard-chip^="Post-earthquake"]');
+    if (postQuakeChip) postQuakeChip.textContent = isAr ? "أضرار ما بعد الزلزال" : "Post-earthquake aftermath";
     const caTitle = document.querySelector("#correctiveActionsSection .table-card-title");
     if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
     const roText = document.getElementById("readOnlyGuidanceText");
@@ -5675,7 +5686,7 @@ function screenHazardInput(text) {
         banner.setAttribute("role", "alert");
         container.prepend(banner);
       }
-      banner.textContent = "🚨 EMERGENCY / STOP-WORK: Immediate HSE Officer & Site Evacuation Review Required";
+      banner.textContent = "🚨 EMERGENCY / STOP-WORK: Immediate HSE Officer & Site Evacuation Review Required — Active fire or earthquake? Evacuate & call UAE Civil Defence (997), Ambulance (998), or Police (999) (no automated dispatch or auto-closure).";
       banner.classList.remove("hidden");
     } else if (banner) {
       banner.classList.add("hidden");
