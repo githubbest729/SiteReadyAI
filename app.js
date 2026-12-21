@@ -117,7 +117,10 @@
     const isAr = document.documentElement.lang === "ar";
     if (signedInEmail) {
       if (statusEl) {
-        statusEl.textContent = (isAr ? "تم تسجيل الدخول باسم " : "Signed in as ") + signedInEmail;
+        const prefix = isAr ? "تم تسجيل الدخول باسم " : "Signed in as ";
+        statusEl.setAttribute("dir", isAr ? "rtl" : "ltr");
+        statusEl.innerHTML = prefix + '<bdi dir="ltr">' + escapeHtml(signedInEmail) + "</bdi>";
+        statusEl.title = prefix + signedInEmail;
         statusEl.classList.remove("hidden");
       }
       if (roBanner) roBanner.classList.add("hidden");
@@ -1851,6 +1854,60 @@
         ? (isAr ? "جميع تقارير المخاطر" : "All Hazard Reports")
         : (isAr ? "أحدث تقارير المخاطر" : "Recent Hazard Reports");
     }
+    const hzSub = document.querySelector("#hazardReportsSection .table-card-subtitle");
+    if (hzSub) {
+      hzSub.setAttribute("dir", "auto");
+      hzSub.innerHTML = isAr
+        ? 'المخاطر النشطة في الموقع والمسؤولون عنها. <span class="demo-only">(بيانات تجريبية · ليست بيانات موقع حية)</span>'
+        : 'Active site hazards and assigned owners. <span class="demo-only">(Demo Data · Not Live Site Data)</span>';
+    }
+    const hzHeadersAr = ["الخطر", "موقع العمل", "الأولوية", "المسؤول", "الحالة", "تاريخ الاستحقاق", "مساعد الذكاء"];
+    const hzHeadersEn = ["Hazard", "Site Location", "Priority", "Assigned To", "Status", "Due Date", "AI Assist"];
+    document.querySelectorAll("#hazardReportsSection .hazard-table thead th").forEach((th, idx) => {
+      if (!hzHeadersEn[idx]) return;
+      th.textContent = isAr ? hzHeadersAr[idx] : hzHeadersEn[idx];
+    });
+    const hzSearchEl = document.getElementById("hazardSearchInput");
+    if (hzSearchEl) {
+      hzSearchEl.placeholder = isAr
+        ? "ابحث في المخاطر أو المواقع أو المسؤولين..."
+        : "Search hazards, locations, or assignees...";
+    }
+    const prioSel = document.getElementById("hazardPriorityFilter");
+    if (prioSel) {
+      Array.from(prioSel.options).forEach((opt) => {
+        if (opt.value === "All") opt.textContent = isAr ? "جميع الأولويات" : "All Priorities";
+        else opt.textContent = isAr ? (UI_AR_STRINGS.priorities[opt.value] || opt.value) : opt.value;
+      });
+    }
+    const statusSel = document.getElementById("hazardStatusFilter");
+    if (statusSel) {
+      Array.from(statusSel.options).forEach((opt) => {
+        if (opt.value === "All") opt.textContent = isAr ? "جميع الحالات" : "All Statuses";
+        else opt.textContent = isAr ? (UI_AR_STRINGS.statuses[opt.value] || opt.value) : opt.value;
+      });
+    }
+    const inspSel = document.getElementById("inspectorSiteFilter");
+    if (inspSel) {
+      Array.from(inspSel.options).forEach((opt) => {
+        if (opt.value === "All") opt.textContent = isAr ? "جميع المفتشين / المواقع" : "All Inspectors / Sites";
+      });
+    }
+    if (typeof activeSection !== "undefined" && activeSection === "Hazard Reports") {
+      const ptHz = document.getElementById("pageTitle");
+      const psHz = document.getElementById("pageSubtitle");
+      if (ptHz) ptHz.textContent = isAr ? "تقارير المخاطر" : (typeof VIEW_META !== "undefined" && VIEW_META["Hazard Reports"] ? VIEW_META["Hazard Reports"].title : "Hazard Reports");
+      if (psHz) {
+        const hzSubText = isAr
+          ? "مراجعة وتصفية وتتبع جميع تقارير المخاطر الميدانية."
+          : (typeof VIEW_META !== "undefined" && VIEW_META["Hazard Reports"] ? VIEW_META["Hazard Reports"].subtitle : "Review, filter, and track all site hazard reports.");
+        psHz.dataset.defaultSubtitle = hzSubText;
+        psHz.textContent = hzSubText;
+      }
+    }
+    if (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.email && typeof updateAuthChrome === "function") {
+      updateAuthChrome(currentAuthUser.email, false);
+    }
     const caTitle = document.querySelector("#correctiveActionsSection .table-card-title");
     if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
     const syncPromptText = document.getElementById("syncLocalPromptText");
@@ -2454,7 +2511,9 @@ function screenHazardInput(text) {
   }
 
   function showToast(message, type = "success") {
-    toastMessage.textContent = message;
+    toast.setAttribute("dir", "auto");
+    toastMessage.setAttribute("dir", "auto");
+    toastMessage.innerHTML = '<bdi dir="auto">' + escapeHtml(String(message || "")) + "</bdi>";
     toast.classList.remove("toast--error", "toast--info");
     if (type === "error") {
       toast.classList.add("toast--error");
@@ -2817,10 +2876,16 @@ function screenHazardInput(text) {
     activeSection = resolveAllowedSectionForRole(sectionName);
     const meta = VIEW_META[activeSection];
     const isArView = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
-    pageTitle.textContent = (isArView && activeSection === "Settings") ? "إعدادات مساحة العمل" : meta.title;
+    pageTitle.textContent = (isArView && activeSection === "Settings")
+      ? "إعدادات مساحة العمل"
+      : (isArView && activeSection === "Hazard Reports")
+        ? "تقارير المخاطر"
+        : meta.title;
     const resolvedDefaultSub = (isArView && activeSection === "Settings")
       ? "إدارة الموقع النشط وملف مسؤول السلامة وحوكمة البيانات والمزامنة."
-      : meta.subtitle;
+      : (isArView && activeSection === "Hazard Reports")
+        ? "مراجعة وتصفية وتتبع جميع تقارير المخاطر الميدانية."
+        : meta.subtitle;
     pageSubtitle.dataset.defaultSubtitle = resolvedDefaultSub;
     pageSubtitle.textContent = (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket())
       ? "Report unsafe site conditions fast and track your submitted hazards."

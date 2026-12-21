@@ -10581,3 +10581,41 @@ bdi {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* RTL Hazard Reports scroll (non-worker), toast bidi isolation & email pill wrapping */
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection {
+  overflow: hidden;
+}
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive {
+  overflow-x: auto !important;
+  max-width: 100%;
+  padding-inline: 12px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
+  min-width: 780px;
+  width: 100%;
+  border-collapse: collapse;
+}
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:last-child,
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:last-child {
+  min-width: 124px;
+  padding-inline-end: 14px;
+  white-space: nowrap;
+}
+#toastMessage,
+[dir="rtl"] #toastMessage {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.sidebar-footer #sidebarAuthStatus.sidebar-auth-status:not(.hidden) {
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
+  padding: 6px 10px;
+}
