@@ -36,6 +36,8 @@
       // Listen for auth state changes
       if (supabaseClient.auth) {
         supabaseClient.auth.onAuthStateChange((event, session) => {
+    /* AUTO_AUTH_ROUTING_WIRED */
+    try { if (typeof syncUiModeFromAuthEvent === 'function') { syncUiModeFromAuthEvent(event, session); } } catch (_e) {}
           currentAuthUser = session?.user || null;
           // Deferred so app state (declared further down this IIFE) is initialised before use
           setTimeout(() => {
@@ -8598,3 +8600,31 @@ function syncUiModeFromAuthEvent(event, session) {
     }
   } catch (_e) {}
 }
+/* AUTO_AUTH_ROUTING_WIRED */
+function enforceRoleSwitcherVisibility(opts) {
+  try {
+    const o = opts || {};
+    const allowManual = Boolean(o.isDemoMode || o.isAdminOverride);
+    const selectors = ["#roleSwitcherWrap", "[data-role-switcher]", ".role-switcher"];
+    selectors.forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        el.hidden = !allowManual;
+        el.style.display = allowManual ? "" : "none";
+      });
+    });
+  } catch (_e) {}
+}
+
+(function wireAuthModeSyncFallback() {
+  if (typeof window === "undefined") return;
+  const prevApply = typeof window.applyRoleRoutingUiMode === "function" ? window.applyRoleRoutingUiMode : null;
+  if (prevApply && !prevApply._wrappedForSwitcher) {
+    const wrapped = function (roleOrSession, opts) {
+      const res = prevApply(roleOrSession, opts);
+      enforceRoleSwitcherVisibility(opts);
+      return res;
+    };
+    wrapped._wrappedForSwitcher = true;
+    window.applyRoleRoutingUiMode = wrapped;
+  }
+})();
