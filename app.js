@@ -409,7 +409,7 @@
       if (sidebarAuthBtn) { sidebarAuthBtn.textContent = "Sign Out"; sidebarAuthBtn.dataset.authState = "signed-in"; }
       updateAuthChrome(currentAuthUser && currentAuthUser.email ? currentAuthUser.email : "Cloud User", false);
       const syncPrompt = document.getElementById("syncLocalPrompt");
-      if (syncPrompt && typeof hazards !== "undefined" && Array.isArray(hazards) && hazards.some((h) => !h.isDemo)) {
+      if (syncPrompt && !(typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket()) && typeof hazards !== "undefined" && Array.isArray(hazards) && hazards.some((h) => !h.isDemo)) {
         syncPrompt.classList.remove("hidden");
       }
       if (cloudEmailInput) cloudEmailInput.style.display = "none";
@@ -447,6 +447,7 @@
     renderAccessStatus();
     renderDemoMode();
     try { syncSidebarRoleSubtitle(); } catch (_e) {}
+    try { syncWorkerMainPaneDeclutter(); } catch (_e) {}
   }
 
   if (cloudSignInBtn) {
@@ -2520,6 +2521,9 @@ function screenHazardInput(text) {
     });
     if (typeof syncRoleRoutingWithSession === "function") {
       syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
+    }
+    if (typeof syncWorkerMainPaneDeclutter === "function") {
+      syncWorkerMainPaneDeclutter();
     }
 
     // Show / hide view panels cleanly
@@ -7678,11 +7682,51 @@ function screenHazardInput(text) {
 
   // ── Render Agent Command Center
   // v-local-v26-role-command-center: hide Agent Command Center from field workers
+function isWorkerRoleBucket() {
+  return Boolean(
+    typeof document !== "undefined" &&
+    document.body &&
+    document.body.dataset &&
+    document.body.dataset.roleBucket === "worker"
+  );
+}
+
+function syncWorkerMainPaneDeclutter() {
+  if (typeof document === "undefined") return;
+  const isWorker = isWorkerRoleBucket();
+  const syncPrompt = document.getElementById("syncLocalPrompt");
+  if (syncPrompt) {
+    if (isWorker) {
+      syncPrompt.classList.add("hidden");
+      syncPrompt.setAttribute("aria-hidden", "true");
+    } else {
+      syncPrompt.removeAttribute("aria-hidden");
+    }
+  }
+  document.querySelectorAll(".status-strip").forEach((el) => {
+    el.style.display = isWorker ? "none" : "";
+    el.setAttribute("aria-hidden", String(isWorker));
+  });
+  const decisionQueue = document.getElementById("workerDecisionQueue");
+  if (decisionQueue) {
+    if (isWorker) {
+      decisionQueue.innerHTML = "";
+      decisionQueue.hidden = true;
+      decisionQueue.style.display = "none";
+      decisionQueue.setAttribute("aria-hidden", "true");
+    } else {
+      decisionQueue.style.display = "";
+      decisionQueue.removeAttribute("aria-hidden");
+    }
+  }
+}
+
 function renderWorkerDecisionQueue() {
+  syncWorkerMainPaneDeclutter();
   const host = document.getElementById("workerDecisionQueue");
   if (!host) return;
   const isWorker = document.body && document.body.dataset && document.body.dataset.uiMode === "worker";
-  if (!isWorker) {
+  if (!isWorker || isWorkerRoleBucket()) {
     host.innerHTML = "";
     host.hidden = true;
     return;
