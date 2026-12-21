@@ -77,7 +77,41 @@ This model reflects the actual production architecture implemented in the reposi
 
 ---
 
-## 4. Caveats & Assumptions
+### 3.1 Why a Per-Officer Seat Tax (e.g., AED 229/officer/month) Is Rejected
+
+A hypothetical **AED 229/officer/month** per-seat pricing model does **not** fit UAE construction SMEs or MizanHSE's actual unit economics:
+
+| Pricing Approach (1,000 Officers) | Monthly Total | Annual Total | USD Equiv. (@ 3.6725) | Alignment With Value & Cost |
+|---|---:|---:|---:|---|
+| **Hypothetical Seat Tax (`AED 229/officer/mo`)** | AED 229,000 | **AED 2,748,000/yr** | ~$748,264/yr | Even higher than the external $240k–$600k+/yr (AED 881k–2.20M+/yr) enterprise benchmark; detached from API cost |
+| **MizanHSE Usage-Aligned Infra + AI COGS** | AED 1,102 – 4,444 | **AED 13,221 – 53,325/yr** | $3,600 – $14,520/yr | ~**AED 1.10–1.65/officer/mo** typical blend (~**AED 3.86–4.44/officer/mo** all-Haiku peak) |
+| **MizanHSE Site-Based Tiers** ([`docs/business-strategy.md`](./business-strategy.md)) | Per active site | **AED 3,588/yr** (Starter, 1 site)<br>**AED 9,588/yr** (Pro, up to 3 sites)<br>**AED 18,000+/yr** (Enterprise) | $977 – $4,901+/yr | Predictable site-level SaaS pricing with **zero per-worker seat tax** |
+
+Why per-seat pricing is rejected in favor of site-based tiers:
+1. **Penalizes frontline adoption:** Charging per login pressures contractors to ration accounts, leaving field staff and junior officers off the platform and creating blind spots.
+2. **Causes mid-project budget shock:** Subcontractor headcount fluctuates rapidly across civil, MEP, and fit-out phases; per-seat fees inflate unpredictably when crews ramp up.
+3. **Decouples price from outcomes and COGS:** Safety risk, regulatory audit scope, and actual serverless + LLM API spend scale with **active sites and analysis volume**, not static seat count.
+
+---
+
+## 4. Judge-Facing Viability, UX Separation & ROI Summary
+
+### 4.1 Role-Separated UX (Guided Worker Intake vs. Curated HSE Queue)
+- **Field Worker (`worker`):** Decluttered, bilingual **EN / Arabic (RTL)** intake view focused on rapid ground-up reporting (`+ Report New Hazard`, quick hazard chips, optional compressed photo capped at 250 KB) with zero admin, analytics, or settings clutter — and **zero per-worker seat fee**.
+- **Site Supervisor (`supervisor`):** Scoped operational workspace (**Overview**, **Hazard Reports**, **Corrective Actions**) for day-to-day field coordination without access to unauthorized closure controls or workspace settings.
+- **HSE Officer / Lead HSE Officer (`hse_officer`):** Curated approval and verification queue (`Awaiting HSE Review`, `Approve` / `Edit Draft` / `Reject`, rationale capture, and manual `Verified Closed` sign-off enforced server-side via Supabase JWT/RLS).
+
+### 4.2 Downtime & Regulatory Fine-Avoidance ROI
+- A **single preventable stop-work order, site shutdown day, or municipal HSE penalty** in the UAE typically costs tens to hundreds of thousands of AED — dwarfing an indicative **AED 299–799/month** site subscription (**AED 3,588–9,588/year**).
+- Faster triage, overdue escalation visibility, and structured before/after audit records mapped to **ADOSH-SF Element 8** and **Dubai Decree No. 19 of 2025 / Administrative Resolution No. 112 of 2026** *(reference-only workflow alignment, not authority-certified)* help protect project schedules and insurer/authority standing.
+
+### 4.3 Explicit Human-in-the-Loop (HITL) Governance
+- **No autonomous approval or closure:** AI never auto-approves or auto-closes hazards (`autoClosure: false`, `needs_human_approval: true`).
+- **Clear separation of duties:** AI provides **PII-redacted** triage drafts and priority cues (with a zero-cost offline deterministic rule fallback when connectivity drops); qualified human HSE officers retain exclusive authority over corrective-action creation and `Verified Closed` sign-off.
+
+---
+
+## 5. Caveats & Assumptions
 
 - Figures in Section 2 represent **cloud infrastructure and LLM API COGS only**. They exclude go-to-market, customer onboarding/support labor, payment processing fees, UAE corporate/VAT compliance overhead, and potential dedicated single-tenant UAE region hosting premiums.
 - Pricing estimates are **illustrative** and based on published vendor rates (`Vercel Pro`, `Supabase Pro`, Anthropic Haiku 4.5, Google Gemini 2.5 Flash-Lite) as of the pitch draft date. Actual bills vary with real token lengths, photo retention policies, and regional egress.
