@@ -7617,6 +7617,7 @@ function screenHazardInput(text) {
     agentScheduleTimer = null;
     if (on) {
       agentScheduleTimer = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
         if (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter()) { runAgentCycleWithAi().then(() => renderAgentCommandCenter()); }
       }, AGENT_SCHEDULE_INTERVAL_MS);
     }

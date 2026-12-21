@@ -422,7 +422,16 @@ export default async function vercelAnalyze(req, res) {
       }
     } catch (_) {}
   }
-  console.log(JSON.stringify({ event: "analyze_done", traceId, statusCode: result.statusCode, latencyMs: Date.now() - startMs, isProbe }));
+  let errorCode = "";
+  if (result.statusCode >= 400 && responseBody) {
+    try {
+      const errParsed = JSON.parse(responseBody);
+      if (errParsed && typeof errParsed.error === "string") {
+        errorCode = errParsed.error.slice(0, 64);
+      }
+    } catch (_) {}
+  }
+  console.log(JSON.stringify({ event: "analyze_done", traceId, statusCode: result.statusCode, latencyMs: Date.now() - startMs, isProbe, ...(errorCode ? { error: errorCode } : {}) }));
   res.statusCode = result.statusCode;
   res.setHeader("Content-Type", "application/json");
   res.end(responseBody);

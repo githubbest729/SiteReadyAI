@@ -11,6 +11,64 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const UPSTREAM_TIMEOUT_MS = 6500;
+const RETRY_BACKOFF_MS = 350;
+const TRANSIENT_STATUSES = new Set([500, 502, 503, 504, 529]);
+const FALLBACK_STATUSES = new Set([402, 403, 429, 500, 502, 503, 504, 529]);
+
+function getGeminiModel() {
+  return (process.env.GEMINI_MODEL || "gemini-2.5-flash-lite").trim();
+}
+
+async function fetchWithTimeout(url, options, timeoutMs = UPSTREAM_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error(`Upstream timeout (${timeoutMs}ms)`)), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchWithTransientRetry(url, options, timeoutMs = UPSTREAM_TIMEOUT_MS) {
+  let firstErr = null;
+  let firstRes = null;
+  try {
+    firstRes = await fetchWithTimeout(url, options, timeoutMs);
+    if (firstRes.ok || !TRANSIENT_STATUSES.has(firstRes.status)) {
+      return firstRes;
+    }
+  } catch (err) {
+    if (err && (err.name === "AbortError" || /timeout/i.test(err.message || ""))) {
+      throw err;
+    }
+    firstErr = err;
+  }
+  await new Promise((resolve) => setTimeout(resolve, RETRY_BACKOFF_MS));
+  try {
+    return await fetchWithTimeout(url, options, timeoutMs);
+  } catch (retryErr) {
+    throw retryErr || firstErr;
+  }
+}
+
+function extractJsonObject(rawText) {
+  const cleaned = String(rawText || "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "");
+  try {
+    return JSON.parse(cleaned);
+  } catch (err) {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw err;
+  }
+}
+
 function jsonResponse(statusCode, bodyObj) {
   return {
     statusCode,
@@ -162,7 +220,7 @@ export async function handler(event, context) {
   let apiResponse = null;
   try {
     const apiUrl = `${baseUrl}/v1/messages`;
-    const res = await fetch(apiUrl, {
+    const res = await fetchWithTransientRetry(apiUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -172,7 +230,7 @@ export async function handler(event, context) {
     });
 
     if (!res.ok) {
-      if ((res.status === 402 || res.status === 403 || res.status === 429) && geminiKey) {
+      if (FALLBACK_STATUSES.has(res.status) && geminiKey) {
         return callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText, startTime);
       }
       let errBody = null;
@@ -192,7 +250,10 @@ export async function handler(event, context) {
 
     apiResponse = await res.json();
   } catch (err) {
-    if (err.name === "AbortError" || (err.message && err.message.includes("timeout"))) {
+    if (geminiKey) {
+      return callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText, startTime);
+    }
+    if (err.name === "AbortError" || (err.message && /timeout/i.test(err.message))) {
       return cleanError("timeout", "AI analysis request timed out.", startTime, undefined, 504);
     }
     return cleanError("api_error", "AI analysis request failed.", startTime, err?.message, 502);
@@ -207,11 +268,7 @@ export async function handler(event, context) {
   for (const block of apiResponse.content) {
     if (block.type === "text" && block.text) {
       try {
-        const cleaned = block.text
-          .trim()
-          .replace(/^```(?:json)?\s*/i, "")
-          .replace(/\s*```$/i, "");
-        const parsed = JSON.parse(cleaned);
+        const parsed = extractJsonObject(block.text);
         analysis = normalizeAnalysis(parsed, hazardText);
       } catch (err) {
         return cleanError(
@@ -270,10 +327,10 @@ function readConfig() {
   };
 }
 
-// Single POST to the Messages API. Returns { apiResponse } or { errorResponse } (already a cleanError).
+// Single POST to the Messages API. Returns { apiResponse } or { errorResponse, shouldFallback }.
 async function callMessages(cfg, body, startTime) {
   try {
-    const res = await fetch(`${cfg.baseUrl}/v1/messages`, {
+    const res = await fetchWithTransientRetry(`${cfg.baseUrl}/v1/messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.apiKey}` },
       body: JSON.stringify(body),
@@ -281,14 +338,23 @@ async function callMessages(cfg, body, startTime) {
     if (!res.ok) {
       let errBody = null;
       try { errBody = await res.json(); } catch (_) { errBody = null; }
-      return { errorResponse: cleanError("api_error", `Anthropic API responded HTTP ${res.status}`, startTime, errBody, 502) };
+      return {
+        errorResponse: cleanError("api_error", `Anthropic API responded HTTP ${res.status}`, startTime, errBody, 502),
+        shouldFallback: FALLBACK_STATUSES.has(res.status),
+      };
     }
     return { apiResponse: await res.json() };
   } catch (err) {
-    if (err.name === "AbortError" || (err.message && err.message.includes("timeout"))) {
-      return { errorResponse: cleanError("timeout", "AI request timed out.", startTime, undefined, 504) };
+    if (err.name === "AbortError" || (err.message && /timeout/i.test(err.message))) {
+      return {
+        errorResponse: cleanError("timeout", "AI request timed out.", startTime, undefined, 504),
+        shouldFallback: true,
+      };
     }
-    return { errorResponse: cleanError("api_error", "AI request failed.", startTime, err?.message, 502) };
+    return {
+      errorResponse: cleanError("api_error", "AI request failed.", startTime, err?.message, 502),
+      shouldFallback: true,
+    };
   }
 }
 
@@ -298,14 +364,14 @@ function firstTextBlock(apiResponse) {
   return block ? block.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "") : "";
 }
 
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com";
 
 async function callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText, startTime) {
+  const geminiModel = getGeminiModel();
   let geminiResponse = null;
   try {
-    const url = `${GEMINI_BASE_URL}/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    const res = await fetch(url, {
+    const url = `${GEMINI_BASE_URL}/v1beta/models/${geminiModel}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    const res = await fetchWithTransientRetry(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -324,7 +390,7 @@ async function callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText
     }
     geminiResponse = await res.json();
   } catch (err) {
-    if (err.name === "AbortError" || (err.message && err.message.includes("timeout"))) {
+    if (err.name === "AbortError" || (err.message && /timeout/i.test(err.message))) {
       return cleanError("timeout", "AI analysis request timed out.", startTime, undefined, 504);
     }
     return cleanError("api_error", "Gemini analysis request failed.", startTime, err?.message, 502);
@@ -336,8 +402,7 @@ async function callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText
   }
   let analysis = null;
   try {
-    const cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
-    analysis = normalizeAnalysis(JSON.parse(cleaned), hazardText);
+    analysis = normalizeAnalysis(extractJsonObject(rawText), hazardText);
   } catch (_) {
     return cleanError("invalid_response", "Gemini response was not valid JSON.", startTime, { raw: rawText }, 502);
   }
@@ -354,10 +419,52 @@ async function callGeminiAnalyze(geminiKey, systemPrompt, userPrompt, hazardText
       total_tokens: inputTokens + outputTokens,
     },
     estimated_cost_usd: 0,
-    model: GEMINI_MODEL,
+    model: geminiModel,
     provider: "gemini",
     endpoint: GEMINI_BASE_URL,
   });
+}
+
+async function callGeminiAgentCycle(geminiKey, systemPrompt, userPrompt, startTime) {
+  const geminiModel = getGeminiModel();
+  let geminiResponse = null;
+  try {
+    const url = `${GEMINI_BASE_URL}/v1beta/models/${geminiModel}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    const res = await fetchWithTransientRetry(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.1,
+        },
+      }),
+    });
+    if (!res.ok) {
+      let errBody = null;
+      try { errBody = await res.json(); } catch (_) { errBody = null; }
+      return { errorResponse: cleanError("api_error", `Gemini API responded HTTP ${res.status}`, startTime, errBody, 502) };
+    }
+    geminiResponse = await res.json();
+  } catch (err) {
+    if (err.name === "AbortError" || (err.message && /timeout/i.test(err.message))) {
+      return { errorResponse: cleanError("timeout", "AI request timed out.", startTime, undefined, 504) };
+    }
+    return { errorResponse: cleanError("api_error", "Gemini agent cycle failed.", startTime, err?.message, 502) };
+  }
+
+  const rawText = geminiResponse?.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === "string")?.text || "";
+  if (!rawText) {
+    return { errorResponse: cleanError("invalid_response", "Gemini agent response missing content.", startTime, undefined, 502) };
+  }
+  try {
+    const parsed = extractJsonObject(rawText);
+    return { parsed, model: geminiModel, endpoint: GEMINI_BASE_URL, provider: "gemini" };
+  } catch (_) {
+    return { errorResponse: cleanError("invalid_response", "Gemini agent response was not valid JSON.", startTime, undefined, 502) };
+  }
 }
 
 // Zero-cost probe: verifies at least one provider key is configured without calling any upstream paid API.
@@ -372,7 +479,7 @@ async function runProbe(startTime) {
     ok: true,
     mode: "probe",
     provider,
-    model: provider === "anthropic" ? cfg.model : GEMINI_MODEL,
+    model: provider === "anthropic" ? cfg.model : getGeminiModel(),
     commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
     deploymentEnv: process.env.VERCEL_ENV || "local",
     latency_ms: Date.now() - startTime,
@@ -428,8 +535,9 @@ const AGENT_CYCLE_SCHEMA = {
 
 async function runAgentCycle(rawContext, startTime) {
   const cfg = readConfig();
-  if (!cfg.apiKey) {
-    return cleanError("missing_api_key", "ANTHROPIC_API_KEY is not configured on this function.", startTime, undefined, 500);
+  const geminiKey = process.env.GEMINI_API_KEY || "";
+  if (!cfg.apiKey && !geminiKey) {
+    return cleanError("missing_api_key", "ANTHROPIC_API_KEY (or GEMINI_API_KEY) is not configured on this function.", startTime, undefined, 500);
   }
   const context = sanitizeAgentContext(rawContext);
   const systemPrompt =
@@ -443,21 +551,45 @@ async function runAgentCycle(rawContext, startTime) {
     "riskLevel (Low|Medium|High|Critical), escalations (prioritized list, max 5, each with priority, description, rationale), " +
     "preventiveInterventions (max 5 concrete preventive steps), handoffNotes (one sentence for the next role).";
 
-  const { apiResponse, errorResponse } = await callMessages(cfg, {
-    model: cfg.model,
-    max_tokens: 1200,
-    system: systemPrompt,
-    messages: [{ role: "user", content: userPrompt }],
-    response_format: {
-      type: "json_schema",
-      json_schema: { name: "agent_cycle", description: "Multi-step agent reasoning for construction safety.", schema: AGENT_CYCLE_SCHEMA },
-    },
-  }, startTime);
-  if (errorResponse) return errorResponse;
-
   let parsed = null;
-  try { parsed = JSON.parse(firstTextBlock(apiResponse)); } catch (_) {
-    return cleanError("invalid_response", "AI agent response was not valid JSON.", startTime, undefined, 502);
+  let usedModel = cfg.model;
+  let usedEndpoint = cfg.baseUrl;
+  let usedProvider = "anthropic";
+
+  if (!cfg.apiKey && geminiKey) {
+    const gem = await callGeminiAgentCycle(geminiKey, systemPrompt, userPrompt, startTime);
+    if (gem.errorResponse) return gem.errorResponse;
+    parsed = gem.parsed;
+    usedModel = gem.model;
+    usedEndpoint = gem.endpoint;
+    usedProvider = gem.provider;
+  } else {
+    const { apiResponse, errorResponse, shouldFallback } = await callMessages(cfg, {
+      model: cfg.model,
+      max_tokens: 1200,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userPrompt }],
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "agent_cycle", description: "Multi-step agent reasoning for construction safety.", schema: AGENT_CYCLE_SCHEMA },
+      },
+    }, startTime);
+    if (errorResponse) {
+      if (shouldFallback && geminiKey) {
+        const gem = await callGeminiAgentCycle(geminiKey, systemPrompt, userPrompt, startTime);
+        if (gem.errorResponse) return gem.errorResponse;
+        parsed = gem.parsed;
+        usedModel = gem.model;
+        usedEndpoint = gem.endpoint;
+        usedProvider = gem.provider;
+      } else {
+        return errorResponse;
+      }
+    } else {
+      try { parsed = extractJsonObject(firstTextBlock(apiResponse)); } catch (_) {
+        return cleanError("invalid_response", "AI agent response was not valid JSON.", startTime, undefined, 502);
+      }
+    }
   }
   if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.escalations)) {
     return cleanError("invalid_response", "AI agent response missing escalations.", startTime, undefined, 502);
@@ -485,8 +617,9 @@ async function runAgentCycle(rawContext, startTime) {
     mode: "agent_cycle",
     agentCycle: cycle,
     latency_ms: Date.now() - startTime,
-    model: cfg.model,
-    endpoint: cfg.baseUrl,
+    model: usedModel,
+    provider: usedProvider,
+    endpoint: usedEndpoint,
   });
 }
 
