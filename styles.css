@@ -10554,3 +10554,30 @@ bdi {
   max-width: 100%;
   box-sizing: border-box;
 }
+
+/* Final specificity alignment: uniform 8px radii & 12px table headers */
+.summary-grid.summary-grid--4col .stat-card {
+  border-radius: 8px;
+}
+.demo-banner {
+  border-radius: 8px 8px 0 0 !important;
+}
+.readonly-guidance-banner {
+  border-radius: 0 0 8px 8px !important;
+}
+.modal-dialog,
+.command-center-diagnostics,
+.policy-row,
+.settings-sync-panel,
+.agent-role-card,
+.agent-workflow-card,
+.capture-lang-select,
+#hseVerifyModal .file-upload-box,
+#hseVerifyModal .upload-dropzone {
+  border-radius: 8px;
+}
+.table-responsive .hazard-table thead th,
+.table-responsive .actions-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+}
