@@ -10047,3 +10047,35 @@ body[data-ui-mode="worker"] #portfolioControlTowerCard {
 #analyticsSection [data-tooltip] {
   cursor: help;
 }
+/* Safe analytics tooltip affordance & worker control-tower guard */
+body[data-ui-mode="worker"] #adminControlTowerDetails,
+body[data-ui-mode="worker"] #portfolioControlTowerCard {
+  display: none;
+}
+
+#analyticsSection .table-card {
+  margin-bottom: 12px;
+}
+
+#analyticsSection [data-tooltip] {
+  position: relative;
+  cursor: help;
+}
+
+#analyticsSection [data-tooltip]:hover::after,
+#analyticsSection [data-tooltip]:focus-visible::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: normal;
+  pointer-events: none;
+}
