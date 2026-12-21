@@ -3179,7 +3179,7 @@ function screenHazardInput(text) {
     const s = buildAnalyticsSummary(hazards, correctiveActions, demoModeOn, isActionOverdue, Date.now());
     const delta = (cur, prev) => (cur === prev ? "no change" : cur > prev ? "up " + (cur - prev) : "down " + (prev - cur));
     const zoneHtml = s.zones.length
-      ? s.zones.slice(0, 6).map((z) => '<li><span>' + escapeHtml(z.zone) + "</span><strong>" + z.count + "</strong></li>").join("")
+      ? s.zones.slice(0, 6).map((z) => '<li><button type="button" class="analytics-drill-row js-analytics-drill" data-drill-target="Hazard Reports" data-drill-query="' + escapeHtml(z.zone) + '"><span>' + escapeHtml(z.zone) + "</span><strong>" + z.count + "</strong></button></li>").join("")
       : '<li class="analytics-card-sub">No hazard reports in scope.</li>';
     const repeatHtml = s.repeatHazards.length
       ? s.repeatHazards.slice(0, 5).map((r) => '<li><span>' + escapeHtml(r.hazard) + "</span><strong>" + r.count + "×</strong></li>").join("")
@@ -3190,12 +3190,33 @@ function screenHazardInput(text) {
     el.innerHTML =
       '<article class="analytics-card"><h2 class="analytics-card-title">Risk at a glance</h2>' +
       '<p class="analytics-card-sub">Critical + High hazards: <strong>' + s.highCriticalHazards + "</strong> · Open Critical/High actions: <strong>" + s.highCriticalOpenActions + "</strong> · Overdue open actions: <strong>" + s.overdueOpenActions + "</strong></p>" +
-      '<p class="analytics-card-sub">' + escapeHtml(closeText) + "</p></article>" +
+      '<p class="analytics-card-sub">' + escapeHtml(closeText) + "</p>" +
+      '<div class="analytics-drill-links">' +
+      '<button type="button" class="btn-link-subtle js-analytics-drill" data-drill-target="Corrective Actions" data-drill-filter="Open">View open actions →</button>' +
+      '<button type="button" class="btn-link-subtle js-analytics-drill" data-drill-target="Hazard Reports">Inspect hazard reports →</button>' +
+      "</div></article>" +
       '<article class="analytics-card"><h2 class="analytics-card-title">Trend (reports)</h2>' +
       '<p class="analytics-card-sub">Last 7 days: <strong>' + s.trend7.reports + "</strong> (" + delta(s.trend7.reports, s.trend7.priorReports) + " vs prior 7) · Critical/High: <strong>" + s.trend7.highCritical + "</strong></p>" +
       '<p class="analytics-card-sub">Last 30 days: <strong>' + s.trend30.reports + "</strong> (" + delta(s.trend30.reports, s.trend30.priorReports) + " vs prior 30) · Critical/High: <strong>" + s.trend30.highCritical + "</strong></p></article>" +
       '<article class="analytics-card"><h2 class="analytics-card-title">By construction zone</h2><ul class="analytics-mini-list">' + zoneHtml + "</ul></article>" +
       '<article class="analytics-card"><h2 class="analytics-card-title">Repeat hazards</h2><ul class="analytics-mini-list">' + repeatHtml + "</ul></article>";
+    if (!el.dataset.drillBound) {
+      el.dataset.drillBound = "1";
+      el.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest(".js-analytics-drill") : null;
+        if (!btn) return;
+        const target = btn.getAttribute("data-drill-target");
+        const filter = btn.getAttribute("data-drill-filter");
+        const query = btn.getAttribute("data-drill-query");
+        if (filter) setActiveActionFilter(filter);
+        if (query !== null) {
+          hazardSearchQuery = query;
+          hazardRenderLimit = TABLE_PAGE_SIZE;
+          if (hazardSearchInput) hazardSearchInput.value = query;
+        }
+        if (target) switchSection(target);
+      });
+    }
   }
 
   function renderAnalytics() {
@@ -3277,9 +3298,9 @@ function screenHazardInput(text) {
     // 3) Priority Distribution
     const priorities = [
       { label: "Critical", fillClass: "bar-fill--critical" },
-      { label: "High", fillClass: "bar-fill--red" },
+      { label: "High", fillClass: "bar-fill--orange" },
       { label: "Medium", fillClass: "bar-fill--amber" },
-      { label: "Low", fillClass: "" },
+      { label: "Low", fillClass: "bar-fill--low" },
     ];
 
     analyticsPriorityBars.innerHTML = priorities
@@ -3287,7 +3308,7 @@ function screenHazardInput(text) {
         const count = correctiveActionsInScope.filter((a) => a.priority === p.label).length;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
         return `
-          <div class="bar-item" title="${p.label}: ${count} (${pct}%)" data-tooltip="${p.label}: ${count} (${pct}%)">
+          <div class="bar-item" role="button" tabindex="0" data-drill-priority="${p.label}" title="${p.label}: ${count} (${pct}%) — Click to filter Hazard Reports" data-tooltip="${p.label}: ${count} (${pct}%)">
             <div class="bar-item-header">
               <span class="bar-item-label">${p.label}</span>
               <span class="bar-item-value">${count} (${pct}%)</span>
@@ -3299,6 +3320,26 @@ function screenHazardInput(text) {
         `;
       })
       .join("");
+    if (analyticsPriorityBars && !analyticsPriorityBars.dataset.drillBound) {
+      analyticsPriorityBars.dataset.drillBound = "1";
+      const drillPriority = (ev) => {
+        const row = ev.target && ev.target.closest ? ev.target.closest("[data-drill-priority]") : null;
+        if (!row) return;
+        const prio = row.getAttribute("data-drill-priority");
+        if (!prio) return;
+        hazardPriorityFilterVal = prio;
+        hazardRenderLimit = TABLE_PAGE_SIZE;
+        if (hazardPriorityFilter) hazardPriorityFilter.value = prio;
+        switchSection("Hazard Reports");
+      };
+      analyticsPriorityBars.addEventListener("click", drillPriority);
+      analyticsPriorityBars.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          drillPriority(ev);
+        }
+      });
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -7958,7 +7999,7 @@ function renderAgentCommandCenter() {
       "</div>";
     const lastReason = (aiResult && aiResult.escalationReason) ? aiResult.escalationReason : "High/Critical severity, low confidence (<75%), or safety-critical keywords (electrical, chemical, height, fire) automatically trigger mandatory HSE Officer review.";
     html += "<div class='agent-decision-explain'><div><strong>AI Decision Explanation:</strong> " + escapeHtml(lastReason) + "</div>" +
-      "<button type='button' id='openApprovalQueueBtn' class='btn-outline-subtle' onclick=\"document.querySelector('.nav-item[data-view=actions]') && document.querySelector('.nav-item[data-view=actions]').click()\">Open Human Approval Queue &rarr;</button></div>";
+      "<button type='button' id='openApprovalQueueBtn' class='btn-outline-subtle' onclick=\"(document.querySelector('.nav-link[data-section=\\'Corrective Actions\\']') || document.querySelector('.nav-item[data-view=actions]'))?.click()\">Open Human Approval Queue &rarr;</button></div>";
     html += "<p class='agent-oversight-note'><strong>Oversight &amp; limits:</strong> AI drafts are not legal or ADOSH-SF safety sign-off. Every action requires human HSE Officer approval and manual closure verification.</p>";
     html += "<div class='agent-roles-grid'>";
     Object.keys(agentStatusState).filter(k => k !== "lastCycleAt" && k !== "nextCycleAt").forEach(role => {
@@ -7967,30 +8008,30 @@ function renderAgentCommandCenter() {
       html += "<div class='agent-role-card'><div class='agent-role-name'>" + displayName + "</div><div class='agent-role-status badge badge--" + (status === "idle" ? "resolved" : "pending") + "'>" + status + "</div></div>";
     });
     html += "</div>";
-    
-    if (recentTools.length > 0) {
-      html += "<div class='agent-execution-history'><h3>Recent Tool Calls</h3>";
-      recentTools.forEach(t => {
-        html += "<div class='agent-tool-row'><span class='tool-name'>" + escapeHtml(t.tool) + "</span><span class='tool-role'>" + escapeHtml(t.role) + "</span><span class='tool-time'>" + new Date(t.timestamp).toLocaleTimeString() + "</span></div>";
-      });
-      html += "</div>";
-    }
-    
+
     if (pendingCount > 0) {
-      html += "<div class='agent-followup-queue'><h4>Pending Follow-ups " + pendingCount + "</h4>";
+      html += "<div class='agent-followup-queue'><h4>Pending Follow-ups (" + pendingCount + ")</h4>";
       queuedFollowups.filter(f => f.status === "pending").slice(0, 3).forEach(f => {
         html += "<div class='followup-item followup-" + f.type + "'><span class='followup-type'>" + f.type.replace(/_/g, " ") + "</span><span class='followup-desc'>" + escapeHtml(f.description) + "</span></div>";
       });
       html += "</div>";
     }
-    
+
+    if (recentTools.length > 0) {
+      html += "<details class='agent-telemetry-accordion'><summary>Recent Tool Calls (" + recentTools.length + ")</summary><div class='agent-execution-history'>";
+      recentTools.forEach(t => {
+        html += "<div class='agent-tool-row'><span class='tool-name'>" + escapeHtml(t.tool) + "</span><span class='tool-role'>" + escapeHtml(t.role) + "</span><span class='tool-time'>" + new Date(t.timestamp).toLocaleTimeString() + "</span></div>";
+      });
+      html += "</div></details>";
+    }
+
     if (lastCycleTrace && lastCycleTrace.trace.length > 0) {
       const ctx = lastCycleTrace.context || {};
       const hazardCount = Number.isFinite(ctx.hazardCount) ? ctx.hazardCount : (Array.isArray(ctx.activeHazards) ? ctx.activeHazards.length : 0);
       const overdueCount = Number.isFinite(ctx.overdueCount) ? ctx.overdueCount : (Array.isArray(ctx.overdueActions) ? ctx.overdueActions.length : 0);
       const repeatPatterns = Number.isFinite(ctx.repeatPatterns) ? ctx.repeatPatterns : (Array.isArray(ctx.repeatZones) ? ctx.repeatZones.length : 0);
       const complianceScore = Number.isFinite(ctx.complianceScore) ? ctx.complianceScore : 0;
-      html += "<div class='agent-trace'><h4>Reasoning trace (last cycle)</h4>";
+      html += "<details class='agent-telemetry-accordion'><summary>Reasoning Trace — Last Cycle (" + lastCycleTrace.trace.length + " steps)</summary><div class='agent-trace'>";
       html += "<p class='field-help'>Shared context: site " + escapeHtml(ctx.siteId || appSettings.siteName || "—") + ", " + hazardCount + " hazard(s), risk " + escapeHtml(ctx.riskLevel || "Low") + ", " + overdueCount + " overdue, " + repeatPatterns + " repeat pattern(s), compliance " + complianceScore + "%.</p>";
       lastCycleTrace.trace.forEach(s => {
         const received = Object.keys(s.received).map(k => k.replace(/([A-Z])/g, " $1").toLowerCase() + ": " + s.received[k]).join(", ");
@@ -8001,12 +8042,12 @@ function renderAgentCommandCenter() {
           "<div class='trace-line trace-reason'>" + escapeHtml(s.reasoning) + "</div>" +
           "</div></div>";
       });
-      html += "</div>";
+      html += "</div></details>";
     }
 
     if (lastCycleTrace && lastCycleTrace.llm) {
       const llm = lastCycleTrace.llm;
-      html += "<div class='agent-trace'><h4>Live AI reasoning (last cycle)</h4>";
+      html += "<details class='agent-telemetry-accordion'><summary>Live AI Reasoning — Last Cycle</summary><div class='agent-trace'>";
       if (llm.mode === "live") {
         html += "<p class='field-help'>Risk " + escapeHtml(llm.riskLevel) + " \u00b7 model " + escapeHtml(llm.model || "unknown") + " \u00b7 " + llm.latencyMs + " ms</p>";
         html += "<div class='trace-line'>" + escapeHtml(llm.riskReasoning) + "</div>";
@@ -8017,7 +8058,7 @@ function renderAgentCommandCenter() {
       } else {
         html += "<p class='field-help'>Manual Safety Mode \u2014 Active (" + escapeHtml(llm.reason || "AI not used") + "). Rule engine results only.</p>";
       }
-      html += "</div>";
+      html += "</div></details>";
     }
 
     html += "<div class='agent-command-actions'><button type='button' id='runAgentCycleBtn' class='btn-primary'>Run Agent Cycle</button></div>";

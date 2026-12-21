@@ -10235,3 +10235,191 @@ body[data-role-bucket="hse_officer"] #correctiveActionsSection .row-overdue {
   font-size: 13px;
   color: #334155;
 }
+
+/* Visual design polish: surfaces, 8px radii, button hierarchy, typography, charts & accordions */
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) .main-wrapper {
+  background-color: #f4f6f9;
+}
+:root:not([data-theme="dark"]) .table-card,
+:root:not([data-theme="dark"]) .stat-card,
+:root:not([data-theme="dark"]) .analytics-card,
+:root:not([data-theme="dark"]) .settings-card,
+:root:not([data-theme="dark"]) .command-center-card,
+:root:not([data-theme="dark"]) .ai-result-card,
+:root:not([data-theme="dark"]) .autonomous-hitl-gate,
+:root:not([data-theme="dark"]) .agent-followup-queue {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.table-card,
+.stat-card,
+.analytics-card,
+.settings-card,
+.command-center-card,
+.ai-result-card,
+.autonomous-hitl-gate,
+.agent-followup-queue,
+.btn-primary,
+.btn-secondary,
+.btn-outline-subtle,
+.btn-hse-approve,
+.btn-hse-edit,
+.btn-hse-reject,
+.btn-create-action,
+.inline-status-select,
+.inline-input,
+.inline-date,
+.form-input,
+.form-select,
+.toolbar-select,
+.toolbar-search,
+.filter-btn {
+  border-radius: 8px;
+}
+.btn-primary,
+.btn-hse-approve,
+.btn-create-action {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+.btn-primary:hover,
+.btn-hse-approve:hover,
+.btn-create-action:hover {
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+}
+:root:not([data-theme="dark"]) .btn-outline-subtle,
+:root:not([data-theme="dark"]) .btn-secondary {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+.table-card-header { padding: 14px 18px; }
+.stat-card { padding: 14px 16px; }
+.analytics-card { padding: 16px 18px; gap: 12px; }
+.hazard-table td,
+.actions-table td { padding: 10px 12px; }
+
+.page-title,
+.modal-title { font-size: 20px; font-weight: 700; line-height: 1.25; }
+.table-card-title,
+.analytics-card-title,
+.command-center-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.page-subtitle,
+.table-card-subtitle,
+.command-center-subtitle { font-size: 14px; line-height: 1.45; }
+.action-primary-text,
+.hazard-title-cell { font-size: 14px; font-weight: 600; }
+.stat-label,
+.form-label,
+.status-item-label,
+.ai-field-label,
+.hazard-table th,
+.actions-table th { font-size: 12px; font-weight: 600; }
+
+/* Safety Analytics 2x2 grid, semantic priority colors & drill-downs */
+#analyticsDecisionSupport.analytics-grid,
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 768px) {
+  #analyticsDecisionSupport.analytics-grid,
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.bar-track { height: 12px; border-radius: 6px; }
+.bar-fill { border-radius: 6px; background-color: #22c55e; }
+.bar-fill--critical { background-color: #b91c1c; }
+.bar-fill--orange,
+.bar-fill--red { background-color: #ea580c; }
+.bar-fill--amber { background-color: #d97706; }
+.bar-fill--low { background-color: #22c55e; }
+.bar-item-value { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.analytics-drill-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 6px;
+}
+.analytics-drill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.analytics-drill-row:hover,
+.analytics-drill-row:focus-visible,
+#analyticsPriorityBars .bar-item[data-drill-priority]:hover,
+#analyticsPriorityBars .bar-item[data-drill-priority]:focus-visible {
+  background-color: #f1f5f9;
+  cursor: pointer;
+}
+#analyticsPriorityBars .bar-item[data-drill-priority] {
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+/* Agent Command Center telemetry accordions & HITL queue readability */
+.agent-telemetry-accordion {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background-color: #f8fafc;
+  margin-top: 10px;
+}
+.agent-telemetry-accordion > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.agent-telemetry-accordion[open] > summary {
+  margin-bottom: 10px;
+}
+.agent-followup-queue {
+  padding: 14px 16px;
+  margin-top: 12px;
+  border-inline-start: 4px solid #d97706;
+}
+.followup-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  padding: 8px 0;
+  border-top: 1px solid #eef2f6;
+}
+.autonomous-hitl-gate {
+  padding: 14px 16px;
+  margin-top: 10px;
+  border-inline-start: 4px solid #d97706;
+}
+.autonomous-hitl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+[data-theme="dark"] .agent-telemetry-accordion {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+[data-theme="dark"] .agent-telemetry-accordion > summary {
+  color: #f1f5f9;
+}
+[data-theme="dark"] .analytics-drill-row:hover,
+[data-theme="dark"] #analyticsPriorityBars .bar-item[data-drill-priority]:hover {
+  background-color: #1e293b;
+}
