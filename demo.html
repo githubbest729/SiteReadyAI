@@ -924,12 +924,13 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="settingOfficerRole" class="form-label">My role (controls who can clear the execution log)</label>
+                  <label for="settingOfficerRole" class="form-label">Local browser role (local profile only)</label>
                   <select id="settingOfficerRole" class="form-input">
                     <option value="Lead HSE Officer">Lead HSE Officer</option>
                     <option value="HSE Inspector">HSE Inspector</option>
                     <option value="Site Supervisor">Site Supervisor</option>
                   </select>
+                  <p id="settingOfficerRoleHelp" class="field-help">Updates only your local browser profile (controls local log actions). When signed in, cloud permissions and approvals remain server-enforced via Supabase JWT/RLS.</p>
                 </div>
 
                 <div class="form-group">
@@ -955,7 +956,7 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="settingAccessCode" class="form-label">Site Supervisor Access Code</label>
+                  <label for="settingAccessCode" class="form-label">Site Supervisor Access Code (Local Browser Gate)</label>
                   <div class="access-code-row">
                     <input
                       type="password"
@@ -965,7 +966,7 @@
                     />
                     <button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" style="min-height:38px;white-space:nowrap;">Show</button>
                   </div>
-                  <p class="field-help">Required to report hazards or approve actions. Change it here as the Site Supervisor.</p>
+                  <p class="field-help">Local browser gate code for offline/demo profile actions (separate from signed-in cloud RBAC, which is enforced server-side via Supabase JWT/RLS).</p>
                 </div>
 
                 <div class="form-group">

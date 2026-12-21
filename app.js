@@ -1951,10 +1951,10 @@
       const labelMap = {
         settingSiteName: ["الموقع الإنشائي النشط", "Active Construction Site"],
         settingOfficerName: ["اسم مسؤول السلامة الرئيسي", "Lead HSE Officer Name"],
-        settingOfficerRole: ["دوري (يحدد من يمكنه مسح سجل التنفيذ)", "My role (controls who can clear the execution log)"],
+        settingOfficerRole: ["الدور المحلي في المتصفح (ملف محلي فقط)", "Local browser role (local profile only)"],
         settingSiteId: ["معرّف الموقع (لفصل السجلات)", "Site ID (keep records separate)"],
         settingInspectorId: ["معرّف المفتش (لفصل المستخدمين)", "Inspector ID (keep users separate)"],
-        settingAccessCode: ["رمز وصول مشرف الموقع", "Site Supervisor Access Code"],
+        settingAccessCode: ["رمز وصول مشرف الموقع (بوابة المتصفح المحلية)", "Site Supervisor Access Code (Local Browser Gate)"],
         slaHighDays: ["حرج / عالي", "Critical / High"],
         slaMediumDays: ["متوسط", "Medium"],
         slaLowDays: ["منخفض", "Low"],
@@ -1974,14 +1974,21 @@
       }
       const helps = settingsCard1.querySelectorAll("#settingsForm .field-help");
       const helpPairs = [
+        [
+          '<bdi dir="rtl">يُحدّث ملف المتصفح المحلي فقط (يتحكم بإجراءات السجل المحلية). عند تسجيل الدخول، تبقى صلاحيات السحابة والاعتمادات مفروضة من الخادم عبر <bdi dir="ltr"><code dir="ltr">Supabase JWT/RLS</code></bdi>.</bdi>',
+          "Updates only your local browser profile (controls local log actions). When signed in, cloud permissions and approvals remain server-enforced via Supabase JWT/RLS.",
+        ],
         ["يستخدم لفصل سجلات هذا الموقع في هذا المتصفح.", "Used to keep this site's records separate on this browser."],
         ["يحصل كل مفتش على هذا المتصفح على سجلات معزولة بالكامل.", "Each inspector on this browser gets their own fully isolated records."],
-        ["مطلوب للإبلاغ عن المخاطر أو اعتماد الإجراءات. يمكنك تغييره هنا بصفتك مشرف الموقع.", "Required to report hazards or approve actions. Change it here as the Site Supervisor."],
+        [
+          '<bdi dir="rtl">رمز بوابة محلي على هذا المتصفح لإجراءات الوضع المحلي/التجريبي (منفصل عن صلاحيات السحابة المفروضة من الخادم عبر <bdi dir="ltr"><code dir="ltr">Supabase JWT/RLS</code></bdi>).</bdi>',
+          "Local browser gate code for offline/demo profile actions (separate from signed-in cloud RBAC, which is enforced server-side via Supabase JWT/RLS).",
+        ],
       ];
       helps.forEach((h, idx) => {
         if (!helpPairs[idx]) return;
-        h.setAttribute("dir", "auto");
-        h.textContent = isAr ? helpPairs[idx][0] : helpPairs[idx][1];
+        h.setAttribute("dir", isAr ? "rtl" : "ltr");
+        h.innerHTML = isAr ? helpPairs[idx][0] : helpPairs[idx][1];
       });
       const visBtn = document.getElementById("toggleAccessCodeVisBtn");
       if (visBtn) {

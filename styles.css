@@ -10641,3 +10641,68 @@ bdi {
   line-height: 1.35;
   padding: 6px 10px;
 }
+
+/* Audit polish: 8px composer radii, 600 modal labels & dark-mode contrast */
+.hse-edit-textarea,
+.ai-assistant-bar,
+.photo-dropzone,
+.quick-hazard-chip {
+  border-radius: 8px;
+}
+#hazardModal .form-label {
+  font-weight: 600;
+  color: #0f172a;
+}
+[data-theme="dark"] #hazardModal .form-label,
+[data-theme="dark"] .form-label,
+[data-theme="dark"] .ai-field-label {
+  color: #e2e8f0;
+}
+[data-theme="dark"] .btn-secondary {
+  background-color: #162238;
+  border-color: #334155;
+  color: #f8fafc;
+}
+[data-theme="dark"] .btn-secondary:hover {
+  background-color: #1e293b;
+  border-color: #475569;
+}
+[data-theme="dark"] .modal-dialog,
+[data-theme="dark"] .settings-card {
+  background-color: #111c30;
+  border-color: #2b3b55;
+  color: #f8fafc;
+}
+[data-theme="dark"] #hazardModal .modal-footer {
+  background-color: #111c30;
+  border-top-color: #2b3b55;
+}
+[data-theme="dark"] #manualCategory {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+[data-theme="dark"] #manualCategory:hover,
+[data-theme="dark"] #manualCategory:focus,
+[data-theme="dark"] #manualCategory:valid {
+  background-color: #162238;
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+[data-theme="dark"] .hse-edit-textarea,
+[data-theme="dark"] .ai-assistant-bar,
+[data-theme="dark"] .photo-dropzone {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+[data-theme="dark"] .quick-hazard-chip {
+  background-color: #162238;
+  border-color: #334155;
+  color: #f8fafc;
+}
+[data-theme="dark"] .quick-hazard-chip:hover {
+  background-color: #1e293b;
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
