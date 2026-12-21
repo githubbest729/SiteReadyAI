@@ -117,6 +117,14 @@ Why per-seat pricing is rejected in favor of site-based tiers:
   3. **Audit trails for recovery & compliance:** Structured timestamps, officer rationales, and manual `Verified Closed` sign-offs (`autoClosure: false`) supporting insurers, contractors, and municipal re-entry inspections.
 - **Active Emergency Reminder:** For any live fire, structural collapse, or earthquake emergency, evacuate immediately and contact **UAE Civil Defence (`997`)**, **Ambulance (`998`)**, or **Police (`999`)** (or the local emergency number).
 
+### 4.5 Visuals & Speed Claims (Judge Visual Guide)
+- **No fake sensor maps or autonomous containment claims:** MizanHSE deliberately avoids mocked IoT floor-plan heatmaps, simulated seismic/smoke telemetry, or claims of autonomous physical containment. The platform has no hardware/sensor integration or automated responder dispatch, and stating clear software boundaries strengthens judge and contractor trust.
+- **Scoped speed claims:** **Advisory triage drafts and escalation alerts run in seconds** (or immediately via the offline deterministic rule engine), whereas **physical containment, emergency dispatch (`997` / `998` / `999`), and `Verified Closed` sign-off are strictly human-verified** (`autoClosure: false`, `needs_human_approval: true`).
+- **Safe reference visuals for pitch slides & demos:**
+  1. **Pre- / Post-Incident Advisory Timeline:** Shows seconds-level software triage and HSE queue alerts clearly separated from human-led physical containment, `997`/`998`/`999` dispatch, and post-event audit logging.
+  2. **4-Stage Human-Gated Workflow:** `1. Guided Worker Intake -> 2. PII-Redacted AI / Offline Rule Triage -> 3. Mandatory HSE Approval Gate -> 4. Tracked Action & Manual Verified Closure`.
+  3. **Bilingual RTL & Offline-First Architecture Diagram:** `<750 KB` Vercel Pro shell, EN / Arabic RTL mirroring, `localStorage` offline queue + 250 KB photo cap, Claude Haiku 4.5 / Gemini 2.5 Flash-Lite fallback, and Supabase Pro Supavisor pooling + JWT-scoped RLS.
+
 ---
 
 ## 5. Caveats & Assumptions

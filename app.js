@@ -8359,7 +8359,7 @@ function renderAgentCommandCenter() {
     const lastReason = (aiResult && aiResult.escalationReason) ? aiResult.escalationReason : "High/Critical severity, low confidence (<75%), or safety-critical keywords (electrical, chemical, height, fire) automatically trigger mandatory HSE Officer review.";
     html += "<div class='agent-decision-explain'><div><strong>AI Decision Explanation:</strong> " + escapeHtml(lastReason) + "</div>" +
       "<button type='button' id='openApprovalQueueBtn' class='btn-outline-subtle' onclick=\"(document.querySelector('.nav-link[data-section=\\'Corrective Actions\\']') || document.querySelector('.nav-item[data-view=actions]'))?.click()\">Open Human Approval Queue &rarr;</button></div>";
-    html += "<p class='agent-oversight-note'><strong>Oversight &amp; limits:</strong> AI drafts are not legal or ADOSH-SF safety sign-off. Every action requires human HSE Officer approval and manual closure verification.</p>";
+    html += "<p class='agent-oversight-note'><strong>Oversight &amp; limits:</strong> Advisory drafts and alerts run in seconds, not automated containment or emergency dispatch (call UAE 997 / 998 / 999 for active emergencies). AI drafts are not legal or ADOSH-SF safety sign-off; every action requires human HSE Officer approval and manual closure verification.</p>";
 
     // Collapsed telemetry accordion placed directly above .agent-followup-queue
     html += "<details class='agent-telemetry-accordion'><summary>System Telemetry, Workflow &amp; Reasoning Trace (" + recentTools.length + " tool calls)</summary>";
