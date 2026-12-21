@@ -10516,8 +10516,9 @@ bdi {
   -webkit-overflow-scrolling: touch;
 }
 [dir="rtl"] #correctiveActionsSection .actions-table {
-  min-width: 720px;
-  width: 100%;
+  min-width: 780px !important;
+  max-width: none !important;
+  width: 100% !important;
   border-collapse: collapse;
 }
 [dir="rtl"] #correctiveActionsSection .actions-table th,
@@ -10589,20 +10590,41 @@ bdi {
 [dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive {
   overflow-x: auto !important;
   max-width: 100%;
-  padding-inline: 12px;
+  padding-inline: 14px;
+  scroll-padding-inline: 14px;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
 [dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
-  min-width: 780px;
-  width: 100%;
+  min-width: 900px !important;
+  max-width: none !important;
+  width: 100% !important;
+  table-layout: auto !important;
   border-collapse: collapse;
+}
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(1),
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td.hazard-title-cell {
+  min-width: 220px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(2),
+[dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td.location-cell {
+  min-width: 185px;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 [dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:last-child,
 [dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:last-child {
-  min-width: 124px;
-  padding-inline-end: 14px;
+  min-width: 144px;
+  padding-inline-end: 18px;
   white-space: nowrap;
+}
+[dir="rtl"] body[data-role-bucket="worker"] #hazardReportsSection .hazard-table td.location-cell {
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 #toastMessage,
 [dir="rtl"] #toastMessage {
