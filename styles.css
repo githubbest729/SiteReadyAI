@@ -10021,3 +10021,16 @@ body[data-ui-mode="worker"] #syncLocalHazardsBanner {
 body[data-ui-mode="worker"] details:has(#controlTowerMetrics) {
   display: none !important;
 }
+/* De-emphasize DEMO DATA badge inside Safety Analytics */
+#analyticsDatasetBadge.dataset-mode-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  opacity: 0.72;
+  letter-spacing: 0.04em;
+}
+
+/* Consistent chart/bar spacing on Safety Analytics */
+#adminControlTowerDetails {
+  margin-top: 8px;
+}
