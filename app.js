@@ -448,6 +448,7 @@
     renderDemoMode();
     try { syncSidebarRoleSubtitle(); } catch (_e) {}
     try { syncWorkerMainPaneDeclutter(); } catch (_e) {}
+    try { if (typeof enforceRoleAllowedSection === "function") enforceRoleAllowedSection(); } catch (_e) {}
   }
 
   if (cloudSignInBtn) {
@@ -2509,8 +2510,69 @@ function screenHazardInput(text) {
   /* --------------------------------------------------------------------------
      8. VIEW SWITCHING (ALL 5 SIDEBAR TABS FUNCTIONAL)
      -------------------------------------------------------------------------- */
+  let enforcingRoleSection = false;
+  function resolveAllowedSectionForRole(sectionName) {
+    const requested = VIEW_META[sectionName] ? sectionName : "Overview";
+    const slugMap = {
+      overview: "Overview",
+      "hazard-reports": "Hazard Reports",
+      "corrective-actions": "Corrective Actions",
+      "safety-analytics": "Safety Analytics",
+      "agent-command-center": "Agent Command Center",
+      settings: "Settings",
+    };
+    const defaultAllowed = {
+      worker: ["hazard-reports"],
+      supervisor: ["overview", "hazard-reports", "corrective-actions"],
+      hse_officer: [
+        "overview",
+        "hazard-reports",
+        "corrective-actions",
+        "safety-analytics",
+        "agent-command-center",
+        "settings",
+      ],
+    };
+    const bucket = typeof getResolvedRoleBucket === "function" ? getResolvedRoleBucket() : "";
+    if (!bucket) return requested;
+    const router = typeof window !== "undefined" ? window.SiteReadyRoleRouting : null;
+    const allowedList = (router && router.ALLOWED_SECTIONS_BY_ROLE && Array.isArray(router.ALLOWED_SECTIONS_BY_ROLE[bucket]))
+      ? router.ALLOWED_SECTIONS_BY_ROLE[bucket]
+      : (defaultAllowed[bucket] || defaultAllowed.worker);
+    const reqSlug = String(requested).trim().toLowerCase().replace(/[\s_]+/g, "-");
+    if (allowedList.includes(reqSlug)) return requested;
+    if (bucket === "worker") return "Hazard Reports";
+    if (bucket === "supervisor") return "Overview";
+    const fallbackSlug = allowedList[0] || "hazard-reports";
+    return slugMap[fallbackSlug] || "Hazard Reports";
+  }
+
+  function enforceRoleAllowedSection() {
+    if (enforcingRoleSection) return;
+    enforcingRoleSection = true;
+    try {
+      const allowed = resolveAllowedSectionForRole(activeSection);
+      const settingsOpenForWorker =
+        typeof isWorkerRoleBucket === "function" &&
+        isWorkerRoleBucket() &&
+        settingsSection &&
+        !settingsSection.classList.contains("hidden");
+      if (allowed !== activeSection || settingsOpenForWorker) {
+        switchSection(allowed);
+      }
+    } finally {
+      enforcingRoleSection = false;
+    }
+  }
+  if (typeof window !== "undefined") {
+    window.enforceRoleAllowedSection = enforceRoleAllowedSection;
+  }
+
   function switchSection(sectionName) {
-    activeSection = VIEW_META[sectionName] ? sectionName : "Overview";
+    if (typeof syncRoleRoutingWithSession === "function") {
+      syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
+    }
+    activeSection = resolveAllowedSectionForRole(sectionName);
     const meta = VIEW_META[activeSection];
     pageTitle.textContent = meta.title;
     pageSubtitle.textContent = meta.subtitle;
@@ -2519,9 +2581,6 @@ function screenHazardInput(text) {
     navLinks.forEach((link) => {
       link.classList.toggle("active", link.getAttribute("data-section") === activeSection);
     });
-    if (typeof syncRoleRoutingWithSession === "function") {
-      syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
-    }
 
     // Show / hide view panels cleanly
     const isOverview = activeSection === "Overview";
@@ -2543,6 +2602,7 @@ function screenHazardInput(text) {
     analyticsSection.classList.toggle("hidden", !isAnalytics);
     agentCommandCenterSection.classList.toggle("hidden", !isAgent);
     settingsSection.classList.toggle("hidden", !isSettings);
+    settingsSection.dataset.sectionHidden = isSettings ? "false" : "true";
 
     if (typeof syncWorkerMainPaneDeclutter === "function") {
       syncWorkerMainPaneDeclutter();
@@ -8627,9 +8687,9 @@ function renderAgentCommandCenter() {
 })();
 
 /* Global worker-only main-pane declutter helpers (reachable from auth lifecycle hooks) */
-function isWorkerRoleBucket() {
+function getResolvedRoleBucket() {
   if (typeof document !== "undefined" && document.body && document.body.dataset && document.body.dataset.roleBucket) {
-    return document.body.dataset.roleBucket === "worker";
+    return String(document.body.dataset.roleBucket).trim().toLowerCase();
   }
   if (typeof window !== "undefined" && window.__supabaseSession) {
     const sess = window.__supabaseSession;
@@ -8647,10 +8707,15 @@ function isWorkerRoleBucket() {
     }
     const router = window.SiteReadyRoleRouting;
     if (router && typeof router.normalizeRole === "function") {
-      return router.normalizeRole(rawRole || "worker") === "worker";
+      return router.normalizeRole(rawRole || "worker");
     }
+    return "worker";
   }
-  return false;
+  return "";
+}
+
+function isWorkerRoleBucket() {
+  return getResolvedRoleBucket() === "worker";
 }
 
 function syncWorkerMainPaneDeclutter() {
@@ -8742,6 +8807,59 @@ function syncWorkerMainPaneDeclutter() {
       el.setAttribute("aria-hidden", String(hiddenBySection));
     }
   });
+  document.querySelectorAll("#settingsSection, .settings-grid").forEach((el) => {
+    if (isWorker) {
+      el.classList.add("hidden");
+      el.hidden = true;
+      if (el.style && typeof el.style.setProperty === "function") {
+        el.style.setProperty("display", "none", "important");
+      } else {
+        el.style.display = "none";
+      }
+      el.setAttribute("aria-hidden", "true");
+    } else {
+      const isSettingsRoot = el.id === "settingsSection";
+      const hiddenBySection = isSettingsRoot && Boolean(el.dataset && el.dataset.sectionHidden === "true");
+      if (el.style && typeof el.style.removeProperty === "function") {
+        el.style.removeProperty("display");
+      } else {
+        el.style.display = "";
+      }
+      el.hidden = hiddenBySection;
+      el.classList.toggle("hidden", hiddenBySection);
+      el.setAttribute("aria-hidden", String(hiddenBySection));
+    }
+  });
+  const demoOpenSettingsBtn = document.getElementById("demoOpenSettingsBtn");
+  if (demoOpenSettingsBtn) {
+    if (isWorker) {
+      demoOpenSettingsBtn.classList.add("hidden");
+      demoOpenSettingsBtn.hidden = true;
+      if (demoOpenSettingsBtn.style && typeof demoOpenSettingsBtn.style.setProperty === "function") {
+        demoOpenSettingsBtn.style.setProperty("display", "none", "important");
+      } else {
+        demoOpenSettingsBtn.style.display = "none";
+      }
+      demoOpenSettingsBtn.setAttribute("aria-hidden", "true");
+    } else {
+      demoOpenSettingsBtn.classList.remove("hidden");
+      demoOpenSettingsBtn.hidden = false;
+      if (demoOpenSettingsBtn.style && typeof demoOpenSettingsBtn.style.removeProperty === "function") {
+        demoOpenSettingsBtn.style.removeProperty("display");
+      } else {
+        demoOpenSettingsBtn.style.display = "";
+      }
+      demoOpenSettingsBtn.removeAttribute("aria-hidden");
+    }
+  }
+  if (typeof window !== "undefined" && !window.__enforcingSectionSync && typeof window.enforceRoleAllowedSection === "function") {
+    window.__enforcingSectionSync = true;
+    try {
+      window.enforceRoleAllowedSection();
+    } finally {
+      window.__enforcingSectionSync = false;
+    }
+  }
 }
 
 if (typeof window !== "undefined") {
