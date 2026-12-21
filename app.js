@@ -2594,13 +2594,17 @@ function screenHazardInput(text) {
     summaryGrid.dataset.sectionHidden = isOverview ? "false" : "true";
     hazardReportsSection.classList.toggle("hidden", !(isOverview || isHazards));
     hazardFilterToolbar.classList.toggle("hidden", !isHazards);
+    hazardFilterToolbar.dataset.sectionHidden = isHazards ? "false" : "true";
     hazardSectionTitle.textContent = isHazards ? "All Hazard Reports" : "Recent Hazard Reports";
 
     correctiveActionsSection.classList.toggle("hidden", !(isOverview || isActions));
+    correctiveActionsSection.dataset.sectionHidden = (isOverview || isActions) ? "false" : "true";
     correctiveActionsSection.classList.toggle("is-standalone", isActions);
 
     analyticsSection.classList.toggle("hidden", !isAnalytics);
+    analyticsSection.dataset.sectionHidden = isAnalytics ? "false" : "true";
     agentCommandCenterSection.classList.toggle("hidden", !isAgent);
+    agentCommandCenterSection.dataset.sectionHidden = isAgent ? "false" : "true";
     settingsSection.classList.toggle("hidden", !isSettings);
     settingsSection.dataset.sectionHidden = isSettings ? "false" : "true";
 
@@ -2911,7 +2915,7 @@ function screenHazardInput(text) {
   }
 
   function renderHazardsTable(highlightFirstRow = false) {
-    const useFilters = activeSection === "Hazard Reports";
+    const useFilters = activeSection === "Hazard Reports" && !(typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket());
     const query = useFilters ? hazardSearchQuery.trim().toLowerCase() : "";
 
     const visibleHazards = hazards.filter((item) => {
@@ -8721,60 +8725,77 @@ function isWorkerRoleBucket() {
 function syncWorkerMainPaneDeclutter() {
   if (typeof document === "undefined" || !document.body) return;
   const isWorker = isWorkerRoleBucket();
-  const syncPrompt = document.getElementById("syncLocalPrompt");
-  if (syncPrompt) {
-    if (isWorker) {
-      syncPrompt.classList.add("hidden");
-      syncPrompt.hidden = true;
-      if (syncPrompt.style && typeof syncPrompt.style.setProperty === "function") {
-        syncPrompt.style.setProperty("display", "none", "important");
-      } else {
-        syncPrompt.style.display = "none";
-      }
-      syncPrompt.setAttribute("aria-hidden", "true");
+  const hideEl = (el) => {
+    if (!el) return;
+    el.classList.add("hidden");
+    el.hidden = true;
+    if (el.style && typeof el.style.setProperty === "function") {
+      el.style.setProperty("display", "none", "important");
     } else {
-      syncPrompt.hidden = false;
-      if (syncPrompt.style && typeof syncPrompt.style.removeProperty === "function") {
-        syncPrompt.style.removeProperty("display");
-      } else {
-        syncPrompt.style.display = "";
-      }
-      syncPrompt.removeAttribute("aria-hidden");
+      el.style.display = "none";
     }
-  }
-  document.querySelectorAll(".status-strip").forEach((el) => {
-    if (isWorker) {
-      el.classList.add("hidden");
-      el.hidden = true;
-      if (el.style && typeof el.style.setProperty === "function") {
-        el.style.setProperty("display", "none", "important");
-      } else {
-        el.style.display = "none";
-      }
-      el.setAttribute("aria-hidden", "true");
+    el.setAttribute("aria-hidden", "true");
+  };
+  const restoreEl = (el, mode) => {
+    if (!el) return;
+    if (el.style && typeof el.style.removeProperty === "function") {
+      el.style.removeProperty("display");
     } else {
+      el.style.display = "";
+    }
+    if (mode === "visible") {
       el.classList.remove("hidden");
       el.hidden = false;
-      if (el.style && typeof el.style.removeProperty === "function") {
-        el.style.removeProperty("display");
-      } else {
-        el.style.display = "";
-      }
       el.setAttribute("aria-hidden", "false");
+    } else if (mode === "section") {
+      const hiddenBySection = Boolean(el.dataset && el.dataset.sectionHidden === "true");
+      el.hidden = hiddenBySection;
+      el.classList.toggle("hidden", hiddenBySection);
+      el.setAttribute("aria-hidden", String(hiddenBySection));
+    } else {
+      el.hidden = false;
+      el.removeAttribute("aria-hidden");
+    }
+  };
+  const applyGroup = (selector, mode) => {
+    document.querySelectorAll(selector).forEach((el) => {
+      if (isWorker) hideEl(el);
+      else restoreEl(el, mode);
+    });
+  };
+
+  // Always hidden for workers, restored visible for supervisor & hse_officer
+  applyGroup(
+    ".status-strip, #openAdminDrawerBtn, #hazardOpsSummary, .footer-cta-row, #openPilotInquiryBtn, #demoOpenSettingsBtn, #exportCsvBtn, #auditPackTemplateSelect, #exportAuditPackPdfBtn, #openCmmsModalBtn, #correctiveActionsSection .filter-group",
+    "visible"
+  );
+
+  // Hidden for workers, restored according to active section for supervisor & hse_officer
+  applyGroup(
+    "#summaryGrid, .summary-grid, #hazardFilterToolbar, #settingsSection, #analyticsSection, #agentCommandCenterSection, #correctiveActionsSection",
+    "section"
+  );
+
+  // Disable hidden hazard search/filter controls for workers so keyboard/AT cannot interact
+  document.querySelectorAll("#hazardFilterToolbar input, #hazardFilterToolbar select").forEach((ctrl) => {
+    ctrl.disabled = isWorker;
+  });
+
+  // Hidden for workers, caller-managed (.hidden / drawer state) for supervisor & hse_officer
+  applyGroup("#syncLocalPrompt, #demoBanner, #executionLogDrawer", "managed");
+  document.querySelectorAll("#adminDemoDrawer, #adminDemoBackdrop").forEach((el) => {
+    if (isWorker) {
+      el.classList.remove("open");
+      hideEl(el);
+    } else {
+      restoreEl(el, "managed");
     }
   });
   const decisionQueue = document.getElementById("workerDecisionQueue");
   if (decisionQueue) {
     if (isWorker) {
       decisionQueue.innerHTML = "";
-      decisionQueue.hidden = true;
-      decisionQueue.classList.add("hidden");
-      if (decisionQueue.style && typeof decisionQueue.style.setProperty === "function") {
-        decisionQueue.style.setProperty("display", "none", "important");
-      } else {
-        decisionQueue.style.display = "none";
-      }
-      decisionQueue.setAttribute("aria-hidden", "true");
+      hideEl(decisionQueue);
     } else {
       decisionQueue.classList.remove("hidden");
       if (decisionQueue.style && typeof decisionQueue.style.removeProperty === "function") {
@@ -8785,73 +8806,11 @@ function syncWorkerMainPaneDeclutter() {
       decisionQueue.removeAttribute("aria-hidden");
     }
   }
-  document.querySelectorAll("#summaryGrid, .summary-grid").forEach((el) => {
-    if (isWorker) {
-      el.classList.add("hidden");
-      el.hidden = true;
-      if (el.style && typeof el.style.setProperty === "function") {
-        el.style.setProperty("display", "none", "important");
-      } else {
-        el.style.display = "none";
-      }
-      el.setAttribute("aria-hidden", "true");
-    } else {
-      const hiddenBySection = Boolean(el.dataset && el.dataset.sectionHidden === "true");
-      if (el.style && typeof el.style.removeProperty === "function") {
-        el.style.removeProperty("display");
-      } else {
-        el.style.display = "";
-      }
-      el.hidden = hiddenBySection;
-      el.classList.toggle("hidden", hiddenBySection);
-      el.setAttribute("aria-hidden", String(hiddenBySection));
-    }
+  document.querySelectorAll(".settings-grid").forEach((el) => {
+    if (isWorker) hideEl(el);
+    else restoreEl(el, "visible");
   });
-  document.querySelectorAll("#settingsSection, .settings-grid").forEach((el) => {
-    if (isWorker) {
-      el.classList.add("hidden");
-      el.hidden = true;
-      if (el.style && typeof el.style.setProperty === "function") {
-        el.style.setProperty("display", "none", "important");
-      } else {
-        el.style.display = "none";
-      }
-      el.setAttribute("aria-hidden", "true");
-    } else {
-      const isSettingsRoot = el.id === "settingsSection";
-      const hiddenBySection = isSettingsRoot && Boolean(el.dataset && el.dataset.sectionHidden === "true");
-      if (el.style && typeof el.style.removeProperty === "function") {
-        el.style.removeProperty("display");
-      } else {
-        el.style.display = "";
-      }
-      el.hidden = hiddenBySection;
-      el.classList.toggle("hidden", hiddenBySection);
-      el.setAttribute("aria-hidden", String(hiddenBySection));
-    }
-  });
-  const demoOpenSettingsBtn = document.getElementById("demoOpenSettingsBtn");
-  if (demoOpenSettingsBtn) {
-    if (isWorker) {
-      demoOpenSettingsBtn.classList.add("hidden");
-      demoOpenSettingsBtn.hidden = true;
-      if (demoOpenSettingsBtn.style && typeof demoOpenSettingsBtn.style.setProperty === "function") {
-        demoOpenSettingsBtn.style.setProperty("display", "none", "important");
-      } else {
-        demoOpenSettingsBtn.style.display = "none";
-      }
-      demoOpenSettingsBtn.setAttribute("aria-hidden", "true");
-    } else {
-      demoOpenSettingsBtn.classList.remove("hidden");
-      demoOpenSettingsBtn.hidden = false;
-      if (demoOpenSettingsBtn.style && typeof demoOpenSettingsBtn.style.removeProperty === "function") {
-        demoOpenSettingsBtn.style.removeProperty("display");
-      } else {
-        demoOpenSettingsBtn.style.display = "";
-      }
-      demoOpenSettingsBtn.removeAttribute("aria-hidden");
-    }
-  }
+
   if (typeof window !== "undefined" && !window.__enforcingSectionSync && typeof window.enforceRoleAllowedSection === "function") {
     window.__enforcingSectionSync = true;
     try {
