@@ -36,10 +36,10 @@
       // Listen for auth state changes
       if (supabaseClient.auth) {
         supabaseClient.auth.onAuthStateChange((event, session) => {
-    /* SESSION_DEBUG_REF_WIRED */
-    try { if (typeof window !== 'undefined') { window.__supabaseSession = session || null; } } catch (_e) {}
-    /* AUTO_AUTH_ROUTING_WIRED */
-    try { if (typeof syncUiModeFromAuthEvent === 'function') { syncUiModeFromAuthEvent(event, session); } } catch (_e) {}
+          /* SESSION_DEBUG_REF_WIRED */
+          try { if (typeof syncRoleRoutingWithSession === "function") { syncRoleRoutingWithSession(session, event); } else if (typeof window !== "undefined") { window.__supabaseSession = session || null; } } catch (_e) {}
+          /* AUTO_AUTH_ROUTING_WIRED */
+          try { if (typeof syncUiModeFromAuthEvent === "function") { syncUiModeFromAuthEvent(event, session); } } catch (_e) {}
           currentAuthUser = session?.user || null;
           // Deferred so app state (declared further down this IIFE) is initialised before use
           setTimeout(() => {
@@ -71,6 +71,7 @@
               }
               renderCloudAuthStatus();
             }
+            try { if (typeof syncRoleRoutingWithSession === "function") { syncRoleRoutingWithSession(session, event); } } catch (_e) {}
           }, 0);
         });
       }
@@ -2516,6 +2517,9 @@ function screenHazardInput(text) {
     navLinks.forEach((link) => {
       link.classList.toggle("active", link.getAttribute("data-section") === activeSection);
     });
+    if (typeof syncRoleRoutingWithSession === "function") {
+      syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
+    }
 
     // Show / hide view panels cleanly
     const isOverview = activeSection === "Overview";
@@ -5367,6 +5371,9 @@ function screenHazardInput(text) {
           if (el === btn) el.setAttribute("aria-current", "page");
           else el.removeAttribute("aria-current");
         });
+        if (typeof syncRoleRoutingWithSession === "function") {
+          syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
+        }
       });
     });
   })();
@@ -6709,6 +6716,9 @@ function screenHazardInput(text) {
       const sectionName = button.getAttribute("data-section");
       toggleMobileSidebar(true);
       switchSection(sectionName);
+      if (typeof syncRoleRoutingWithSession === "function") {
+        syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
+      }
     });
   });
 
@@ -7731,6 +7741,9 @@ function syncCommandCenterNavVisibility() {
   document.querySelectorAll('button.nav-link[data-section="Agent Command Center"]').forEach((el) => {
     el.style.display = allowed ? "" : "none";
   });
+  if (typeof syncRoleRoutingWithSession === "function") {
+    syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
+  }
 }
 function renderAgentCommandCenter() {
   try { syncCommandCenterNavVisibility(); } catch (_e) {}
@@ -8567,24 +8580,66 @@ function renderAgentCommandCenter() {
   })();
 })();
 
+/* Auth-lifecycle & post-render sidebar role-routing sync */
+function syncRoleRoutingWithSession(session, eventName) {
+  try {
+    const evt = String(eventName || "").toUpperCase();
+    const effectiveSession = evt === "SIGNED_OUT" ? null : (session || null);
+    if (typeof window !== "undefined") {
+      window.__supabaseSession = effectiveSession;
+    }
+    const router =
+      (typeof window !== "undefined" && window.SiteReadyRoleRouting)
+        ? window.SiteReadyRoleRouting
+        : (typeof SiteReadyRoleRouting !== "undefined" ? SiteReadyRoleRouting : null);
+
+    if (evt === "SIGNED_OUT" || !effectiveSession) {
+      if (router && typeof router.applyRoleRouting === "function") {
+        return router.applyRoleRouting(null);
+      }
+      if (typeof document !== "undefined" && document.body && document.body.dataset) {
+        document.body.dataset.roleBucket = "worker";
+        document.body.dataset.uiMode = "worker";
+      }
+      return "worker";
+    }
+
+    if (
+      !evt ||
+      evt === "INITIAL_SESSION" ||
+      evt === "SIGNED_IN" ||
+      evt === "TOKEN_REFRESHED"
+    ) {
+      if (router && typeof router.applyRoleRouting === "function") {
+        return router.applyRoleRouting(effectiveSession);
+      }
+    }
+    return "worker";
+  } catch (_e) {
+    return "worker";
+  }
+}
+
 /* Additive auth-driven UI mode guard (preserves gate_test.js markers) */
 function applyRoleRoutingUiMode(roleOrSession, opts) {
   try {
     const router = typeof SiteReadyRoleRouting !== "undefined" ? SiteReadyRoleRouting : null;
     const fallback = (typeof currentCompanyRole === "string" && ["viewer", "worker"].includes(currentCompanyRole.trim().toLowerCase()))
       ? "worker"
-      : "manager";
-    const mode = router ? router.resolveUiModeFromRole(roleOrSession, fallback) : fallback;
+      : "worker";
+    const mode = (router && typeof router.resolveUiModeFromRole === "function")
+      ? router.resolveUiModeFromRole(roleOrSession, fallback)
+      : fallback;
     if (document && document.body && document.body.dataset) {
       document.body.dataset.uiMode = mode;
     }
     const switcher = document && document.getElementById ? document.getElementById("roleSwitcherWrap") : null;
-    if (switcher && router) {
+    if (switcher && router && typeof router.shouldShowManualRoleSwitcher === "function") {
       switcher.hidden = !router.shouldShowManualRoleSwitcher(opts);
     }
     return mode;
   } catch (_e) {
-    return "manager";
+    return "worker";
   }
 }
 /* Additive Supabase auth-event UI mode router (INITIAL_SESSION / SIGNED_IN / SIGNED_OUT) */
@@ -8597,6 +8652,7 @@ function syncUiModeFromAuthEvent(event, session) {
     if (typeof applyRoleRoutingUiMode === "function") {
       applyRoleRoutingUiMode(payload.roleOrSession, payload.opts);
     }
+    syncRoleRoutingWithSession(session, event);
     if (typeof renderWorkerDecisionQueue === "function") {
       renderWorkerDecisionQueue();
     }

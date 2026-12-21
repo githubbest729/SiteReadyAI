@@ -42,10 +42,34 @@
     if (!token || token.split(".").length < 2) return {};
     try {
       const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-      return JSON.parse(atob(b64));
+      const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+      return JSON.parse(atob(padded));
     } catch {
       return {};
     }
+  }
+
+  function resolveUiModeFromRole(roleOrSession, fallback = "worker") {
+    let rawRole = "";
+    if (typeof roleOrSession === "string") {
+      rawRole = roleOrSession;
+    } else if (roleOrSession && typeof roleOrSession === "object") {
+      const claims = decodeJwtClaims(roleOrSession);
+      rawRole =
+        claims?.app_metadata?.role ||
+        roleOrSession?.user?.app_metadata?.role ||
+        roleOrSession?.app_metadata?.role ||
+        claims?.role ||
+        roleOrSession?.role ||
+        "";
+    }
+    const bucketRole = normalizeRole(rawRole || fallback || "worker");
+    return bucketRole === "hse_officer" ? "manager" : bucketRole;
+  }
+
+  function shouldShowManualRoleSwitcher(opts) {
+    const o = opts || {};
+    return Boolean(o.isDemoMode || o.isAdminOverride);
   }
 
   function applyRoleRouting(session) {
@@ -53,9 +77,14 @@
     const rawRole =
       claims?.app_metadata?.role ||
       session?.user?.app_metadata?.role ||
+      session?.app_metadata?.role ||
       claims?.role ||
       "worker";
     const bucketRole = normalizeRole(rawRole);
+
+    if (typeof document === "undefined" || !document.body) {
+      return bucketRole;
+    }
 
     document.body.dataset.roleBucket = bucketRole;
     document.body.dataset.uiMode = bucketRole === "hse_officer" ? "manager" : bucketRole;
@@ -78,6 +107,8 @@
 
   window.SiteReadyRoleRouting = {
     normalizeRole,
+    resolveUiModeFromRole,
+    shouldShowManualRoleSwitcher,
     applyRoleRouting,
     ALLOWED_SECTIONS_BY_ROLE
   };
