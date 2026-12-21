@@ -19,19 +19,15 @@
     admin: "hse_officer"
   };
 
-  const ALLOWED_NAV_BY_ROLE = {
-    worker: ["hazard-reports", "hazards", "reports"],
-    supervisor: ["overview", "hazard-reports", "hazards", "corrective-actions", "actions"],
+  const ALLOWED_SECTIONS_BY_ROLE = {
+    worker: ["hazard-reports"],
+    supervisor: ["overview", "hazard-reports", "corrective-actions"],
     hse_officer: [
       "overview",
       "hazard-reports",
-      "hazards",
       "corrective-actions",
-      "actions",
       "safety-analytics",
-      "analytics",
       "agent-command-center",
-      "agent",
       "settings"
     ]
   };
@@ -64,25 +60,15 @@
     document.body.dataset.roleBucket = bucketRole;
     document.body.dataset.uiMode = bucketRole === "hse_officer" ? "manager" : bucketRole;
 
-    const allowed = new Set(ALLOWED_NAV_BY_ROLE[bucketRole] || ALLOWED_NAV_BY_ROLE.worker);
-    const navItems = document.querySelectorAll("[data-nav-section], nav a[href^='#'], .sidebar [data-view], .nav-item[data-tab]");
+    const allowed = new Set(ALLOWED_SECTIONS_BY_ROLE[bucketRole] || ALLOWED_SECTIONS_BY_ROLE.worker);
+    const sectionItems = document.querySelectorAll("[data-section]");
 
-    navItems.forEach((el) => {
-      const key = (
-        el.dataset.navSection ||
-        el.dataset.view ||
-        el.dataset.tab ||
-        el.getAttribute("href") ||
-        el.textContent ||
-        ""
-      )
-        .replace(/^#/, "")
+    sectionItems.forEach((el) => {
+      const normalizedKey = String(el.dataset.section || "")
         .trim()
         .toLowerCase()
-        .replace(/\s+/g, "-");
-
-      const matchedKey = [...allowed].find((k) => key === k || key.includes(k));
-      const visible = Boolean(matchedKey);
+        .replace(/[\s_]+/g, "-");
+      const visible = allowed.has(normalizedKey);
       el.style.display = visible ? "" : "none";
       el.setAttribute("aria-hidden", String(!visible));
     });
@@ -93,7 +79,7 @@
   window.SiteReadyRoleRouting = {
     normalizeRole,
     applyRoleRouting,
-    ALLOWED_NAV_BY_ROLE
+    ALLOWED_SECTIONS_BY_ROLE
   };
 
   if (window.__supabaseSession) {
