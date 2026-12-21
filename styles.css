@@ -10706,3 +10706,144 @@ bdi {
   border-color: #38bdf8;
   color: #f8fafc;
 }
+
+/* Final pass: dark-mode surfaces/contrast, 1100px zero-overflow & worker RTL assignee fit */
+[data-theme="dark"] {
+  --bg-surface: #111c30;
+  --bg-subtle: #162238;
+  --bg-hover: #1e293b;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --slate-bg: #1e293b;
+  --slate-text: #e2e8f0;
+  --border-color: #2b3b55;
+  --border-strong: #334155;
+}
+[data-theme="dark"] .sidebar-brand {
+  background: #101c2c !important;
+  border-bottom-color: #24324a !important;
+}
+[data-theme="dark"] .brand-name,
+[data-theme="dark"] .mobile-brand-title {
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .brand-name span,
+[data-theme="dark"] .mobile-brand-title span {
+  color: #4ade80 !important;
+}
+[data-theme="dark"] .brand-tagline {
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .officer-avatar,
+[data-theme="dark"] .sidebar-footer .officer-avatar {
+  background-color: #1e3a5f !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+}
+[data-theme="dark"] .assignee-avatar {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+[data-theme="dark"] .assignee-cell,
+[data-theme="dark"] .location-cell,
+[data-theme="dark"] .due-cell {
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .page-header,
+[data-theme="dark"][dir="rtl"] .page-header {
+  background: #111c30 !important;
+  border-color: #2b3b55 !important;
+  border-inline-start: 4px solid #087e8b !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .page-header .page-subtitle {
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .settings-card,
+[data-theme="dark"][dir="rtl"] .settings-card {
+  background-color: #111c30 !important;
+  border-color: #2b3b55 !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .settings-card .analytics-card-title,
+[data-theme="dark"] .policy-title,
+[data-theme="dark"] .settings-sync-panel .info-subhead,
+[data-theme="dark"] .settings-sync-list strong {
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .settings-card .analytics-card-sub,
+[data-theme="dark"] .policy-desc,
+[data-theme="dark"] .settings-sync-panel,
+[data-theme="dark"] .settings-sync-list,
+[data-theme="dark"] .settings-sync-list li {
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .policy-row {
+  background-color: #162238 !important;
+  border-color: #2b3b55 !important;
+}
+[data-theme="dark"] .settings-sync-panel {
+  border-top-color: #2b3b55 !important;
+}
+[data-theme="dark"] .settings-sync-list code {
+  background-color: #1e293b !important;
+  color: #7dd3fc !important;
+  border: 1px solid #334155 !important;
+}
+[data-theme="dark"] .table-pagination-cell {
+  background-color: #162238 !important;
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .table-pagination-cell > span {
+  color: #cbd5e1 !important;
+}
+
+@media (min-width: 769px) {
+  .app-layout {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .main-wrapper {
+    width: calc(100% - 260px);
+    max-width: calc(100% - 260px);
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .main-content,
+  .main-content > section,
+  .table-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive,
+  #correctiveActionsSection .table-responsive {
+    overflow-x: auto !important;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+[dir="rtl"] body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(1) { width: 27% !important; }
+[dir="rtl"] body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(2) { width: 21% !important; }
+[dir="rtl"] body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(3) { width: 11% !important; }
+[dir="rtl"] body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(4) { width: 20% !important; }
+[dir="rtl"] body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(5) { width: 12% !important; }
+[dir="rtl"] body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(6) { width: 9% !important; }
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table .assignee-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+[dir="rtl"] .readonly-guidance-banner,
+[dir="rtl"] #readOnlyGuidanceText,
+[dir="rtl"] #reportCountBadge {
+  unicode-bidi: isolate;
+}

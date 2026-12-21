@@ -758,6 +758,7 @@
     renderSummaryCards();
     renderHazardsTable();
     renderCorrectiveActions();
+    if (typeof applyRtlUiLocalization === "function") applyRtlUiLocalization(currentLanguage);
   }
 
   // Records are keyed by (user_id, id) in Supabase, so two users who share a
@@ -1910,6 +1911,15 @@
     }
     const caTitle = document.querySelector("#correctiveActionsSection .table-card-title");
     if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
+    const roText = document.getElementById("readOnlyGuidanceText");
+    if (roText) {
+      roText.setAttribute("dir", isAr ? "rtl" : "ltr");
+      roText.innerHTML = isAr
+        ? '<bdi dir="rtl">الوضع المحلي (محفوظ في هذا المتصفح، للقراءة فقط). سجّل الدخول أو أدخل رمز المشرف للتعديل والنسخ الاحتياطي ومزامنة سجلات الموقع.</bdi>'
+        : '<bdi dir="auto">Local mode (saved in this browser, read-only). Sign in or enter a supervisor code to edit, back up, and sync site records.</bdi>';
+    }
+    const roSignIn = document.getElementById("readOnlySignInBtn");
+    if (roSignIn) roSignIn.textContent = isAr ? "تسجيل الدخول" : "Sign In";
     const syncPromptText = document.getElementById("syncLocalPromptText");
     if (syncPromptText) {
       syncPromptText.setAttribute("dir", isAr ? "rtl" : "ltr");
@@ -2895,7 +2905,9 @@ function screenHazardInput(text) {
         : meta.subtitle;
     pageSubtitle.dataset.defaultSubtitle = resolvedDefaultSub;
     pageSubtitle.textContent = (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket())
-      ? "Report unsafe site conditions fast and track your submitted hazards."
+      ? (isArView
+        ? "أبلغ عن ظروف الموقع غير الآمنة بسرعة وتابع البلاغات التي قدّمتها."
+        : "Report unsafe site conditions fast and track your submitted hazards.")
       : resolvedDefaultSub;
 
     // Highlight active sidebar button
@@ -2951,6 +2963,9 @@ function screenHazardInput(text) {
     if (isSettings) {
       populateSettingsForm();
     }
+    if (isArView && typeof applyRtlUiLocalization === "function") {
+      applyRtlUiLocalization(currentLanguage);
+    }
 
     saveWorkspaceState();
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -2991,7 +3006,11 @@ function screenHazardInput(text) {
     const scopedH = hazards.filter((h) => demoModeOn || !h.isDemo).length;
     const scopedA = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
     if (reportCountBadge) {
-      reportCountBadge.textContent = scopedH + " Hazards · " + scopedA + " Corrective Actions (" + (scopedH + scopedA) + (demoModeOn ? " Demo Records)" : " Live Records)");
+      const isArBadge = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+      reportCountBadge.setAttribute("dir", isArBadge ? "rtl" : "ltr");
+      reportCountBadge.innerHTML = isArBadge
+        ? `<bdi dir="rtl">${scopedH} مخاطر · ${scopedA} إجراءات تصحيحية (${scopedH + scopedA} ${demoModeOn ? "سجل تجريبي" : "سجل حي"})</bdi>`
+        : `<bdi dir="ltr">${scopedH} Hazards · ${scopedA} Corrective Actions (${scopedH + scopedA}${demoModeOn ? " Demo Records)" : " Live Records)"}</bdi>`;
     }
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
       if (cardMeta[i]) el.textContent = cardMeta[i];
@@ -3342,8 +3361,13 @@ function screenHazardInput(text) {
     }
 
     renderOpsSummary();
-    reportCountBadge.textContent =
-      visibleHazards.length === 1 ? "1 report" : `${visibleHazards.length} reports`;
+    if (reportCountBadge) {
+      const isArBadge = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+      reportCountBadge.setAttribute("dir", isArBadge ? "rtl" : "ltr");
+      reportCountBadge.innerHTML = isArBadge
+        ? `<bdi dir="rtl">${visibleHazards.length} ${visibleHazards.length === 1 ? "تقرير" : "تقارير"}</bdi>`
+        : `<bdi dir="ltr">${visibleHazards.length === 1 ? "1 report" : `${visibleHazards.length} reports`}</bdi>`;
+    }
     renderSummaryCards();
   }
 
@@ -9246,7 +9270,10 @@ function syncWorkerMainPaneDeclutter() {
       subtitleEl.dataset.defaultSubtitle = subtitleEl.textContent.trim();
     }
     if (isWorker) {
-      subtitleEl.textContent = "Report unsafe site conditions fast and track your submitted hazards.";
+      const isRtlDoc = document.documentElement && document.documentElement.dir === "rtl";
+      subtitleEl.textContent = isRtlDoc
+        ? "أبلغ عن ظروف الموقع غير الآمنة بسرعة وتابع البلاغات التي قدّمتها."
+        : "Report unsafe site conditions fast and track your submitted hazards.";
     } else if (subtitleEl.dataset.defaultSubtitle) {
       subtitleEl.textContent = subtitleEl.dataset.defaultSubtitle;
     }
