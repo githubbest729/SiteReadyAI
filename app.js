@@ -6812,9 +6812,22 @@ function screenHazardInput(text) {
   const adminDemoBackdrop = document.getElementById("adminDemoBackdrop");
   function setAdminDrawerOpen(open) {
     if (!adminDemoDrawer) return;
+    adminDemoDrawer.classList.remove("hidden");
+    adminDemoDrawer.hidden = false;
+    if (adminDemoDrawer.style && typeof adminDemoDrawer.style.removeProperty === "function") {
+      adminDemoDrawer.style.removeProperty("display");
+    } else if (adminDemoDrawer.style) {
+      adminDemoDrawer.style.display = "";
+    }
     adminDemoDrawer.classList.toggle("open", open);
     adminDemoDrawer.setAttribute("aria-hidden", String(!open));
-    if (adminDemoBackdrop) adminDemoBackdrop.classList.toggle("hidden", !open);
+    if (adminDemoBackdrop) {
+      adminDemoBackdrop.classList.toggle("hidden", !open);
+      adminDemoBackdrop.hidden = !open;
+      if (open && adminDemoBackdrop.style && typeof adminDemoBackdrop.style.removeProperty === "function") {
+        adminDemoBackdrop.style.removeProperty("display");
+      }
+    }
     if (openAdminDrawerBtn) openAdminDrawerBtn.setAttribute("aria-expanded", String(open));
   }
   if (openAdminDrawerBtn) openAdminDrawerBtn.addEventListener("click", () => setAdminDrawerOpen(!adminDemoDrawer.classList.contains("open")));
@@ -9308,6 +9321,16 @@ function syncWorkerMainPaneDeclutter() {
       hideEl(el);
     } else {
       restoreEl(el, "managed");
+      if (el.id === "adminDemoDrawer") {
+        el.classList.remove("hidden");
+        el.hidden = false;
+        el.setAttribute("aria-hidden", String(!el.classList.contains("open")));
+      } else if (el.id === "adminDemoBackdrop") {
+        const drawerEl = document.getElementById("adminDemoDrawer");
+        const drawerOpen = Boolean(drawerEl && drawerEl.classList.contains("open"));
+        el.classList.toggle("hidden", !drawerOpen);
+        el.hidden = !drawerOpen;
+      }
     }
   });
   const decisionQueue = document.getElementById("workerDecisionQueue");
