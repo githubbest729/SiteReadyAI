@@ -10087,3 +10087,151 @@ body[data-ui-mode="worker"] [id*="exportActionsCsv"],
 body[data-ui-mode="worker"] [id*="ExportActionsCsv"] {
   display: none;
 }
+
+/* Worker-only single vertical Report New Hazard modal declutter */
+body[data-role-bucket="worker"] #hazardModal #reportFlowSteps,
+body[data-role-bucket="worker"] #hazardModal #modalNextStep,
+body[data-role-bucket="worker"] #hazardModal .capture-voice-controls,
+body[data-role-bucket="worker"] #hazardModal #voiceInputStatus,
+body[data-role-bucket="worker"] #hazardModal #voiceInputStatus + .field-help,
+body[data-role-bucket="worker"] #hazardModal #hazardSampleChips,
+body[data-role-bucket="worker"] #hazardModal #clearDescConfirmBox,
+body[data-role-bucket="worker"] #hazardModal #cleanupReviewBox,
+body[data-role-bucket="worker"] #hazardModal .ai-assistant-bar,
+body[data-role-bucket="worker"] #hazardModal #modalAiBanner,
+body[data-role-bucket="worker"] #hazardModal #aiResultCard,
+body[data-role-bucket="worker"] #hazardModal #discardDraftBtn {
+  display: none !important;
+}
+body[data-role-bucket="worker"] #hazardModal .modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+body[data-role-bucket="worker"] #hazardModal .quick-hazard-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+body[data-role-bucket="worker"] #hazardModal #siteLocation,
+body[data-role-bucket="worker"] #hazardModal .photo-dropzone,
+body[data-role-bucket="worker"] #hazardModal #hazardEvidence {
+  min-height: 48px;
+}
+body[data-role-bucket="worker"] #hazardModal .modal-actions {
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+body[data-role-bucket="worker"] #hazardModal .modal-actions button[type="submit"] {
+  width: 100%;
+  min-height: 54px;
+  font-size: 16px;
+  font-weight: 700;
+}
+body[data-role-bucket="worker"] #hazardModal .modal-actions #cancelModalBtn {
+  width: 100%;
+  min-height: 46px;
+}
+
+/* Accessibility polish: touch targets, non-color badge cues & opt-in high contrast */
+#openModalBtn,
+.btn-primary,
+.btn-hse-approve,
+.btn-create-action,
+#sidebarAuthBtn {
+  min-height: 48px;
+}
+.js-analyze-from-row,
+.js-mark-complete-btn,
+.filter-btn,
+.inline-status-select,
+.js-load-more-hazards,
+.js-load-more-actions {
+  min-height: 44px;
+}
+.badge--critical::before { content: "▲ "; }
+.badge--high::before { content: "◆ "; }
+.overdue-pill::before { content: "⏱ "; }
+
+:root[data-high-contrast="true"] body,
+:root[data-high-contrast="true"] .table-card,
+:root[data-high-contrast="true"] .stat-card {
+  color: #000000;
+}
+:root[data-high-contrast="true"] .table-card,
+:root[data-high-contrast="true"] .stat-card,
+:root[data-high-contrast="true"] .form-input,
+:root[data-high-contrast="true"] .form-select {
+  border: 2px solid #0f172a;
+}
+:root[data-high-contrast="true"] :focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+@media (prefers-contrast: more) {
+  body,
+  .table-card,
+  .stat-card {
+    color: #000000;
+  }
+  .table-card,
+  .stat-card,
+  .form-input,
+  .form-select {
+    border: 2px solid #0f172a;
+  }
+  :focus-visible {
+    outline: 3px solid #0f172a;
+    outline-offset: 2px;
+  }
+}
+
+/* HSE Officer Overview ordering & tighter Corrective Actions density */
+body[data-role-bucket="hse_officer"] #mainContent {
+  display: flex;
+  flex-direction: column;
+}
+body[data-role-bucket="hse_officer"] .page-header,
+body[data-role-bucket="hse_officer"] .demo-banner,
+body[data-role-bucket="hse_officer"] .next-step-bar,
+body[data-role-bucket="hse_officer"] .status-strip,
+body[data-role-bucket="hse_officer"] .readonly-guidance-banner,
+body[data-role-bucket="hse_officer"] .offline-queue-banner,
+body[data-role-bucket="hse_officer"] .sync-local-prompt,
+body[data-role-bucket="hse_officer"] .fallback-notice,
+body[data-role-bucket="hse_officer"] .execution-log-drawer {
+  order: 1;
+}
+body[data-role-bucket="hse_officer"] #summaryGrid { order: 2; }
+body[data-role-bucket="hse_officer"] #correctiveActionsSection { order: 3; }
+body[data-role-bucket="hse_officer"] #hazardReportsSection { order: 4; }
+body[data-role-bucket="hse_officer"] #analyticsSection,
+body[data-role-bucket="hse_officer"] #agentCommandCenterSection,
+body[data-role-bucket="hse_officer"] #settingsSection {
+  order: 5;
+}
+body[data-role-bucket="hse_officer"] #correctiveActionsSection .actions-table td {
+  padding: 8px 10px;
+  vertical-align: middle;
+}
+body[data-role-bucket="hse_officer"] #correctiveActionsSection .action-meta {
+  gap: 4px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+body[data-role-bucket="hse_officer"] #correctiveActionsSection .row-overdue {
+  border-left: 3px solid #dc2626;
+}
+
+/* Client table pagination footer */
+.table-pagination-cell {
+  text-align: center;
+  padding: 12px;
+  background: #f8fafc;
+}
+.table-pagination-cell > span {
+  display: inline-block;
+  margin-right: 10px;
+  font-size: 13px;
+  color: #334155;
+}

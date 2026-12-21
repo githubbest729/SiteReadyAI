@@ -2914,6 +2914,10 @@ function screenHazardInput(text) {
       '<p class="ops-note">' + escapeHtml(summaryScopeText(c.demoRecords, demoModeOn)) + " AI suggestions require HSE approval and are not confirmed closure.</p>";
   }
 
+  const TABLE_PAGE_SIZE = 25;
+  let hazardRenderLimit = TABLE_PAGE_SIZE;
+  let actionRenderLimit = TABLE_PAGE_SIZE;
+
   function renderHazardsTable(highlightFirstRow = false) {
     const useFilters = activeSection === "Hazard Reports" && !(typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket());
     const query = useFilters ? hazardSearchQuery.trim().toLowerCase() : "";
@@ -2953,7 +2957,8 @@ function screenHazardInput(text) {
         </tr>
       `;
     } else {
-      tableBody.innerHTML = visibleHazards
+      const pagedHazards = visibleHazards.slice(0, hazardRenderLimit);
+      const rowsHtml = pagedHazards
         .map((item, index) => {
           const isOverdueHazard = item.status === "Overdue";
           const isHighPriorityHazard =
@@ -3005,6 +3010,11 @@ function screenHazardInput(text) {
           `;
         })
         .join("");
+      const remainingHazards = visibleHazards.length - pagedHazards.length;
+      const moreHazardsRow = remainingHazards > 0
+        ? `<tr class="table-pagination-row"><td colspan="7" class="table-pagination-cell"><span>Showing ${pagedHazards.length} of ${visibleHazards.length} reports</span> <button type="button" class="btn-outline-subtle js-load-more-hazards">Show more (+${Math.min(TABLE_PAGE_SIZE, remainingHazards)})</button></td></tr>`
+        : "";
+      tableBody.innerHTML = rowsHtml + moreHazardsRow;
     }
 
     renderOpsSummary();
@@ -3024,6 +3034,7 @@ function screenHazardInput(text) {
 
   function setActiveActionFilter(filter) {
     activeActionFilter = filter;
+    actionRenderLimit = TABLE_PAGE_SIZE;
     saveWorkspaceState();
     actionFilterButtons.forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
@@ -3056,7 +3067,8 @@ function screenHazardInput(text) {
         </tr>
       `;
     } else {
-      correctiveActionsBody.innerHTML = visibleActions
+      const pagedActions = visibleActions.slice(0, actionRenderLimit);
+      const actionsHtml = pagedActions
         .map((item, index) => {
           const overdue = isActionOverdue(item);
           const rowClasses = [];
@@ -3131,6 +3143,11 @@ function screenHazardInput(text) {
           `;
         })
         .join("");
+      const remainingActions = visibleActions.length - pagedActions.length;
+      const moreActionsRow = remainingActions > 0
+        ? `<tr class="table-pagination-row"><td colspan="5" class="table-pagination-cell"><span>Showing ${pagedActions.length} of ${visibleActions.length} actions</span> <button type="button" class="btn-outline-subtle js-load-more-actions">Show more (+${Math.min(TABLE_PAGE_SIZE, remainingActions)})</button></td></tr>`
+        : "";
+      correctiveActionsBody.innerHTML = actionsHtml + moreActionsRow;
     }
 
     actionCountBadge.textContent =
@@ -3426,8 +3443,10 @@ function screenHazardInput(text) {
   function openModal() {
     isDemoScenarioActive = false;
     modal.classList.add("open");
+    if (prioritySelect && !prioritySelect.value) prioritySelect.value = "Medium";
     updateWorkflowGuidance("report");
     renderFallbackNotice();
+    if (typeof syncWorkerMainPaneDeclutter === "function") syncWorkerMainPaneDeclutter();
     requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
   }
 
@@ -3466,6 +3485,7 @@ function screenHazardInput(text) {
   }
 
   descriptionInput.addEventListener("input", () => {
+    if (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket()) return;
     const hasText = descriptionInput.value.trim().length > 0;
     if (hasText) {
       analyzeHazardBtn.classList.remove("hidden");
@@ -3486,31 +3506,147 @@ function screenHazardInput(text) {
   locationInput.addEventListener("input", saveHazardDraft);
   prioritySelect.addEventListener("change", saveHazardDraft);
 
-  analyzeHazardBtn.addEventListener("click", async () => {
-      escalationAcknowledged = false;
-      const description = descriptionInput.value.trim();
+  async function runHazardTriageAnalysis(description, location, options = {}) {
+    const silentWorker = Boolean(options && options.silentWorker);
+    const apiData = await callAiAnalyze(description, location, appSettings.officerName);
 
-      // Prompt-injection / exfiltration guard: refuse before anything is sent to the AI
-      const guard = screenHazardInput(description + " " + locationInput.value);
-      const piNotice = document.getElementById("promptInjectionNotice");
-      if (guard.blocked) {
-        if (piNotice) {
-          piNotice.classList.remove("hidden");
-          const box = piNotice.querySelector("div");
-          if (box) box.innerHTML = "<strong>Request refused.</strong> " + escapeHtml(guard.message) + " Nothing was sent to the AI and nothing was saved. Describe the hazard plainly (what happened, where, and on what material).";
+    if (apiData && apiData.ok) {
+      aiMode = "live";
+      aiResult = apiData.analysis;
+      const isHighSev = aiResult && (aiResult.severity === "High" || aiResult.severity === "Critical");
+      const isLowConf = aiResult && typeof aiResult.confidence === "number" && aiResult.confidence < 75;
+      const isHazmat = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b/i.test(description);
+      if (aiResult && (isHighSev || isLowConf || isHazmat || aiResult.outOfScope)) {
+        aiResult.requiresEscalation = true;
+        if (!aiResult.escalationReason) {
+          aiResult.escalationReason = isHighSev
+            ? "High/Critical severity hazard requires mandatory HSE escalation."
+            : isLowConf
+              ? "Confidence below 75% threshold."
+              : isHazmat
+                ? "Safety-critical scenario (spill, fuel, chemical, electrical, height, fire, emergency access or confined space) requires manual HSE escalation."
+                : "Out-of-scope input routed for manual review.";
         }
-        showToast("Request refused by safety guard — nothing sent to AI.", "error");
-        return;
       }
-      if (piNotice) piNotice.classList.add("hidden");
-
-      if (isVagueHazardInput(description)) {
-        showToast("Tip: say what happened, where, and which equipment or material is involved. HSE will clarify before any action is created.", "info");
+      aiLatencyMs = apiData.latency_ms;
+      autoAiRetryCount = 0;
+      lastAiAnalysis = aiResult;
+      analyzeModeForRecord = "live";
+      recordAuditEvent("analyze");
+      if (!silentWorker) {
+        showToast("Live AI analysis ready. HSE review required before creating action.", "success");
       }
+    } else {
+      // AI request failed (HTTP error, timeout, or network error) → fall back with explicit message
+      aiMode = "fallback";
+      const ruleGuess = analyzeHazardDescription(description);
+      aiResult = buildManualAnalysis({
+        category: (manualCategoryEl && manualCategoryEl.value) || ruleGuess.category,
+        severity: (prioritySelect && prioritySelect.value) || ruleGuess.priority,
+        role: (manualRoleEl && manualRoleEl.value.trim()) || ruleGuess.role,
+        actionText: Array.isArray(ruleGuess.action) ? ruleGuess.action.join(" ") : ruleGuess.action,
+      });
+      lastAiAnalysis = aiResult;
+      analyzeModeForRecord = "fallback";
+      recordAuditEvent("analyze");
+      // Show clear fallback message with manual HSE escalation instruction
+      aiMode = "fallback";
+      renderAiModeBadge();
+      const reasonEl = document.getElementById("fallbackReason");
+      if (reasonEl) reasonEl.textContent = "Reason: " + (aiFailReason || "AI endpoint did not respond") + ". Escalate to the site HSE officer manually.";
+      if (!silentWorker) {
+        showToast(
+          "AI Unavailable — Manual Safety Mode Active. " +
+          "The AI assistant is temporarily busy or at capacity right now. Your hazard report has been saved locally on this device so no work is lost — you can continue reviewing or submit it safely.",
+          "warning"
+        );
+      }
+    }
 
-      if (!description) {
-        requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
-        showToast("Please enter a hazard description before analyzing.", "error");
+    // ── Normalize LIVE AI + rule-engine fallback into one schema ──
+    const isLive = apiData && apiData.ok;
+    const fallbackAction = !Array.isArray(aiResult.action)
+      ? (aiResult.action || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.")
+      : aiResult.action;
+    const recommendedActions = isLive
+      ? (Array.isArray(aiResult.recommendedActions)
+          ? aiResult.recommendedActions
+          : [aiResult.recommendedActions || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner."])
+      : [fallbackAction];
+    const normalized = {
+      category: isLive ? aiResult.hazardCategory : (aiResult.category || "Uncategorised"),
+      severity: isLive ? aiResult.severity : (aiResult.priority || "High"),
+      confidence: isLive ? aiResult.confidence : (typeof aiResult.confidence === "number" ? aiResult.confidence : 100),
+      actions: recommendedActions,
+      role: isLive ? (aiResult.role || "HSE Officer") : (aiResult.role || "HSE Officer"),
+    };
+
+    renderAiModeBadge();
+    renderExecutionLog();
+    renderEscalationWarning();
+    renderFallbackNotice();
+
+    const priorityClass = getPriorityBadgeClass(normalized.severity);
+
+    aiCategory.textContent = normalized.category;
+    aiPriority.innerHTML = `
+      <span class="badge ${priorityClass}">
+        <span class="badge-dot"></span>
+        ${escapeHtml(normalized.severity)}
+      </span>
+    `;
+    aiRisk.textContent = "confidence " + normalized.confidence + "%";
+    aiAction.textContent = normalized.actions.join(" ");
+    aiRole.textContent = normalized.role;
+
+    hseEditTextarea.value = normalized.actions.join(" ");
+    hseEditBox.classList.add("hidden");
+    setHseApprovalState("pending");
+
+    prioritySelect.value = normalized.severity;
+    const liveSuggestedCategory = aiCategory.textContent.trim();
+    if (manualCategoryEl && !manualCategoryEl.value && liveSuggestedCategory) {
+      const hasOption = Array.from(manualCategoryEl.options || []).some((opt) => opt.value === liveSuggestedCategory);
+      if (hasOption) manualCategoryEl.value = liveSuggestedCategory;
+    }
+    if (manualRoleEl && !manualRoleEl.value && aiRole && aiRole.textContent) {
+      manualRoleEl.value = aiRole.textContent.trim();
+    }
+
+    if (!silentWorker) {
+      aiResultCard.classList.remove("hidden");
+      saveHazardDraft();
+      renderFallbackNotice();
+    } else if (typeof syncWorkerMainPaneDeclutter === "function") {
+      syncWorkerMainPaneDeclutter();
+    }
+  }
+
+  analyzeHazardBtn.addEventListener("click", async () => {
+    escalationAcknowledged = false;
+    const description = descriptionInput.value.trim();
+
+    // Prompt-injection / exfiltration guard: refuse before anything is sent to the AI
+    const guard = screenHazardInput(description + " " + locationInput.value);
+    const piNotice = document.getElementById("promptInjectionNotice");
+    if (guard.blocked) {
+      if (piNotice) {
+        piNotice.classList.remove("hidden");
+        const box = piNotice.querySelector("div");
+        if (box) box.innerHTML = "<strong>Request refused.</strong> " + escapeHtml(guard.message) + " Nothing was sent to the AI and nothing was saved. Describe the hazard plainly (what happened, where, and on what material).";
+      }
+      showToast("Request refused by safety guard — nothing sent to AI.", "error");
+      return;
+    }
+    if (piNotice) piNotice.classList.add("hidden");
+
+    if (isVagueHazardInput(description)) {
+      showToast("Tip: say what happened, where, and which equipment or material is involved. HSE will clarify before any action is created.", "info");
+    }
+
+    if (!description) {
+      requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
+      showToast("Please enter a hazard description before analyzing.", "error");
       return;
     }
 
@@ -3524,116 +3660,13 @@ function screenHazardInput(text) {
     }
 
     try {
-      const apiData = await callAiAnalyze(description, locationInput.value, appSettings.officerName);
-
-      if (apiData && apiData.ok) {
-        aiMode = "live";
-        aiResult = apiData.analysis;
-        const isHighSev = aiResult && (aiResult.severity === "High" || aiResult.severity === "Critical");
-        const isLowConf = aiResult && typeof aiResult.confidence === "number" && aiResult.confidence < 75;
-        const isHazmat = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b/i.test(description);
-        if (aiResult && (isHighSev || isLowConf || isHazmat || aiResult.outOfScope)) {
-          aiResult.requiresEscalation = true;
-          if (!aiResult.escalationReason) {
-            aiResult.escalationReason = isHighSev
-              ? "High/Critical severity hazard requires mandatory HSE escalation."
-              : isLowConf
-                ? "Confidence below 75% threshold."
-                : isHazmat
-                  ? "Safety-critical scenario (spill, fuel, chemical, electrical, height, fire, emergency access or confined space) requires manual HSE escalation."
-                  : "Out-of-scope input routed for manual review.";
-          }
-        }
-        aiLatencyMs = apiData.latency_ms;
-        autoAiRetryCount = 0;
-        lastAiAnalysis = aiResult;
-        analyzeModeForRecord = "live";
-        recordAuditEvent("analyze");
-        showToast("Live AI analysis ready. HSE review required before creating action.", "success");
-      } else {
-        // AI request failed (HTTP error, timeout, or network error) → fall back with explicit message
-        aiMode = "fallback";
-        const ruleGuess = analyzeHazardDescription(description);
-        aiResult = buildManualAnalysis({
-          category: (manualCategoryEl && manualCategoryEl.value) || ruleGuess.category,
-          severity: (prioritySelect && prioritySelect.value) || ruleGuess.priority,
-          role: (manualRoleEl && manualRoleEl.value.trim()) || ruleGuess.role,
-          actionText: Array.isArray(ruleGuess.action) ? ruleGuess.action.join(" ") : ruleGuess.action,
-        });
-        lastAiAnalysis = aiResult;
-        analyzeModeForRecord = "fallback";
-        recordAuditEvent("analyze");
-        // Show clear fallback message with manual HSE escalation instruction
-        aiMode = "fallback";
-        renderAiModeBadge();
-        const reasonEl = document.getElementById("fallbackReason");
-        if (reasonEl) reasonEl.textContent = "Reason: " + (aiFailReason || "AI endpoint did not respond") + ". Escalate to the site HSE officer manually.";
-        showToast(
-          "AI Unavailable — Manual Safety Mode Active. " +
-          "The AI assistant is temporarily busy or at capacity right now. Your hazard report has been saved locally on this device so no work is lost — you can continue reviewing or submit it safely.",
-          "warning"
-        );
-      }
-
-      // ── Normalize LIVE AI + rule-engine fallback into one schema ──
-      const isLive = apiData && apiData.ok;
-      const fallbackAction = !Array.isArray(aiResult.action)
-        ? (aiResult.action || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner.")
-        : aiResult.action;
-      const recommendedActions = isLive
-        ? (Array.isArray(aiResult.recommendedActions)
-            ? aiResult.recommendedActions
-            : [aiResult.recommendedActions || "Inspect the reported location, place temporary warning signage if needed, and assign a corrective action owner."])
-        : [fallbackAction];
-      const normalized = {
-        category: isLive ? aiResult.hazardCategory : (aiResult.category || "Uncategorised"),
-        severity: isLive ? aiResult.severity : (aiResult.priority || "High"),
-        confidence: isLive ? aiResult.confidence : (typeof aiResult.confidence === "number" ? aiResult.confidence : 100),
-        actions: recommendedActions,
-        role: isLive ? (aiResult.role || "HSE Officer") : (aiResult.role || "HSE Officer"),
-      };
-
-      renderAiModeBadge();
-            renderExecutionLog();
-            renderEscalationWarning();
-            renderFallbackNotice();
-
-            const priorityClass = getPriorityBadgeClass(normalized.severity);
-
-      aiCategory.textContent = normalized.category;
-      aiPriority.innerHTML = `
-        <span class="badge ${priorityClass}">
-          <span class="badge-dot"></span>
-          ${escapeHtml(normalized.severity)}
-        </span>
-      `;
-      aiRisk.textContent = "confidence " + normalized.confidence + "%";
-      aiAction.textContent = normalized.actions.join(" ");
-      aiRole.textContent = normalized.role;
-
-      hseEditTextarea.value = normalized.actions.join(" ");
-      hseEditBox.classList.add("hidden");
-      setHseApprovalState("pending");
-
-      prioritySelect.value = normalized.severity;
-      const liveSuggestedCategory = aiCategory.textContent.trim();
-      if (manualCategoryEl && !manualCategoryEl.value && liveSuggestedCategory) {
-        const hasOption = Array.from(manualCategoryEl.options || []).some((opt) => opt.value === liveSuggestedCategory);
-        if (hasOption) manualCategoryEl.value = liveSuggestedCategory;
-      }
-      if (manualRoleEl && !manualRoleEl.value && aiRole && aiRole.textContent) {
-        manualRoleEl.value = aiRole.textContent.trim();
-      }
-
-            aiResultCard.classList.remove("hidden");
-        saveHazardDraft();
-                        renderFallbackNotice();
-                      } finally {
-                        analyzeHazardBtn.disabled = false;
-                        analyzeBtnLabel.textContent = "Analysis Ready — Re-run";
-                        updateWorkflowGuidance("approve");
-                      }
-                    });
+      await runHazardTriageAnalysis(description, locationInput.value, { silentWorker: false });
+    } finally {
+      analyzeHazardBtn.disabled = false;
+      analyzeBtnLabel.textContent = "Analysis Ready — Re-run";
+      updateWorkflowGuidance("approve");
+    }
+  });
 
   editSuggestionBtn.addEventListener("click", () => {
     if (!lastAiAnalysis) return;
@@ -3822,14 +3855,15 @@ function screenHazardInput(text) {
     });
   }
 
-  hazardForm.addEventListener("submit", (event) => {
+  let hazardSubmitInFlight = false;
+  hazardForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (hazardSubmitInFlight) return;
 
     if (!requireAccess()) return;
 
     const description = descriptionInput.value.trim();
     const location = locationInput.value.trim();
-    const priority = prioritySelect.value;
 
     if (!description || !location) {
       showToast("Please enter both a hazard description and site location.", "error");
@@ -3842,6 +3876,27 @@ function screenHazardInput(text) {
       return;
     }
 
+    // Worker flow: auto-run the existing triage path on submit (always pauses at pending HSE approval)
+    if (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket() && !lastAiAnalysis) {
+      const submitBtn = hazardForm.querySelector('button[type="submit"]');
+      const prevSubmitText = submitBtn ? submitBtn.textContent : "";
+      hazardSubmitInFlight = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+      }
+      try {
+        await runHazardTriageAnalysis(description, location, { silentWorker: true });
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevSubmitText;
+        }
+        hazardSubmitInFlight = false;
+      }
+    }
+
+    const priority = prioritySelect.value || "Medium";
     const withoutAi = aiMode !== "live" || !lastAiAnalysis;
     const reviewTag = manualEntryTag(withoutAi);
     const aiSkippedReason = withoutAi ? (aiFailReason || "AI not run for this report") : "";
@@ -3902,31 +3957,40 @@ function screenHazardInput(text) {
      -------------------------------------------------------------------------- */
   hazardSearchInput.addEventListener("input", () => {
     hazardSearchQuery = hazardSearchInput.value;
+    hazardRenderLimit = TABLE_PAGE_SIZE;
     saveWorkspaceState();
     renderHazardsTable();
   });
 
   hazardPriorityFilter.addEventListener("change", () => {
     hazardPriorityFilterVal = hazardPriorityFilter.value;
+    hazardRenderLimit = TABLE_PAGE_SIZE;
     saveWorkspaceState();
     renderHazardsTable();
   });
 
   hazardStatusFilter.addEventListener("change", () => {
-      hazardStatusFilterVal = hazardStatusFilter.value;
+    hazardStatusFilterVal = hazardStatusFilter.value;
+    hazardRenderLimit = TABLE_PAGE_SIZE;
     saveWorkspaceState();
-      renderHazardsTable();
-    });
+    renderHazardsTable();
+  });
 
     const inspectorSiteFilterEl = document.getElementById("inspectorSiteFilter");
     if (inspectorSiteFilterEl) {
       inspectorSiteFilterEl.addEventListener("change", () => {
         inspectorSiteFilterVal = inspectorSiteFilterEl.value;
+        hazardRenderLimit = TABLE_PAGE_SIZE;
         renderHazardsTable();
       });
     }
 
     tableBody.addEventListener("click", (event) => {
+    if (event.target.closest(".js-load-more-hazards")) {
+      hazardRenderLimit += TABLE_PAGE_SIZE;
+      renderHazardsTable();
+      return;
+    }
     const analyzeBtn = event.target.closest(".js-analyze-from-row");
     if (analyzeBtn) {
       const hazardId = analyzeBtn.getAttribute("data-hazard-id");
@@ -3948,6 +4012,7 @@ function screenHazardInput(text) {
       hazardSearchQuery = "";
       hazardPriorityFilterVal = "All";
       hazardStatusFilterVal = "All";
+      hazardRenderLimit = TABLE_PAGE_SIZE;
       hazardSearchInput.value = "";
       hazardPriorityFilter.value = "All";
       hazardStatusFilter.value = "All";
@@ -3974,6 +4039,11 @@ function screenHazardInput(text) {
   });
 
   correctiveActionsBody.addEventListener("click", (event) => {
+    if (event.target.closest(".js-load-more-actions")) {
+      actionRenderLimit += TABLE_PAGE_SIZE;
+      renderCorrectiveActions();
+      return;
+    }
     if (event.target.closest(".js-empty-show-all")) {
       setActiveActionFilter("All");
       renderCorrectiveActions();
@@ -8766,7 +8836,7 @@ function syncWorkerMainPaneDeclutter() {
 
   // Always hidden for workers, restored visible for supervisor & hse_officer
   applyGroup(
-    ".status-strip, #openAdminDrawerBtn, #hazardOpsSummary, .footer-cta-row, #openPilotInquiryBtn, #demoOpenSettingsBtn, #exportCsvBtn, #auditPackTemplateSelect, #exportAuditPackPdfBtn, #openCmmsModalBtn, #correctiveActionsSection .filter-group",
+    ".status-strip, #openAdminDrawerBtn, #hazardOpsSummary, .footer-cta-row, #openPilotInquiryBtn, #demoOpenSettingsBtn, #exportCsvBtn, #auditPackTemplateSelect, #exportAuditPackPdfBtn, #openCmmsModalBtn, #correctiveActionsSection .filter-group, #hazardModal #reportFlowSteps, #hazardModal #modalNextStep, #hazardModal .capture-voice-controls, #hazardModal #voiceInputStatus, #hazardModal #voiceInputStatus + .field-help, #hazardModal .ai-assistant-bar, #hazardModal #discardDraftBtn",
     "visible"
   );
 
@@ -8782,7 +8852,17 @@ function syncWorkerMainPaneDeclutter() {
   });
 
   // Hidden for workers, caller-managed (.hidden / drawer state) for supervisor & hse_officer
-  applyGroup("#syncLocalPrompt, #demoBanner, #executionLogDrawer", "managed");
+  applyGroup(
+    "#syncLocalPrompt, #demoBanner, #executionLogDrawer, #hazardModal #hazardSampleChips, #hazardModal #clearDescConfirmBox, #hazardModal #cleanupReviewBox, #hazardModal #modalAiBanner, #hazardModal #aiResultCard",
+    "managed"
+  );
+  ["manualCategory", "manualRole", "contractorInput", "hazardPriority"].forEach((fieldId) => {
+    const fieldEl = document.getElementById(fieldId);
+    const grp = fieldEl && typeof fieldEl.closest === "function" ? fieldEl.closest(".form-group") : null;
+    if (!grp) return;
+    if (isWorker) hideEl(grp);
+    else restoreEl(grp, "visible");
+  });
   document.querySelectorAll("#adminDemoDrawer, #adminDemoBackdrop").forEach((el) => {
     if (isWorker) {
       el.classList.remove("open");
@@ -8962,4 +9042,30 @@ function enforceRoleSwitcherVisibility(opts) {
   } else if (typeof document.addEventListener === "function") {
     document.addEventListener("DOMContentLoaded", run, { once: true });
   }
+})();
+
+(function wireHighContrastPreference() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const KEY = "siteready_high_contrast";
+  function apply(enabled) {
+    if (!document.documentElement) return false;
+    if (enabled) {
+      document.documentElement.dataset.highContrast = "true";
+    } else {
+      delete document.documentElement.dataset.highContrast;
+    }
+    return Boolean(enabled);
+  }
+  let initial = false;
+  try {
+    const params = new URLSearchParams(window.location ? window.location.search : "");
+    initial = params.get("contrast") === "high" || localStorage.getItem(KEY) === "on";
+  } catch (_e) {}
+  apply(initial);
+  window.toggleHighContrastMode = function (force) {
+    const current = Boolean(document.documentElement && document.documentElement.dataset && document.documentElement.dataset.highContrast === "true");
+    const next = typeof force === "boolean" ? force : !current;
+    try { localStorage.setItem(KEY, next ? "on" : "off"); } catch (_e) {}
+    return apply(next);
+  };
 })();
