@@ -1917,7 +1917,7 @@
       }
       const helps = settingsCard1.querySelectorAll("#settingsForm .field-help");
       const helpPairs = [
-        ["يُستخدم لفصل سجلات هذا الموقع في هذا المتصفح.", "Used to keep this site's records separate on this browser."],
+        ["يستخدم لفصل سجلات هذا الموقع في هذا المتصفح.", "Used to keep this site's records separate on this browser."],
         ["يحصل كل مفتش على هذا المتصفح على سجلات معزولة بالكامل.", "Each inspector on this browser gets their own fully isolated records."],
         ["مطلوب للإبلاغ عن المخاطر أو اعتماد الإجراءات. يمكنك تغييره هنا بصفتك مشرف الموقع.", "Required to report hazards or approve actions. Change it here as the Site Supervisor."],
       ];
@@ -1988,11 +1988,11 @@
         '<strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.',
       ];
       const syncItemsAr = [
-        '<strong>عزل المستأجر والموقع:</strong> <bdi dir="auto">تُفصل السجلات محلياً لكل <code>(Site ID, Inspector ID)</code> وتُعزل سحابياً عبر <code>Supabase RLS</code> عند تسجيل الدخول.</bdi>',
-        '<strong>البنية التحتية للإنتاج:</strong> <bdi dir="auto">مصمم لـ <code>Vercel Pro + Supabase Pro</code> (تجميع <code>Supavisor</code> + سياسات <code>JWT RLS</code>؛ الإغلاق المعتمد مقتصر على أدوار السلامة المصرح لها).</bdi>',
-        '<strong>التخزين الأساسي:</strong> <bdi dir="auto">ذاكرة المتصفح <code>localStorage</code> (العمل دون اتصال أولاً).</bdi>',
-        '<strong>المزامنة السحابية:</strong> <bdi dir="auto">اختيارية عبر <code>Supabase Row-Level Security (RLS)</code> عند تسجيل الدخول.</bdi>',
-        '<strong>خصوصية الذكاء الاصطناعي:</strong> <bdi dir="auto">تُحجب أرقام الهواتف وعناوين البريد الإلكتروني قبل التحليل.</bdi>',
+        '<strong>عزل المستأجر والموقع:</strong> <bdi dir="rtl">تُفصل السجلات محلياً لكل <bdi dir="ltr"><code dir="ltr">(Site ID, Inspector ID)</code></bdi> وتُعزل سحابياً عبر <bdi dir="ltr"><code dir="ltr">Supabase RLS</code></bdi> عند تسجيل الدخول.</bdi>',
+        '<strong>البنية التحتية للإنتاج:</strong> <bdi dir="rtl">مصمم لمنصتي <bdi dir="ltr"><code dir="ltr">Vercel Pro + Supabase Pro</code></bdi> (تجميع <bdi dir="ltr"><code dir="ltr">Supavisor</code></bdi> وسياسات <bdi dir="ltr"><code dir="ltr">JWT RLS</code></bdi>؛ الإغلاق المعتمد مقتصر على أدوار السلامة المصرح لها).</bdi>',
+        '<strong>التخزين الأساسي:</strong> <bdi dir="rtl">ذاكرة المتصفح <bdi dir="ltr"><code dir="ltr">localStorage</code></bdi> (العمل دون اتصال أولاً).</bdi>',
+        '<strong>المزامنة السحابية:</strong> <bdi dir="rtl">اختيارية عبر <bdi dir="ltr"><code dir="ltr">Supabase Row-Level Security (RLS)</code></bdi> عند تسجيل الدخول.</bdi>',
+        '<strong>خصوصية الذكاء الاصطناعي:</strong> <bdi dir="rtl">تُحجب أرقام الهواتف وعناوين البريد الإلكتروني قبل التحليل.</bdi>',
       ];
       settingsCard2.querySelectorAll(".settings-sync-list li").forEach((li, idx) => {
         if (!syncItemsEn[idx]) return;
