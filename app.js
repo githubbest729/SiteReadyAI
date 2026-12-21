@@ -8583,3 +8583,18 @@ function applyRoleRoutingUiMode(roleOrSession, opts) {
     return "manager";
   }
 }
+/* Additive Supabase auth-event UI mode router (INITIAL_SESSION / SIGNED_IN / SIGNED_OUT) */
+function syncUiModeFromAuthEvent(event, session) {
+  try {
+    const demoFlag = typeof demoModeOn !== "undefined" ? Boolean(demoModeOn) : false;
+    const payload = (typeof SiteReadyAgentModule !== "undefined" && SiteReadyAgentModule.buildAuthRoutingPayload)
+      ? SiteReadyAgentModule.buildAuthRoutingPayload(event, session, demoFlag)
+      : { signedIn: Boolean(session && session.user), roleOrSession: session && session.user, opts: { isDemoMode: demoFlag, isAdminOverride: false } };
+    if (typeof applyRoleRoutingUiMode === "function") {
+      applyRoleRoutingUiMode(payload.roleOrSession, payload.opts);
+    }
+    if (typeof renderWorkerDecisionQueue === "function") {
+      renderWorkerDecisionQueue();
+    }
+  } catch (_e) {}
+}
