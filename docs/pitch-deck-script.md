@@ -137,6 +137,9 @@ A: "On the live Vercel production deployment (`https://sitereadyai.vercel.app/ap
 **Q4: "What's next after pilot interviews?"**
 A: "We convert the top 3 founding customers, measure reporting time, overdue actions, and closure percentage over 60 days, and then launch the AED 299/mo Starter tier. The pilot is the evidence — we're not shipping a pitch; we're shipping a measurement."
 
+**Q5: "Why didn't you include live sensor floor plans, automated containment, or autonomous emergency dispatch?"**
+A: "By deliberate safety design — three things stay strictly out of scope for MizanHSE: (1) no live spatial floor plans or sensor-driven evacuation routing, because we do not connect to IoT/building telemetry and will never show fabricated floor-plan overlays; (2) no automated physical containment or unguarded emergency auto-dispatch (`autoClosure: false`, `needs_human_approval: true`) — active emergencies require immediate evacuation and manual UAE `997`/`998`/`999` contact plus human HSE approval; and (3) no claims that AI predicts, prevents, or resolves accidents autonomously. MizanHSE delivers fast advisory triage, offline resilience, and human-verified closure records."
+
 > **Close:** "SiteReady AI: one agent, one human in control, zero downtime. Thank you — questions?"
 
 ---

@@ -125,6 +125,11 @@ Why per-seat pricing is rejected in favor of site-based tiers:
   2. **4-Stage Human-Gated Workflow:** `1. Guided Worker Intake -> 2. PII-Redacted AI / Offline Rule Triage -> 3. Mandatory HSE Approval Gate -> 4. Tracked Action & Manual Verified Closure`.
   3. **Bilingual RTL & Offline-First Architecture Diagram:** `<750 KB` Vercel Pro shell, EN / Arabic RTL mirroring, `localStorage` offline queue + 250 KB photo cap, Claude Haiku 4.5 / Gemini 2.5 Flash-Lite fallback, and Supabase Pro Supavisor pooling + JWT-scoped RLS.
 
+### 4.6 What Was Deliberately Left Out (Out of Scope)
+1. **No live spatial floor plans with sensor-driven evacuation routing:** MizanHSE has no IoT, fire-panel, or seismic hardware telemetry integration, and deliberately avoids fabricated floor-plan overlays or simulated evacuation pathing that could mislead field teams during a real incident.
+2. **No automated physical containment or unguarded emergency auto-dispatch:** MizanHSE never triggers physical controls, shuts down equipment, dispatches emergency services automatically, or auto-closes hazards (`autoClosure: false`, `needs_human_approval: true`). Active fire, collapse, or earthquake emergencies always require immediate evacuation and manual contact with **UAE Civil Defence (`997`)**, **Ambulance (`998`)**, or **Police (`999`)**, plus human HSE Officer sign-off.
+3. **No claims of autonomous accident prediction, prevention, or resolution:** Neither MizanHSE's UI nor its pitch/marketing copy claims that the AI predicts, prevents, or resolves site accidents on its own. The platform provides PII-redacted advisory triage, structured HSE approval workflows, offline fallback, and auditable manual closure records.
+
 ---
 
 ## 5. Caveats & Assumptions
