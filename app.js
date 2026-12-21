@@ -446,6 +446,7 @@
     renderLastSyncText();
     renderAccessStatus();
     renderDemoMode();
+    try { syncSidebarRoleSubtitle(); } catch (_e) {}
   }
 
   if (cloudSignInBtn) {
@@ -1752,6 +1753,8 @@
       controlTowerWormBadge: { en: "WORM Audit Lock: Active", ar: "قفل التدقيق الثابت: نشط" },
     },
     roles: {
+      "Field Worker": "عامل ميداني",
+      "HSE Officer": "مسؤول السلامة",
       "Lead HSE Officer": "مسؤول السلامة الرئيسي",
       "HSE Inspector": "مفتش السلامة",
       "Site Supervisor": "مشرف الموقع",
@@ -1783,11 +1786,9 @@
     });
     const roleEl = document.querySelector(".sidebar-footer .officer-role");
     if (roleEl) {
-  const cloudRole = (typeof currentCompanyRole === "string" && currentCompanyRole.trim().toLowerCase()) || "";
-  const isWorkerRole = cloudRole === "viewer" || cloudRole === "worker";
-  const baseRole = isWorkerRole
-    ? "Field Worker"
-    : ((typeof appSettings !== "undefined" && appSettings.officerRole) || "Lead HSE Officer");
+      const baseRole = typeof resolveSidebarRoleLabel === "function"
+        ? resolveSidebarRoleLabel()
+        : ((typeof appSettings !== "undefined" && appSettings.officerRole) || "Lead HSE Officer");
       roleEl.textContent = isAr ? (UI_AR_STRINGS.roles[baseRole] || baseRole) : baseRole;
     }
     const ctTitle = document.querySelector("#portfolioControlTowerCard .table-card-title");
@@ -7705,14 +7706,48 @@ function renderWorkerDecisionQueue() {
   host.innerHTML = `<h3>Needs My Decision</h3>${cards}`;
 }
 
+function resolveSidebarRoleLabel() {
+  const sess = (typeof window !== "undefined" && window.__supabaseSession) || null;
+  const signedIn = Boolean((typeof isCloudAuthenticated === "function" && isCloudAuthenticated()) || (sess && sess.user));
+  if (signedIn) {
+    let rawMetaRole =
+      (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.app_metadata && currentAuthUser.app_metadata.role) ||
+      (sess && sess.user && sess.user.app_metadata && sess.user.app_metadata.role) ||
+      "";
+    if (!rawMetaRole && sess && typeof sess.access_token === "string") {
+      const parts = sess.access_token.split(".");
+      if (parts.length >= 2) {
+        try {
+          const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+          const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+          const claims = JSON.parse(atob(padded));
+          rawMetaRole = (claims && claims.app_metadata && claims.app_metadata.role) || (claims && claims.role) || "";
+        } catch (_e) {}
+      }
+    }
+    const rawKey = String(rawMetaRole || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+    const bucket = (rawKey && typeof window !== "undefined" && window.SiteReadyRoleRouting && typeof window.SiteReadyRoleRouting.normalizeRole === "function")
+      ? window.SiteReadyRoleRouting.normalizeRole(rawKey)
+      : ((typeof document !== "undefined" && document.body && document.body.dataset && document.body.dataset.roleBucket) || "");
+    if (bucket === "worker") return "Field Worker";
+    if (bucket === "supervisor") return "Site Supervisor";
+    if (bucket === "hse_officer") {
+      if (rawKey === "lead_hse_officer") return "Lead HSE Officer";
+      if (rawKey === "hse_inspector") return "HSE Inspector";
+      if (rawKey === "hse_officer") return "HSE Officer";
+      if (rawKey === "safety_manager") return "Safety Manager";
+      return (typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) || "Lead HSE Officer";
+    }
+  }
+  const cloudRole = (typeof currentCompanyRole === "string" && currentCompanyRole.trim().toLowerCase()) || "";
+  if (cloudRole === "viewer" || cloudRole === "worker") return "Field Worker";
+  return (typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) || "Lead HSE Officer";
+}
+
 function syncSidebarRoleSubtitle() {
   const roleEl = document.querySelector(".sidebar-footer .officer-role");
   if (!roleEl) return;
-  const cloudRole = (typeof currentCompanyRole === "string" && currentCompanyRole.trim().toLowerCase()) || "";
-  const isWorkerRole = cloudRole === "viewer" || cloudRole === "worker";
-  const baseRole = isWorkerRole
-    ? "Field Worker"
-    : ((typeof appSettings !== "undefined" && appSettings && appSettings.officerRole) || "Lead HSE Officer");
+  const baseRole = resolveSidebarRoleLabel();
   const isAr = document.documentElement.dir === "rtl" || document.body.dir === "rtl";
   roleEl.textContent = (isAr && typeof UI_AR_STRINGS !== "undefined" && UI_AR_STRINGS.roles && UI_AR_STRINGS.roles[baseRole])
     ? UI_AR_STRINGS.roles[baseRole]
