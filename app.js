@@ -2575,7 +2575,10 @@ function screenHazardInput(text) {
     activeSection = resolveAllowedSectionForRole(sectionName);
     const meta = VIEW_META[activeSection];
     pageTitle.textContent = meta.title;
-    pageSubtitle.textContent = meta.subtitle;
+    pageSubtitle.dataset.defaultSubtitle = meta.subtitle;
+    pageSubtitle.textContent = (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket())
+      ? "Report unsafe site conditions fast and track your submitted hazards."
+      : meta.subtitle;
 
     // Highlight active sidebar button
     navLinks.forEach((link) => {
@@ -6436,6 +6439,7 @@ function screenHazardInput(text) {
   if (openHelpDrawerBtn) {
     openHelpDrawerBtn.addEventListener("click", () => {
       const willShow = howToUseCard.classList.contains("hidden");
+      if (howToUseCard) howToUseCard.dataset.workerHelpOpened = willShow ? "1" : "0";
       setGuideVisibility(willShow);
       openHelpDrawerBtn.setAttribute("aria-expanded", String(willShow));
     });
@@ -8891,6 +8895,34 @@ function syncWorkerMainPaneDeclutter() {
   document.querySelectorAll("#hazardFilterToolbar input, #hazardFilterToolbar select").forEach((ctrl) => {
     ctrl.disabled = isWorker;
   });
+
+  // Worker default: keep #howToUseCard collapsed behind ? Help and use plain reporting subtitle
+  const guideCard = document.getElementById("howToUseCard");
+  if (guideCard) {
+    if (isWorker) {
+      if (guideCard.dataset.workerHelpOpened !== "1") {
+        guideCard.classList.add("hidden");
+        guideCard.setAttribute("aria-hidden", "true");
+        const helpBtn = document.getElementById("openHelpDrawerBtn");
+        if (helpBtn) helpBtn.setAttribute("aria-expanded", "false");
+      } else {
+        guideCard.removeAttribute("aria-hidden");
+      }
+    } else {
+      guideCard.removeAttribute("aria-hidden");
+    }
+  }
+  const subtitleEl = document.getElementById("pageSubtitle");
+  if (subtitleEl) {
+    if (!subtitleEl.dataset.defaultSubtitle && subtitleEl.textContent) {
+      subtitleEl.dataset.defaultSubtitle = subtitleEl.textContent.trim();
+    }
+    if (isWorker) {
+      subtitleEl.textContent = "Report unsafe site conditions fast and track your submitted hazards.";
+    } else if (subtitleEl.dataset.defaultSubtitle) {
+      subtitleEl.textContent = subtitleEl.dataset.defaultSubtitle;
+    }
+  }
 
   // Hidden for workers, caller-managed (.hidden / drawer state) for supervisor & hse_officer
   applyGroup(

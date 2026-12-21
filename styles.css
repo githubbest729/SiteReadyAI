@@ -10423,3 +10423,47 @@ body[data-role-bucket="hse_officer"] #correctiveActionsSection .row-overdue {
 [data-theme="dark"] #analyticsPriorityBars .bar-item[data-drill-priority]:hover {
   background-color: #1e293b;
 }
+
+/* Worker Hazard Reports table: clean fit with zero horizontal scroll on desktop & mobile */
+body[data-role-bucket="worker"] #hazardReportsSection .table-responsive {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed;
+}
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(7),
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table thead th:nth-child(7),
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table tbody td:nth-child(7) {
+  display: none;
+}
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table th,
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table td {
+  padding: 10px 10px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(1) { width: 34% !important; }
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(2) { width: 22% !important; }
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(3) { width: 13% !important; }
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(4) { width: 13% !important; }
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(5) { width: 10% !important; }
+body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(6) { width: 8% !important; }
+@media (max-width: 768px) {
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(4),
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table thead th:nth-child(4),
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table tbody td:nth-child(4),
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(6),
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table thead th:nth-child(6),
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table tbody td:nth-child(6) {
+    display: none;
+  }
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(1) { width: 40% !important; }
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(2) { width: 24% !important; }
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(3) { width: 18% !important; }
+  body[data-role-bucket="worker"] #hazardReportsSection .hazard-table col:nth-child(5) { width: 18% !important; }
+}
