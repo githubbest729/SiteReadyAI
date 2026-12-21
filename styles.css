@@ -10535,3 +10535,22 @@ bdi {
   white-space: nowrap;
   margin-top: 4px;
 }
+
+/* RTL bidi isolation for Settings descriptions, governance rows & Data/Sync panel */
+[dir="rtl"] #settingsSection .analytics-card-sub,
+[dir="rtl"] #settingsSection .field-help,
+[dir="rtl"] #settingsSection .policy-title,
+[dir="rtl"] #settingsSection .policy-desc,
+[dir="rtl"] #settingsSection .settings-sync-list li {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+[dir="rtl"] #settingsSection .settings-sync-list li strong,
+[dir="rtl"] #settingsSection .settings-sync-list li code,
+[dir="rtl"] #settingsSection label.form-label {
+  unicode-bidi: isolate;
+}
+[dir="rtl"] #settingsSection .settings-sync-panel select {
+  max-width: 100%;
+  box-sizing: border-box;
+}

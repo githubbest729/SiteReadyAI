@@ -1855,10 +1855,10 @@
     if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
     const syncPromptText = document.getElementById("syncLocalPromptText");
     if (syncPromptText) {
-      syncPromptText.setAttribute("dir", "auto");
-      syncPromptText.textContent = isAr
-        ? "لديك تقارير مخاطر محفوظة محلياً في هذا المتصفح. هل تريد نسخها احتياطياً ومزامنتها مع حسابك السحابي ليتمكن فريقك من الوصول إليها؟"
-        : "You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?";
+      syncPromptText.setAttribute("dir", isAr ? "rtl" : "ltr");
+      syncPromptText.innerHTML = isAr
+        ? '<bdi dir="auto">لديك تقارير مخاطر محفوظة محلياً في هذا المتصفح. هل تريد نسخها احتياطياً ومزامنتها مع حسابك السحابي ليتمكن فريقك من الوصول إليها؟</bdi>'
+        : '<bdi dir="auto">You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?</bdi>';
     }
     const syncNowBtn = document.getElementById("syncLocalNowBtn");
     if (syncNowBtn) syncNowBtn.textContent = isAr ? "مزامنة المخاطر المحلية" : "Sync Local Hazards";
@@ -1868,6 +1868,159 @@
       const f = btn.getAttribute("data-filter");
       btn.textContent = isAr ? (UI_AR_STRINGS.filters[f] || f) : f;
     });
+    if (typeof activeSection !== "undefined" && activeSection === "Settings") {
+      const pt = document.getElementById("pageTitle");
+      const ps = document.getElementById("pageSubtitle");
+      if (pt) pt.textContent = isAr ? "إعدادات مساحة العمل" : (typeof VIEW_META !== "undefined" && VIEW_META.Settings ? VIEW_META.Settings.title : "Workspace Settings");
+      if (ps) {
+        const subText = isAr
+          ? "إدارة الموقع النشط وملف مسؤول السلامة وحوكمة البيانات والمزامنة."
+          : (typeof VIEW_META !== "undefined" && VIEW_META.Settings ? VIEW_META.Settings.subtitle : "Manage active site context, officer profile, and local storage preferences.");
+        ps.dataset.defaultSubtitle = subText;
+        ps.textContent = subText;
+      }
+    }
+    const settingsCard1 = document.querySelector("#settingsSection .settings-card:first-child");
+    if (settingsCard1) {
+      const t1 = settingsCard1.querySelector(".analytics-card-title");
+      const s1 = settingsCard1.querySelector(".analytics-card-sub");
+      if (t1) t1.textContent = isAr ? "ملف الموقع ومسؤول السلامة" : "Site & HSE Officer Profile";
+      if (s1) {
+        s1.setAttribute("dir", "auto");
+        s1.innerHTML = isAr
+          ? '<bdi dir="auto">تحديث بيانات الموقع النشط وملف مسؤول السلامة محلياً في متصفحك.</bdi>'
+          : "Updates the active site context and officer profile locally in your browser.";
+      }
+      const labelMap = {
+        settingSiteName: ["الموقع الإنشائي النشط", "Active Construction Site"],
+        settingOfficerName: ["اسم مسؤول السلامة الرئيسي", "Lead HSE Officer Name"],
+        settingOfficerRole: ["دوري (يحدد من يمكنه مسح سجل التنفيذ)", "My role (controls who can clear the execution log)"],
+        settingSiteId: ["معرّف الموقع (لفصل السجلات)", "Site ID (keep records separate)"],
+        settingInspectorId: ["معرّف المفتش (لفصل المستخدمين)", "Inspector ID (keep users separate)"],
+        settingAccessCode: ["رمز وصول مشرف الموقع", "Site Supervisor Access Code"],
+        slaHighDays: ["حرج / عالي", "Critical / High"],
+        slaMediumDays: ["متوسط", "Medium"],
+        slaLowDays: ["منخفض", "Low"],
+      };
+      Object.keys(labelMap).forEach((forId) => {
+        const lbl = settingsCard1.querySelector('label[for="' + forId + '"]');
+        if (lbl) {
+          lbl.setAttribute("dir", "auto");
+          lbl.textContent = isAr ? labelMap[forId][0] : labelMap[forId][1];
+        }
+      });
+      const roleSel = document.getElementById("settingOfficerRole");
+      if (roleSel) {
+        Array.from(roleSel.options).forEach((opt) => {
+          opt.textContent = isAr ? (UI_AR_STRINGS.roles[opt.value] || opt.value) : opt.value;
+        });
+      }
+      const helps = settingsCard1.querySelectorAll("#settingsForm .field-help");
+      const helpPairs = [
+        ["يُستخدم لفصل سجلات هذا الموقع في هذا المتصفح.", "Used to keep this site's records separate on this browser."],
+        ["يحصل كل مفتش على هذا المتصفح على سجلات معزولة بالكامل.", "Each inspector on this browser gets their own fully isolated records."],
+        ["مطلوب للإبلاغ عن المخاطر أو اعتماد الإجراءات. يمكنك تغييره هنا بصفتك مشرف الموقع.", "Required to report hazards or approve actions. Change it here as the Site Supervisor."],
+      ];
+      helps.forEach((h, idx) => {
+        if (!helpPairs[idx]) return;
+        h.setAttribute("dir", "auto");
+        h.textContent = isAr ? helpPairs[idx][0] : helpPairs[idx][1];
+      });
+      const visBtn = document.getElementById("toggleAccessCodeVisBtn");
+      if (visBtn) {
+        const shown = visBtn.getAttribute("aria-pressed") === "true";
+        visBtn.textContent = isAr ? (shown ? "إخفاء" : "إظهار") : (shown ? "Hide" : "Show");
+      }
+      const saveBtn = settingsCard1.querySelector('#settingsForm button[type="submit"]');
+      if (saveBtn) saveBtn.textContent = isAr ? "حفظ الإعدادات" : "Save Settings";
+      const resetDefBtn = document.getElementById("resetSettingsBtn");
+      if (resetDefBtn) resetDefBtn.textContent = isAr ? "استعادة الإعدادات الافتراضية" : "Restore Defaults";
+    }
+    const settingsCard2 = document.querySelector("#settingsSection .settings-card:nth-child(2)");
+    if (settingsCard2) {
+      const t2 = settingsCard2.querySelector(".analytics-card-title");
+      const s2 = settingsCard2.querySelector(".analytics-card-sub");
+      if (t2) {
+        t2.innerHTML = isAr
+          ? 'حوكمة السلامة و<span class="demo-only">البيانات التجريبية</span>'
+          : 'Safety Governance &amp; <span class="demo-only">Demo Data</span>';
+      }
+      if (s2) {
+        s2.setAttribute("dir", "auto");
+        s2.innerHTML = isAr
+          ? '<bdi dir="auto">يجب على مسؤول السلامة مراجعة كل إجراء والموافقة عليه قبل الإغلاق.</bdi>'
+          : "A safety officer must review and approve every hazard action before closure.";
+      }
+      const policyPairs = [
+        ["إخلاء مسؤولية مراجعة الذكاء الاصطناعي", "All AI suggestions require qualified HSE officer review before action creation.", "تتطلب جميع اقتراحات الذكاء الاصطناعي مراجعة مسؤول سلامة مؤهل قبل إنشاء الإجراء."],
+        ["موافقة مسؤول السلامة قبل بدء التصحيح", "Fix-up work cannot be created until a safety officer approves.", "لا يمكن إنشاء أعمال تصحيحية قبل موافقة مسؤول السلامة."],
+        ["التحقق اليدوي من الإغلاق بواسطة السلامة", "Marking an action Verified Closed requires explicit manual sign-off.", "يتطلب تحديد الإجراء كمغلق ومعتمد توقيعاً يدوياً صريحاً."],
+      ];
+      const policyTitleEn = [
+        "AI Review Disclaimer",
+        "A safety officer must approve before fix-up work starts",
+        "Manual HSE Closure Verification",
+      ];
+      settingsCard2.querySelectorAll(".policy-row").forEach((row, idx) => {
+        if (!policyPairs[idx]) return;
+        const pt = row.querySelector(".policy-title");
+        const pd = row.querySelector(".policy-desc");
+        const pb = row.querySelector(".badge--resolved");
+        if (pt) {
+          pt.setAttribute("dir", "auto");
+          pt.textContent = isAr ? policyPairs[idx][0] : policyTitleEn[idx];
+        }
+        if (pd) {
+          pd.setAttribute("dir", "auto");
+          pd.textContent = isAr ? policyPairs[idx][2] : policyPairs[idx][1];
+        }
+        if (pb) pb.textContent = isAr ? "مُفعّل" : "Enforced";
+      });
+      const expCsv = document.getElementById("settingsExportCsvBtn");
+      if (expCsv) expCsv.textContent = isAr ? "تصدير الإجراءات التصحيحية (CSV)" : "Export Corrective Actions CSV";
+      const syncHead = settingsCard2.querySelector(".settings-sync-panel .info-subhead");
+      if (syncHead) syncHead.textContent = isAr ? "حالة البيانات والمزامنة" : "Data & Sync Status";
+      const syncItemsEn = [
+        '<strong>Tenant &amp; Site Isolation:</strong> Records are scoped per <code>(Site ID, Inspector ID)</code> locally and isolated per company tenant via Supabase RLS when signed in.',
+        '<strong>Production Infrastructure:</strong> Designed for Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Verified Closed restricted to authorized HSE roles).',
+        '<strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).',
+        '<strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.',
+        '<strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.',
+      ];
+      const syncItemsAr = [
+        '<strong>عزل المستأجر والموقع:</strong> <bdi dir="auto">تُفصل السجلات محلياً لكل <code>(Site ID, Inspector ID)</code> وتُعزل سحابياً عبر <code>Supabase RLS</code> عند تسجيل الدخول.</bdi>',
+        '<strong>البنية التحتية للإنتاج:</strong> <bdi dir="auto">مصمم لـ <code>Vercel Pro + Supabase Pro</code> (تجميع <code>Supavisor</code> + سياسات <code>JWT RLS</code>؛ الإغلاق المعتمد مقتصر على أدوار السلامة المصرح لها).</bdi>',
+        '<strong>التخزين الأساسي:</strong> <bdi dir="auto">ذاكرة المتصفح <code>localStorage</code> (العمل دون اتصال أولاً).</bdi>',
+        '<strong>المزامنة السحابية:</strong> <bdi dir="auto">اختيارية عبر <code>Supabase Row-Level Security (RLS)</code> عند تسجيل الدخول.</bdi>',
+        '<strong>خصوصية الذكاء الاصطناعي:</strong> <bdi dir="auto">تُحجب أرقام الهواتف وعناوين البريد الإلكتروني قبل التحليل.</bdi>',
+      ];
+      settingsCard2.querySelectorAll(".settings-sync-list li").forEach((li, idx) => {
+        if (!syncItemsEn[idx]) return;
+        li.setAttribute("dir", isAr ? "rtl" : "ltr");
+        li.innerHTML = isAr ? syncItemsAr[idx] : syncItemsEn[idx];
+      });
+      const regionLbl = settingsCard2.querySelector('label[for="regionPresetSelect"]');
+      if (regionLbl) regionLbl.innerHTML = isAr ? '<bdi dir="auto">المنطقة والمعيار:</bdi>' : "Region &amp; Standard:";
+      const resLbl = settingsCard2.querySelector('label[for="dataResidencySelect"]');
+      if (resLbl) resLbl.innerHTML = isAr ? '<bdi dir="auto">موقع حفظ البيانات:</bdi>' : "Data Residency:";
+      const themeBtnEl = document.getElementById("themeToggleBtn");
+      if (themeBtnEl) {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        themeBtnEl.textContent = isAr
+          ? (isDark ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن")
+          : (isDark ? "☀️ Light Mode" : "🌙 Dark Mode");
+      }
+      const backupBtn = document.getElementById("exportOfflineBackupBtn");
+      if (backupBtn) backupBtn.textContent = isAr ? "تصدير نسخة احتياطية طارئة (JSON)" : "Export Offline Emergency Backup (JSON)";
+      const resetDemoSafe = document.getElementById("resetDemoDataSafeBtn");
+      if (resetDemoSafe) resetDemoSafe.textContent = isAr ? "إعادة تعيين البيانات التجريبية" : "Reset Demo Data";
+      const createWsBtn = document.getElementById("createCompanyWorkspaceBtn");
+      if (createWsBtn) createWsBtn.textContent = isAr ? "إنشاء مساحة عمل" : "Create Workspace";
+      const inviteBtn = document.getElementById("sendTeamInviteBtn");
+      if (inviteBtn) inviteBtn.textContent = isAr ? "دعوة" : "Invite";
+    }
+    const pilotBtn = document.getElementById("openPilotInquiryBtn");
+    if (pilotBtn) pilotBtn.textContent = isAr ? "اطلب تجربة ميدانية / احجز عرضاً" : "Request a Pilot / Book Walkthrough";
     Object.keys(UI_AR_STRINGS.modals).forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.textContent = isAr ? UI_AR_STRINGS.modals[id].ar : UI_AR_STRINGS.modals[id].en;
@@ -1884,6 +2037,7 @@
     if (typeof renderPortfolioControlTower === "function") renderPortfolioControlTower();
     if (typeof renderHazardsTable === "function" && typeof tableBody !== "undefined" && tableBody) renderHazardsTable();
     if (typeof renderCorrectiveActions === "function" && typeof correctiveActionsBody !== "undefined" && correctiveActionsBody) renderCorrectiveActions();
+    if (typeof syncWorkerMainPaneDeclutter === "function") syncWorkerMainPaneDeclutter();
   }
 
   function setLanguage(lang) {
@@ -2662,11 +2816,15 @@ function screenHazardInput(text) {
     }
     activeSection = resolveAllowedSectionForRole(sectionName);
     const meta = VIEW_META[activeSection];
-    pageTitle.textContent = meta.title;
-    pageSubtitle.dataset.defaultSubtitle = meta.subtitle;
+    const isArView = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+    pageTitle.textContent = (isArView && activeSection === "Settings") ? "إعدادات مساحة العمل" : meta.title;
+    const resolvedDefaultSub = (isArView && activeSection === "Settings")
+      ? "إدارة الموقع النشط وملف مسؤول السلامة وحوكمة البيانات والمزامنة."
+      : meta.subtitle;
+    pageSubtitle.dataset.defaultSubtitle = resolvedDefaultSub;
     pageSubtitle.textContent = (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket())
       ? "Report unsafe site conditions fast and track your submitted hazards."
-      : meta.subtitle;
+      : resolvedDefaultSub;
 
     // Highlight active sidebar button
     navLinks.forEach((link) => {
@@ -5620,8 +5778,11 @@ function screenHazardInput(text) {
       const normalized = mode === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", normalized);
       if (themeBtn) {
+        const isArTheme = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
         themeBtn.setAttribute("aria-pressed", String(normalized === "dark"));
-        themeBtn.textContent = normalized === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        themeBtn.textContent = isArTheme
+          ? (normalized === "dark" ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن")
+          : (normalized === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode");
       }
     }
 
