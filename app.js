@@ -1957,6 +1957,13 @@
     if (refreshGeoBtn) refreshGeoBtn.textContent = isAr ? "تحديث GPS" : "Refresh GPS";
     const audioOptLabelSpan = document.querySelector("#audioClipOptInLabel span");
     if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "تسجيل صوتي (تجريبي)" : "Audio clip (beta)";
+    const voicePrivacyEl = document.getElementById("voicePrivacyNotice");
+    if (voicePrivacyEl) {
+      voicePrivacyEl.setAttribute("dir", isAr ? "rtl" : "ltr");
+      voicePrivacyEl.innerHTML = isAr
+        ? '<bdi dir="rtl">يستخدم الإملاء الصوتي خدمة الكلام في المتصفح؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> برفع أو تخزين الصوت على الخادم ما لم يتم إعداد مسار تخزين مشفر صراحةً. تفعيل التسجيل الصوتي (تجريبي) يحفظ مقطعاً قصيراً محلياً على هذا الجهاز ويضيف علامة للمراجعة اليدوية من مسؤول السلامة (دون كشف تلقائي للتشويش أو تقييم دقة صوتية).</bdi>'
+        : "Browser voice dictation uses your browser's speech service; MizanHSE does not store audio on the server unless an encrypted storage pipeline is explicitly configured. Turning on Audio clip (beta) keeps a short local clip on this device and flags the draft for manual HSE Officer review (no automatic garble detection or acoustic confidence scoring).";
+    }
     if (typeof renderVoiceAudioStatus === "function" && typeof voiceAudioStatusCode !== "undefined" && voiceAudioStatusCode !== "idle") {
       renderVoiceAudioStatus(voiceAudioStatusCode, typeof pendingVoiceAudioClip !== "undefined" ? pendingVoiceAudioClip : null);
     }
