@@ -10799,7 +10799,7 @@ bdi {
   color: #cbd5e1 !important;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 901px) {
   .app-layout {
     max-width: 100%;
     overflow-x: clip;
@@ -10861,6 +10861,125 @@ body[data-role-bucket="worker"] #hazardReportsSection .hazard-table .assignee-ce
 }
 [dir="rtl"] .hazard-table tbody tr.hazard-row-just-added {
   box-shadow: inset -3px 0 0 #16a34a;
+}
+
+/* Half-screen (Win+Left / Win+Right) responsive layout & modal sticky footer */
+@media (max-width: 900px) {
+  .main-wrapper,
+  [dir="rtl"] .main-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    min-width: 0;
+  }
+  .main-content {
+    padding: 16px 14px 36px;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1366px) {
+  .main-wrapper {
+    margin-left: 224px;
+    width: calc(100% - 224px);
+    max-width: calc(100% - 224px);
+  }
+  [dir="rtl"] .main-wrapper {
+    margin-left: 0 !important;
+    margin-right: 224px !important;
+    width: calc(100% - 224px);
+    max-width: calc(100% - 224px);
+  }
+}
+
+body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive {
+  overflow-x: auto !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
+  min-width: 820px !important;
+  max-width: none !important;
+  width: 100% !important;
+  table-layout: auto !important;
+}
+#hazardReportsSection .hazard-table .badge,
+#hazardReportsSection .hazard-table .js-analyze-from-row {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+}
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(3),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(3),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(5),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(5),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(6),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(6),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(7),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(7) {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+@media (max-width: 1024px) {
+  #hazardReportsSection .hazard-table th,
+  #hazardReportsSection .hazard-table td {
+    padding: 8px 8px;
+  }
+  body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
+    min-width: 760px !important;
+  }
+}
+
+#hazardModal .modal-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  max-width: min(560px, calc(100vw - 24px));
+  width: calc(100vw - 24px);
+  overflow: hidden;
+}
+#hazardModal .modal-header {
+  flex-shrink: 0;
+  padding: 14px 18px 12px;
+}
+#hazardModal form.modal-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 0;
+  gap: 12px;
+}
+#hazardModal .modal-actions {
+  position: sticky;
+  bottom: 0;
+  flex-shrink: 0;
+  margin: 8px -18px 0;
+  padding: 12px 18px 14px;
+  background: var(--bg-surface, #ffffff);
+  border-top: 1px solid var(--border-color, #dde2e8);
+  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+[data-theme="dark"] #hazardModal .modal-actions {
+  background: #111c30;
+  border-top-color: #2b3b55;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.35);
+}
+#hazardModal .modal-actions > button {
+  min-height: 44px;
 }
 
 /* Clean single focus ring on #hazardDescription (no double outline + box-shadow halo or caption overlap) */
