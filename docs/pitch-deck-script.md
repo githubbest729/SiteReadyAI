@@ -171,11 +171,14 @@ A: "By deliberate safety design — three things stay strictly out of scope for 
 ## Judge Q&A & Live Stage Runbook
 
 ### 1. Noisy / Accented Site Voice Q&A
-- **How voice capture actually works:** MizanHSE uses **beta browser voice dictation** (`SpeechRecognition`), per-site multilingual **jargon/keyword normalization** (`jargon-normalizer.js` + `jargon-dictionary.json` for EN, AR, HI/UR, BN), and **manual worker review/editing** before submission.
-- **Explicit privacy & capability boundaries:** **MizanHSE does not store audio** on any server — there is **no automatic server-side raw audio storage, garble detection, or acoustic confidence routing**. The opt-in `Audio clip (beta)` toggle is off by default, keeps any short clip local to the device, and adds an optional manual HSE review flag (`autoClosure: false`, `needs_human_approval: true`).
+- **How voice capture actually works:** MizanHSE uses **beta browser voice dictation** (`SpeechRecognition`), per-site multilingual **jargon/keyword normalization** (`jargon-normalizer.js` + `jargon-dictionary.json` for EN, AR, HI/UR, BN), and **manual worker review/editing** before submission. The opt-in `Audio clip (beta)` toggle is off by default, keeps any short clip device-local, and adds an optional manual HSE review flag (`autoClosure: false`, `needs_human_approval: true`).
+- **Not implemented (intentionally excluded):**
+  1. **No automatic acoustic confidence / garble inbox routing:** No low-confidence voice threshold or automatic officer-inbox routing exists.
+  2. **No server-side raw audio vault:** **MizanHSE does not store audio** on any server — no automatic upload or archive of raw audio clips exists.
+  3. **No industrial noise-trained acoustic models or accent-normalized engines:** Not built into the app.
 
 ### 2. CI Log Noise Note (Non-Blocking Diagnostics)
-- A `TypeError in preview` (`v104`) diagnostic line in test runner output and the GitHub Actions Node.js 20 runtime deprecation notice are **non-blocking runner/test diagnostics**, not live application failures. Confirm green suite totals (`gate_test.js` 642/642, `logic_test.mjs` 73/73, `verify_role_rollout.mjs` OK).
+- A `TypeError in preview` (`v104`) diagnostic line in test runner output and the GitHub Actions Node.js 20 runtime deprecation notice are **non-blocking runner/test diagnostics**, not live application failures. Confirm green suite totals (`gate_test.js` 642/642, `logic_test.mjs` 74/74, `verify_role_rollout.mjs` OK).
 
 ### 3. Live Stage Pre-Flight Checklist
 - **Persistent state:** CI builds and `main` deployments do **not** wipe browser `localStorage` or Supabase cloud records (`public.hazards`). Before going on stage, clear any duplicate `Missing guardrail / fall risk.` test rows left from earlier quick-chip clicks.
