@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "purpose": "Display/transcript normalization glossary only; never overrides HIGH_RISK_RE or human HSE approval.",
+  "rawAudioStored": false,
+  "terms": {
+    "Tower B": [
+      "tower b",
+      "towerbe"
+    ],
+    "Level 4": [
+      "level 4",
+      "floor 4",
+      "lvl 4"
+    ],
+    "Substation": [
+      "sub station",
+      "substation",
+      "sub stay shun"
+    ],
+    "generator": [
+      "gen set",
+      "genset",
+      "generator"
+    ],
+    "plumbing/pipe burst hazard": [
+      "pipe burst",
+      "burst pipe",
+      "water pipe burst"
+    ],
+    "exposed rebar": [
+      "rebar",
+      "exposed steel bars"
+    ],
+    "scaffolding": [
+      "scaffold",
+      "scaffolding",
+      "scafold"
+    ]
+  }
+}

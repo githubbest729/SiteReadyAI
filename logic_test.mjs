@@ -1100,3 +1100,17 @@ test("Dropdown inventory, accessibility labels, responsive RTL CSS & Escape clos
   assert.match(appSource, /adminDemoDrawer\.classList\.contains\("open"\)\) setAdminDrawerOpen\(false\)/);
   assert.match(appSource, /mobileMenuBtn\.setAttribute\("aria-expanded"/);
 });
+
+// --- SITE_VOCAB_NEGATION_GUARD ---
+test("Site vocab glossary exists and keeps rawAudioStored false", () => {
+  const raw = fs.readFileSync(new URL("./site-vocab.json", import.meta.url), "utf8");
+  const parsed = JSON.parse(raw);
+  assert.equal(parsed.rawAudioStored, false);
+  assert.ok(parsed.terms && parsed.terms["Tower B"] && parsed.terms["exposed rebar"]);
+});
+
+test("normalizeHazardTranscript preserves safety negations alongside site vocab", () => {
+  const appSource = fs.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  assert.ok(appSource.includes("SITE_VOCAB_MAP"));
+  assert.ok(appSource.includes("no, not, without, missing, never, none"));
+});
