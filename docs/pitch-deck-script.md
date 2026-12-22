@@ -171,10 +171,10 @@ A: "By deliberate safety design — three things stay strictly out of scope for 
 ## Judge Q&A & Live Stage Runbook
 
 ### 1. Noisy / Accented Site Voice Q&A
-- **How voice capture actually works:** MizanHSE uses **browser speech dictation** (`SpeechRecognition`), per-site multilingual **jargon/keyword normalization** (`jargon-normalizer.js` + `jargon-dictionary.json` for EN, AR, HI/UR, BN), and **manual worker review/editing** before submission. The opt-in `Local audio clip (opt-in)` toggle is off by default, keeps any short clip device-local, and adds an optional manual HSE review flag (`autoClosure: false`, `needs_human_approval: true`).
+- **How voice capture actually works:** MizanHSE uses **browser speech dictation** (`SpeechRecognition`), per-site multilingual **jargon/keyword normalization** (`jargon-normalizer.js` + `jargon-dictionary.json` for EN, AR, HI/UR, BN), and **manual worker review/editing** before submission. Both `Local audio clip (opt-in)` (device-local) and `Server transcribe (opt-in)` (`/api/transcribe`, authenticated tenant + explicit consent, immediate raw-audio purge + 24h metadata TTL & purge endpoint) are **off by default** and always attach an HSE review flag (`autoClosure: false`, `needs_human_approval: true`).
 - **Not implemented (intentionally excluded):**
   1. **No automatic acoustic confidence / garble inbox routing:** No low-confidence voice threshold or automatic officer-inbox routing exists.
-  2. **No server-side raw audio vault:** **MizanHSE does not store audio** on any server — no automatic upload or archive of raw audio clips exists.
+  2. **No silent indefinite raw-audio vault:** **MizanHSE does not store audio** permanently on any server — raw audio submitted with consent to `/api/transcribe` is zeroed/purged immediately upon completion.
   3. **No industrial noise-trained acoustic models or accent-normalized engines:** Not built into the app.
 
 ### 2. CI Log Noise Note (Non-Blocking Diagnostics)

@@ -1957,12 +1957,14 @@
     if (refreshGeoBtn) refreshGeoBtn.textContent = isAr ? "تحديث GPS" : "Refresh GPS";
     const audioOptLabelSpan = document.querySelector("#audioClipOptInLabel span");
     if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "مقطع صوتي محلي (اختياري)" : "Local audio clip (opt-in)";
+    const srvOptSpan = document.querySelector("#serverTranscribeOptInLabel span");
+    if (srvOptSpan) srvOptSpan.textContent = isAr ? "النسخ عبر الخادم (اختياري)" : "Server transcribe (opt-in)";
     const voicePrivacyEl = document.getElementById("voicePrivacyNotice");
     if (voicePrivacyEl) {
       voicePrivacyEl.setAttribute("dir", isAr ? "rtl" : "ltr");
       voicePrivacyEl.innerHTML = isAr
-        ? '<bdi dir="rtl">الإملاء الصوتي يستخدم خدمة الكلام في المتصفح للمراجعة والتعديل اليدوي؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> بتخزين الصوت على أي خادم. تفعيل مقطع صوتي محلي (اختياري، معطّل افتراضياً) يحفظ مقطعاً قصيراً محلياً على هذا الجهاز ويضيف علامة اختيارية لمراجعة مسؤول السلامة — دون تخزين خادمي تلقائي للصوت الخام أو كشف تلقائي للتشويش أو توجيه تلقائي حسب الثقة الصوتية.</bdi>'
-        : "Browser voice dictation uses your browser's speech service for manual review/editing; MizanHSE does not store audio on any server. Turning on Local audio clip (opt-in, off by default) keeps a short local clip on this device and adds an optional HSE review flag — no automatic server-side raw audio storage, garble detection, or acoustic confidence routing.";
+        ? '<bdi dir="rtl">الإملاء الصوتي محلي للمراجعة اليدوية؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> بتخزين الصوت بشكل دائم. تفعيل النسخ عبر الخادم (اختياري، للمسجلين فقط) يرسل الصوت بموافقتك للنسخ الفوري، ويحذف الصوت الخام فوراً، وتنتهي البيانات خلال 24 ساعة (يلزم مراجعة يدوية).</bdi>'
+        : "Browser voice dictation stays local for manual review/editing; MizanHSE does not store audio permanently. Local audio clip (opt-in, off by default) stays on this device. Enabling Server transcribe (opt-in, off by default, signed-in tenant only) sends audio over HTTPS with your consent for immediate transcription, purges raw audio on completion, and expires receipt metadata within 24h (manual HSE review required).";
     }
     if (typeof renderVoiceAudioStatus === "function" && typeof voiceAudioStatusCode !== "undefined" && voiceAudioStatusCode !== "idle") {
       renderVoiceAudioStatus(voiceAudioStatusCode, typeof pendingVoiceAudioClip !== "undefined" ? pendingVoiceAudioClip : null);
@@ -4315,8 +4317,17 @@ function screenHazardInput(text) {
   let activeAudioStream = null;
   let activeAudioStopTimer = null;
 
+  function isServerTranscribeEnabled() {
+    const t = document.getElementById("serverTranscribeOptInToggle");
+    return Boolean(t && t.checked === true);
+  }
+  function resolveTranscribeEndpoint() {
+    const h = (typeof window !== "undefined" && window.location && window.location.hostname) || "";
+    return /(^|\.)(vercel\.app|mizanhse\.com)$/.test(h) ? "/api/transcribe" : "https://sitereadyai.vercel.app/api/transcribe";
+  }
   function isAudioClipCaptureEnabled() {
     try {
+      if (isServerTranscribeEnabled()) return true;
       const toggle = document.getElementById("audioClipOptInToggle");
       if (toggle && toggle.checked === true) return true;
       if (typeof window !== "undefined" && window.MIZAN_FEATURES && window.MIZAN_FEATURES.audioClipCapture === true) return true;
@@ -4519,6 +4530,7 @@ function screenHazardInput(text) {
         } catch (_e) {}
       }
       saveHazardDraft();
+      if (isServerTranscribeEnabled()) requestServerTranscription(blob, finalMime);
     };
 
     try {
@@ -4531,6 +4543,57 @@ function screenHazardInput(text) {
       releaseAudioStreamTracks();
       activeAudioRecorder = null;
       renderVoiceAudioStatus("unsupported", null);
+    }
+  }
+
+  async function requestServerTranscription(blob, mimeType) {
+    if (!isServerTranscribeEnabled() || !blob || !blob.size) return;
+    const el = document.getElementById("voiceAudioStatus");
+    const token = window.__supabaseSession && window.__supabaseSession.access_token;
+    if (!token || !currentCompanyId) {
+      if (el) { el.textContent = "Sign in to a workspace for server transcription — browser dictation & manual editing remain active."; el.classList.remove("hidden"); }
+      return;
+    }
+    if (el) { el.textContent = "Transcribing via /api/transcribe (raw audio purged on completion)…"; el.classList.remove("hidden"); }
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 9000);
+    try {
+      const b64 = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result || "").replace(/^data:[^;,]+;base64,/i, ""));
+        r.onerror = rej;
+        r.readAsDataURL(blob);
+      });
+      const resp = await fetch(resolveTranscribeEndpoint(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          consent: true,
+          companyId: currentCompanyId,
+          siteId: (appSettings && appSettings.siteId) || "default",
+          lang: captureLangSelect ? captureLangSelect.value : "en-US",
+          mimeType,
+          audioBase64: b64,
+          retentionHours: 24,
+        }),
+        signal: ctrl.signal,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok || !data.transcript) {
+        if (el) el.textContent = "Server transcription unavailable — continue with browser dictation or manual text.";
+        return;
+      }
+      if (descriptionInput) {
+        const cur = descriptionInput.value.trim();
+        descriptionInput.value = cur ? `${cur} ${data.transcript}` : data.transcript;
+        descriptionInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      pendingAudioReviewFlag = buildAudioReviewFlag();
+      if (el) el.textContent = "Server transcript ready — review & edit before submitting (raw audio purged).";
+    } catch (_e) {
+      if (el) el.textContent = "Server transcription timed out — continue with browser dictation or manual text.";
+    } finally {
+      clearTimeout(tmr);
     }
   }
 

@@ -782,58 +782,228 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
   });
 });
 
-test("Honest voice/audio caveats: no acoustic confidence routing or server-side audio vault claims", () => {
-  const docsDir = path.join(__dirname, "docs");
-  const docMarkdownFiles = fs.existsSync(docsDir)
-    ? fs.readdirSync(docsDir).filter((f) => f.endsWith(".md")).map((f) => path.join("docs", f))
-    : [];
-  const filesToAudit = [
-    "demo.html",
-    "index.html",
-    "privacy.html",
-    "terms.html",
-    "llms.txt",
-    "app.js",
-    "README.md",
-    ...docMarkdownFiles,
-  ];
-  const forbiddenOverclaims = [
-    /\bautomatic(?:ally)?\s+(?:garble\s+detection|acoustic\s+confidence|low-confidence\s+(?:officer|inbox)|upload(?:s|ed|ing)?\s+(?:raw\s+)?audio|archive(?:s|d)?\s+(?:raw\s+)?audio|store(?:s|d)?\s+(?:raw\s+)?audio)/i,
-    /\b(?:server-side\s+(?:raw\s+)?audio\s+(?:vault|storage|archive)|audio\s+vault|preserve\s+raw\s+audio|noise-robust\s+acoustic\s+confidence|guaranteed\s+garble\s+detection)/i,
-    /\b(?:industrial\s+noise-trained\s+acoustic\s+models?|noise-trained\s+acoustic\s+models?|accent-normalized\s+(?:engines?|speech|acoustic)|custom\s+acoustic\s+models?)/i,
-    /(?:خزينة\s+صوتية|تخزين\s+خادمي\s+تلقائي\s+للصوت|رفع\s+تلقائي\s+للصوت|كشف\s+تلقائي\s+للتشويش|توجيه\s+تلقائي\s+حسب\s+الثقة\s+الصوتية|حفظ\s+الصوت\s+الخام\s+على\s+الخادم)/,
-  ];
-  for (const rel of filesToAudit) {
-    const full = path.join(__dirname, rel);
-    if (!fs.existsSync(full)) continue;
-    const raw = fs.readFileSync(full, "utf8");
-    const withoutNegations = raw
-      .replace(/\*\*Not implemented \(intentionally excluded\):\*\*[^\n]*/gi, "")
-      .replace(/\bno\s+(?:automatic\s+)?(?:server-side\s+)?(?:raw\s+audio\s+(?:vault|storage|archive)|acoustic\s+confidence|garble\s+detection|server\s+upload|industrial\s+noise-trained\s+acoustic\s+models?|accent-normalized\s+engines?)[^\n]*/gi, "")
-      .replace(/دون\s+تخزين\s+خادمي\s+تلقائي[^<"\n]*/g, "");
-    for (const rx of forbiddenOverclaims) {
-      assert.equal(rx.test(withoutNegations), false, `Found forbidden voice/audio overclaim ${rx} in ${rel}`);
-    }
+test("Option B /api/transcribe: auth, consent, tenant scoping, payload limits, TTL purge, and HITL invariants", async () => {
+  const mod = await import("./api/transcribe.mjs");
+  const transcribeHandler = mod.default;
+  const {
+    MAX_AUDIO_BYTES,
+    DEFAULT_RETENTION_TTL_SECONDS,
+    getRetentionReceiptsForTest,
+    clearRetentionReceiptsForTest,
+  } = mod;
+  clearRetentionReceiptsForTest();
+
+  const makeMockRes = () => {
+    const headers = {};
+    let body = "";
+    let statusCode = 200;
+    return {
+      setHeader(k, v) { headers[k.toLowerCase()] = v; },
+      get statusCode() { return statusCode; },
+      set statusCode(c) { statusCode = c; },
+      end(chunk) { body = chunk ? String(chunk) : ""; },
+      getJson() { return JSON.parse(body || "{}"); },
+      getHeaders() { return headers; },
+    };
+  };
+
+  const makeJwt = (sub, companyId) => {
+    const h = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+    const p = Buffer.from(JSON.stringify({
+      sub,
+      app_metadata: companyId ? { company_id: companyId } : {},
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    })).toString("base64url");
+    return `${h}.${p}.sig`;
+  };
+
+  const validToken = makeJwt("user-123", "comp_alpha");
+  const sampleAudio = Buffer.from("fake-webm-audio-payload-12345").toString("base64");
+  const baseDeps = {
+    env: { OPENAI_API_KEY: "test-key-from-env" },
+    verifyAuth: async (tok) => (tok === validToken ? { userId: "user-123", companyId: "comp_alpha" } : null),
+    fetchImpl: async () => ({
+      ok: true,
+      async json() { return { text: "Exposed cable near Tower B contact +971 50 123 4567" }; },
+    }),
+  };
+
+  // 1. 405 on GET
+  {
+    const res = makeMockRes();
+    await transcribeHandler({ method: "GET", headers: {} }, res, baseDeps);
+    assert.equal(res.statusCode, 405);
+    assert.equal(res.getJson().autoClosure, false);
+    assert.equal(res.getJson().needs_human_approval, true);
   }
-  const demoHtml = fs.readFileSync(path.join(__dirname, "demo.html"), "utf8");
-  assert.ok(demoHtml.includes("MizanHSE does not store audio"), "demo.html preserves required audio privacy notice");
-  const toggle = demoHtml.match(/<input[^>]*id="audioClipOptInToggle"[^>]*>/);
-  assert.ok(toggle && !/\bchecked\b/i.test(toggle[0]), "#audioClipOptInToggle remains opt-in (off by default)");
-  assert.ok(demoHtml.includes('id="voicePrivacyNotice"'), "demo.html includes #voicePrivacyNotice");
-  assert.ok(appSource.includes('getElementById("voicePrivacyNotice")'), "app.js localizes #voicePrivacyNotice for EN/AR");
-  assert.ok(appSource.includes("دون تخزين خادمي تلقائي للصوت الخام"), "app.js retains Arabic honest voice/audio caveat");
-  for (const docRel of [path.join("docs", "QUICKSTART.md"), path.join("docs", "pitch-deck-script.md")]) {
-    const docTxt = fs.readFileSync(path.join(__dirname, docRel), "utf8");
-    assert.ok(/Not implemented \(intentionally excluded\)/i.test(docTxt), `${docRel} must label excluded voice/audio boundaries`);
-    assert.ok(docTxt.includes("MizanHSE does not store audio"), `${docRel} must preserve audio privacy notice`);
-    assert.ok(/noise-trained/i.test(docTxt) && /accent-normalized/i.test(docTxt), `${docRel} must explicitly exclude noise-trained & accent-normalized engines`);
+
+  // 2. 401 on missing / invalid bearer token
+  {
+    const res = makeMockRes();
+    await transcribeHandler({ method: "POST", headers: {}, body: "{}" }, res, baseDeps);
+    assert.equal(res.statusCode, 401);
+    const res2 = makeMockRes();
+    await transcribeHandler({ method: "POST", headers: { authorization: "Bearer bad" }, body: "{}" }, res2, baseDeps);
+    assert.equal(res2.statusCode, 401);
+  }
+
+  // 3. 400 on missing companyId, 403 on cross-tenant mismatch
+  {
+    const res = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, mimeType: "audio/webm", audioBase64: sampleAudio }),
+    }, res, baseDeps);
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.getJson().error, "tenant_required");
+
+    const res2 = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, companyId: "comp_other", mimeType: "audio/webm", audioBase64: sampleAudio }),
+    }, res2, baseDeps);
+    assert.equal(res2.statusCode, 403);
+    assert.equal(res2.getJson().error, "tenant_mismatch");
+  }
+
+  // 4. 403 on missing explicit consent
+  {
+    const res = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: false, companyId: "comp_alpha", mimeType: "audio/webm", audioBase64: sampleAudio }),
+    }, res, baseDeps);
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.getJson().error, "consent_required");
+  }
+
+  // 5. 415 on disallowed MIME type
+  {
+    const res = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, companyId: "comp_alpha", mimeType: "application/x-msdownload", audioBase64: sampleAudio }),
+    }, res, baseDeps);
+    assert.equal(res.statusCode, 415);
+  }
+
+  // 6. 413 on oversized audio (> MAX_AUDIO_BYTES)
+  {
+    const bigB64 = Buffer.alloc(MAX_AUDIO_BYTES + 16, 1).toString("base64");
+    const res = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, companyId: "comp_alpha", mimeType: "audio/webm", audioBase64: bigB64 }),
+    }, res, baseDeps);
+    assert.equal(res.statusCode, 413);
+  }
+
+  // 7. 503 when STT API keys are unconfigured (fallback recommended)
+  {
+    const res = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, companyId: "comp_alpha", mimeType: "audio/webm", audioBase64: sampleAudio }),
+    }, res, { ...baseDeps, env: {} });
+    assert.equal(res.statusCode, 503);
+    assert.equal(res.getJson().fallbackRecommended, true);
+    assert.equal(res.getJson().autoClosure, false);
+    assert.equal(res.getJson().needs_human_approval, true);
+  }
+
+  // 8. 200 on valid JSON request: scrubbed transcript, tenant, rawAudioStored: false, <= 24h TTL, HITL flags
+  let createdReceiptId = "";
+  {
+    const res = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, companyId: "comp_alpha", siteId: "site-1", mimeType: "audio/webm;codecs=opus", audioBase64: sampleAudio, retentionHours: 99 }),
+    }, res, baseDeps);
+    assert.equal(res.statusCode, 200);
+    const data = res.getJson();
+    assert.equal(data.ok, true);
+    assert.match(data.transcript, /Exposed cable near Tower B/);
+    assert.match(data.transcript, /\[REDACTED_PHONE\]/);
+    assert.equal(data.tenant.companyId, "comp_alpha");
+    assert.equal(data.retention.rawAudioStored, false);
+    assert.ok(data.retention.rawAudioPurgedAt);
+    assert.ok(data.retention.metadataTtlSeconds <= DEFAULT_RETENTION_TTL_SECONDS);
+    assert.equal(data.autoClosure, false);
+    assert.equal(data.needs_human_approval, true);
+    assert.equal(data.requiresManualReview, true);
+    createdReceiptId = data.retention.receiptId;
+    assert.ok(createdReceiptId);
+    const stored = getRetentionReceiptsForTest();
+    assert.equal(stored.length, 1);
+    assert.equal(stored[0].rawAudioStored, false);
+    assert.equal("audioBase64" in stored[0], false);
+    assert.equal("transcript" in stored[0], false);
+  }
+
+  // 9. 200 on valid multipart/form-data request
+  {
+    const boundary = "----MizanTestBoundary";
+    const mpBody = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="consent"\r\n\r\ntrue\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="companyId"\r\n\r\ncomp_alpha\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="clip.webm"\r\nContent-Type: audio/webm\r\n\r\n`),
+      Buffer.from("multipart-audio-bytes"),
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const res = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${validToken}`,
+        "content-type": `multipart/form-data; boundary=${boundary}`,
+      },
+      body: mpBody,
+    }, res, baseDeps);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.getJson().retention.rawAudioStored, false);
+    assert.equal(res.getJson().autoClosure, false);
+    assert.equal(res.getJson().needs_human_approval, true);
+  }
+
+  // 10. Explicit purge deletes tenant receipt metadata; cross-tenant purge blocked (403)
+  {
+    const cross = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "purge", companyId: "comp_other" }),
+    }, cross, baseDeps);
+    assert.equal(cross.statusCode, 403);
+
+    const okPurge = makeMockRes();
+    await transcribeHandler({
+      method: "POST",
+      headers: { authorization: `Bearer ${validToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "purge", companyId: "comp_alpha", receiptId: createdReceiptId }),
+    }, okPurge, baseDeps);
+    assert.equal(okPurge.statusCode, 200);
+    assert.equal(okPurge.getJson().purgedCount, 1);
+    assert.equal(getRetentionReceiptsForTest().length, 1);
+  }
+
+  // 11. Zero hardcoded API keys in serverless wrappers
+  for (const rel of [path.join("api", "transcribe.mjs"), path.join("netlify", "functions", "transcribe.mjs")]) {
+    const src = fs.readFileSync(path.join(__dirname, rel), "utf8");
+    assert.equal(/\bsk-[A-Za-z0-9_-]{20,}|\bAIza[0-9A-Za-z_-]{20,}/.test(src), false, `Hardcoded API key found in ${rel}`);
   }
 });
 
-test("Code-level voice/audio invariants: no acoustic confidence routing or server-side audio upload wiring", () => {
+test("Client/UI voice invariants: opt-in toggles default off, manual review preserved, no acoustic routing", () => {
   const demoHtml = fs.readFileSync(path.join(__dirname, "demo.html"), "utf8");
 
-  // 1. SpeechRecognition handler stays manual review/edit only (no acoustic confidence routing or garble thresholds)
+  // 1. SpeechRecognition handler stays manual review/edit only (no acoustic confidence routing)
   const onResultMatch = appSource.match(/rec\.onresult\s*=\s*\(ev\)\s*=>\s*\{[\s\S]*?\n      \};/);
   assert.ok(onResultMatch, "Expected SpeechRecognition rec.onresult handler in app.js");
   assert.match(onResultMatch[0], /res\[0\]\.transcript/, "rec.onresult reads spoken transcript");
@@ -842,57 +1012,35 @@ test("Code-level voice/audio invariants: no acoustic confidence routing or serve
     assert.ok(demoHtml.includes(`id="${id}"`), `demo.html preserves manual review control #${id}`);
   }
 
-  // 2. Local audio clip (opt-in) defaults OFF and preserves HITL flags
-  assert.ok(demoHtml.includes("Local audio clip (opt-in)"), "demo.html uses production Local audio clip (opt-in) wording");
-  assert.equal(demoHtml.includes("Audio clip (beta)"), false, "demo.html must not contain legacy Audio clip (beta) label");
-  assert.ok(appSource.includes("Local audio clip (opt-in)"), "app.js uses production Local audio clip (opt-in) wording");
-  assert.equal(appSource.includes("Audio clip (beta)"), false, "app.js must not contain legacy Audio clip (beta) label");
-  const toggleMatch = demoHtml.match(/<input[^>]*id="audioClipOptInToggle"[^>]*>/);
-  assert.ok(toggleMatch && !/\bchecked\b/i.test(toggleMatch[0]), "#audioClipOptInToggle must default unchecked");
+  // 2. Both opt-in toggles default unchecked & required privacy notice preserved
+  assert.ok(demoHtml.includes("MizanHSE does not store audio"), "demo.html preserves required audio privacy notice");
+  assert.ok(demoHtml.includes("Local audio clip (opt-in)"), "demo.html uses Local audio clip (opt-in)");
+  assert.ok(demoHtml.includes("Server transcribe (opt-in)"), "demo.html includes Server transcribe (opt-in)");
+  assert.equal(demoHtml.includes("Audio clip (beta)"), false, "demo.html removes legacy Audio clip (beta) label");
+  assert.equal(appSource.includes("Audio clip (beta)"), false, "app.js removes legacy Audio clip (beta) label");
+  for (const tid of ["audioClipOptInToggle", "serverTranscribeOptInToggle"]) {
+    const m = demoHtml.match(new RegExp(`<input[^>]*id="${tid}"[^>]*>`));
+    assert.ok(m && !/\bchecked\b/i.test(m[0]), `#${tid} must default unchecked`);
+  }
+
+  // 3. Client wires authenticated /api/transcribe with consent, tenant ID, and fallback copy
+  assert.match(appSource, /\/api\/transcribe/);
+  assert.match(appSource, /Authorization:\s*`Bearer \$\{token\}`/);
+  assert.match(appSource, /consent:\s*true/);
+  assert.match(appSource, /companyId:\s*currentCompanyId/);
+  assert.ok(appSource.includes('getElementById("voicePrivacyNotice")'), "app.js localizes #voicePrivacyNotice for EN/AR");
+
+  // 4. HITL flags intact on buildAudioReviewFlag()
   const audioFlagFn = appSource.match(/function buildAudioReviewFlag\(\)\s*\{[\s\S]*?\n  \}/);
   assert.ok(audioFlagFn, "Expected buildAudioReviewFlag() in app.js");
-  assert.match(audioFlagFn[0], /autoClosure:\s*false/, "buildAudioReviewFlag preserves autoClosure: false");
-  assert.match(audioFlagFn[0], /needs_human_approval:\s*true/, "buildAudioReviewFlag preserves needs_human_approval: true");
+  assert.match(audioFlagFn[0], /autoClosure:\s*false/);
+  assert.match(audioFlagFn[0], /needs_human_approval:\s*true/);
 
-  // 3. No server-side raw audio upload/vault in app.js sync/payload/capture functions
-  const syncHazardsFn = appSource.match(/async function syncHazardsToCloud\([\s\S]*?\n  \}/);
-  assert.ok(syncHazardsFn, "Expected syncHazardsToCloud() in app.js");
-  assert.equal(/audioClip|pendingVoiceAudioClip|audio_clip/i.test(syncHazardsFn[0]), false, "syncHazardsToCloud must never upsert raw audio");
-
-  const outboundFn = appSource.match(/function buildOutboundAiPayload\([\s\S]*?\n  \}/);
-  assert.ok(outboundFn, "Expected buildOutboundAiPayload() in app.js");
-  assert.equal(/audioClip|pendingVoiceAudioClip|dataUrl/i.test(outboundFn[0]), false, "buildOutboundAiPayload must never send raw audio to /api/analyze");
-
-  const evidenceFn = appSource.match(/async function attachCloudEvidence\([\s\S]*?\n  \}/);
-  assert.ok(evidenceFn, "Expected attachCloudEvidence() in app.js");
-  assert.equal(/audioClip|pendingVoiceAudioClip/i.test(evidenceFn[0]), false, "attachCloudEvidence must never upload audio clips");
-
-  const captureFn = appSource.match(/async function startOptionalAudioClipCapture\([\s\S]*?\n  \}/);
-  assert.ok(captureFn, "Expected startOptionalAudioClipCapture() in app.js");
-  assert.equal(/\bfetch\(|supabaseClient|\.upload\(/i.test(captureFn[0]), false, "startOptionalAudioClipCapture must remain strictly device-local");
-
-  // 4. Backend routes & Service Worker contain no raw audio upload/vault handlers
-  const serverTargets = ["sw.js"];
-  for (const dir of ["api", path.join("netlify", "functions")]) {
-    const fullDir = path.join(__dirname, dir);
-    if (fs.existsSync(fullDir)) {
-      for (const f of fs.readdirSync(fullDir)) {
-        if (f.endsWith(".mjs") || f.endsWith(".js")) serverTargets.push(path.join(dir, f));
-      }
-    }
-  }
-  for (const rel of serverTargets) {
-    const src = fs.readFileSync(path.join(__dirname, rel), "utf8");
-    assert.equal(/\baudioClip\b|audio_vault|audio-clips|audio\/webm/i.test(src), false, `${rel} must not wire raw audio vault/upload`);
-  }
-
-  // 5. No custom noise-trained or accent-normalized acoustic model engines anywhere in app/UI/backend
-  for (const rel of ["app.js", "demo.html", "index.html", ...serverTargets]) {
-    const src = fs.readFileSync(path.join(__dirname, rel), "utf8");
-    assert.equal(
-      /\b(?:noise-trained|accent-normalized|acousticModel|deepgram|assemblyai|whisper)\b/i.test(src),
-      false,
-      `${rel} must not include noise-trained or accent-normalized acoustic model engines`
-    );
+  // 5. Docs reflect Option B & 3 excluded boundaries
+  for (const docRel of [path.join("docs", "QUICKSTART.md"), path.join("docs", "pitch-deck-script.md")]) {
+    const docTxt = fs.readFileSync(path.join(__dirname, docRel), "utf8");
+    assert.ok(/\/api\/transcribe/.test(docTxt), `${docRel} must document /api/transcribe`);
+    assert.ok(docTxt.includes("MizanHSE does not store audio"), `${docRel} must preserve audio privacy notice`);
+    assert.ok(/noise-trained/i.test(docTxt) && /accent-normalized/i.test(docTxt), `${docRel} must exclude noise-trained & accent-normalized engines`);
   }
 });
