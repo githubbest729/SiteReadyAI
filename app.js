@@ -1923,6 +1923,11 @@
     if (typeof renderVoiceGeoStatus === "function" && typeof voiceGeoStatusCode !== "undefined" && voiceGeoStatusCode !== "idle") {
       renderVoiceGeoStatus(voiceGeoStatusCode, typeof pendingVoiceGeoTag !== "undefined" ? pendingVoiceGeoTag : null);
     }
+    const audioOptLabelSpan = document.querySelector("#audioClipOptInLabel span");
+    if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "تسجيل صوتي (تجريبي)" : "Audio clip (beta)";
+    if (typeof renderVoiceAudioStatus === "function" && typeof voiceAudioStatusCode !== "undefined" && voiceAudioStatusCode !== "idle") {
+      renderVoiceAudioStatus(voiceAudioStatusCode, typeof pendingVoiceAudioClip !== "undefined" ? pendingVoiceAudioClip : null);
+    }
     const caTitle = document.querySelector("#correctiveActionsSection .table-card-title");
     if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
     const roText = document.getElementById("readOnlyGuidanceText");
@@ -3160,6 +3165,24 @@ function screenHazardInput(text) {
       manualCategory: String(f.manualCategory || "").slice(0, 80),
       manualRole: String(f.manualRole || "").slice(0, 80),
       evidence: f.evidence && typeof f.evidence === "object" && typeof f.evidence.dataUrl === "string" ? f.evidence : null,
+      audioReviewFlag: f.audioReviewFlag && typeof f.audioReviewFlag === "object" && f.audioReviewFlag.flagged === true
+        ? {
+            flagged: true,
+            reason: String(f.audioReviewFlag.reason || "unverified_audio").slice(0, 40),
+            label: String(f.audioReviewFlag.label || "Audio attached — manual review recommended").slice(0, 120),
+            autoClosure: false,
+            needs_human_approval: true,
+          }
+        : null,
+      audioClipMeta: f.audioClipMeta && typeof f.audioClipMeta === "object"
+        ? {
+            mimeType: String(f.audioClipMeta.mimeType || "audio/webm").slice(0, 60),
+            sizeBytes: Math.max(0, Math.round(Number(f.audioClipMeta.sizeBytes) || 0)),
+            durationMs: Math.max(0, Math.round(Number(f.audioClipMeta.durationMs) || 0)),
+            capturedAt: String(f.audioClipMeta.capturedAt || nowIso).slice(0, 40),
+            truncated: f.audioClipMeta.truncated === true,
+          }
+        : null,
     };
   }
   // Pure: parses stored draft text; returns null for missing, corrupt or wrong-version data.
@@ -3179,6 +3202,25 @@ function screenHazardInput(text) {
     return r.requiresEscalation === true || r.outOfScope === true || liveRule;
   }
   // HAZARD_DRAFT_HELPERS_END
+
+  function formatHazardGeoTag(geoTag, isAr) {
+    if (!geoTag || typeof geoTag !== "object") return null;
+    const lat = Number(geoTag.lat);
+    const lng = Number(geoTag.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    const latStr = lat.toFixed(5);
+    const lngStr = lng.toFixed(5);
+    const accNum = Number(geoTag.accuracyMeters);
+    const accSuffix = Number.isFinite(accNum) && accNum >= 0 ? ` (±${Math.round(accNum)}${isAr ? "م" : "m"})` : "";
+    const coordsText = `${latStr}, ${lngStr}${accSuffix}`;
+    return {
+      latStr,
+      lngStr,
+      coordsText,
+      tableLabel: `${isAr ? "إحداثيات GPS" : "GPS"}: ${coordsText}`,
+      mapUrl: `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lngStr}#map=17/${latStr}/${lngStr}`,
+    };
+  }
 
   function openHazardDetail(hazardId) {
     const hazard = hazards.find((h) => h.id === hazardId);
@@ -3211,12 +3253,22 @@ function screenHazardInput(text) {
       ["AI Assist", escapeHtml(ai.label)],
       ["Last updated", escapeHtml(formatDetailDate(lastUpdated, true))],
       ["Site location", escapeHtml(hazard.location || "Not recorded")],
+      ["GPS location", (() => {
+        const g = formatHazardGeoTag(hazard.geoTag, false);
+        if (!g) return "Not captured";
+        const ts = hazard.geoTag && hazard.geoTag.capturedAt ? " · " + escapeHtml(formatDetailDate(hazard.geoTag.capturedAt, true)) : "";
+        return '<bdi dir="ltr">' + escapeHtml(g.coordsText) + "</bdi>" + ts + ' · <a href="' + g.mapUrl + '" target="_blank" rel="noopener noreferrer">Map</a>';
+      })()],
       ["Assigned to", escapeHtml(hazard.assignedTo || "Not recorded")],
       ["Status", escapeHtml(hazard.status)],
     ];
     if (hazard.reviewTag) rows.push(["HSE review", escapeHtml(hazard.reviewTag)], ["AI skipped because", escapeHtml(hazard.aiSkippedReason || "AI not run")]);
     if (hazard.category) rows.push(["Category", escapeHtml(hazard.category)]);
     if (hazard.assignedRole) rows.push(["Assigned role", escapeHtml(hazard.assignedRole)]);
+    if (hazard.audioReviewFlag && hazard.audioReviewFlag.flagged) {
+      const clipDur = hazard.audioClip && hazard.audioClip.durationMs ? " (" + Math.max(1, Math.round(hazard.audioClip.durationMs / 1000)) + "s)" : "";
+      rows.push(["Audio review", escapeHtml((hazard.audioReviewFlag.label || "Audio attached — manual review recommended") + clipDur)]);
+    }
     document.getElementById("hazardDetailBody").innerHTML =
       '<h3 class="hazard-detail-hazard">' + escapeHtml(hazard.hazard) + "</h3>" +
       '<dl class="detail-list">' +
@@ -3330,11 +3382,12 @@ function screenHazardInput(text) {
           const priorityClass = getPriorityBadgeClass(item.priority);
           const statusClass = getStatusBadgeClass(item.status);
           const initials = getInitials(item.assignedTo);
+          const geoRowFmt = formatHazardGeoTag(item.geoTag, typeof currentLanguage !== "undefined" && currentLanguage === "ar");
 
           return `
             <tr class="${rowClass}" data-hazard-id="${escapeHtml(item.id)}">
-              <td class="hazard-title-cell"><bdi dir="auto">${escapeHtml(item.hazard)}</bdi></td>
-              <td class="location-cell"><bdi dir="auto">${escapeHtml(item.location)}</bdi></td>
+              <td class="hazard-title-cell"><bdi dir="auto">${escapeHtml(item.hazard)}</bdi>${item.audioReviewFlag && item.audioReviewFlag.flagged ? `<div class="field-help" style="margin-top:2px;font-size:11.5px;">${escapeHtml((typeof currentLanguage !== "undefined" && currentLanguage === "ar") ? "تم إرفاق تسجيل صوتي — يُنصح بالمراجعة اليدوية" : (item.audioReviewFlag.label || "Audio attached — manual review recommended"))}</div>` : ""}</td>
+              <td class="location-cell"><bdi dir="auto">${escapeHtml(item.location)}</bdi>${geoRowFmt ? `<div class="field-help" style="margin-top:2px;font-size:11.5px;"><bdi dir="auto">${escapeHtml(geoRowFmt.tableLabel)}</bdi></div>` : ""}</td>
               <td>
                 <span class="badge ${priorityClass}">
                   <span class="badge-dot"></span>
@@ -3780,6 +3833,16 @@ function screenHazardInput(text) {
         manualCategory: manualCategoryEl ? manualCategoryEl.value : "",
         manualRole: manualRoleEl ? manualRoleEl.value : "",
         evidence: pendingEvidence,
+        audioReviewFlag: typeof pendingAudioReviewFlag !== "undefined" ? pendingAudioReviewFlag : null,
+        audioClipMeta: typeof pendingVoiceAudioClip !== "undefined" && pendingVoiceAudioClip
+          ? {
+              mimeType: pendingVoiceAudioClip.mimeType,
+              sizeBytes: pendingVoiceAudioClip.sizeBytes,
+              durationMs: pendingVoiceAudioClip.durationMs,
+              capturedAt: pendingVoiceAudioClip.capturedAt,
+              truncated: pendingVoiceAudioClip.truncated === true,
+            }
+          : null,
       }, new Date().toISOString());
       if (!d) { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); return; }
       localStorage.setItem(dataStorageKey(HAZARD_DRAFT_LABEL), JSON.stringify(d));
@@ -3789,6 +3852,7 @@ function screenHazardInput(text) {
   function clearHazardDraft() {
     try { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); } catch (e) {}
     if (typeof clearPendingVoiceGeoTag === "function") clearPendingVoiceGeoTag();
+    if (typeof clearPendingVoiceAudioClip === "function") clearPendingVoiceAudioClip();
   }
 
   // Reopens the Report New Hazard modal with the unanswered draft and AI result after F5 / restart.
@@ -3806,6 +3870,17 @@ function screenHazardInput(text) {
       hazardEvidenceStatus.textContent = "Attached: " + pendingEvidence.name + " (restored after refresh)";
       hazardEvidencePreview.src = pendingEvidence.dataUrl;
       hazardEvidencePreview.classList.remove("hidden");
+    }
+    if (draft.audioReviewFlag && draft.audioReviewFlag.flagged) {
+      pendingAudioReviewFlag = {
+        flagged: true,
+        reason: draft.audioReviewFlag.reason || "unverified_audio",
+        label: draft.audioReviewFlag.label || "Audio attached — manual review recommended",
+        autoClosure: false,
+        needs_human_approval: true,
+      };
+      pendingVoiceAudioClip = draft.audioClipMeta ? { ...draft.audioClipMeta } : null;
+      if (typeof renderVoiceAudioStatus === "function") renderVoiceAudioStatus("attached", pendingVoiceAudioClip);
     }
     escalationAcknowledged = draft.escalationAcknowledged;
     aiMode = draft.aiMode;
@@ -3969,11 +4044,243 @@ function screenHazardInput(text) {
     });
   }
 
+  // ── Optional Feature-Flagged Audio Clip Capture (Default OFF) ──
+  const AUDIO_CLIP_FLAG_KEY = "siteready_flag_audio_clip_capture";
+  const AUDIO_CLIP_MAX_DURATION_MS = 15000;
+  const AUDIO_CLIP_MAX_BYTES = 262144;
+  const AUDIO_CLIP_INLINE_LIMIT_BYTES = 180000;
+  let pendingVoiceAudioClip = null;
+  let pendingAudioReviewFlag = null;
+  let voiceAudioStatusCode = "idle";
+  let activeAudioRecorder = null;
+  let activeAudioStream = null;
+  let activeAudioStopTimer = null;
+
+  function isAudioClipCaptureEnabled() {
+    try {
+      const toggle = document.getElementById("audioClipOptInToggle");
+      if (toggle && toggle.checked === true) return true;
+      if (typeof window !== "undefined" && window.MIZAN_FEATURES && window.MIZAN_FEATURES.audioClipCapture === true) return true;
+      if (typeof localStorage !== "undefined" && localStorage.getItem(AUDIO_CLIP_FLAG_KEY) === "true") return true;
+      if (typeof window !== "undefined" && window.location && window.location.search) {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.get("audioClipCapture") === "1") return true;
+      }
+    } catch (_e) {}
+    return false;
+  }
+
+  (function syncAudioClipOptInControl() {
+    const toggle = document.getElementById("audioClipOptInToggle");
+    if (!toggle) return;
+    let initialOn = false;
+    try {
+      if (typeof window !== "undefined" && window.MIZAN_FEATURES && window.MIZAN_FEATURES.audioClipCapture === true) initialOn = true;
+      else if (typeof localStorage !== "undefined" && localStorage.getItem(AUDIO_CLIP_FLAG_KEY) === "true") initialOn = true;
+      else if (typeof window !== "undefined" && window.location && window.location.search && new URLSearchParams(window.location.search).get("audioClipCapture") === "1") initialOn = true;
+    } catch (_e) {}
+    toggle.checked = initialOn;
+    toggle.addEventListener("change", () => {
+      try {
+        localStorage.setItem(AUDIO_CLIP_FLAG_KEY, toggle.checked ? "true" : "false");
+      } catch (_e) {}
+      if (!toggle.checked) clearPendingVoiceAudioClip();
+    });
+  })();
+
+  function buildAudioReviewFlag() {
+    return {
+      flagged: true,
+      reason: "unverified_audio",
+      label: "Audio attached — manual review recommended",
+      autoClosure: false,
+      needs_human_approval: true,
+    };
+  }
+
+  function renderVoiceAudioStatus(state, clipMeta) {
+    voiceAudioStatusCode = state || "idle";
+    const el = document.getElementById("voiceAudioStatus");
+    if (!el) return;
+    if (voiceAudioStatusCode === "idle") {
+      el.classList.add("hidden");
+      el.textContent = "";
+      return;
+    }
+    const isAr = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+    const durSec = clipMeta && Number(clipMeta.durationMs) > 0 ? Math.max(1, Math.round(Number(clipMeta.durationMs) / 1000)) : 0;
+    const sizeKb = clipMeta && Number(clipMeta.sizeBytes) > 0 ? Math.max(1, Math.round(Number(clipMeta.sizeBytes) / 1024)) : 0;
+    const metaSuffix = (durSec || sizeKb) ? ` (${[durSec ? `${durSec}s` : "", sizeKb ? `${sizeKb} KB` : ""].filter(Boolean).join(", ")})` : "";
+    const msgs = {
+      recording: [
+        "Recording optional audio clip (max 15s)… Manual HSE review will be flagged.",
+        "جارٍ تسجيل مقطع صوتي اختياري (بحد أقصى 15 ثانية)… سيتم تمييزه للمراجعة اليدوية.",
+      ],
+      attached: [
+        `Audio attached — manual review recommended${metaSuffix}`,
+        `تم إرفاق تسجيل صوتي — يُنصح بالمراجعة اليدوية${metaSuffix}`,
+      ],
+      unsupported: [
+        "Audio clip capture unavailable on this browser — voice text dictation continues normally.",
+        "التسجيل الصوتي غير متاح في هذا المتصفح — يستمر الإملاء النصي بشكل طبيعي.",
+      ],
+      denied: [
+        "Microphone audio clip blocked — voice text dictation continues normally.",
+        "تم رفض التسجيل الصوتي للميكروفون — يستمر الإملاء النصي بشكل طبيعي.",
+      ],
+    };
+    const pair = msgs[voiceAudioStatusCode] || msgs.unsupported;
+    el.setAttribute("dir", isAr ? "rtl" : "ltr");
+    el.textContent = isAr ? pair[1] : pair[0];
+    el.classList.remove("hidden");
+  }
+
+  function releaseAudioStreamTracks() {
+    if (activeAudioStopTimer) {
+      clearTimeout(activeAudioStopTimer);
+      activeAudioStopTimer = null;
+    }
+    if (activeAudioStream && typeof activeAudioStream.getTracks === "function") {
+      activeAudioStream.getTracks().forEach((tr) => {
+        try { tr.stop(); } catch (_e) {}
+      });
+    }
+    activeAudioStream = null;
+  }
+
+  function stopOptionalAudioClipCapture() {
+    if (activeAudioStopTimer) {
+      clearTimeout(activeAudioStopTimer);
+      activeAudioStopTimer = null;
+    }
+    if (activeAudioRecorder && activeAudioRecorder.state && activeAudioRecorder.state !== "inactive") {
+      try { activeAudioRecorder.stop(); } catch (_e) { releaseAudioStreamTracks(); }
+    } else {
+      releaseAudioStreamTracks();
+    }
+  }
+
+  function clearPendingVoiceAudioClip() {
+    stopOptionalAudioClipCapture();
+    activeAudioRecorder = null;
+    pendingVoiceAudioClip = null;
+    pendingAudioReviewFlag = null;
+    renderVoiceAudioStatus("idle", null);
+  }
+
+  function pickSupportedAudioMimeType() {
+    if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return "";
+    const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+    for (const mime of candidates) {
+      try {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      } catch (_e) {}
+    }
+    return "";
+  }
+
+  async function startOptionalAudioClipCapture() {
+    if (!isAudioClipCaptureEnabled()) return;
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices ||
+      typeof navigator.mediaDevices.getUserMedia !== "function" ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      renderVoiceAudioStatus("unsupported", null);
+      return;
+    }
+    stopOptionalAudioClipCapture();
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (_err) {
+      renderVoiceAudioStatus("denied", null);
+      return;
+    }
+    activeAudioStream = stream;
+    const mimeType = pickSupportedAudioMimeType();
+    let recorder = null;
+    try {
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    } catch (_err) {
+      releaseAudioStreamTracks();
+      renderVoiceAudioStatus("unsupported", null);
+      return;
+    }
+    const startedAt = Date.now();
+    const chunks = [];
+    let totalBytes = 0;
+    let truncated = false;
+    activeAudioRecorder = recorder;
+    renderVoiceAudioStatus("recording", null);
+
+    recorder.ondataavailable = (ev) => {
+      if (!ev || !ev.data || ev.data.size <= 0) return;
+      if (totalBytes + ev.data.size > AUDIO_CLIP_MAX_BYTES) {
+        truncated = true;
+        stopOptionalAudioClipCapture();
+        return;
+      }
+      chunks.push(ev.data);
+      totalBytes += ev.data.size;
+    };
+    recorder.onerror = () => {
+      releaseAudioStreamTracks();
+      activeAudioRecorder = null;
+      renderVoiceAudioStatus("unsupported", null);
+    };
+    recorder.onstop = () => {
+      const durationMs = Math.max(0, Math.min(AUDIO_CLIP_MAX_DURATION_MS, Date.now() - startedAt));
+      releaseAudioStreamTracks();
+      activeAudioRecorder = null;
+      if (chunks.length === 0) return;
+      const finalMime = (recorder && recorder.mimeType) || mimeType || "audio/webm";
+      const blob = new Blob(chunks, { type: finalMime });
+      pendingVoiceAudioClip = {
+        mimeType: finalMime,
+        sizeBytes: blob.size || totalBytes,
+        durationMs,
+        capturedAt: new Date().toISOString(),
+        truncated,
+        dataUrl: null,
+      };
+      pendingAudioReviewFlag = buildAudioReviewFlag();
+      renderVoiceAudioStatus("attached", pendingVoiceAudioClip);
+      if (blob.size > 0 && blob.size <= AUDIO_CLIP_INLINE_LIMIT_BYTES && typeof FileReader !== "undefined") {
+        try {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (pendingVoiceAudioClip && typeof reader.result === "string") {
+              pendingVoiceAudioClip.dataUrl = reader.result;
+              saveHazardDraft();
+            }
+          };
+          reader.readAsDataURL(blob);
+        } catch (_e) {}
+      }
+      saveHazardDraft();
+    };
+
+    try {
+      recorder.start(1000);
+      activeAudioStopTimer = setTimeout(() => {
+        truncated = true;
+        stopOptionalAudioClipCapture();
+      }, AUDIO_CLIP_MAX_DURATION_MS);
+    } catch (_err) {
+      releaseAudioStreamTracks();
+      activeAudioRecorder = null;
+      renderVoiceAudioStatus("unsupported", null);
+    }
+  }
+
   function closeModal() {
     modal.classList.remove("open");
     hazardForm.reset();
     clearPendingEvidence();
     clearPendingVoiceGeoTag();
+    clearPendingVoiceAudioClip();
     isDemoScenarioActive = false;
     resetAiAssistant();
   }
@@ -4387,11 +4694,17 @@ function screenHazardInput(text) {
     }
 
     // Non-blocking GPS tag attempt if voice dictation was used without an existing fix
+    if (typeof stopOptionalAudioClipCapture === "function") stopOptionalAudioClipCapture();
     if (voiceUsedForCurrentDraft && !pendingVoiceGeoTag) {
       await captureVoiceGeolocation({ timeoutMs: 1200 });
     }
     const normalizedHints = extractSiteJargonHints(description, appSettings.siteId);
     const attachedGeoTag = pendingVoiceGeoTag ? { ...pendingVoiceGeoTag } : null;
+    const attachedAudioClip = pendingVoiceAudioClip ? { ...pendingVoiceAudioClip } : null;
+    const attachedAudioReviewFlag = pendingAudioReviewFlag ? { ...pendingAudioReviewFlag } : null;
+    if (attachedAudioReviewFlag && attachedAudioReviewFlag.flagged && lastAiAnalysis) {
+      lastAiAnalysis.requiresEscalation = true;
+    }
 
     // Worker flow: auto-run the existing triage path on submit (always pauses at pending HSE approval)
     if (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket() && !lastAiAnalysis) {
@@ -4432,6 +4745,8 @@ function screenHazardInput(text) {
           evidence: pendingEvidence || null,
           geoTag: attachedGeoTag,
           normalizedHints: normalizedHints || null,
+          audioClip: attachedAudioClip,
+          audioReviewFlag: attachedAudioReviewFlag,
           reviewTag: reviewTag,
           aiSkippedReason: aiSkippedReason,
           category: manualCategory,
@@ -4449,6 +4764,8 @@ function screenHazardInput(text) {
           analysis: lastAiAnalysis,
           geoTag: attachedGeoTag,
           normalizedHints: normalizedHints || null,
+          audioClip: attachedAudioClip,
+          audioReviewFlag: attachedAudioReviewFlag,
           approvalState: aiApprovalState,
           approvedActionText,
           reviewTag: reviewTag,
@@ -5313,6 +5630,7 @@ function screenHazardInput(text) {
           return;
         }
         if (!fatalVoiceError) {
+          stopOptionalAudioClipCapture();
           voiceState = (descEl && descEl.value.trim()) ? VOICE_STATES.REVIEW : VOICE_STATES.READY;
           if (voiceInputStatus) {
             voiceInputStatus.textContent = voiceState === VOICE_STATES.REVIEW
@@ -5337,6 +5655,7 @@ function screenHazardInput(text) {
       retryCount = 0;
       voiceUsedForCurrentDraft = true;
       captureVoiceGeolocation();
+      startOptionalAudioClipCapture();
       startSession();
     });
 
@@ -5344,10 +5663,12 @@ function screenHazardInput(text) {
       voicePauseBtn.addEventListener("click", () => {
         if (voiceState === VOICE_STATES.PAUSED) {
           retryCount = 0;
+          startOptionalAudioClipCapture();
           startSession();
         } else if (activeRecognition) {
           userPaused = true;
           clearTimers();
+          stopOptionalAudioClipCapture();
           try { activeRecognition.stop(); } catch (_e) {}
         }
       });
@@ -5358,6 +5679,7 @@ function screenHazardInput(text) {
         userStopped = true;
         userPaused = false;
         clearTimers();
+        stopOptionalAudioClipCapture();
         if (activeRecognition) {
           try { activeRecognition.stop(); } catch (_e) {}
         } else {
