@@ -1947,9 +1947,11 @@
     if (postFireChip) postFireChip.textContent = isAr ? "أضرار ما بعد الحريق" : "Post-fire aftermath";
     const postQuakeChip = document.querySelector('#quickHazardChips [data-hazard-chip^="Post-earthquake"]');
     if (postQuakeChip) postQuakeChip.textContent = isAr ? "أضرار ما بعد الزلزال" : "Post-earthquake aftermath";
-    if (typeof renderVoiceGeoStatus === "function" && typeof voiceGeoStatusCode !== "undefined" && voiceGeoStatusCode !== "idle") {
+    if (typeof renderVoiceGeoStatus === "function" && typeof voiceGeoStatusCode !== "undefined") {
       renderVoiceGeoStatus(voiceGeoStatusCode, typeof pendingVoiceGeoTag !== "undefined" ? pendingVoiceGeoTag : null);
     }
+    const refreshGeoBtn = document.getElementById("refreshGeoTagBtn");
+    if (refreshGeoBtn) refreshGeoBtn.textContent = isAr ? "تحديث GPS" : "Refresh GPS";
     const audioOptLabelSpan = document.querySelector("#audioClipOptInLabel span");
     if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "تسجيل صوتي (تجريبي)" : "Audio clip (beta)";
     if (typeof renderVoiceAudioStatus === "function" && typeof voiceAudioStatusCode !== "undefined" && voiceAudioStatusCode !== "idle") {
@@ -3956,6 +3958,9 @@ function screenHazardInput(text) {
     updateWorkflowGuidance("report");
     renderFallbackNotice();
     if (typeof syncWorkerMainPaneDeclutter === "function") syncWorkerMainPaneDeclutter();
+    if (typeof captureOptionalGeoTag === "function") {
+      captureOptionalGeoTag({ forceRefresh: false, timeoutMs: 4000, allowHighAccuracyRetry: true });
+    }
     requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
   }
 
@@ -3969,22 +3974,23 @@ function screenHazardInput(text) {
     }
   }
 
+  const GEO_TAG_CACHE_TTL_MS = 120000;
   let pendingVoiceGeoTag = null;
+  let lastCachedGeoTag = null;
+  let lastGeoTagCachedAt = 0;
+  let geoTagInFlightPromise = null;
   let voiceUsedForCurrentDraft = false;
   let voiceGeoStatusCode = "idle";
 
   function renderVoiceGeoStatus(state, tag) {
     voiceGeoStatusCode = state || "idle";
-    const el = document.getElementById("voiceGeoStatus");
-    if (!el) return;
-    if (voiceGeoStatusCode === "idle") {
-      el.classList.add("hidden");
-      el.textContent = "";
-      return;
-    }
     const isAr = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
     const acc = tag && Number.isFinite(Number(tag.accuracyMeters)) ? Math.round(Number(tag.accuracyMeters)) : 0;
     const msgs = {
+      idle: [
+        "GPS optional — manual site location is primary.",
+        "تحديد الموقع الجغرافي اختياري — الموقع اليدوي هو الأساسي.",
+      ],
       capturing: [
         "Capturing optional GPS location tag… Manual site location remains primary.",
         "جارٍ التقاط وسم الموقع الجغرافي الاختياري… يبقى الموقع اليدوي أساسياً.",
@@ -4007,9 +4013,22 @@ function screenHazardInput(text) {
       ],
     };
     const pair = msgs[voiceGeoStatusCode] || msgs.unavailable;
-    el.setAttribute("dir", isAr ? "rtl" : "ltr");
-    el.textContent = isAr ? pair[1] : pair[0];
-    el.classList.remove("hidden");
+    const voiceEl = document.getElementById("voiceGeoStatus");
+    if (voiceEl) {
+      if (voiceGeoStatusCode === "idle") {
+        voiceEl.classList.add("hidden");
+        voiceEl.textContent = "";
+      } else {
+        voiceEl.setAttribute("dir", isAr ? "rtl" : "ltr");
+        voiceEl.textContent = isAr ? pair[1] : pair[0];
+        voiceEl.classList.remove("hidden");
+      }
+    }
+    const inlineEl = document.getElementById("siteGeoStatusInline");
+    if (inlineEl) {
+      inlineEl.setAttribute("dir", isAr ? "rtl" : "ltr");
+      inlineEl.textContent = isAr ? pair[1] : pair[0];
+    }
   }
 
   function clearPendingVoiceGeoTag() {
@@ -4018,8 +4037,16 @@ function screenHazardInput(text) {
     renderVoiceGeoStatus("idle", null);
   }
 
-  function captureVoiceGeolocation(options = {}) {
+  function captureOptionalGeoTag(options = {}) {
+    const forceRefresh = Boolean(options && options.forceRefresh);
     const timeoutMs = Number(options && options.timeoutMs) > 0 ? Number(options.timeoutMs) : 4000;
+    const allowHighAccuracyRetry = options.allowHighAccuracyRetry !== false;
+
+    if (!forceRefresh && lastCachedGeoTag && (Date.now() - lastGeoTagCachedAt <= GEO_TAG_CACHE_TTL_MS)) {
+      pendingVoiceGeoTag = { ...lastCachedGeoTag };
+      renderVoiceGeoStatus("captured", pendingVoiceGeoTag);
+      return Promise.resolve(pendingVoiceGeoTag);
+    }
     if (
       typeof navigator === "undefined" ||
       !navigator.geolocation ||
@@ -4028,46 +4055,93 @@ function screenHazardInput(text) {
       renderVoiceGeoStatus("unavailable", null);
       return Promise.resolve(pendingVoiceGeoTag || null);
     }
-    if (!pendingVoiceGeoTag) {
-      renderVoiceGeoStatus("capturing", null);
+    if (geoTagInFlightPromise && !forceRefresh) {
+      return geoTagInFlightPromise;
     }
-    return new Promise((resolve) => {
-      let settled = false;
-      const done = (val) => {
-        if (settled) return;
-        settled = true;
-        resolve(val);
-      };
+
+    renderVoiceGeoStatus("capturing", null);
+
+    const requestFix = (opts) => new Promise((resolve) => {
       try {
         navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            if (pos && pos.coords && Number.isFinite(Number(pos.coords.latitude)) && Number.isFinite(Number(pos.coords.longitude))) {
-              pendingVoiceGeoTag = {
-                lat: Number(Number(pos.coords.latitude).toFixed(6)),
-                lng: Number(Number(pos.coords.longitude).toFixed(6)),
-                accuracyMeters: Math.round(Number(pos.coords.accuracy) || 0),
-                capturedAt: new Date().toISOString(),
-              };
-              renderVoiceGeoStatus("captured", pendingVoiceGeoTag);
-              done(pendingVoiceGeoTag);
-            } else {
-              renderVoiceGeoStatus("unavailable", null);
-              done(pendingVoiceGeoTag || null);
-            }
-          },
-          (err) => {
-            const code = err && Number(err.code);
-            if (code === 1) renderVoiceGeoStatus("denied", null);
-            else if (code === 3) renderVoiceGeoStatus("timeout", null);
-            else renderVoiceGeoStatus("unavailable", null);
-            done(pendingVoiceGeoTag || null);
-          },
-          { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 60000 }
+          (pos) => resolve({ ok: true, pos }),
+          (err) => resolve({ ok: false, code: err && Number(err.code) }),
+          opts
         );
       } catch (_e) {
-        renderVoiceGeoStatus("unavailable", null);
-        done(pendingVoiceGeoTag || null);
+        resolve({ ok: false, code: 2 });
       }
+    });
+
+    const saveFix = (pos) => {
+      if (pos && pos.coords && Number.isFinite(Number(pos.coords.latitude)) && Number.isFinite(Number(pos.coords.longitude))) {
+        const tag = {
+          lat: Number(Number(pos.coords.latitude).toFixed(6)),
+          lng: Number(Number(pos.coords.longitude).toFixed(6)),
+          accuracyMeters: Math.round(Number(pos.coords.accuracy) || 0),
+          capturedAt: new Date().toISOString(),
+        };
+        pendingVoiceGeoTag = tag;
+        lastCachedGeoTag = { ...tag };
+        lastGeoTagCachedAt = Date.now();
+        renderVoiceGeoStatus("captured", tag);
+        return tag;
+      }
+      return null;
+    };
+
+    const run = (async () => {
+      try {
+        const first = await requestFix({
+          enableHighAccuracy: false,
+          maximumAge: forceRefresh ? 0 : GEO_TAG_CACHE_TTL_MS,
+          timeout: timeoutMs,
+        });
+        if (first.ok) {
+          const saved = saveFix(first.pos);
+          if (saved) return saved;
+        } else if (first.code === 1) {
+          renderVoiceGeoStatus("denied", null);
+          return null;
+        } else if ((first.code === 2 || first.code === 3) && allowHighAccuracyRetry) {
+          const retry = await requestFix({
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: Math.min(2500, timeoutMs),
+          });
+          if (retry.ok) {
+            const saved = saveFix(retry.pos);
+            if (saved) return saved;
+          } else if (retry.code === 1) {
+            renderVoiceGeoStatus("denied", null);
+            return null;
+          } else if (retry.code === 3) {
+            renderVoiceGeoStatus("timeout", null);
+            return pendingVoiceGeoTag || null;
+          }
+        } else if (first.code === 3) {
+          renderVoiceGeoStatus("timeout", null);
+          return pendingVoiceGeoTag || null;
+        }
+        renderVoiceGeoStatus("unavailable", null);
+        return pendingVoiceGeoTag || null;
+      } finally {
+        geoTagInFlightPromise = null;
+      }
+    })();
+
+    geoTagInFlightPromise = run;
+    return run;
+  }
+
+  function captureVoiceGeolocation(options = {}) {
+    return captureOptionalGeoTag(options);
+  }
+
+  const refreshGeoTagBtn = document.getElementById("refreshGeoTagBtn");
+  if (refreshGeoTagBtn) {
+    refreshGeoTagBtn.addEventListener("click", () => {
+      captureOptionalGeoTag({ forceRefresh: true, timeoutMs: 4000, allowHighAccuracyRetry: true });
     });
   }
 
@@ -4344,6 +4418,11 @@ function screenHazardInput(text) {
     }
   });
 
+  descriptionInput.addEventListener("input", () => {
+    if (!pendingVoiceGeoTag && voiceGeoStatusCode === "idle" && descriptionInput.value.trim().length >= 3) {
+      captureOptionalGeoTag({ forceRefresh: false, timeoutMs: 4000, allowHighAccuracyRetry: true });
+    }
+  });
   descriptionInput.addEventListener("input", saveHazardDraft);
   if (manualCategoryEl) manualCategoryEl.addEventListener("change", saveHazardDraft);
   if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
@@ -4720,10 +4799,10 @@ function screenHazardInput(text) {
       return;
     }
 
-    // Non-blocking GPS tag attempt if voice dictation was used without an existing fix
+    // Non-blocking GPS tag attempt across voice, typed, and quick-chip submissions
     if (typeof stopOptionalAudioClipCapture === "function") stopOptionalAudioClipCapture();
-    if (voiceUsedForCurrentDraft && !pendingVoiceGeoTag) {
-      await captureVoiceGeolocation({ timeoutMs: 1200 });
+    if (!pendingVoiceGeoTag && voiceGeoStatusCode !== "denied" && voiceGeoStatusCode !== "unavailable") {
+      await captureOptionalGeoTag({ forceRefresh: false, timeoutMs: 800, allowHighAccuracyRetry: false });
     }
     const normalizedHints = extractSiteJargonHints(description, appSettings.siteId);
     const attachedGeoTag = pendingVoiceGeoTag ? { ...pendingVoiceGeoTag } : null;
@@ -5524,6 +5603,9 @@ function screenHazardInput(text) {
       committedSegments.push(existing);
       descEl.value = existing ? `${existing.replace(/[.]+$/, "")}. ${phrase}.` : `${phrase}.`;
       descEl.dispatchEvent(new Event("input", { bubbles: true }));
+      if (!pendingVoiceGeoTag && voiceGeoStatusCode !== "denied" && voiceGeoStatusCode !== "unavailable") {
+        captureOptionalGeoTag({ forceRefresh: false, timeoutMs: 4000, allowHighAccuracyRetry: true });
+      }
       descEl.focus();
     });
   }
