@@ -165,3 +165,18 @@ A: "By deliberate safety design — three things stay strictly out of scope for 
 | Live schema validation | Electrical Hazard → Critical, 90% confidence | Live validation run on site |
 | Avg latency (measured) | ~3636 ms | Per-task in final pilot |
 | Cost per task | $0.000198 | Claude Haiku estimated cost |
+
+---
+
+## Judge Q&A & Live Stage Runbook
+
+### 1. Noisy / Accented Site Voice Q&A
+- **How voice capture actually works:** MizanHSE uses **beta browser voice dictation** (`SpeechRecognition`), per-site multilingual **jargon/keyword normalization** (`jargon-normalizer.js` + `jargon-dictionary.json` for EN, AR, HI/UR, BN), and **manual worker review/editing** before submission.
+- **Explicit privacy & capability boundaries:** **MizanHSE does not store audio** on any server — there is **no automatic server-side raw audio storage, garble detection, or acoustic confidence routing**. The opt-in `Audio clip (beta)` toggle is off by default, keeps any short clip local to the device, and adds an optional manual HSE review flag (`autoClosure: false`, `needs_human_approval: true`).
+
+### 2. CI Log Noise Note (Non-Blocking Diagnostics)
+- A `TypeError in preview` (`v104`) diagnostic line in test runner output and the GitHub Actions Node.js 20 runtime deprecation notice are **non-blocking runner/test diagnostics**, not live application failures. Confirm green suite totals (`gate_test.js` 642/642, `logic_test.mjs` 73/73, `verify_role_rollout.mjs` OK).
+
+### 3. Live Stage Pre-Flight Checklist
+- **Persistent state:** CI builds and `main` deployments do **not** wipe browser `localStorage` or Supabase cloud records (`public.hazards`). Before going on stage, clear any duplicate `Missing guardrail / fall risk.` test rows left from earlier quick-chip clicks.
+- **Manual location fallback:** Keep `Tower B — Level 4 Generator Compound` ready to type/paste into `#siteLocation` if venue Wi-Fi/desktop GPS lookup times out or is unavailable.
