@@ -1943,8 +1943,8 @@
     if (crisisNotice) {
       crisisNotice.setAttribute("dir", isAr ? "rtl" : "ltr");
       crisisNotice.innerHTML = isAr
-        ? '<bdi dir="rtl">حالة حريق أو زلزال نشطة؟ قم بالإخلاء فوراً واتصل بالدفاع المدني (<bdi dir="ltr">997</bdi>) أو الإسعاف (<bdi dir="ltr">998</bdi>) أو الشرطة (<bdi dir="ltr">999</bdi>) — أو رقم الطوارئ المحلي. يدعم <bdi dir="ltr">MizanHSE</bdi> تسجيل أضرار ما بعد الحدث وتصعيد إيقاف العمل وسجلات التدقيق فقط (دون استدعاء آلي أو إغلاق تلقائي).</bdi>'
-        : '<bdi dir="auto">Active fire or earthquake emergency? Evacuate immediately and call UAE Civil Defence (997), Ambulance (998), or Police (999) — or your local emergency number. MizanHSE supports post-event damage logging, stop-work escalation, and HSE audit trails only (no automated dispatch or auto-closure).</bdi>';
+        ? '<bdi dir="rtl"><strong>حريق أو زلزال الآن؟ اترك المكان فوراً.</strong><br />اتصل بالدفاع المدني (<bdi dir="ltr">997</bdi>) أو الإسعاف (<bdi dir="ltr">998</bdi>) أو الشرطة (<bdi dir="ltr">999</bdi>) أو الطوارئ المحلية.<details class="crisis-details"><summary>التفاصيل</summary><span>يسجل <bdi dir="ltr">MizanHSE</bdi> أضرار ما بعد الحدث وتصعيد إيقاف العمل وسجلات التدقيق فقط — دون استدعاء آلي أو إغلاق تلقائي.</span></details></bdi>'
+        : '<strong>Fire or earthquake now? Leave the area right away.</strong><br />Call Civil Defence (997), Ambulance (998), Police (999), or local emergency.<details class="crisis-details"><summary>Details</summary><span>MizanHSE logs post-event damage, stop-work escalation, and audit trails only — no automated dispatch or auto-closure.</span></details>';
     }
     const postFireChip = document.querySelector('#quickHazardChips [data-hazard-chip^="Post-fire aftermath"]');
     if (postFireChip) postFireChip.textContent = isAr ? "أضرار ما بعد الحريق" : "Post-fire aftermath";
@@ -1956,9 +1956,9 @@
     const refreshGeoBtn = document.getElementById("refreshGeoTagBtn");
     if (refreshGeoBtn) refreshGeoBtn.textContent = isAr ? "تحديث GPS" : "Refresh GPS";
     const audioOptLabelSpan = document.querySelector("#audioClipOptInLabel span");
-    if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "حفظ على الهاتف فقط" : "Save on phone only";
+    if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "حفظ التسجيل على الهاتف" : "Keep recording on phone";
     const srvOptSpan = document.querySelector("#serverTranscribeOptInLabel span");
-    if (srvOptSpan) srvOptSpan.textContent = isAr ? "إرسال للخادم للكتابة" : "Send to server to type";
+    if (srvOptSpan) srvOptSpan.textContent = isAr ? "كتابة صوتية بالإنترنت" : "Online voice typing";
     const voicePrivacyEl = document.getElementById("voicePrivacyNotice");
     if (voicePrivacyEl) {
       voicePrivacyEl.setAttribute("dir", isAr ? "rtl" : "ltr");
@@ -4080,28 +4080,28 @@ function screenHazardInput(text) {
     const acc = tag && Number.isFinite(Number(tag.accuracyMeters)) ? Math.round(Number(tag.accuracyMeters)) : 0;
     const msgs = {
       idle: [
-        "GPS optional — manual site location is primary.",
-        "تحديد الموقع الجغرافي اختياري — الموقع اليدوي هو الأساسي.",
+        "Location optional — type place name above.",
+        "الموقع اختياري — اكتب اسم المكان أعلاه.",
       ],
       capturing: [
-        "Capturing optional GPS location tag… Manual site location remains primary.",
-        "جارٍ التقاط وسم الموقع الجغرافي الاختياري… يبقى الموقع اليدوي أساسياً.",
+        "Finding location…",
+        "جارٍ تحديد الموقع…",
       ],
       captured: [
-        `GPS tag attached (±${acc}m) — manual site location preserved.`,
-        `تم إرفاق وسم الموقع الجغرافي (±${acc}م) — مع الاحتفاظ بالموقع اليدوي.`,
+        "Location added (you can still type place name).",
+        "تمت إضافة الموقع (يمكنك كتابة اسم المكان أيضاً).",
       ],
       denied: [
-        "GPS permission denied — manual site location active.",
-        "تم رفض إذن الموقع الجغرافي — تم استخدام الموقع اليدوي.",
+        "Location off — type place name above.",
+        "الموقع متوقف — اكتب اسم المكان أعلاه.",
       ],
       timeout: [
-        "GPS timed out (desktop Wi-Fi/IP lookup can be slow) — manual site location active.",
-        "انتهت مهلة تحديد الموقع الجغرافي (قد يتأخر التحديد عبر Wi-Fi/IP على الحاسوب) — تم استخدام الموقع اليدوي.",
+        "Location took too long — type place name above.",
+        "تأخر تحديد الموقع — اكتب اسم المكان أعلاه.",
       ],
       unavailable: [
-        "GPS unavailable (desktop Wi-Fi/IP positioning or OS location may be off/timed out) — manual site location active.",
-        "الموقع الجغرافي غير متاح (قد يتعذر تحديد الموقع عبر Wi-Fi/IP على الحاسوب أو تكون خدمة الموقع متوقفة) — تم استخدام الموقع اليدوي.",
+        "Location unavailable — type place name above.",
+        "الموقع غير متاح — اكتب اسم المكان أعلاه.",
       ],
     };
     if (locationInput && isGpsStatusLeakString(locationInput.value)) {

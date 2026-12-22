@@ -1015,9 +1015,12 @@ test("Client/UI voice invariants: opt-in toggles default off, manual review pres
   // 2. Both opt-in toggles default unchecked & short plain-language copy preserved (EN & AR)
   assert.ok(demoHtml.includes("MizanHSE does not store audio"), "demo.html preserves required audio privacy notice");
   assert.ok(demoHtml.includes("Speak to type. MizanHSE does not store audio permanently. Safety officers check every report."), "demo.html uses short plain EN voice notice");
-  assert.ok(demoHtml.includes("Save on phone only"), "demo.html uses short Save on phone only label");
-  assert.ok(demoHtml.includes("Send to server to type"), "demo.html uses short Send to server to type label");
-  assert.ok(appSource.includes("حفظ على الهاتف فقط") && appSource.includes("إرسال للخادم للكتابة"), "app.js uses short Arabic checkbox labels");
+  assert.ok(demoHtml.includes("Keep recording on phone"), "demo.html uses short Keep recording on phone label");
+  assert.ok(demoHtml.includes("Online voice typing"), "demo.html uses short Online voice typing label");
+  assert.ok(demoHtml.includes("2. Safety Check") && demoHtml.includes("3. Officer Check"), "demo.html uses simplified stepper labels");
+  assert.ok(appSource.includes("Location added (you can still type place name)."), "app.js uses plain GPS captured text");
+  assert.ok(demoHtml.includes("id=\"crisisEmergencyNotice\"") && demoHtml.includes("997") && demoHtml.includes("998") && demoHtml.includes("999"), "demo.html keeps 997/998/999 emergency notice visible");
+  assert.ok(appSource.includes("حفظ التسجيل على الهاتف") && appSource.includes("كتابة صوتية بالإنترنت"), "app.js uses short Arabic checkbox labels");
   assert.ok(appSource.includes("تحدث للكتابة. لا يخزن ميزان الصوت نهائياً. يراجع مسؤول السلامة كل بلاغ."), "app.js uses short plain Arabic voice notice");
   assert.equal(demoHtml.includes("Audio clip (beta)"), false, "demo.html removes legacy Audio clip (beta) label");
   assert.equal(appSource.includes("Audio clip (beta)"), false, "app.js removes legacy Audio clip (beta) label");

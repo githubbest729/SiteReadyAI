@@ -10736,3 +10736,41 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
   outline-offset: 2px;
   box-shadow: none;
 }
+
+/* Hazard modal readability & contrast for older eyes / bright screens */
+#hazardModal .field-help,
+#hazardModal .ops-note,
+#hazardModal #voiceInputStatus,
+#hazardModal #voicePrivacyNotice,
+#hazardModal #siteGeoStatusInline,
+#hazardModal #voiceAudioStatus {
+  color: #1e293b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+[data-theme="dark"] #hazardModal .field-help,
+[data-theme="dark"] #hazardModal .ops-note,
+[data-theme="dark"] #hazardModal #voiceInputStatus,
+[data-theme="dark"] #hazardModal #voicePrivacyNotice,
+[data-theme="dark"] #hazardModal #siteGeoStatusInline,
+[data-theme="dark"] #hazardModal #voiceAudioStatus {
+  color: #e2e8f0 !important;
+}
+#hazardModal .crisis-details {
+  display: inline;
+  margin-inline-start: 6px;
+}
+#hazardModal .crisis-details summary {
+  display: inline;
+  cursor: pointer;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: underline;
+}
+#hazardModal .crisis-details[open] > span {
+  display: block;
+  margin-top: 4px;
+}
+[data-theme="dark"] #hazardModal .crisis-details summary {
+  color: #cbd5e1;
+}

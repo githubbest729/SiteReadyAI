@@ -1119,9 +1119,9 @@
         <div id="reportFlowSteps" class="report-flow-steps" role="region" aria-label="4-step hazard reporting workflow">
           <span class="report-step report-step--active">1. Describe Hazard</span>
           <span class="report-step-sep" aria-hidden="true">→</span>
-          <span class="report-step">2. AI / Rule Analysis</span>
+          <span class="report-step">2. Safety Check</span>
           <span class="report-step-sep" aria-hidden="true">→</span>
-          <span class="report-step">3. HSE Approval Gate</span>
+          <span class="report-step">3. Officer Check</span>
           <span class="report-step-sep" aria-hidden="true">→</span>
           <span class="report-step">4. Tracked Action</span>
         </div>
@@ -1154,11 +1154,11 @@
               <button type="button" id="clearHazardDescBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Clear hazard description">Clear</button>
               <label id="audioClipOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Saves a short clip on this device only (off by default).">
                 <input type="checkbox" id="audioClipOptInToggle" />
-                <span>Save on phone only</span>
+                <span>Keep recording on phone</span>
               </label>
               <label id="serverTranscribeOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Signed-in users only (off by default). Sends audio to type your note, then deletes it right away.">
                 <input type="checkbox" id="serverTranscribeOptInToggle" />
-                <span>Send to server to type</span>
+                <span>Online voice typing</span>
               </label>
             </div>
           </div>
@@ -1202,7 +1202,7 @@
             <button type="button" class="quick-hazard-chip" data-hazard-chip="Post-fire aftermath / smoke &amp; heat damage — evacuation check">Post-fire aftermath</button>
             <button type="button" class="quick-hazard-chip" data-hazard-chip="Post-earthquake structural damage — stop-work &amp; evacuation check">Post-earthquake aftermath</button>
           </div>
-          <p id="crisisEmergencyNotice" class="field-help" role="note">Active fire or earthquake emergency? Evacuate immediately and call UAE Civil Defence (997), Ambulance (998), or Police (999) — or your local emergency number. MizanHSE supports post-event damage logging, stop-work escalation, and HSE audit trails only (no automated dispatch or auto-closure).</p>
+          <div id="crisisEmergencyNotice" class="field-help" role="note"><strong>Fire or earthquake now? Leave the area right away.</strong><br />Call Civil Defence (997), Ambulance (998), Police (999), or local emergency.<details class="crisis-details"><summary>Details</summary><span>MizanHSE logs post-event damage, stop-work escalation, and audit trails only — no automated dispatch or auto-closure.</span></details></div>
         </div>
 
         <!-- AI Hazard Assistant Trigger Bar -->
@@ -1379,7 +1379,7 @@
             required
           />
           <div id="hazardGeoRow" class="field-help" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <span id="siteGeoStatusInline" aria-live="polite">GPS optional — manual site location is primary.</span>
+            <span id="siteGeoStatusInline" aria-live="polite">Location optional — type place name above.</span>
             <button type="button" id="refreshGeoTagBtn" class="btn-link-subtle" style="padding:2px 6px;font-size:12px;">Refresh GPS</button>
           </div>
         </div>
