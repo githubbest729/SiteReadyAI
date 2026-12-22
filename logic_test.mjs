@@ -1114,3 +1114,11 @@ test("normalizeHazardTranscript preserves safety negations alongside site vocab"
   assert.ok(appSource.includes("SITE_VOCAB_MAP"));
   assert.ok(appSource.includes("no, not, without, missing, never, none"));
 });
+
+// --- SITE_VOCAB_V2_GUARD ---
+test("site-vocab.json v2 keeps privacy and HITL invariants", () => {
+  const parsed = JSON.parse(fs.readFileSync(new URL("./site-vocab.json", import.meta.url), "utf8"));
+  assert.equal(parsed.rawAudioStored, false);
+  assert.equal(parsed.humanApprovalRequired, true);
+  assert.ok(Array.isArray(parsed.terms["generator"]) && parsed.terms["generator"].includes("genset"));
+});

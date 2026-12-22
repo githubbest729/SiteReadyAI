@@ -1,16 +1,19 @@
 {
-  "version": 1,
-  "purpose": "Display/transcript normalization glossary only; never overrides HIGH_RISK_RE or human HSE approval.",
+  "version": 2,
+  "purpose": "Transcript normalization glossary only; advisory metadata never overrides HIGH_RISK_RE or human HSE approval.",
   "rawAudioStored": false,
+  "humanApprovalRequired": true,
   "terms": {
     "Tower B": [
       "tower b",
-      "towerbe"
+      "towerbe",
+      "tawer b"
     ],
     "Level 4": [
       "level 4",
       "floor 4",
-      "lvl 4"
+      "lvl 4",
+      "dor 4"
     ],
     "Substation": [
       "sub station",
@@ -20,21 +23,31 @@
     "generator": [
       "gen set",
       "genset",
-      "generator"
+      "generator",
+      "jenerator"
     ],
     "plumbing/pipe burst hazard": [
       "pipe burst",
       "burst pipe",
-      "water pipe burst"
+      "water pipe burst",
+      "leak pani"
     ],
     "exposed rebar": [
       "rebar",
-      "exposed steel bars"
+      "exposed steel bars",
+      "sariya",
+      "hadid bariz"
     ],
     "scaffolding": [
       "scaffold",
       "scaffolding",
-      "scafold"
+      "scafold",
+      "malah"
     ]
+  },
+  "advisoryRoutingHints": {
+    "exposed rebar": "Working at Height / Fall Hazard",
+    "plumbing/pipe burst hazard": "Housekeeping & Access Hazard",
+    "generator": "Electrical Hazard"
   }
 }
