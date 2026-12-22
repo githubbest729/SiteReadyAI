@@ -10863,20 +10863,40 @@ body[data-role-bucket="worker"] #hazardReportsSection .hazard-table .assignee-ce
   box-shadow: inset -3px 0 0 #16a34a;
 }
 
-/* Half-screen (Win+Left / Win+Right) responsive layout & modal sticky footer */
+/* Half-screen (Win+Left / Win+Right) responsive layout & docked modal footer */
 @media (max-width: 900px) {
   .main-wrapper,
-  [dir="rtl"] .main-wrapper {
+  [dir="rtl"] .main-wrapper,
+  body > footer,
+  [dir="rtl"] body > footer {
     width: 100% !important;
     max-width: 100% !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
     min-width: 0;
   }
-  .main-content {
-    padding: 16px 14px 36px;
+  .main-content,
+  .table-card {
+    padding: 16px 14px;
     max-width: 100%;
     min-width: 0;
+  }
+}
+@media (min-width: 901px) and (max-width: 1023px) {
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+  .main-wrapper {
+    margin-left: 220px;
+    width: calc(100% - 220px);
+    max-width: calc(100% - 220px);
+  }
+  [dir="rtl"] .main-wrapper {
+    margin-left: 0 !important;
+    margin-right: 220px !important;
+    width: calc(100% - 220px);
+    max-width: calc(100% - 220px);
   }
 }
 @media (min-width: 1024px) and (max-width: 1366px) {
@@ -10900,6 +10920,9 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive {
   min-width: 0;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
 }
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
   min-width: 820px !important;
@@ -10913,25 +10936,57 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
   overflow-wrap: normal !important;
   word-break: keep-all !important;
 }
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td.hazard-title-cell {
+  min-width: 185px;
+  max-width: 260px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td.location-cell {
+  min-width: 155px;
+  max-width: 220px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(3),
-body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(3),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(3) {
+  min-width: 84px;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(5),
-body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(5),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(5) {
+  min-width: 98px;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(6),
-body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(6),
+body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(6) {
+  min-width: 92px;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(7),
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(7) {
+  min-width: 90px;
   white-space: nowrap !important;
   overflow-wrap: normal !important;
   word-break: normal !important;
 }
 @media (max-width: 1024px) {
+  body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table col {
+    width: auto !important;
+  }
   #hazardReportsSection .hazard-table th,
   #hazardReportsSection .hazard-table td {
     padding: 8px 8px;
   }
   body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
-    min-width: 760px !important;
+    min-width: 780px !important;
   }
 }
 
@@ -10954,19 +11009,19 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px 18px 0;
+  padding: 16px 18px 16px;
   gap: 12px;
 }
 #hazardModal .modal-actions {
-  position: sticky;
-  bottom: 0;
+  position: static;
+  bottom: auto;
   flex-shrink: 0;
-  margin: 8px -18px 0;
+  margin: 0;
   padding: 12px 18px 14px;
   background: var(--bg-surface, #ffffff);
   border-top: 1px solid var(--border-color, #dde2e8);
-  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
-  z-index: 6;
+  box-shadow: none;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -10976,8 +11031,14 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
 [data-theme="dark"] #hazardModal .modal-actions {
   background: #111c30;
   border-top-color: #2b3b55;
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 #hazardModal .modal-actions > button {
   min-height: 44px;
+}
+@media (max-width: 480px) {
+  #hazardModal .modal-actions {
+    padding: 12px 16px 12px !important;
+    margin-top: 0 !important;
+  }
 }

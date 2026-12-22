@@ -3850,12 +3850,21 @@ function screenHazardInput(text) {
       "<strong>AI Hazard Assistant:</strong> Enter a hazard description to analyze it.";
   }
 
+  const GPS_STATUS_LEAK_RE = /^(?:GPS\s+(?:optional|tag\s+attached|permission\s+denied|timed\s+out|unavailable)|Capturing\s+optional\s+GPS|تحديد الموقع الجغرافي اختياري|جارٍ التقاط وسم الموقع الجغرافي|تم إرفاق وسم الموقع الجغرافي|تم رفض إذن الموقع الجغرافي|انتهت مهلة تحديد الموقع الجغرافي|الموقع الجغرافي غير متاح)/i;
+  function isGpsStatusLeakString(val) {
+    return GPS_STATUS_LEAK_RE.test(String(val || "").trim());
+  }
+  function sanitizeManualSiteLocation(val) {
+    const raw = String(val || "");
+    return isGpsStatusLeakString(raw) ? "" : raw;
+  }
+
   const HAZARD_DRAFT_LABEL = "hazard_draft";
   function saveHazardDraft() {
     try {
       const d = buildHazardDraft({
         description: descriptionInput.value,
-        location: locationInput.value,
+        location: sanitizeManualSiteLocation(locationInput.value),
         priority: prioritySelect.value,
         aiResult: lastAiAnalysis,
         aiMode: aiMode,
@@ -3893,7 +3902,7 @@ function screenHazardInput(text) {
     if (!draft) return;
     openModal({ fromDraftRestore: true });
     descriptionInput.value = draft.description;
-    locationInput.value = draft.location;
+    locationInput.value = sanitizeManualSiteLocation(draft.location);
     if (draft.priority) prioritySelect.value = draft.priority;
     if (manualCategoryEl) manualCategoryEl.value = draft.manualCategory || "";
     if (manualRoleEl) manualRoleEl.value = draft.manualRole || "";
@@ -3958,6 +3967,7 @@ function screenHazardInput(text) {
     const fromDraftRestore = Boolean(opts && opts.fromDraftRestore);
     isDemoScenarioActive = false;
     modal.classList.add("open");
+    if (locationInput && isGpsStatusLeakString(locationInput.value)) locationInput.value = "";
     if (prioritySelect && !prioritySelect.value) prioritySelect.value = "Medium";
     updateWorkflowGuidance("report");
     renderFallbackNotice();
@@ -4085,22 +4095,26 @@ function screenHazardInput(text) {
         "الموقع الجغرافي غير متاح (قد يتعذر تحديد الموقع عبر Wi-Fi/IP على الحاسوب أو تكون خدمة الموقع متوقفة) — تم استخدام الموقع اليدوي.",
       ],
     };
+    if (locationInput && isGpsStatusLeakString(locationInput.value)) {
+      locationInput.value = "";
+    }
     const pair = msgs[voiceGeoStatusCode] || msgs.unavailable;
+    const text = isAr ? pair[1] : pair[0];
+    const inlineEl = document.getElementById("siteGeoStatusInline");
+    if (inlineEl) {
+      inlineEl.setAttribute("dir", isAr ? "rtl" : "ltr");
+      inlineEl.textContent = text;
+    }
     const voiceEl = document.getElementById("voiceGeoStatus");
     if (voiceEl) {
-      if (voiceGeoStatusCode === "idle") {
+      if (inlineEl || voiceGeoStatusCode === "idle") {
         voiceEl.classList.add("hidden");
         voiceEl.textContent = "";
       } else {
         voiceEl.setAttribute("dir", isAr ? "rtl" : "ltr");
-        voiceEl.textContent = isAr ? pair[1] : pair[0];
+        voiceEl.textContent = text;
         voiceEl.classList.remove("hidden");
       }
-    }
-    const inlineEl = document.getElementById("siteGeoStatusInline");
-    if (inlineEl) {
-      inlineEl.setAttribute("dir", isAr ? "rtl" : "ltr");
-      inlineEl.textContent = isAr ? pair[1] : pair[0];
     }
   }
 
@@ -4563,7 +4577,10 @@ function screenHazardInput(text) {
   descriptionInput.addEventListener("input", saveHazardDraft);
   if (manualCategoryEl) manualCategoryEl.addEventListener("change", saveHazardDraft);
   if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
-  locationInput.addEventListener("input", saveHazardDraft);
+  locationInput.addEventListener("input", () => {
+    if (isGpsStatusLeakString(locationInput.value)) locationInput.value = "";
+    saveHazardDraft();
+  });
   prioritySelect.addEventListener("change", saveHazardDraft);
 
   async function runHazardTriageAnalysis(description, location, options = {}) {
@@ -4838,7 +4855,7 @@ function screenHazardInput(text) {
       priority: selectedPriority,
       suggestedAction: finalActionText,
       responsibleRole: lastAiAnalysis.role || "HSE Officer",
-      siteLocation: locationInput.value.trim() || "Location pending HSE entry",
+      siteLocation: sanitizeManualSiteLocation(locationInput.value).trim() || "Location pending HSE entry",
       status: "Open",
       dueDate: getDefaultDueDate(defaultDays),
       verifiedByHse: false,
@@ -4923,7 +4940,8 @@ function screenHazardInput(text) {
     if (!requireAccess()) return;
 
     const description = descriptionInput.value.trim();
-    const location = locationInput.value.trim();
+    if (locationInput && isGpsStatusLeakString(locationInput.value)) locationInput.value = "";
+    const location = sanitizeManualSiteLocation(locationInput.value).trim();
 
     if (!description || !location) {
       showToast("Please enter both a hazard description and site location.", "error");
@@ -4951,7 +4969,7 @@ function screenHazardInput(text) {
 
     // Worker flow: auto-run the existing triage path on submit (always pauses at pending HSE approval)
     if (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket() && !lastAiAnalysis) {
-      const submitBtn = hazardForm.querySelector('button[type="submit"]');
+      const submitBtn = hazardForm.querySelector('button[type="submit"]') || document.querySelector('#hazardModal button[type="submit"]');
       const prevSubmitText = submitBtn ? submitBtn.textContent : "";
       hazardSubmitInFlight = true;
       if (submitBtn) {
@@ -5111,7 +5129,7 @@ function screenHazardInput(text) {
       if (hazard) {
         openModal();
         descriptionInput.value = hazard.hazard;
-        locationInput.value = hazard.location;
+        locationInput.value = sanitizeManualSiteLocation(hazard.location);
         prioritySelect.value = hazard.priority;
         analyzeHazardBtn.classList.remove("hidden");
         aiBarHint.innerHTML =
