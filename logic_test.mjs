@@ -1050,3 +1050,53 @@ test("Client/UI voice invariants: opt-in toggles default off, manual review pres
     assert.ok(/noise-trained/i.test(docTxt) && /accent-normalized/i.test(docTxt), `${docRel} must exclude noise-trained & accent-normalized engines`);
   }
 });
+
+test("Dropdown inventory, accessibility labels, responsive RTL CSS & Escape close invariants", () => {
+  const demoHtml = fs.readFileSync(path.join(__dirname, "demo.html"), "utf8");
+  const stylesCss = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  const staticSelects = [
+    { id: "profileSwitcher", minOpts: 0 },
+    { id: "logTypeFilter", minOpts: 4 },
+    { id: "hazardPriorityFilter", minOpts: 4 },
+    { id: "hazardStatusFilter", minOpts: 4 },
+    { id: "inspectorSiteFilter", minOpts: 3 },
+    { id: "auditPackTemplateSelect", minOpts: 5 },
+    { id: "autonomousSiteSelect", minOpts: 2 },
+    { id: "settingOfficerRole", minOpts: 3 },
+    { id: "inviteRoleSelect", minOpts: 3 },
+    { id: "regionPresetSelect", minOpts: 2 },
+    { id: "dataResidencySelect", minOpts: 2 },
+    { id: "captureLangSelect", minOpts: 2 },
+    { id: "voiceSilenceTimeoutSelect", minOpts: 3 },
+    { id: "manualCategory", minOpts: 5 },
+    { id: "hazardPriority", minOpts: 4 },
+    { id: "cmmsConnectorSelect", minOpts: 4 },
+  ];
+  for (const { id, minOpts } of staticSelects) {
+    const m = demoHtml.match(new RegExp(`<select[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/select>`));
+    assert.ok(m, `demo.html must contain <select id="${id}">`);
+    const tag = m[0].slice(0, m[0].indexOf(">") + 1);
+    const hasAria = /aria-label=/i.test(tag);
+    const hasLabelFor = new RegExp(`<label[^>]*for="${id}"`).test(demoHtml);
+    assert.ok(hasAria && (hasAria || hasLabelFor), `<select id="${id}"> must have aria-label`);
+    const optCount = (m[1].match(/<option\b/gi) || []).length;
+    assert.ok(optCount >= minOpts, `<select id="${id}"> must have >= ${minOpts} options (got ${optCount})`);
+    assert.ok(appSource.includes(id), `app.js must reference #${id}`);
+  }
+  assert.match(appSource, /voiceSilenceTimeoutSelect\.addEventListener\("change"/);
+  assert.match(appSource, /function syncSelectTitle\(/);
+  assert.match(appSource, /siteready_audit_tpl_v1/);
+  assert.match(appSource, /js-status-select[^>]*aria-label="Corrective action status"/);
+  assert.match(appSource, /pilotCallbackTimeInput[^>]*aria-label='Preferred callback time'/);
+  assert.match(demoHtml, /id="mobileMenuBtn"[^>]*aria-controls="sidebar"/);
+
+  // Responsive, truncation, RTL & Escape/backdrop invariants
+  assert.match(stylesCss, /min-width:\s*0/);
+  assert.match(stylesCss, /text-overflow:\s*ellipsis/);
+  assert.match(stylesCss, /min-height:\s*44px\s*!important/);
+  assert.match(stylesCss, /@media \(min-width: 901px\)\s*\{\s*\[dir="rtl"\] #correctiveActionsSection \.actions-table/);
+  assert.match(stylesCss, /\.verified-note[\s\S]*?white-space:\s*normal\s*!important/);
+  assert.match(appSource, /cmmsModal\.addEventListener\("click"/);
+  assert.match(appSource, /adminDemoDrawer\.classList\.contains\("open"\)\) setAdminDrawerOpen\(false\)/);
+  assert.match(appSource, /mobileMenuBtn\.setAttribute\("aria-expanded"/);
+});

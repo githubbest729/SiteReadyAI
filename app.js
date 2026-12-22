@@ -135,7 +135,9 @@
       }
     } else if (isSupervisorUnlocked) {
       if (statusEl) {
-        statusEl.textContent = isAr ? "تم تسجيل الدخول كمشرف موقع" : "Signed in as Site Supervisor";
+        const supTxt = isAr ? "تم تسجيل الدخول كمشرف موقع" : "Signed in as Site Supervisor";
+        statusEl.textContent = supTxt;
+        statusEl.title = supTxt;
         statusEl.classList.remove("hidden");
       }
       if (roBanner) roBanner.classList.add("hidden");
@@ -146,6 +148,7 @@
     } else {
       if (statusEl) {
         statusEl.textContent = "";
+        statusEl.title = "";
         statusEl.classList.add("hidden");
       }
       if (roBanner) roBanner.classList.remove("hidden");
@@ -154,6 +157,12 @@
         sidebarAuthBtn.dataset.authState = "signed-out";
       }
     }
+  }
+
+  function syncSelectTitle(sel) {
+    if (!sel || !sel.options) return;
+    const opt = sel.options[sel.selectedIndex];
+    sel.title = opt ? String(opt.textContent || "").trim() : "";
   }
 
   let defaultGoogleBtnHtml = "";
@@ -1938,6 +1947,8 @@
     }
     if (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.email && typeof updateAuthChrome === "function") {
       updateAuthChrome(currentAuthUser.email, false);
+    } else if (typeof sidebarAuthBtn !== "undefined" && sidebarAuthBtn && sidebarAuthBtn.dataset.authState !== "signed-in") {
+      sidebarAuthBtn.textContent = isAr ? "تسجيل الدخول" : "Sign In";
     }
     const crisisNotice = document.getElementById("crisisEmergencyNotice");
     if (crisisNotice) {
@@ -1995,6 +2006,24 @@
       const f = btn.getAttribute("data-filter");
       btn.textContent = isAr ? (UI_AR_STRINGS.filters[f] || f) : f;
     });
+    const expCaCsvBtn = document.getElementById("exportCsvBtn");
+    if (expCaCsvBtn) setButtonTextKeepIcons(expCaCsvBtn, isAr ? "تصدير الإجراءات (CSV)" : "Export Corrective Actions CSV");
+    const expAuditPdfBtn = document.getElementById("exportAuditPackPdfBtn");
+    if (expAuditPdfBtn) expAuditPdfBtn.textContent = isAr ? "تصدير ملف التدقيق (PDF)" : "Export Audit Pack (PDF)";
+    const openCmmsBtn = document.getElementById("openCmmsModalBtn");
+    if (openCmmsBtn) openCmmsBtn.textContent = isAr ? "تصدير CMMS وويب هوك" : "CMMS Export & Webhook";
+    document.querySelectorAll("#correctiveActionsBody .js-status-select").forEach((sel) => {
+      const keepVal = sel.value;
+      Array.from(sel.options).forEach((opt) => {
+        opt.textContent = isAr ? (UI_AR_STRINGS.statuses[opt.value] || opt.value) : opt.value;
+      });
+      sel.value = keepVal;
+    });
+    if (typeof voiceState !== "undefined" && typeof VOICE_STATES !== "undefined" && voiceState === VOICE_STATES.READY && typeof voiceInputStatus !== "undefined" && voiceInputStatus) {
+      const pauseEl = document.getElementById("voiceSilenceTimeoutSelect");
+      const pSec = pauseEl ? parseInt(pauseEl.value, 10) || 20 : 20;
+      voiceInputStatus.textContent = isAr ? `جاهز للتحدث · التوقف المسموح: ${pSec}ث` : `Ready to speak · Pauses OK: ${pSec}s`;
+    }
     if (typeof activeSection !== "undefined" && activeSection === "Settings") {
       const pt = document.getElementById("pageTitle");
       const ps = document.getElementById("pageSubtitle");
@@ -3100,7 +3129,9 @@ function screenHazardInput(text) {
 
   function applySettingsToUi() {
     sidebarSiteName.textContent = appSettings.siteName;
+    sidebarSiteName.title = appSettings.siteName || "";
     sidebarOfficerName.textContent = appSettings.officerName;
+    sidebarOfficerName.title = appSettings.officerName || "";
     sidebarOfficerAvatar.textContent = getInitials(appSettings.officerName);
   }
 
@@ -5579,6 +5610,19 @@ function screenHazardInput(text) {
   // ── Phase 2: Bilingual Voice Input (Web Speech API) & Offline Sync Queue ──
   const OFFLINE_QUEUE_KEY = "siteready_offline_queue_v1";
   const captureLangSelect = document.getElementById("captureLangSelect");
+  if (captureLangSelect) {
+    try {
+      const savedCapLang = localStorage.getItem("siteready_capture_lang_v1");
+      if (savedCapLang && Array.from(captureLangSelect.options).some((o) => o.value === savedCapLang)) {
+        captureLangSelect.value = savedCapLang;
+      }
+    } catch (_e) {}
+    syncSelectTitle(captureLangSelect);
+    captureLangSelect.addEventListener("change", () => {
+      try { localStorage.setItem("siteready_capture_lang_v1", captureLangSelect.value); } catch (_e) {}
+      syncSelectTitle(captureLangSelect);
+    });
+  }
   const voiceInputBtn = document.getElementById("voiceInputBtn");
   const voiceInputStatus = document.getElementById("voiceInputStatus");
   const offlineQueueBanner = document.getElementById("offlineQueueBanner");
@@ -5686,6 +5730,17 @@ function screenHazardInput(text) {
   let pendingCleanupSuggestion = "";
 
   const voiceSilenceTimeoutSelect = document.getElementById("voiceSilenceTimeoutSelect");
+  if (voiceSilenceTimeoutSelect) {
+    syncSelectTitle(voiceSilenceTimeoutSelect);
+    voiceSilenceTimeoutSelect.addEventListener("change", () => {
+      syncSelectTitle(voiceSilenceTimeoutSelect);
+      if (voiceState === VOICE_STATES.READY && voiceInputStatus) {
+        const secs = [10, 15, 20].includes(parseInt(voiceSilenceTimeoutSelect.value, 10)) ? parseInt(voiceSilenceTimeoutSelect.value, 10) : 20;
+        const isArNow = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+        voiceInputStatus.textContent = isArNow ? `جاهز للتحدث · التوقف المسموح: ${secs}ث` : `Ready to speak · Pauses OK: ${secs}s`;
+      }
+    });
+  }
   const voicePauseBtn = document.getElementById("voicePauseBtn");
   const voiceStopBtn = document.getElementById("voiceStopBtn");
   const cleanTranscriptBtn = document.getElementById("cleanTranscriptBtn");
@@ -6163,6 +6218,19 @@ function screenHazardInput(text) {
 
   const exportAuditPackPdfBtn = document.getElementById("exportAuditPackPdfBtn");
   const auditPackTemplateSelect = document.getElementById("auditPackTemplateSelect");
+  if (auditPackTemplateSelect) {
+    try {
+      const savedTpl = localStorage.getItem("siteready_audit_tpl_v1");
+      if (savedTpl && Array.from(auditPackTemplateSelect.options).some((o) => o.value === savedTpl)) {
+        auditPackTemplateSelect.value = savedTpl;
+      }
+    } catch (_e) {}
+    syncSelectTitle(auditPackTemplateSelect);
+    auditPackTemplateSelect.addEventListener("change", () => {
+      try { localStorage.setItem("siteready_audit_tpl_v1", auditPackTemplateSelect.value); } catch (_e) {}
+      syncSelectTitle(auditPackTemplateSelect);
+    });
+  }
   if (exportAuditPackPdfBtn) {
     exportAuditPackPdfBtn.addEventListener("click", () => {
       const tpl = auditPackTemplateSelect ? auditPackTemplateSelect.value : "adosh-sf";
@@ -7131,7 +7199,20 @@ function screenHazardInput(text) {
       cmmsModal.classList.remove("open");
       cmmsModal.classList.add("hidden");
     });
+    cmmsModal.addEventListener("click", (e) => {
+      if (e.target === cmmsModal) {
+        cmmsModal.classList.remove("open");
+        cmmsModal.classList.add("hidden");
+      }
+    });
   }
+  ["inspectorSiteFilter", "cmmsConnectorSelect", "autonomousSiteSelect", "regionPresetSelect", "dataResidencySelect"].forEach((sid) => {
+    const selEl = document.getElementById(sid);
+    if (selEl) {
+      syncSelectTitle(selEl);
+      selEl.addEventListener("change", () => syncSelectTitle(selEl));
+    }
+  });
   if (exportCmmsJsonBtn) {
     exportCmmsJsonBtn.addEventListener("click", () => {
       const connectorEl = document.getElementById("cmmsConnectorSelect");
@@ -7304,7 +7385,7 @@ function screenHazardInput(text) {
     const sel = document.getElementById("profileSwitcher");
     if (badge) {
       badge.textContent = "Site: " + friendlySiteLabel(appSettings) + " · Officer: " + friendlyInspectorLabel(appSettings);
-      badge.title = "Site ID " + appSettings.siteId + " · Inspector ID " + appSettings.inspectorId;
+      badge.title = badge.textContent + " (" + appSettings.siteId + " / " + appSettings.inspectorId + ")";
     }
     if (!sel) return;
     profileList = loadProfiles();
@@ -7315,6 +7396,7 @@ function screenHazardInput(text) {
       .map((p, i) => '<option value="' + i + '">' + escapeHtml(friendlyInspectorLabel(p)) + " — " + escapeHtml(friendlySiteLabel(p)) + "</option>")
       .join("");
     sel.value = String(profileList.findIndex((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId));
+    syncSelectTitle(sel);
   }
 
   // Full isolation: save the outgoing user's workspace, drop their access session, load the incoming user's namespace only.
@@ -7895,6 +7977,19 @@ function screenHazardInput(text) {
         cmmsModal.classList.remove("open");
         cmmsModal.classList.add("hidden");
       }
+      if (adminDemoDrawer && adminDemoDrawer.classList.contains("open")) setAdminDrawerOpen(false);
+      const guideEl = document.getElementById("howToUseCard");
+      if (guideEl && !guideEl.classList.contains("hidden")) setGuideVisibility(false);
+      const execDrawer = document.getElementById("executionLogDrawer");
+      if (execDrawer && !execDrawer.classList.contains("hidden")) {
+        execDrawer.classList.add("hidden");
+        const logBtn = document.getElementById("openLogBtn");
+        if (logBtn) {
+          logBtn.classList.remove("active-toggle");
+          logBtn.setAttribute("aria-expanded", "false");
+        }
+      }
+      if (sidebar && sidebar.classList.contains("open")) toggleMobileSidebar(true);
     }
   });
   function triggerStartCleanPilot() {
@@ -8078,6 +8173,7 @@ function screenHazardInput(text) {
       sidebar.classList.toggle("open");
       sidebarBackdrop.classList.toggle("open");
     }
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", String(sidebar.classList.contains("open")));
   }
 
   mobileMenuBtn.addEventListener("click", () => toggleMobileSidebar());

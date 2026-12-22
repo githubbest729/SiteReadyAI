@@ -224,6 +224,8 @@
           id="mobileMenuBtn"
           class="mobile-menu-btn"
           aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="sidebar"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
             <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
@@ -871,7 +873,7 @@
               <label for="autonomousGoalInput" class="form-label" style="font-size:12px;">Safety Goal or Hazard Context</label>
               <div class="autonomous-agent-controls">
                 <input type="text" id="autonomousGoalInput" class="form-input" dir="auto" placeholder="e.g., Tower B crane lift readiness check — verify permit &amp; draft action" />
-                <select id="autonomousSiteSelect" class="form-input" aria-label="Site context for permit check" style="max-width:170px;min-height:44px;">
+                <select id="autonomousSiteSelect" class="form-input" aria-label="Site context for permit check" style="max-width:min(220px,100%);min-width:0;min-height:44px;">
                   <option value="tower-b">Tower B</option>
                   <option value="sector-4">Sector 4</option>
                   <option value="al-reem-zone-b">Al Reem Zone B</option>
@@ -925,7 +927,7 @@
 
                 <div class="form-group">
                   <label for="settingOfficerRole" class="form-label">Local browser role (local profile only)</label>
-                  <select id="settingOfficerRole" class="form-input">
+                  <select id="settingOfficerRole" class="form-input" aria-label="Local browser officer role">
                     <option value="Lead HSE Officer">Lead HSE Officer</option>
                     <option value="HSE Inspector">HSE Inspector</option>
                     <option value="Site Supervisor">Site Supervisor</option>
@@ -1386,7 +1388,7 @@
 
         <div class="form-group">
           <label for="manualCategory" class="form-label">Category</label>
-          <select id="manualCategory" class="form-select">
+          <select id="manualCategory" class="form-select" aria-label="Hazard category">
             <option value="">Choose a category</option>
             <option value="Electrical Hazard">Electrical Hazard</option>
             <option value="Working at Height / Fall Hazard">Working at Height / Fall Hazard</option>
@@ -1406,7 +1408,7 @@
 
         <div class="form-group">
           <label for="hazardPriority" class="form-label">Severity</label>
-          <select id="hazardPriority" class="form-select" required>
+          <select id="hazardPriority" class="form-select" aria-label="Hazard priority" required>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
