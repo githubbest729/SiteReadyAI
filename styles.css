@@ -10913,7 +10913,8 @@ body[data-role-bucket="worker"] #hazardReportsSection .hazard-table .assignee-ce
   }
 }
 
-body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive {
+body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive,
+#correctiveActionsSection .table-responsive {
   overflow-x: auto !important;
   width: 100%;
   max-width: 100%;
@@ -10922,10 +10923,10 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .table-responsive {
   -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  padding-bottom: 4px;
+  padding-bottom: 6px;
 }
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
-  min-width: 820px !important;
+  min-width: 840px !important;
   max-width: none !important;
   width: 100% !important;
   table-layout: auto !important;
@@ -10965,14 +10966,16 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
 }
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(6),
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(6) {
-  min-width: 92px;
+  min-width: 104px;
+  padding-right: 12px;
   white-space: nowrap !important;
   overflow-wrap: normal !important;
   word-break: normal !important;
 }
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table th:nth-child(7),
 body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth-child(7) {
-  min-width: 90px;
+  min-width: 96px;
+  padding-right: 14px;
   white-space: nowrap !important;
   overflow-wrap: normal !important;
   word-break: normal !important;
@@ -10986,21 +10989,45 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
     padding: 8px 8px;
   }
   body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table {
+    min-width: 820px !important;
+  }
+}
+@media (min-width: 901px) {
+  #correctiveActionsSection .actions-table {
     min-width: 780px !important;
+    max-width: none !important;
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+  #correctiveActionsSection .actions-table th:nth-child(4),
+  #correctiveActionsSection .actions-table td:nth-child(4) {
+    min-width: 130px;
+    white-space: nowrap !important;
+  }
+  #correctiveActionsSection .actions-table th:nth-child(5),
+  #correctiveActionsSection .actions-table td:nth-child(5) {
+    min-width: 152px;
+    white-space: nowrap !important;
+    padding-right: 14px;
+  }
+}
+@media (max-width: 900px) {
+  #correctiveActionsSection thead {
+    display: none !important;
   }
 }
 
 #hazardModal .modal-dialog {
   display: flex;
   flex-direction: column;
-  max-height: 90dvh;
+  max-height: 92dvh;
   max-width: min(560px, calc(100vw - 24px));
   width: calc(100vw - 24px);
   overflow: hidden;
 }
 #hazardModal .modal-header {
-  flex-shrink: 0;
-  padding: 14px 18px 12px;
+  flex: 0 0 auto;
+  padding: 12px 18px 10px;
 }
 #hazardModal form.modal-form {
   display: flex;
@@ -11008,20 +11035,34 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: 16px 18px 16px;
-  gap: 12px;
+  padding: 14px 18px 28px;
+  scroll-padding-bottom: 28px;
+  gap: 10px;
+}
+#hazardModal form.modal-form > * {
+  flex-shrink: 0;
+}
+#hazardModal form.modal-form::after {
+  content: "";
+  display: block;
+  flex: 0 0 16px;
+}
+#hazardModal #hazardGeoRow {
+  margin-top: 6px;
+  padding-bottom: 6px;
 }
 #hazardModal .modal-actions {
-  position: static;
+  position: relative;
   bottom: auto;
-  flex-shrink: 0;
+  flex: 0 0 auto;
   margin: 0;
   padding: 12px 18px 14px;
   background: var(--bg-surface, #ffffff);
   border-top: 1px solid var(--border-color, #dde2e8);
   box-shadow: none;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
