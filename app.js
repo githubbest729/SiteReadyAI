@@ -1961,8 +1961,8 @@
     if (voicePrivacyEl) {
       voicePrivacyEl.setAttribute("dir", isAr ? "rtl" : "ltr");
       voicePrivacyEl.innerHTML = isAr
-        ? '<bdi dir="rtl">يستخدم الإملاء الصوتي خدمة الكلام في المتصفح؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> برفع أو تخزين الصوت على الخادم ما لم يتم إعداد مسار تخزين مشفر صراحةً. تفعيل التسجيل الصوتي (تجريبي) يحفظ مقطعاً قصيراً محلياً على هذا الجهاز ويضيف علامة للمراجعة اليدوية من مسؤول السلامة (دون كشف تلقائي للتشويش أو تقييم دقة صوتية).</bdi>'
-        : "Browser voice dictation uses your browser's speech service; MizanHSE does not store audio on the server unless an encrypted storage pipeline is explicitly configured. Turning on Audio clip (beta) keeps a short local clip on this device and flags the draft for manual HSE Officer review (no automatic garble detection or acoustic confidence scoring).";
+        ? '<bdi dir="rtl">الإملاء الصوتي (تجريبي) يستخدم خدمة الكلام في المتصفح للمراجعة والتعديل اليدوي؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> بتخزين الصوت على أي خادم. تفعيل التسجيل الصوتي (تجريبي، معطّل افتراضياً) يحفظ مقطعاً قصيراً محلياً على هذا الجهاز ويضيف علامة اختيارية لمراجعة مسؤول السلامة — دون تخزين خادمي تلقائي للصوت الخام أو كشف تلقائي للتشويش أو توجيه تلقائي حسب الثقة الصوتية.</bdi>'
+        : "Beta browser voice dictation uses your browser's speech service for manual review/editing; MizanHSE does not store audio on any server. Turning on Audio clip (beta, off by default) keeps a short local clip on this device and adds an optional HSE review flag — no automatic server-side raw audio storage, garble detection, or acoustic confidence routing.";
     }
     if (typeof renderVoiceAudioStatus === "function" && typeof voiceAudioStatusCode !== "undefined" && voiceAudioStatusCode !== "idle") {
       renderVoiceAudioStatus(voiceAudioStatusCode, typeof pendingVoiceAudioClip !== "undefined" ? pendingVoiceAudioClip : null);
@@ -4372,8 +4372,8 @@ function screenHazardInput(text) {
     const metaSuffix = (durSec || sizeKb) ? ` (${[durSec ? `${durSec}s` : "", sizeKb ? `${sizeKb} KB` : ""].filter(Boolean).join(", ")})` : "";
     const msgs = {
       recording: [
-        "Recording optional audio clip (max 15s)… Manual HSE review will be flagged.",
-        "جارٍ تسجيل مقطع صوتي اختياري (بحد أقصى 15 ثانية)… سيتم تمييزه للمراجعة اليدوية.",
+        "Recording optional local audio clip (max 15s)… Manual HSE review flag will be added (no server upload).",
+        "جارٍ تسجيل مقطع صوتي محلي اختياري (بحد أقصى 15 ثانية)… ستُضاف علامة مراجعة يدوية لمسؤول السلامة (دون رفع للخادم).",
       ],
       attached: [
         `Audio attached — manual review recommended${metaSuffix}`,

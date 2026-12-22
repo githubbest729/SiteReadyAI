@@ -781,3 +781,35 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
     assert.equal(out.proposed_actions[0].autoClosure, false);
   });
 });
+
+test("Honest voice/audio caveats: no acoustic confidence routing or server-side audio vault claims", () => {
+  const filesToAudit = [
+    "demo.html",
+    "index.html",
+    "app.js",
+    "README.md",
+    path.join("docs", "QUICKSTART.md"),
+    path.join("docs", "dubai-pricing-model.md"),
+  ];
+  const forbiddenOverclaims = [
+    /\bautomatic(?:ally)?\s+(?:garble\s+detection|acoustic\s+confidence|low-confidence\s+(?:officer|inbox)|upload(?:s|ed|ing)?\s+(?:raw\s+)?audio|archive(?:s|d)?\s+(?:raw\s+)?audio)/i,
+    /\b(?:server-side\s+audio\s+vault|audio\s+vault|preserve\s+raw\s+audio|noise-robust\s+acoustic\s+confidence)/i,
+  ];
+  for (const rel of filesToAudit) {
+    const full = path.join(__dirname, rel);
+    if (!fs.existsSync(full)) continue;
+    const raw = fs.readFileSync(full, "utf8");
+    const withoutNegations = raw
+      .replace(/\bno\s+automatic\s+(?:server-side\s+)?(?:raw\s+audio\s+storage|garble\s+detection|acoustic\s+confidence|server\s+upload)[^.<"\n]*/gi, "")
+      .replace(/دون\s+تخزين\s+خادمي\s+تلقائي[^<"\n]*/g, "");
+    for (const rx of forbiddenOverclaims) {
+      assert.equal(rx.test(withoutNegations), false, `Found forbidden voice/audio overclaim ${rx} in ${rel}`);
+    }
+  }
+  const demoHtml = fs.readFileSync(path.join(__dirname, "demo.html"), "utf8");
+  assert.ok(demoHtml.includes("MizanHSE does not store audio"), "demo.html preserves required audio privacy notice");
+  const toggle = demoHtml.match(/<input[^>]*id="audioClipOptInToggle"[^>]*>/);
+  assert.ok(toggle && !/\bchecked\b/i.test(toggle[0]), "#audioClipOptInToggle remains opt-in (off by default)");
+  assert.ok(demoHtml.includes('id="voicePrivacyNotice"'), "demo.html includes #voicePrivacyNotice");
+  assert.ok(appSource.includes('getElementById("voicePrivacyNotice")'), "app.js localizes #voicePrivacyNotice for EN/AR");
+});
