@@ -10847,3 +10847,18 @@ body[data-role-bucket="worker"] #hazardReportsSection .hazard-table .assignee-ce
 [dir="rtl"] #reportCountBadge {
   unicode-bidi: isolate;
 }
+
+/* Post-submit newly added hazard row highlight (~3s fade) */
+@keyframes hazardRowJustAddedFade {
+  0% { background-color: rgba(22, 163, 74, 0.24); }
+  70% { background-color: rgba(22, 163, 74, 0.14); }
+  100% { background-color: transparent; }
+}
+.hazard-table tbody tr.hazard-row-just-added,
+[data-theme="dark"] .hazard-table tbody tr.hazard-row-just-added {
+  animation: hazardRowJustAddedFade 3s ease-out forwards;
+  box-shadow: inset 3px 0 0 #16a34a;
+}
+[dir="rtl"] .hazard-table tbody tr.hazard-row-just-added {
+  box-shadow: inset -3px 0 0 #16a34a;
+}

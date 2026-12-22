@@ -25,6 +25,8 @@
   let currentCompanyRole = null;
   let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
   let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
+  let hasPendingLocalSync = false;
+  let hasLocalSyncCompleted = false;
   let lastCloudSyncAt = null; // Time of last successful cloud sync (display only)
   
   // Initialize Supabase if available (graceful degradation if not loaded or offline)
@@ -412,8 +414,31 @@
       if (sidebarAuthBtn) { sidebarAuthBtn.textContent = "Sign Out"; sidebarAuthBtn.dataset.authState = "signed-in"; }
       updateAuthChrome(currentAuthUser && currentAuthUser.email ? currentAuthUser.email : "Cloud User", false);
       const syncPrompt = document.getElementById("syncLocalPrompt");
-      if (syncPrompt && !(typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket()) && typeof hazards !== "undefined" && Array.isArray(hazards) && hazards.some((h) => !h.isDemo)) {
-        syncPrompt.classList.remove("hidden");
+      const syncPromptText = document.getElementById("syncLocalPromptText");
+      const hasLocalHazards = typeof hazards !== "undefined" && Array.isArray(hazards) && hazards.some((h) => !h.isDemo);
+      if (syncPrompt && !(typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket())) {
+        if (cloudSyncStatus === "synced" && hasLocalSyncCompleted && !hasPendingLocalSync) {
+          syncPrompt.classList.add("hidden");
+        } else if (hasLocalHazards || hasPendingLocalSync) {
+          if (syncPromptText) {
+            const isArSync = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+            syncPromptText.setAttribute("dir", isArSync ? "rtl" : "ltr");
+            if (cloudSyncStatus === "syncing") {
+              syncPromptText.innerHTML = isArSync
+                ? '<bdi dir="rtl">جارٍ حفظ بلاغ الخطر الجديد محلياً ومزامنته مع حسابك السحابي…</bdi>'
+                : '<bdi dir="auto">Saving your new hazard report locally and syncing it to your cloud account…</bdi>';
+            } else if (cloudSyncStatus === "error" || hasPendingLocalSync) {
+              syncPromptText.innerHTML = isArSync
+                ? '<bdi dir="rtl">تم حفظ بلاغ الخطر الجديد بأمان على هذا الجهاز. المزامنة السحابية معلّقة — اضغط مزامنة المخاطر المحلية لإعادة المحاولة.</bdi>'
+                : '<bdi dir="auto">Your new hazard report is saved safely on this device. Cloud sync is pending — click Sync Local Hazards to retry.</bdi>';
+            } else {
+              syncPromptText.innerHTML = isArSync
+                ? '<bdi dir="rtl">المزامنة السحابية مفعّلة (<bdi dir="ltr">☁️ Synced</bdi>). لديك أيضاً سجلات محلية سابقة في المتصفح — اضغط مزامنة المخاطر المحلية لنسخها احتياطياً لفريقك.</bdi>'
+                : '<bdi dir="auto">Cloud sync is active (☁️ Synced). You also have earlier browser-local records — click Sync Local Hazards to back them up for your team.</bdi>';
+            }
+          }
+          syncPrompt.classList.remove("hidden");
+        }
       }
       if (cloudEmailInput) cloudEmailInput.style.display = "none";
       if (cloudPasswordInput) cloudPasswordInput.style.display = "none";
@@ -523,6 +548,8 @@
   }
   if (syncLocalNowBtn) {
     syncLocalNowBtn.addEventListener("click", () => {
+      hasPendingLocalSync = false;
+      hasLocalSyncCompleted = true;
       const p = document.getElementById("syncLocalPrompt");
       if (p) p.classList.add("hidden");
       if (typeof syncAllToCloud === "function") syncAllToCloud();
@@ -4779,15 +4806,47 @@ function screenHazardInput(text) {
         
         // Q2 & Q3: Sync to cloud if signed in
         if (isCloudAuthenticated()) {
-          syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId);
+          cloudSyncStatus = "syncing";
+          hasPendingLocalSync = true;
+          renderCloudAuthStatus();
+          Promise.resolve(syncHazardsToCloud(hazards, appSettings.siteId, appSettings.inspectorId))
+            .then((res) => {
+              if (res && res.synced) {
+                hasPendingLocalSync = false;
+                hasLocalSyncCompleted = true;
+                renderCloudAuthStatus();
+              }
+            })
+            .catch(() => {});
           if (hazards[0] && hazards[0].evidence) attachCloudEvidence(hazards[0]);
           syncAuditEventsToCloud(auditEvents, appSettings.siteId, appSettings.inspectorId);
         }
-        
+
         renderHazardsTable(true);
         closeModal();
         clearHazardDraft();
-        showToast("New hazard report added.", "success");
+
+        const addedSnippet = description.length > 48 ? description.slice(0, 47).trim() + "…" : description;
+        const isArPost = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+        showToast(
+          isArPost
+            ? `تمت إضافة بلاغ الخطر (${newHazardId}: ${addedSnippet}) — تم التمرير إلى أحدث تقارير المخاطر`
+            : `Hazard report added (${newHazardId}: "${addedSnippet}") — scrolled to Recent Hazard Reports`,
+          "success"
+        );
+        const scrollTarget = document.getElementById("recentHazardsSection") || document.getElementById("hazardReportsSection");
+        if (scrollTarget && typeof scrollTarget.scrollIntoView === "function") {
+          const doScroll = () => scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (typeof requestAnimationFrame === "function") requestAnimationFrame(doScroll);
+          else doScroll();
+        }
+        if (typeof tableBody !== "undefined" && tableBody) {
+          const addedRow = tableBody.querySelector(`tr[data-hazard-id="${newHazardId}"]`);
+          if (addedRow) {
+            addedRow.classList.add("hazard-row-just-added");
+            setTimeout(() => addedRow.classList.remove("hazard-row-just-added"), 3100);
+          }
+        }
       });
 
   /* --------------------------------------------------------------------------
