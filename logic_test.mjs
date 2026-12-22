@@ -842,7 +842,11 @@ test("Code-level voice/audio invariants: no acoustic confidence routing or serve
     assert.ok(demoHtml.includes(`id="${id}"`), `demo.html preserves manual review control #${id}`);
   }
 
-  // 2. Audio clip (beta) defaults OFF and preserves HITL flags
+  // 2. Local audio clip (opt-in) defaults OFF and preserves HITL flags
+  assert.ok(demoHtml.includes("Local audio clip (opt-in)"), "demo.html uses production Local audio clip (opt-in) wording");
+  assert.equal(demoHtml.includes("Audio clip (beta)"), false, "demo.html must not contain legacy Audio clip (beta) label");
+  assert.ok(appSource.includes("Local audio clip (opt-in)"), "app.js uses production Local audio clip (opt-in) wording");
+  assert.equal(appSource.includes("Audio clip (beta)"), false, "app.js must not contain legacy Audio clip (beta) label");
   const toggleMatch = demoHtml.match(/<input[^>]*id="audioClipOptInToggle"[^>]*>/);
   assert.ok(toggleMatch && !/\bchecked\b/i.test(toggleMatch[0]), "#audioClipOptInToggle must default unchecked");
   const audioFlagFn = appSource.match(/function buildAudioReviewFlag\(\)\s*\{[\s\S]*?\n  \}/);

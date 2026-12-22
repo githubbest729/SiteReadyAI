@@ -1956,13 +1956,13 @@
     const refreshGeoBtn = document.getElementById("refreshGeoTagBtn");
     if (refreshGeoBtn) refreshGeoBtn.textContent = isAr ? "تحديث GPS" : "Refresh GPS";
     const audioOptLabelSpan = document.querySelector("#audioClipOptInLabel span");
-    if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "تسجيل صوتي (تجريبي)" : "Audio clip (beta)";
+    if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "مقطع صوتي محلي (اختياري)" : "Local audio clip (opt-in)";
     const voicePrivacyEl = document.getElementById("voicePrivacyNotice");
     if (voicePrivacyEl) {
       voicePrivacyEl.setAttribute("dir", isAr ? "rtl" : "ltr");
       voicePrivacyEl.innerHTML = isAr
-        ? '<bdi dir="rtl">الإملاء الصوتي (تجريبي) يستخدم خدمة الكلام في المتصفح للمراجعة والتعديل اليدوي؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> بتخزين الصوت على أي خادم. تفعيل التسجيل الصوتي (تجريبي، معطّل افتراضياً) يحفظ مقطعاً قصيراً محلياً على هذا الجهاز ويضيف علامة اختيارية لمراجعة مسؤول السلامة — دون تخزين خادمي تلقائي للصوت الخام أو كشف تلقائي للتشويش أو توجيه تلقائي حسب الثقة الصوتية.</bdi>'
-        : "Beta browser voice dictation uses your browser's speech service for manual review/editing; MizanHSE does not store audio on any server. Turning on Audio clip (beta, off by default) keeps a short local clip on this device and adds an optional HSE review flag — no automatic server-side raw audio storage, garble detection, or acoustic confidence routing.";
+        ? '<bdi dir="rtl">الإملاء الصوتي يستخدم خدمة الكلام في المتصفح للمراجعة والتعديل اليدوي؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> بتخزين الصوت على أي خادم. تفعيل مقطع صوتي محلي (اختياري، معطّل افتراضياً) يحفظ مقطعاً قصيراً محلياً على هذا الجهاز ويضيف علامة اختيارية لمراجعة مسؤول السلامة — دون تخزين خادمي تلقائي للصوت الخام أو كشف تلقائي للتشويش أو توجيه تلقائي حسب الثقة الصوتية.</bdi>'
+        : "Browser voice dictation uses your browser's speech service for manual review/editing; MizanHSE does not store audio on any server. Turning on Local audio clip (opt-in, off by default) keeps a short local clip on this device and adds an optional HSE review flag — no automatic server-side raw audio storage, garble detection, or acoustic confidence routing.";
     }
     if (typeof renderVoiceAudioStatus === "function" && typeof voiceAudioStatusCode !== "undefined" && voiceAudioStatusCode !== "idle") {
       renderVoiceAudioStatus(voiceAudioStatusCode, typeof pendingVoiceAudioClip !== "undefined" ? pendingVoiceAudioClip : null);
