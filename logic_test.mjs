@@ -821,3 +821,56 @@ test("Honest voice/audio caveats: no acoustic confidence routing or server-side 
   assert.ok(appSource.includes('getElementById("voicePrivacyNotice")'), "app.js localizes #voicePrivacyNotice for EN/AR");
   assert.ok(appSource.includes("دون تخزين خادمي تلقائي للصوت الخام"), "app.js retains Arabic honest voice/audio caveat");
 });
+
+test("Code-level voice/audio invariants: no acoustic confidence routing or server-side audio upload wiring", () => {
+  const demoHtml = fs.readFileSync(path.join(__dirname, "demo.html"), "utf8");
+
+  // 1. SpeechRecognition handler stays manual review/edit only (no acoustic confidence routing or garble thresholds)
+  const onResultMatch = appSource.match(/rec\.onresult\s*=\s*\(ev\)\s*=>\s*\{[\s\S]*?\n      \};/);
+  assert.ok(onResultMatch, "Expected SpeechRecognition rec.onresult handler in app.js");
+  assert.match(onResultMatch[0], /res\[0\]\.transcript/, "rec.onresult reads spoken transcript");
+  assert.equal(/\.confidence\b|garble|acousticConfidence|inbox/i.test(onResultMatch[0]), false, "rec.onresult must not inspect acoustic confidence or auto-route");
+  for (const id of ["cleanupReviewBox", "acceptCleanupBtn", "keepOriginalCleanupBtn", "undoSegmentBtn"]) {
+    assert.ok(demoHtml.includes(`id="${id}"`), `demo.html preserves manual review control #${id}`);
+  }
+
+  // 2. Audio clip (beta) defaults OFF and preserves HITL flags
+  const toggleMatch = demoHtml.match(/<input[^>]*id="audioClipOptInToggle"[^>]*>/);
+  assert.ok(toggleMatch && !/\bchecked\b/i.test(toggleMatch[0]), "#audioClipOptInToggle must default unchecked");
+  const audioFlagFn = appSource.match(/function buildAudioReviewFlag\(\)\s*\{[\s\S]*?\n  \}/);
+  assert.ok(audioFlagFn, "Expected buildAudioReviewFlag() in app.js");
+  assert.match(audioFlagFn[0], /autoClosure:\s*false/, "buildAudioReviewFlag preserves autoClosure: false");
+  assert.match(audioFlagFn[0], /needs_human_approval:\s*true/, "buildAudioReviewFlag preserves needs_human_approval: true");
+
+  // 3. No server-side raw audio upload/vault in app.js sync/payload/capture functions
+  const syncHazardsFn = appSource.match(/async function syncHazardsToCloud\([\s\S]*?\n  \}/);
+  assert.ok(syncHazardsFn, "Expected syncHazardsToCloud() in app.js");
+  assert.equal(/audioClip|pendingVoiceAudioClip|audio_clip/i.test(syncHazardsFn[0]), false, "syncHazardsToCloud must never upsert raw audio");
+
+  const outboundFn = appSource.match(/function buildOutboundAiPayload\([\s\S]*?\n  \}/);
+  assert.ok(outboundFn, "Expected buildOutboundAiPayload() in app.js");
+  assert.equal(/audioClip|pendingVoiceAudioClip|dataUrl/i.test(outboundFn[0]), false, "buildOutboundAiPayload must never send raw audio to /api/analyze");
+
+  const evidenceFn = appSource.match(/async function attachCloudEvidence\([\s\S]*?\n  \}/);
+  assert.ok(evidenceFn, "Expected attachCloudEvidence() in app.js");
+  assert.equal(/audioClip|pendingVoiceAudioClip/i.test(evidenceFn[0]), false, "attachCloudEvidence must never upload audio clips");
+
+  const captureFn = appSource.match(/async function startOptionalAudioClipCapture\([\s\S]*?\n  \}/);
+  assert.ok(captureFn, "Expected startOptionalAudioClipCapture() in app.js");
+  assert.equal(/\bfetch\(|supabaseClient|\.upload\(/i.test(captureFn[0]), false, "startOptionalAudioClipCapture must remain strictly device-local");
+
+  // 4. Backend routes & Service Worker contain no raw audio upload/vault handlers
+  const serverTargets = ["sw.js"];
+  for (const dir of ["api", path.join("netlify", "functions")]) {
+    const fullDir = path.join(__dirname, dir);
+    if (fs.existsSync(fullDir)) {
+      for (const f of fs.readdirSync(fullDir)) {
+        if (f.endsWith(".mjs") || f.endsWith(".js")) serverTargets.push(path.join(dir, f));
+      }
+    }
+  }
+  for (const rel of serverTargets) {
+    const src = fs.readFileSync(path.join(__dirname, rel), "utf8");
+    assert.equal(/\baudioClip\b|audio_vault|audio-clips|audio\/webm/i.test(src), false, `${rel} must not wire raw audio vault/upload`);
+  }
+});
