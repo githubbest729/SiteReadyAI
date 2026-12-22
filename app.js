@@ -5725,8 +5725,6 @@ function screenHazardInput(text) {
     for (const [re, rep] of SITE_VOCAB_MAP) text = text.replace(re, rep);
     return text;
   }
-    return text;
-  }
 
   const VOICE_STATES = {
     READY: "READY",
