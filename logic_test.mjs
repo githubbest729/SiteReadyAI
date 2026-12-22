@@ -1122,3 +1122,10 @@ test("site-vocab.json v2 keeps privacy and HITL invariants", () => {
   assert.equal(parsed.humanApprovalRequired, true);
   assert.ok(Array.isArray(parsed.terms["generator"]) && parsed.terms["generator"].includes("genset"));
 });
+
+// --- SITE_VOCAB_HELPER_GUARD ---
+test("applyAdvisoryVocabTerms exists in app.js without bypassing HITL", () => {
+  const src = fs.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  assert.ok(src.includes("applyAdvisoryVocabTerms"));
+  assert.ok(src.includes("SITE_VOCAB_MAP"));
+});

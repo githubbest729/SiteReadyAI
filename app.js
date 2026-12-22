@@ -5696,6 +5696,22 @@ function screenHazardInput(text) {
   window.addEventListener("offline", renderOfflineQueueBanner);
   renderOfflineQueueBanner();
 
+  /* SITE_VOCAB_ADVISORY_HELPER */
+  function applyAdvisoryVocabTerms(text, vocabDoc) {
+    if (!text || !vocabDoc || !vocabDoc.terms || typeof vocabDoc.terms !== "object") return text;
+    let out = text;
+    for (const [canonical, variants] of Object.entries(vocabDoc.terms)) {
+      if (!Array.isArray(variants)) continue;
+      for (const v of variants) {
+        const trimmed = String(v || "").trim();
+        if (!trimmed) continue;
+        const escaped = trimmed.replace(/[-/\\^$*+?.()[\]{}]/g, "\\  function normalizeHazardTranscript(rawText) {");
+        out = out.replace(new RegExp("\\b" + escaped + "\\b", "gi"), canonical);
+      }
+    }
+    return out;
+  }
+
   function normalizeHazardTranscript(rawText) {
     let text = String(rawText || "").replace(/\s+/g, " ").trim();
     if (!text) return "";
