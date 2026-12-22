@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "defaultSite": "default",
+  "notes": "Per-site multilingual construction HSE jargon glossary. Normalizes shorthand into advisory triage hints only — never modifies raw worker text, never auto-approves, and never auto-closes hazards (autoClosure: false, needs_human_approval: true).",
+  "sites": {
+    "default": {
+      "label": "Shared UAE Construction Glossary",
+      "hazardTerms": [
+        { "term": "bhara", "lang": "hi/ur", "category": "Working at Height / Fall Hazard", "canonical": "scaffolding" },
+        { "term": "jalli", "lang": "hi/ur", "category": "Working at Height / Fall Hazard", "canonical": "scaffold grating / floor opening mesh" },
+        { "term": "sariya", "lang": "hi/ur", "category": "Falling Object / Struck-by", "canonical": "exposed rebar / reinforcement steel" },
+        { "term": "taar", "lang": "hi/ur", "category": "Electrical Hazard", "canonical": "electrical cable / live wire" },
+        { "term": "bijli", "lang": "hi/ur", "category": "Electrical Hazard", "canonical": "electricity / energized power" },
+        { "term": "aag", "lang": "hi/ur", "category": "Fire & Emergency Access Hazard", "canonical": "fire / flame hazard" },
+        { "term": "khadda", "lang": "hi/ur", "category": "Working at Height / Fall Hazard", "canonical": "excavation / unprotected pit" },
+        { "term": "chasmah", "lang": "hi/ur", "category": "PPE Compliance Issue", "canonical": "safety goggles / eye protection" },
+        { "term": "topi", "lang": "hi/ur", "category": "PPE Compliance Issue", "canonical": "hard hat / safety helmet" },
+        { "term": "juta", "lang": "hi/ur", "category": "PPE Compliance Issue", "canonical": "safety boots / steel-toe footwear" },
+        { "term": "bhar", "lang": "bn", "category": "Working at Height / Fall Hazard", "canonical": "scaffolding / elevated work platform" },
+        { "term": "agun", "lang": "bn", "category": "Fire & Emergency Access Hazard", "canonical": "fire hazard" },
+        { "term": "biddyut", "lang": "bn", "category": "Electrical Hazard", "canonical": "electricity / electrical hazard" },
+        { "term": "khabar pani", "lang": "bn", "category": "Housekeeping & Access Hazard", "canonical": "water spill / wet floor area" },
+        { "term": "سقالة", "lang": "ar", "category": "Working at Height / Fall Hazard", "canonical": "scaffolding" },
+        { "term": "كابل مكشوف", "lang": "ar", "category": "Electrical Hazard", "canonical": "exposed electrical cable" },
+        { "term": "كهرباء", "lang": "ar", "category": "Electrical Hazard", "canonical": "electrical hazard" },
+        { "term": "حريق", "lang": "ar", "category": "Fire & Emergency Access Hazard", "canonical": "fire hazard" },
+        { "term": "مخرج طوارئ", "lang": "ar", "category": "Fire & Emergency Access Hazard", "canonical": "emergency exit" },
+        { "term": "خوذة", "lang": "ar", "category": "PPE Compliance Issue", "canonical": "hard hat / safety helmet" },
+        { "term": "حزام أمان", "lang": "ar", "category": "Working at Height / Fall Hazard", "canonical": "safety harness / fall arrest" },
+        { "term": "تسرب", "lang": "ar", "category": "Chemical Exposure", "canonical": "chemical / fuel leak or spill" },
+        { "term": "scaff", "lang": "en", "category": "Working at Height / Fall Hazard", "canonical": "scaffolding" },
+        { "term": "db box", "lang": "en", "category": "Electrical Hazard", "canonical": "electrical distribution board" },
+        { "term": "loto", "lang": "en", "category": "Electrical Hazard", "canonical": "lockout / tagout isolation" },
+        { "term": "ptw", "lang": "en", "category": "General Site Safety Hazard", "canonical": "permit-to-work" },
+        { "term": "housekeeping", "lang": "en", "category": "Housekeeping & Access Hazard", "canonical": "housekeeping / slip-trip hazard" }
+      ],
+      "locationTerms": [
+        { "term": "gen yard", "lang": "en", "zone": "Generator Compound" },
+        { "term": "substation", "lang": "en", "zone": "Substation" },
+        { "term": "podium", "lang": "en", "zone": "Podium Deck" },
+        { "term": "b1", "lang": "en", "zone": "Basement 1" },
+        { "term": "b2", "lang": "en", "zone": "Basement 2" },
+        { "term": "بدروم", "lang": "ar", "zone": "Basement" },
+        { "term": "مولد", "lang": "ar", "zone": "Generator Compound" },
+        { "term": "بوابة 2", "lang": "ar", "zone": "Gate 2" }
+      ]
+    },
+    "al-maryah-tower": {
+      "label": "Al Maryah Tower, Abu Dhabi",
+      "hazardTerms": [
+        { "term": "chiller deck", "lang": "en", "category": "Working at Height / Fall Hazard", "canonical": "rooftop chiller platform" }
+      ],
+      "locationTerms": [
+        { "term": "tb-l4", "lang": "en", "zone": "Tower B — Level 4" },
+        { "term": "tb-l11", "lang": "en", "zone": "Tower B — Level 11 Facade" },
+        { "term": "mep store", "lang": "en", "zone": "Basement 1 — MEP Store" },
+        { "term": "برج ب", "lang": "ar", "zone": "Tower B" }
+      ]
+    },
+    "al-reem-zone-b": {
+      "label": "Al Reem Tower — Zone B",
+      "hazardTerms": [],
+      "locationTerms": [
+        { "term": "slab 4", "lang": "en", "zone": "Level 4 Slab Edge" },
+        { "term": "gate north", "lang": "en", "zone": "North Gate Access" }
+      ]
+    }
+  }
+}

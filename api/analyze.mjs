@@ -16,7 +16,11 @@
  *   for cross-region sliding-window limits; falls back safely to per-instance memory buckets.
  * - Async Queue Hook: set AI_QUEUE_WEBHOOK_URL (optional) to offload burst/timeout jobs.
  */
+import { createRequire } from "node:module";
 import { handler } from "../netlify/functions/analyze.mjs";
+
+const require = createRequire(import.meta.url);
+const { normalizeSiteJargon, sanitizeGeoTag } = require("../jargon-normalizer.js");
 
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_BODY_BYTES = 16384;
@@ -287,7 +291,26 @@ export default async function vercelAnalyze(req, res) {
     return;
   }
 
+  let serverGeoTag = null;
+  if (!isProbe) {
+    try {
+      const rawParsedReq = JSON.parse(body || "{}");
+      serverGeoTag = sanitizeGeoTag(rawParsedReq.geoTag);
+    } catch (_) {}
+  }
   const sanitizedBody = isProbe ? body : redactPiiForAi(body);
+  let serverJargonHints = null;
+  if (!isProbe) {
+    try {
+      const parsedReq = JSON.parse(sanitizedBody || "{}");
+      const rawReportText = String(parsedReq.reportText || parsedReq.description || parsedReq.hazard || parsedReq.text || "");
+      const reqSiteId = String(parsedReq.siteId || "default");
+      const hints = normalizeSiteJargon(rawReportText, reqSiteId);
+      if (hints && Array.isArray(hints.matchedTerms) && hints.matchedTerms.length > 0) {
+        serverJargonHints = hints;
+      }
+    } catch (_) {}
+  }
   if (!isProbe && isEmptyOrPunctuationOnly(sanitizedBody)) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");
@@ -358,6 +381,9 @@ export default async function vercelAnalyze(req, res) {
       methodStatementDraft: reg.methodStatementDraft,
       visualObservations: reg.visualObservations,
       visionCheck: reg.visionCheck,
+      ...(serverJargonHints ? { normalizedHints: serverJargonHints } : {}),
+      ...(serverGeoTag ? { geoTag: serverGeoTag } : {}),
+      needs_human_approval: true,
       traceId,
     }));
     return;
@@ -418,6 +444,9 @@ export default async function vercelAnalyze(req, res) {
         parsed.visionCheck = reg.visionCheck;
         parsed.autoClosure = false;
         parsed.humanApprovalRequired = true;
+        parsed.needs_human_approval = true;
+        if (serverJargonHints) parsed.normalizedHints = serverJargonHints;
+        if (serverGeoTag) parsed.geoTag = serverGeoTag;
         responseBody = JSON.stringify(parsed);
       }
     } catch (_) {}

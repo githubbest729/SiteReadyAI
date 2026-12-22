@@ -1920,6 +1920,9 @@
     if (postFireChip) postFireChip.textContent = isAr ? "أضرار ما بعد الحريق" : "Post-fire aftermath";
     const postQuakeChip = document.querySelector('#quickHazardChips [data-hazard-chip^="Post-earthquake"]');
     if (postQuakeChip) postQuakeChip.textContent = isAr ? "أضرار ما بعد الزلزال" : "Post-earthquake aftermath";
+    if (typeof renderVoiceGeoStatus === "function" && typeof voiceGeoStatusCode !== "undefined" && voiceGeoStatusCode !== "idle") {
+      renderVoiceGeoStatus(voiceGeoStatusCode, typeof pendingVoiceGeoTag !== "undefined" ? pendingVoiceGeoTag : null);
+    }
     const caTitle = document.querySelector("#correctiveActionsSection .table-card-title");
     if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
     const roText = document.getElementById("readOnlyGuidanceText");
@@ -3785,6 +3788,7 @@ function screenHazardInput(text) {
 
   function clearHazardDraft() {
     try { localStorage.removeItem(dataStorageKey(HAZARD_DRAFT_LABEL)); } catch (e) {}
+    if (typeof clearPendingVoiceGeoTag === "function") clearPendingVoiceGeoTag();
   }
 
   // Reopens the Report New Hazard modal with the unanswered draft and AI result after F5 / restart.
@@ -3863,10 +3867,113 @@ function screenHazardInput(text) {
     }
   }
 
+  let pendingVoiceGeoTag = null;
+  let voiceUsedForCurrentDraft = false;
+  let voiceGeoStatusCode = "idle";
+
+  function renderVoiceGeoStatus(state, tag) {
+    voiceGeoStatusCode = state || "idle";
+    const el = document.getElementById("voiceGeoStatus");
+    if (!el) return;
+    if (voiceGeoStatusCode === "idle") {
+      el.classList.add("hidden");
+      el.textContent = "";
+      return;
+    }
+    const isAr = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+    const acc = tag && Number.isFinite(Number(tag.accuracyMeters)) ? Math.round(Number(tag.accuracyMeters)) : 0;
+    const msgs = {
+      capturing: [
+        "Capturing optional GPS location tag… Manual site location remains primary.",
+        "جارٍ التقاط وسم الموقع الجغرافي الاختياري… يبقى الموقع اليدوي أساسياً.",
+      ],
+      captured: [
+        `GPS tag attached (±${acc}m) — manual site location preserved.`,
+        `تم إرفاق وسم الموقع الجغرافي (±${acc}م) — مع الاحتفاظ بالموقع اليدوي.`,
+      ],
+      denied: [
+        "GPS permission denied — manual site location active.",
+        "تم رفض إذن الموقع الجغرافي — تم استخدام الموقع اليدوي.",
+      ],
+      timeout: [
+        "GPS timed out — manual site location active.",
+        "انتهت مهلة تحديد الموقع الجغرافي — تم استخدام الموقع اليدوي.",
+      ],
+      unavailable: [
+        "GPS unavailable — manual site location active.",
+        "الموقع الجغرافي غير متاح — تم استخدام الموقع اليدوي.",
+      ],
+    };
+    const pair = msgs[voiceGeoStatusCode] || msgs.unavailable;
+    el.setAttribute("dir", isAr ? "rtl" : "ltr");
+    el.textContent = isAr ? pair[1] : pair[0];
+    el.classList.remove("hidden");
+  }
+
+  function clearPendingVoiceGeoTag() {
+    pendingVoiceGeoTag = null;
+    voiceUsedForCurrentDraft = false;
+    renderVoiceGeoStatus("idle", null);
+  }
+
+  function captureVoiceGeolocation(options = {}) {
+    const timeoutMs = Number(options && options.timeoutMs) > 0 ? Number(options.timeoutMs) : 4000;
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.geolocation ||
+      typeof navigator.geolocation.getCurrentPosition !== "function"
+    ) {
+      renderVoiceGeoStatus("unavailable", null);
+      return Promise.resolve(pendingVoiceGeoTag || null);
+    }
+    if (!pendingVoiceGeoTag) {
+      renderVoiceGeoStatus("capturing", null);
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (val) => {
+        if (settled) return;
+        settled = true;
+        resolve(val);
+      };
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (pos && pos.coords && Number.isFinite(Number(pos.coords.latitude)) && Number.isFinite(Number(pos.coords.longitude))) {
+              pendingVoiceGeoTag = {
+                lat: Number(Number(pos.coords.latitude).toFixed(6)),
+                lng: Number(Number(pos.coords.longitude).toFixed(6)),
+                accuracyMeters: Math.round(Number(pos.coords.accuracy) || 0),
+                capturedAt: new Date().toISOString(),
+              };
+              renderVoiceGeoStatus("captured", pendingVoiceGeoTag);
+              done(pendingVoiceGeoTag);
+            } else {
+              renderVoiceGeoStatus("unavailable", null);
+              done(pendingVoiceGeoTag || null);
+            }
+          },
+          (err) => {
+            const code = err && Number(err.code);
+            if (code === 1) renderVoiceGeoStatus("denied", null);
+            else if (code === 3) renderVoiceGeoStatus("timeout", null);
+            else renderVoiceGeoStatus("unavailable", null);
+            done(pendingVoiceGeoTag || null);
+          },
+          { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 60000 }
+        );
+      } catch (_e) {
+        renderVoiceGeoStatus("unavailable", null);
+        done(pendingVoiceGeoTag || null);
+      }
+    });
+  }
+
   function closeModal() {
     modal.classList.remove("open");
     hazardForm.reset();
     clearPendingEvidence();
+    clearPendingVoiceGeoTag();
     isDemoScenarioActive = false;
     resetAiAssistant();
   }
@@ -4279,6 +4386,13 @@ function screenHazardInput(text) {
       return;
     }
 
+    // Non-blocking GPS tag attempt if voice dictation was used without an existing fix
+    if (voiceUsedForCurrentDraft && !pendingVoiceGeoTag) {
+      await captureVoiceGeolocation({ timeoutMs: 1200 });
+    }
+    const normalizedHints = extractSiteJargonHints(description, appSettings.siteId);
+    const attachedGeoTag = pendingVoiceGeoTag ? { ...pendingVoiceGeoTag } : null;
+
     // Worker flow: auto-run the existing triage path on submit (always pauses at pending HSE approval)
     if (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket() && !lastAiAnalysis) {
       const submitBtn = hazardForm.querySelector('button[type="submit"]');
@@ -4316,6 +4430,8 @@ function screenHazardInput(text) {
           status: "Open",
           isDemo: isDemoScenarioActive,
           evidence: pendingEvidence || null,
+          geoTag: attachedGeoTag,
+          normalizedHints: normalizedHints || null,
           reviewTag: reviewTag,
           aiSkippedReason: aiSkippedReason,
           category: manualCategory,
@@ -4331,6 +4447,8 @@ function screenHazardInput(text) {
           priority,
           submittedAt: new Date().toISOString(),
           analysis: lastAiAnalysis,
+          geoTag: attachedGeoTag,
+          normalizedHints: normalizedHints || null,
           approvalState: aiApprovalState,
           approvedActionText,
           reviewTag: reviewTag,
@@ -5217,6 +5335,8 @@ function screenHazardInput(text) {
 
     voiceInputBtn.addEventListener("click", () => {
       retryCount = 0;
+      voiceUsedForCurrentDraft = true;
+      captureVoiceGeolocation();
       startSession();
     });
 
@@ -7421,12 +7541,48 @@ function screenHazardInput(text) {
         return digits.length >= 7 ? "[PHONE]" : m;
       });
   }
-  function buildOutboundAiPayload(reportText, location, reporter) {
-    return {
-      reportText: redactOutboundPii(String(reportText || "").trim()).slice(0, 2000),
+  function extractSiteJargonHints(rawText, siteId) {
+    try {
+      const mod = (typeof window !== "undefined" && window.MizanJargonNormalizer)
+        ? window.MizanJargonNormalizer
+        : (typeof MizanJargonNormalizer !== "undefined" ? MizanJargonNormalizer : null);
+      if (!mod || typeof mod.normalizeSiteJargon !== "function") return null;
+      const res = mod.normalizeSiteJargon(rawText, siteId || "default");
+      if (!res || !Array.isArray(res.matchedTerms) || res.matchedTerms.length === 0) return null;
+      return res;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function buildOutboundAiPayload(reportText, location, reporter, options = {}) {
+    const rawText = String(reportText || "").trim();
+    const siteId = String(
+      options.siteId || (typeof appSettings !== "undefined" && appSettings && appSettings.siteId) || "default"
+    ).trim().slice(0, 80);
+    const payload = {
+      reportText: redactOutboundPii(rawText).slice(0, 2000),
       location: String(location || "").trim().slice(0, 200) || "\u2014",
       reporter: String(reporter || "").trim().slice(0, 80) || "HSE Officer",
+      siteId,
     };
+    const hints = extractSiteJargonHints(rawText, siteId);
+    if (hints) {
+      payload.normalizedHints = hints;
+    }
+    const geoCandidate = options.geoTag || (typeof pendingVoiceGeoTag !== "undefined" ? pendingVoiceGeoTag : null);
+    if (geoCandidate && typeof geoCandidate === "object") {
+      const mod = (typeof window !== "undefined" && window.MizanJargonNormalizer)
+        ? window.MizanJargonNormalizer
+        : null;
+      const cleanGeo = (mod && typeof mod.sanitizeGeoTag === "function")
+        ? mod.sanitizeGeoTag(geoCandidate)
+        : (Number.isFinite(Number(geoCandidate.lat)) && Number.isFinite(Number(geoCandidate.lng)) ? geoCandidate : null);
+      if (cleanGeo) {
+        payload.geoTag = cleanGeo;
+      }
+    }
+    return payload;
   }
 
   async function callAiAnalyze(reportText, location, reporter) {
