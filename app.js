@@ -5705,7 +5705,7 @@ function screenHazardInput(text) {
       for (const v of variants) {
         const trimmed = String(v || "").trim();
         if (!trimmed) continue;
-        const escaped = trimmed.replace(/[-/\\^$*+?.()[\]{}]/g, "\\  function normalizeHazardTranscript(rawText) {");
+        const escaped = trimmed.replace(/[-/\\^$*+?.()[\]{}]/g, (m) => "\\" + m);
         out = out.replace(new RegExp("\\b" + escaped + "\\b", "gi"), canonical);
       }
     }
