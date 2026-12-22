@@ -11083,3 +11083,50 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
     margin-top: 0 !important;
   }
 }
+
+/* Clean single focus ring on #hazardDescription (no double outline + box-shadow halo or caption overlap) */
+#hazardModal .form-group:focus-within {
+  outline: none;
+  box-shadow: none;
+}
+#hazardModal #voicePrivacyNotice {
+  display: block;
+  margin-top: 2px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  outline: none;
+}
+#hazardModal #hazardDescription:focus {
+  border-color: var(--brand-teal, #087e8b);
+  box-shadow: none;
+  outline: none;
+}
+#hazardModal #hazardDescription:focus-visible {
+  border-color: var(--brand-teal, #087e8b);
+  box-shadow: none;
+  outline: 2px solid var(--brand-teal, #087e8b);
+  outline-offset: 1px;
+}
+[data-theme="dark"] #hazardModal #hazardDescription:focus,
+[data-theme="dark"] #hazardModal #hazardDescription:focus-visible {
+  border-color: #38bdf8;
+  outline-color: #38bdf8;
+}
+
+/* Single accessible :focus-visible ring on + Report New Hazard CTA (no double outline/shadow halo) */
+#openModalBtn.btn-primary:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+#openModalBtn.btn-primary:focus-visible,
+#openModalBtn.btn-primary:hover:focus-visible {
+  outline: 2px solid var(--brand-teal, #087e8b);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+[data-theme="dark"] #openModalBtn.btn-primary:focus-visible,
+[data-theme="dark"] #openModalBtn.btn-primary:hover:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+  box-shadow: none;
+}
