@@ -4077,12 +4077,12 @@ function screenHazardInput(text) {
         "تم رفض إذن الموقع الجغرافي — تم استخدام الموقع اليدوي.",
       ],
       timeout: [
-        "GPS timed out — manual site location active.",
-        "انتهت مهلة تحديد الموقع الجغرافي — تم استخدام الموقع اليدوي.",
+        "GPS timed out (desktop Wi-Fi/IP lookup can be slow) — manual site location active.",
+        "انتهت مهلة تحديد الموقع الجغرافي (قد يتأخر التحديد عبر Wi-Fi/IP على الحاسوب) — تم استخدام الموقع اليدوي.",
       ],
       unavailable: [
-        "GPS unavailable — manual site location active.",
-        "الموقع الجغرافي غير متاح — تم استخدام الموقع اليدوي.",
+        "GPS unavailable (desktop Wi-Fi/IP positioning or OS location may be off/timed out) — manual site location active.",
+        "الموقع الجغرافي غير متاح (قد يتعذر تحديد الموقع عبر Wi-Fi/IP على الحاسوب أو تكون خدمة الموقع متوقفة) — تم استخدام الموقع اليدوي.",
       ],
     };
     const pair = msgs[voiceGeoStatusCode] || msgs.unavailable;
@@ -4113,6 +4113,24 @@ function screenHazardInput(text) {
     renderVoiceGeoStatus("idle", null);
   }
 
+  function logGeoDebug(stage, code, message, permState) {
+    try {
+      const enabled =
+        (typeof window !== "undefined" && window.MIZAN_DEBUG_GEO === true) ||
+        (typeof localStorage !== "undefined" && localStorage.getItem("siteready_debug_geo") === "true") ||
+        (typeof window !== "undefined" && window.location && window.location.search && new URLSearchParams(window.location.search).get("debugGeo") === "1");
+      if (!enabled || typeof console === "undefined" || typeof console.debug !== "function") return;
+      const codeNames = { 1: "PERMISSION_DENIED", 2: "POSITION_UNAVAILABLE", 3: "TIMEOUT" };
+      console.debug("[MizanHSE geo]", {
+        stage: String(stage || "unknown"),
+        code: Number.isFinite(Number(code)) ? Number(code) : null,
+        codeName: codeNames[Number(code)] || "UNKNOWN",
+        message: message ? String(message).slice(0, 160) : "",
+        permState: permState || "unknown",
+      });
+    } catch (_e) {}
+  }
+
   function captureOptionalGeoTag(options = {}) {
     const forceRefresh = Boolean(options && options.forceRefresh);
     const timeoutMs = Number(options && options.timeoutMs) > 0 ? Number(options.timeoutMs) : 4000;
@@ -4133,6 +4151,7 @@ function screenHazardInput(text) {
       !navigator.geolocation ||
       typeof navigator.geolocation.getCurrentPosition !== "function"
     ) {
+      logGeoDebug("api_missing", 2, "navigator.geolocation unavailable", "unknown");
       renderVoiceGeoStatus("unavailable", null);
       return Promise.resolve(pendingVoiceGeoTag || null);
     }
@@ -4146,11 +4165,19 @@ function screenHazardInput(text) {
       try {
         navigator.geolocation.getCurrentPosition(
           (pos) => resolve({ ok: true, pos }),
-          (err) => resolve({ ok: false, code: err && Number(err.code) }),
+          (err) => resolve({
+            ok: false,
+            code: err && Number(err.code),
+            message: err && err.message ? String(err.message).slice(0, 160) : "",
+          }),
           opts
         );
       } catch (_e) {
-        resolve({ ok: false, code: 2 });
+        resolve({
+          ok: false,
+          code: 2,
+          message: String((_e && _e.message) || "exception").slice(0, 160),
+        });
       }
     });
 
@@ -4175,6 +4202,7 @@ function screenHazardInput(text) {
       try {
         const permState = await reconcileGeolocationPermission({ clearCacheOnChange: forceRefresh });
         if (permState === "denied") {
+          logGeoDebug("permission_denied", 1, "permissions.query reported denied", permState);
           renderVoiceGeoStatus("denied", null);
           return null;
         }
@@ -4191,7 +4219,10 @@ function screenHazardInput(text) {
         if (first.ok) {
           const saved = saveFix(first.pos);
           if (saved) return saved;
-        } else if (first.code === 1 && permState !== "granted") {
+        } else {
+          logGeoDebug("stage1_low_accuracy", first.code, first.message, permState);
+        }
+        if (!first.ok && first.code === 1 && permState !== "granted") {
           const afterDeny = await reconcileGeolocationPermission();
           if (afterDeny !== "granted") {
             renderVoiceGeoStatus("denied", null);
@@ -4199,7 +4230,7 @@ function screenHazardInput(text) {
           }
           renderVoiceGeoStatus("unavailable", null);
           return pendingVoiceGeoTag || null;
-        } else if ((first.code === 2 || first.code === 3 || (first.code === 1 && permState === "granted")) && allowHighAccuracyRetry) {
+        } else if (!first.ok && (first.code === 2 || first.code === 3 || (first.code === 1 && permState === "granted")) && allowHighAccuracyRetry) {
           const retry = await requestFix({
             enableHighAccuracy: true,
             maximumAge: 0,
@@ -4208,19 +4239,22 @@ function screenHazardInput(text) {
           if (retry.ok) {
             const saved = saveFix(retry.pos);
             if (saved) return saved;
-          } else if (retry.code === 1) {
-            const afterRetryDeny = await reconcileGeolocationPermission();
-            if (afterRetryDeny !== "granted") {
-              renderVoiceGeoStatus("denied", null);
-              return null;
+          } else {
+            logGeoDebug("stage2_high_accuracy", retry.code, retry.message, permState);
+            if (retry.code === 1) {
+              const afterRetryDeny = await reconcileGeolocationPermission();
+              if (afterRetryDeny !== "granted") {
+                renderVoiceGeoStatus("denied", null);
+                return null;
+              }
+              renderVoiceGeoStatus("unavailable", null);
+              return pendingVoiceGeoTag || null;
+            } else if (retry.code === 3) {
+              renderVoiceGeoStatus("timeout", null);
+              return pendingVoiceGeoTag || null;
             }
-            renderVoiceGeoStatus("unavailable", null);
-            return pendingVoiceGeoTag || null;
-          } else if (retry.code === 3) {
-            renderVoiceGeoStatus("timeout", null);
-            return pendingVoiceGeoTag || null;
           }
-        } else if (first.code === 3) {
+        } else if (!first.ok && first.code === 3) {
           renderVoiceGeoStatus("timeout", null);
           return pendingVoiceGeoTag || null;
         }
