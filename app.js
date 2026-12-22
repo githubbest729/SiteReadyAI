@@ -5712,6 +5712,22 @@ function screenHazardInput(text) {
     return out;
   }
 
+  /* SITE_VOCAB_ADVISORY_LOADER */
+  let __siteVocabCache = null;
+  function loadAdvisorySiteVocab() {
+    if (__siteVocabCache) return Promise.resolve(__siteVocabCache);
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    return fetch("./site-vocab.json")
+      .then((r) => (r && r.ok ? r.json() : null))
+      .then((doc) => {
+        if (doc && doc.rawAudioStored === false && doc.humanApprovalRequired === true) {
+          __siteVocabCache = doc;
+        }
+        return __siteVocabCache;
+      })
+      .catch(() => null);
+  }
+
   function normalizeHazardTranscript(rawText) {
     let text = String(rawText || "").replace(/\s+/g, " ").trim();
     if (!text) return "";

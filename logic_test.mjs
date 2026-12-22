@@ -1129,3 +1129,10 @@ test("applyAdvisoryVocabTerms exists in app.js without bypassing HITL", () => {
   assert.ok(src.includes("applyAdvisoryVocabTerms"));
   assert.ok(src.includes("SITE_VOCAB_MAP"));
 });
+
+// --- SITE_VOCAB_LOADER_GUARD ---
+test("loadAdvisorySiteVocab stays advisory-only and keeps privacy/HITL checks", () => {
+  const src = fs.readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  assert.ok(src.includes("loadAdvisorySiteVocab"));
+  assert.ok(src.includes('doc.rawAudioStored === false && doc.humanApprovalRequired === true'));
+});
