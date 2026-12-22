@@ -1012,10 +1012,13 @@ test("Client/UI voice invariants: opt-in toggles default off, manual review pres
     assert.ok(demoHtml.includes(`id="${id}"`), `demo.html preserves manual review control #${id}`);
   }
 
-  // 2. Both opt-in toggles default unchecked & required privacy notice preserved
+  // 2. Both opt-in toggles default unchecked & short plain-language copy preserved (EN & AR)
   assert.ok(demoHtml.includes("MizanHSE does not store audio"), "demo.html preserves required audio privacy notice");
-  assert.ok(demoHtml.includes("Local audio clip (opt-in)"), "demo.html uses Local audio clip (opt-in)");
-  assert.ok(demoHtml.includes("Server transcribe (opt-in)"), "demo.html includes Server transcribe (opt-in)");
+  assert.ok(demoHtml.includes("Speak to type. MizanHSE does not store audio permanently. Safety officers check every report."), "demo.html uses short plain EN voice notice");
+  assert.ok(demoHtml.includes("Save on phone only"), "demo.html uses short Save on phone only label");
+  assert.ok(demoHtml.includes("Send to server to type"), "demo.html uses short Send to server to type label");
+  assert.ok(appSource.includes("حفظ على الهاتف فقط") && appSource.includes("إرسال للخادم للكتابة"), "app.js uses short Arabic checkbox labels");
+  assert.ok(appSource.includes("تحدث للكتابة. لا يخزن ميزان الصوت نهائياً. يراجع مسؤول السلامة كل بلاغ."), "app.js uses short plain Arabic voice notice");
   assert.equal(demoHtml.includes("Audio clip (beta)"), false, "demo.html removes legacy Audio clip (beta) label");
   assert.equal(appSource.includes("Audio clip (beta)"), false, "app.js removes legacy Audio clip (beta) label");
   for (const tid of ["audioClipOptInToggle", "serverTranscribeOptInToggle"]) {

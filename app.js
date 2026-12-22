@@ -1956,15 +1956,15 @@
     const refreshGeoBtn = document.getElementById("refreshGeoTagBtn");
     if (refreshGeoBtn) refreshGeoBtn.textContent = isAr ? "تحديث GPS" : "Refresh GPS";
     const audioOptLabelSpan = document.querySelector("#audioClipOptInLabel span");
-    if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "مقطع صوتي محلي (اختياري)" : "Local audio clip (opt-in)";
+    if (audioOptLabelSpan) audioOptLabelSpan.textContent = isAr ? "حفظ على الهاتف فقط" : "Save on phone only";
     const srvOptSpan = document.querySelector("#serverTranscribeOptInLabel span");
-    if (srvOptSpan) srvOptSpan.textContent = isAr ? "النسخ عبر الخادم (اختياري)" : "Server transcribe (opt-in)";
+    if (srvOptSpan) srvOptSpan.textContent = isAr ? "إرسال للخادم للكتابة" : "Send to server to type";
     const voicePrivacyEl = document.getElementById("voicePrivacyNotice");
     if (voicePrivacyEl) {
       voicePrivacyEl.setAttribute("dir", isAr ? "rtl" : "ltr");
       voicePrivacyEl.innerHTML = isAr
-        ? '<bdi dir="rtl">الإملاء الصوتي محلي للمراجعة اليدوية؛ لا يقوم <bdi dir="ltr">MizanHSE</bdi> بتخزين الصوت بشكل دائم. تفعيل النسخ عبر الخادم (اختياري، للمسجلين فقط) يرسل الصوت بموافقتك للنسخ الفوري، ويحذف الصوت الخام فوراً، وتنتهي البيانات خلال 24 ساعة (يلزم مراجعة يدوية).</bdi>'
-        : "Browser voice dictation stays local for manual review/editing; MizanHSE does not store audio permanently. Local audio clip (opt-in, off by default) stays on this device. Enabling Server transcribe (opt-in, off by default, signed-in tenant only) sends audio over HTTPS with your consent for immediate transcription, purges raw audio on completion, and expires receipt metadata within 24h (manual HSE review required).";
+        ? '<bdi dir="rtl">تحدث للكتابة. لا يخزن ميزان الصوت نهائياً. يراجع مسؤول السلامة كل بلاغ.</bdi>'
+        : "Speak to type. MizanHSE does not store audio permanently. Safety officers check every report.";
     }
     if (typeof renderVoiceAudioStatus === "function" && typeof voiceAudioStatusCode !== "undefined" && voiceAudioStatusCode !== "idle") {
       renderVoiceAudioStatus(voiceAudioStatusCode, typeof pendingVoiceAudioClip !== "undefined" ? pendingVoiceAudioClip : null);
@@ -4383,20 +4383,20 @@ function screenHazardInput(text) {
     const metaSuffix = (durSec || sizeKb) ? ` (${[durSec ? `${durSec}s` : "", sizeKb ? `${sizeKb} KB` : ""].filter(Boolean).join(", ")})` : "";
     const msgs = {
       recording: [
-        "Recording optional local audio clip (max 15s)… Manual HSE review flag will be added (no server upload).",
-        "جارٍ تسجيل مقطع صوتي محلي اختياري (بحد أقصى 15 ثانية)… ستُضاف علامة مراجعة يدوية لمسؤول السلامة (دون رفع للخادم).",
+        "Saving short clip on phone…",
+        "جارٍ حفظ مقطع قصير على الهاتف…",
       ],
       attached: [
         `Audio attached — manual review recommended${metaSuffix}`,
         `تم إرفاق تسجيل صوتي — يُنصح بالمراجعة اليدوية${metaSuffix}`,
       ],
       unsupported: [
-        "Audio clip capture unavailable on this browser — voice text dictation continues normally.",
-        "التسجيل الصوتي غير متاح في هذا المتصفح — يستمر الإملاء النصي بشكل طبيعي.",
+        "Clip not supported here — keep speaking or typing.",
+        "المقطع غير مدعوم هنا — واصل التحدث أو الكتابة.",
       ],
       denied: [
-        "Microphone audio clip blocked — voice text dictation continues normally.",
-        "تم رفض التسجيل الصوتي للميكروفون — يستمر الإملاء النصي بشكل طبيعي.",
+        "Mic blocked — type your report instead.",
+        "الميكروفون محظور — اكتب بلاغك بدلاً من ذلك.",
       ],
     };
     const pair = msgs[voiceAudioStatusCode] || msgs.unsupported;
@@ -4551,10 +4551,10 @@ function screenHazardInput(text) {
     const el = document.getElementById("voiceAudioStatus");
     const token = window.__supabaseSession && window.__supabaseSession.access_token;
     if (!token || !currentCompanyId) {
-      if (el) { el.textContent = "Sign in to a workspace for server transcription — browser dictation & manual editing remain active."; el.classList.remove("hidden"); }
+      if (el) { el.textContent = "Sign in first to send to server — keep speaking or typing."; el.classList.remove("hidden"); }
       return;
     }
-    if (el) { el.textContent = "Transcribing via /api/transcribe (raw audio purged on completion)…"; el.classList.remove("hidden"); }
+    if (el) { el.textContent = "Sending to server to type…"; el.classList.remove("hidden"); }
     const ctrl = new AbortController();
     const tmr = setTimeout(() => ctrl.abort(), 9000);
     try {
@@ -4580,7 +4580,7 @@ function screenHazardInput(text) {
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data.ok || !data.transcript) {
-        if (el) el.textContent = "Server transcription unavailable — continue with browser dictation or manual text.";
+        if (el) el.textContent = "Server busy — keep speaking or typing.";
         return;
       }
       if (descriptionInput) {
@@ -4589,9 +4589,9 @@ function screenHazardInput(text) {
         descriptionInput.dispatchEvent(new Event("input", { bubbles: true }));
       }
       pendingAudioReviewFlag = buildAudioReviewFlag();
-      if (el) el.textContent = "Server transcript ready — review & edit before submitting (raw audio purged).";
+      if (el) el.textContent = "Text added — check and edit before sending. Audio deleted.";
     } catch (_e) {
-      if (el) el.textContent = "Server transcription timed out — continue with browser dictation or manual text.";
+      if (el) el.textContent = "Server timed out — keep speaking or typing.";
     } finally {
       clearTimeout(tmr);
     }
