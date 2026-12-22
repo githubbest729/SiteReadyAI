@@ -1371,6 +1371,7 @@
             id="siteLocation"
             class="form-input"
             placeholder="e.g., Tower B — Level 4 Substation"
+            autocomplete="off"
             required
           />
           <div id="hazardGeoRow" class="field-help" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
@@ -1423,12 +1424,12 @@
           <img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
         </div>
 
-        <div class="modal-actions">
-          <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
-          <button type="button" id="discardDraftBtn" class="btn-secondary">Discard draft</button>
-          <button type="submit" class="btn-primary">Submit Report</button>
-        </div>
       </form>
+      <div class="modal-actions">
+        <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="discardDraftBtn" class="btn-secondary">Discard draft</button>
+        <button type="submit" form="hazardForm" class="btn-primary">Submit Report</button>
+      </div>
     </div>
   </div>
 
