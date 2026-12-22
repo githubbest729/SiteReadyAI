@@ -56,6 +56,9 @@
               renderCloudAuthStatus();
               // Restores cloud records on page reload / reopen, and on a fresh sign-in
               if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+                if (typeof reconcileGeolocationPermission === "function") {
+                  reconcileGeolocationPermission({ clearCacheOnChange: true });
+                }
                 loadAndSyncCloudData();
               }
             } else {
@@ -3888,7 +3891,7 @@ function screenHazardInput(text) {
   function restoreHazardDraftAfterRefresh() {
     const draft = parseHazardDraft(localStorage.getItem(dataStorageKey(HAZARD_DRAFT_LABEL)));
     if (!draft) return;
-    openModal();
+    openModal({ fromDraftRestore: true });
     descriptionInput.value = draft.description;
     locationInput.value = draft.location;
     if (draft.priority) prioritySelect.value = draft.priority;
@@ -3951,14 +3954,22 @@ function screenHazardInput(text) {
     if (typeof descriptionInput !== "undefined" && descriptionInput) { descriptionInput.dispatchEvent(new Event("input", { bubbles: true })); }
   }
 
-  function openModal() {
+  function openModal(opts = {}) {
+    const fromDraftRestore = Boolean(opts && opts.fromDraftRestore);
     isDemoScenarioActive = false;
     modal.classList.add("open");
     if (prioritySelect && !prioritySelect.value) prioritySelect.value = "Medium";
     updateWorkflowGuidance("report");
     renderFallbackNotice();
     if (typeof syncWorkerMainPaneDeclutter === "function") syncWorkerMainPaneDeclutter();
-    if (typeof captureOptionalGeoTag === "function") {
+    if (typeof reconcileGeolocationPermission === "function") {
+      reconcileGeolocationPermission().then((permState) => {
+        if (permState === "denied") return;
+        if (!fromDraftRestore || permState === "granted") {
+          captureOptionalGeoTag({ forceRefresh: false, timeoutMs: 4000, allowHighAccuracyRetry: true });
+        }
+      });
+    } else if (!fromDraftRestore && typeof captureOptionalGeoTag === "function") {
       captureOptionalGeoTag({ forceRefresh: false, timeoutMs: 4000, allowHighAccuracyRetry: true });
     }
     requestAnimationFrame(() => descriptionInput?.focus({ preventScroll: true }));
@@ -3979,8 +3990,70 @@ function screenHazardInput(text) {
   let lastCachedGeoTag = null;
   let lastGeoTagCachedAt = 0;
   let geoTagInFlightPromise = null;
+  let geoPermissionObserverWired = false;
   let voiceUsedForCurrentDraft = false;
   let voiceGeoStatusCode = "idle";
+
+  async function reconcileGeolocationPermission(options = {}) {
+    const clearCacheOnChange = Boolean(options && options.clearCacheOnChange);
+    try { localStorage.removeItem("siteready_geo_denied"); } catch (_e) {}
+    try { sessionStorage.removeItem("siteready_geo_denied"); } catch (_e) {}
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.permissions ||
+      typeof navigator.permissions.query !== "function"
+    ) {
+      return "unknown";
+    }
+    try {
+      const permStatus = await navigator.permissions.query({ name: "geolocation" });
+      if (!permStatus || typeof permStatus.state !== "string") return "unknown";
+      if (!geoPermissionObserverWired) {
+        geoPermissionObserverWired = true;
+        permStatus.onchange = () => {
+          const next = permStatus.state;
+          if (next === "granted" || next === "prompt") {
+            if (voiceGeoStatusCode === "denied") {
+              renderVoiceGeoStatus(pendingVoiceGeoTag ? "captured" : "idle", pendingVoiceGeoTag);
+            }
+            if (
+              next === "granted" &&
+              !pendingVoiceGeoTag &&
+              !geoTagInFlightPromise &&
+              typeof modal !== "undefined" &&
+              modal &&
+              modal.classList.contains("open")
+            ) {
+              captureOptionalGeoTag({ forceRefresh: true, timeoutMs: 4000, allowHighAccuracyRetry: true });
+            }
+          } else if (next === "denied") {
+            pendingVoiceGeoTag = null;
+            lastCachedGeoTag = null;
+            lastGeoTagCachedAt = 0;
+            renderVoiceGeoStatus("denied", null);
+          }
+        };
+      }
+      const state = permStatus.state;
+      if (state === "granted" || state === "prompt") {
+        if (clearCacheOnChange && !pendingVoiceGeoTag) {
+          lastCachedGeoTag = null;
+          lastGeoTagCachedAt = 0;
+        }
+        if (voiceGeoStatusCode === "denied") {
+          renderVoiceGeoStatus(pendingVoiceGeoTag ? "captured" : "idle", pendingVoiceGeoTag);
+        }
+      } else if (state === "denied") {
+        pendingVoiceGeoTag = null;
+        lastCachedGeoTag = null;
+        lastGeoTagCachedAt = 0;
+        renderVoiceGeoStatus("denied", null);
+      }
+      return state;
+    } catch (_e) {
+      return "unknown";
+    }
+  }
 
   function renderVoiceGeoStatus(state, tag) {
     voiceGeoStatusCode = state || "idle";
@@ -4033,6 +4106,9 @@ function screenHazardInput(text) {
 
   function clearPendingVoiceGeoTag() {
     pendingVoiceGeoTag = null;
+    lastCachedGeoTag = null;
+    lastGeoTagCachedAt = 0;
+    geoTagInFlightPromise = null;
     voiceUsedForCurrentDraft = false;
     renderVoiceGeoStatus("idle", null);
   }
@@ -4042,7 +4118,12 @@ function screenHazardInput(text) {
     const timeoutMs = Number(options && options.timeoutMs) > 0 ? Number(options.timeoutMs) : 4000;
     const allowHighAccuracyRetry = options.allowHighAccuracyRetry !== false;
 
-    if (!forceRefresh && lastCachedGeoTag && (Date.now() - lastGeoTagCachedAt <= GEO_TAG_CACHE_TTL_MS)) {
+    if (forceRefresh) {
+      pendingVoiceGeoTag = null;
+      lastCachedGeoTag = null;
+      lastGeoTagCachedAt = 0;
+      geoTagInFlightPromise = null;
+    } else if (lastCachedGeoTag && (Date.now() - lastGeoTagCachedAt <= GEO_TAG_CACHE_TTL_MS)) {
       pendingVoiceGeoTag = { ...lastCachedGeoTag };
       renderVoiceGeoStatus("captured", pendingVoiceGeoTag);
       return Promise.resolve(pendingVoiceGeoTag);
@@ -4092,6 +4173,16 @@ function screenHazardInput(text) {
 
     const run = (async () => {
       try {
+        const permState = await reconcileGeolocationPermission({ clearCacheOnChange: forceRefresh });
+        if (permState === "denied") {
+          renderVoiceGeoStatus("denied", null);
+          return null;
+        }
+        if (!forceRefresh && lastCachedGeoTag && (Date.now() - lastGeoTagCachedAt <= GEO_TAG_CACHE_TTL_MS)) {
+          pendingVoiceGeoTag = { ...lastCachedGeoTag };
+          renderVoiceGeoStatus("captured", pendingVoiceGeoTag);
+          return pendingVoiceGeoTag;
+        }
         const first = await requestFix({
           enableHighAccuracy: false,
           maximumAge: forceRefresh ? 0 : GEO_TAG_CACHE_TTL_MS,
@@ -4100,10 +4191,15 @@ function screenHazardInput(text) {
         if (first.ok) {
           const saved = saveFix(first.pos);
           if (saved) return saved;
-        } else if (first.code === 1) {
-          renderVoiceGeoStatus("denied", null);
-          return null;
-        } else if ((first.code === 2 || first.code === 3) && allowHighAccuracyRetry) {
+        } else if (first.code === 1 && permState !== "granted") {
+          const afterDeny = await reconcileGeolocationPermission();
+          if (afterDeny !== "granted") {
+            renderVoiceGeoStatus("denied", null);
+            return null;
+          }
+          renderVoiceGeoStatus("unavailable", null);
+          return pendingVoiceGeoTag || null;
+        } else if ((first.code === 2 || first.code === 3 || (first.code === 1 && permState === "granted")) && allowHighAccuracyRetry) {
           const retry = await requestFix({
             enableHighAccuracy: true,
             maximumAge: 0,
@@ -4113,8 +4209,13 @@ function screenHazardInput(text) {
             const saved = saveFix(retry.pos);
             if (saved) return saved;
           } else if (retry.code === 1) {
-            renderVoiceGeoStatus("denied", null);
-            return null;
+            const afterRetryDeny = await reconcileGeolocationPermission();
+            if (afterRetryDeny !== "granted") {
+              renderVoiceGeoStatus("denied", null);
+              return null;
+            }
+            renderVoiceGeoStatus("unavailable", null);
+            return pendingVoiceGeoTag || null;
           } else if (retry.code === 3) {
             renderVoiceGeoStatus("timeout", null);
             return pendingVoiceGeoTag || null;
@@ -4141,7 +4242,9 @@ function screenHazardInput(text) {
   const refreshGeoTagBtn = document.getElementById("refreshGeoTagBtn");
   if (refreshGeoTagBtn) {
     refreshGeoTagBtn.addEventListener("click", () => {
-      captureOptionalGeoTag({ forceRefresh: true, timeoutMs: 4000, allowHighAccuracyRetry: true });
+      reconcileGeolocationPermission({ clearCacheOnChange: true }).finally(() => {
+        captureOptionalGeoTag({ forceRefresh: true, timeoutMs: 4000, allowHighAccuracyRetry: true });
+      });
     });
   }
 
@@ -7822,6 +7925,9 @@ function screenHazardInput(text) {
     if (!requireAccess()) return;
     clearHazardDraft();
     closeModal();
+    if (typeof reconcileGeolocationPermission === "function") {
+      reconcileGeolocationPermission({ clearCacheOnChange: true });
+    }
     showToast("Draft discarded.", "info");
   });
   modal.addEventListener("click", (event) => {
