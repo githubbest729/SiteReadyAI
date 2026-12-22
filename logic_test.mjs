@@ -783,17 +783,24 @@ test("14. Bounded ReAct Agent Prototype (api/agent.mjs)", async (t) => {
 });
 
 test("Honest voice/audio caveats: no acoustic confidence routing or server-side audio vault claims", () => {
+  const docsDir = path.join(__dirname, "docs");
+  const docMarkdownFiles = fs.existsSync(docsDir)
+    ? fs.readdirSync(docsDir).filter((f) => f.endsWith(".md")).map((f) => path.join("docs", f))
+    : [];
   const filesToAudit = [
     "demo.html",
     "index.html",
+    "privacy.html",
+    "terms.html",
+    "llms.txt",
     "app.js",
     "README.md",
-    path.join("docs", "QUICKSTART.md"),
-    path.join("docs", "dubai-pricing-model.md"),
+    ...docMarkdownFiles,
   ];
   const forbiddenOverclaims = [
-    /\bautomatic(?:ally)?\s+(?:garble\s+detection|acoustic\s+confidence|low-confidence\s+(?:officer|inbox)|upload(?:s|ed|ing)?\s+(?:raw\s+)?audio|archive(?:s|d)?\s+(?:raw\s+)?audio)/i,
-    /\b(?:server-side\s+audio\s+vault|audio\s+vault|preserve\s+raw\s+audio|noise-robust\s+acoustic\s+confidence)/i,
+    /\bautomatic(?:ally)?\s+(?:garble\s+detection|acoustic\s+confidence|low-confidence\s+(?:officer|inbox)|upload(?:s|ed|ing)?\s+(?:raw\s+)?audio|archive(?:s|d)?\s+(?:raw\s+)?audio|store(?:s|d)?\s+(?:raw\s+)?audio)/i,
+    /\b(?:server-side\s+(?:raw\s+)?audio\s+(?:vault|storage|archive)|audio\s+vault|preserve\s+raw\s+audio|noise-robust\s+acoustic\s+confidence|guaranteed\s+garble\s+detection)/i,
+    /(?:خزينة\s+صوتية|تخزين\s+خادمي\s+تلقائي\s+للصوت|رفع\s+تلقائي\s+للصوت|كشف\s+تلقائي\s+للتشويش|توجيه\s+تلقائي\s+حسب\s+الثقة\s+الصوتية|حفظ\s+الصوت\s+الخام\s+على\s+الخادم)/,
   ];
   for (const rel of filesToAudit) {
     const full = path.join(__dirname, rel);
@@ -812,4 +819,5 @@ test("Honest voice/audio caveats: no acoustic confidence routing or server-side 
   assert.ok(toggle && !/\bchecked\b/i.test(toggle[0]), "#audioClipOptInToggle remains opt-in (off by default)");
   assert.ok(demoHtml.includes('id="voicePrivacyNotice"'), "demo.html includes #voicePrivacyNotice");
   assert.ok(appSource.includes('getElementById("voicePrivacyNotice")'), "app.js localizes #voicePrivacyNotice for EN/AR");
+  assert.ok(appSource.includes("دون تخزين خادمي تلقائي للصوت الخام"), "app.js retains Arabic honest voice/audio caveat");
 });

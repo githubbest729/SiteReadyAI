@@ -216,7 +216,7 @@ Append this to `docs/pilot-tracker.md` under a "## Pilot Conversion & Next Steps
 >
 > I'm speaking with 10 UAE specialty subcontractors (MEP, civil, fit-out, scaffolding) to understand how HSE managers verify corrective-action closure without enterprise bloat like Procore or HammerTech.
 >
-> We built a free 2-week pilot tool (**MizanHSE**) with Arabic/English voice & photo capture, offline sync, and 1-click ADOSH-SF Element 8 / Dubai Decree 19 audit PDFs. Would you have 10 minutes this week for 5 quick questions?
+> We built a free 2-week pilot tool (**MizanHSE**) with Arabic/English beta voice dictation & photo capture, offline sync, and 1-click ADOSH-SF Element 8 / Dubai Decree 19 audit PDFs. Would you have 10 minutes this week for 5 quick questions?
 >
 > Best,
 > Christian Tosita Espinosa — MizanHSE (https://sitereadyai.vercel.app/)
