@@ -5698,19 +5698,7 @@ function screenHazardInput(text) {
 
   function normalizeHazardTranscript(rawText) {
     let text = String(rawText || "").replace(/\s+/g, " ").trim();
-    if (!text)   // Site-specific trade vocabulary normalization (still requires manual review)
-  let _vocabText = "";
-  const SITE_VOCAB_MAP = [
-    [/\btower\s*b\b/gi, "Tower B"],
-    [/\blevel\s*4\b/gi, "Level 4"],
-    [/\bsub\s*station\b/gi, "Substation"],
-    [/\bgen\s*set\b/gi, "generator"],
-    [/\bpipe\s+burst\b/gi, "plumbing/pipe burst hazard"],
-    [/\brebar\b/gi, "exposed rebar"],
-    [/\bscaffold\b/gi, "scaffolding"]
-  ];
-  for (const [re, rep] of SITE_VOCAB_MAP) { _vocabText = _vocabText.replace(re, rep); }
-  return _vocabText;
+    if (!text) return "";
     // Never remove, drop, or alter safety-critical negations (no, not, without, missing, never, none).
     const fixes = [
       [/\b(scaf+old|scaff\s*old|scaffold\s*ing)\b/gi, "scaffolding"],
@@ -5724,6 +5712,19 @@ function screenHazardInput(text) {
     for (const [re, rep] of fixes) text = text.replace(re, rep);
     text = text.charAt(0).toUpperCase() + text.slice(1);
     if (!/[.!?؟]$/.test(text)) text += ".";
+    // Site-specific trade vocabulary normalization (still requires manual review)
+    const SITE_VOCAB_MAP = [
+      [/\btower\s*b\b/gi, "Tower B"],
+      [/\blevel\s*4\b/gi, "Level 4"],
+      [/\bsub\s*station\b/gi, "Substation"],
+      [/\bgen\s*set\b/gi, "generator"],
+      [/\bpipe\s+burst\b/gi, "plumbing/pipe burst hazard"],
+      [/\brebar\b/gi, "exposed rebar"],
+      [/\bscaffold\b/gi, "scaffolding"],
+    ];
+    for (const [re, rep] of SITE_VOCAB_MAP) text = text.replace(re, rep);
+    return text;
+  }
     return text;
   }
 
