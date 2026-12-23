@@ -7,9 +7,6 @@
    - Responsive across desktop, tablet, and mobile
    ============================================================================ */
 
-/* ============================================================================
-   1. DESIGN TOKENS
-   ============================================================================ */
 :root {
   /* Surfaces */
   --bg-page: #f4f6f9;
@@ -63,9 +60,6 @@
   --radius-lg: 16px;
 }
 
-/* ============================================================================
-   2. BASE RESET & TYPOGRAPHY
-   ============================================================================ */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -94,9 +88,6 @@ textarea {
   display: none !important;
 }
 
-/* ============================================================================
-   3. APP SHELL & SIDEBAR NAVIGATION
-   ============================================================================ */
 .app-layout {
   display: flex;
   min-height: 100vh;
@@ -335,9 +326,6 @@ textarea {
   display: block;
 }
 
-/* ============================================================================
-   4. MAIN CONTENT, HEADER & BUTTONS
-   ============================================================================ */
 .main-wrapper {
   flex: 1;
   margin-left: var(--sidebar-width);
@@ -465,9 +453,6 @@ textarea {
   color: #ffffff;
 }
 
-/* ============================================================================
-   5. DEMO MODE BAR, NEXT STEP GUIDANCE & HOW TO USE GUIDE
-   ============================================================================ */
 .demo-banner {
   display: flex;
   align-items: center;
@@ -638,9 +623,6 @@ textarea {
   color: var(--text-muted);
 }
 
-/* ============================================================================
-   6. SUMMARY METRIC CARDS
-   ============================================================================ */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -737,9 +719,6 @@ textarea {
   font-weight: 500;
 }
 
-/* ============================================================================
-   7. TABLES (HAZARD REPORTS & CORRECTIVE ACTIONS)
-   ============================================================================ */
 .table-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -1261,7 +1240,6 @@ textarea {
   gap: 8px;
 }
 
-
 .row-new {
   animation: rowHighlight 1.8s ease-out;
 }
@@ -1277,9 +1255,6 @@ textarea {
   }
 }
 
-/* ============================================================================
-   8. SAFETY ANALYTICS VIEW
-   ============================================================================ */
 .analytics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1420,9 +1395,6 @@ textarea {
   border-radius: 50%;
 }
 
-/* ============================================================================
-   9. SETTINGS VIEW
-   ============================================================================ */
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1489,9 +1461,6 @@ textarea {
   padding-top: 6px;
 }
 
-/* ============================================================================
-   10. MODALS, AI HAZARD ASSISTANT & HSE APPROVAL STEP
-   ============================================================================ */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -2045,9 +2014,6 @@ textarea {
   cursor: pointer;
 }
 
-/* ============================================================================
-   11. TOAST NOTIFICATIONS
-   ============================================================================ */
 .toast {
   position: fixed;
   right: auto;
@@ -2102,9 +2068,6 @@ textarea {
   background-color: #fbbf24;
 }
 
-/* ============================================================================
-   12. RESPONSIVE BREAKPOINTS
-   ============================================================================ */
 @media (max-width: 1080px) {
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2354,7 +2317,6 @@ textarea {
 /* Fallback reason shown under the Backup Rules notice */
 .fallback-reason { display: block; margin-top: 4px; font-weight: 600; }
 
-/* ===== Enterprise workspace polish: one-row status strip, Demo Mode switch & demo popover ===== */
 .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; position: relative; }
 .demo-panel-wrap { position: relative; }
 .demo-panel {
@@ -2434,7 +2396,6 @@ textarea {
 .profile-badge { font-size: 11px; color: #1e3a8a; background: #dbeafe; border-radius: 6px; padding: 3px 6px; }
 .profile-select { font-size: 12px; padding: 4px; }
 
-/* ===== Two-tier status, demo/dev drawer, AI Assist states, hazard detail ===== */
 .status-strip { flex-wrap: wrap; overflow-x: visible; }
 .status-sync-group { display: flex; align-items: center; gap: 8px; }
 .status-strip > .advanced-sysinfo { flex-basis: 100%; order: 10; border-left: 0; padding-left: 0; }
@@ -2496,7 +2457,6 @@ textarea {
   .detail-row { grid-template-columns: 1fr; gap: 2px; }
 }
 
-/* ===== v7: status strip wrapping, ops summary, due date, detail actions ===== */
 .status-strip { overflow-x: hidden; max-width: 100%; box-sizing: border-box; }
 .status-strip #aiStatusBar { flex-wrap: wrap; white-space: normal; min-width: 0; }
 .status-strip .ai-mode-badge { white-space: normal; max-width: 100%; line-height: 1.35; text-align: left; }
@@ -2524,7 +2484,6 @@ textarea {
 .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .detail-actions button { flex: 1 1 auto; justify-content: center; }
 
-/* ===== v8: no right-edge clipping, toast clearance, evidence preview ===== */
 .status-strip,
 .status-strip > *,
 .status-strip-hint,
@@ -2565,7 +2524,6 @@ textarea {
   }
 }
 
-/* ===== v9: live enterprise mode + field responsiveness (tablet <= 768px, phone <= 480px) ===== */
 body.live-enterprise .demo-record-tag,
 body.live-enterprise .ai-demo-tag,
 body.live-enterprise .demo-data-pill,
@@ -2606,7 +2564,6 @@ body.live-enterprise .demo-only { display: none !important; }
 .modal-ai-banner.hidden { display: none; }
 .simulate-ai-offline-toggle[aria-pressed="true"] { border-color: #d97706; color: #b45309; font-weight: 600; }
 
-/* ===== v10: hierarchy polish — slate/navy chrome, safety-state accents, label clipping, density ===== */
 .sidebar { border-right-color: #1e293b; box-shadow: inset -1px 0 0 rgba(15, 30, 54, 0.04); }
 .sidebar-brand { background: linear-gradient(180deg, #f6f7f9 0%, #ffffff 100%); border-bottom-color: #dbe3ee; }
 .brand-name { font-weight: 800; }
@@ -2656,9 +2613,6 @@ body.live-enterprise .demo-only { display: none !important; }
 @media (max-width: 1024px) {
   .status-sync-group { width: 100%; }
 }
-/* ============================================================================
-   11. AGENT COMMAND CENTER & REAL TOOL EXECUTION
-   ============================================================================ */
 .command-center-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -2833,7 +2787,6 @@ body.live-enterprise .demo-only { display: none !important; }
   }
 }
 
-/* ── Agent options (scheduled monitoring, live endpoint) & reasoning trace ── */
 .agent-options {
   display: flex;
   flex-direction: column;
@@ -2918,13 +2871,6 @@ body.live-enterprise .demo-only { display: none !important; }
   margin: 0;
 }
 
-/* ============================================================================
-   ENTERPRISE SAAS VISUAL POLISH (v11 — Audited & Consolidated)
-   Fixes: 5-card single-row KPI grid, zero table-card void height, natural
-   settings-card height, 2-col analytics fill, crisp toolbar & calm banners,
-   no double vertical scrollbars, and clean responsive breakpoints.
-   ============================================================================ */
-
 /* 1. Top Toolbar — uniform 36px action controls, balanced 8px gaps */
 .main-content {
   min-width: 0;
@@ -2968,7 +2914,6 @@ body.live-enterprise .demo-only { display: none !important; }
   outline-offset: 2px;
 }
 
-/* 2. Grid & Whitespace Balance — 5 KPIs in 1 row on desktop, 2-col analytics, natural card heights */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -3223,11 +3168,6 @@ body.live-enterprise .demo-only { display: none !important; }
   }
 }
 
-/* ============================================================================
-   v12: Visible Sidebar Auth, Tighter Above-the-Fold Overview & Uniform Forms
-   ============================================================================ */
-
-/* 1. Visible Sign In / Sign Out button in sidebar footer — zero bottom clipping */
 .sidebar-nav {
   flex: 1 1 auto;
   min-height: 0;
@@ -3317,7 +3257,6 @@ body.live-enterprise .demo-only { display: none !important; }
   margin-bottom: 16px;
 }
 
-/* 3. Strict uniform enterprise form controls across all views, modals & drawers */
 input[type="text"],
 input[type="email"],
 input[type="password"],
@@ -3391,10 +3330,6 @@ textarea,
 .detail-note-form button {
   align-self: flex-start;
 }
-
-/* ============================================================================
-   v13: Top CTA Hierarchy, Reduced Banner Noise & Crisp KPI/Table Scanability
-   ============================================================================ */
 
 /* 1. Unmistakable primary CTA vs subdued secondary/developer controls */
 .topbar-actions .btn-primary,
@@ -3488,10 +3423,6 @@ textarea,
 .data-table tbody td {
   padding: 10px 14px;
 }
-
-/* ============================================================================
-   v14: 25-Point Visual Hierarchy, Badge Harmony & Progressive Disclosure Polish
-   ============================================================================ */
 
 /* Header-to-content flow & balanced outer padding */
 .main-content {
@@ -3615,10 +3546,6 @@ textarea,
   }
 }
 
-/* ============================================================================
-   v15: Table Cell Scannability, Reduced Surface Noise & Icon Consistency
-   ============================================================================ */
-
 /* 1. Concise, scannable primary table cells & crisp row hover/focus */
 .data-table tbody td:first-child {
   max-width: 340px;
@@ -3702,12 +3629,6 @@ textarea,
   height: 16px;
   flex-shrink: 0;
 }
-
-/* ============================================================================
-   v16: Enterprise HSE AI Agent Command Center Polish
-   Elevates monitoring options, 4-stage role cards, follow-up queue, tool log,
-   and reasoning trace into a clean executive audit workflow.
-   ============================================================================ */
 
 .command-center-card {
   padding: 20px 24px;
@@ -3831,15 +3752,6 @@ textarea,
   }
 }
 
-/* ============================================================================
-   v17: HumanCraft UI & UX/UI Principles Refinements
-   - Tactile click physics (DEAD_INTERACTION fix)
-   - Overloaded Screen hierarchy in Command Center (elevate HSE follow-ups,
-     quiet & bound technical tool/trace logs)
-   - Contrast Blindness fix (legible placeholders & clear disabled states)
-   ============================================================================ */
-
-/* 1. Tactile click physics across interactive buttons (HumanCraft lint fix) */
 button,
 .btn-primary,
 .btn-outline-subtle,
@@ -3862,7 +3774,6 @@ select:disabled {
   cursor: not-allowed;
 }
 
-/* 2. Accessible placeholder contrast (UX/UI Principles contrast-blindness fix) */
 input::placeholder,
 textarea::placeholder {
   color: #5a6370;
@@ -3888,7 +3799,6 @@ textarea::placeholder {
   line-height: 1.4;
 }
 
-/* 4. Lock sidebar to 100vh (zero footer clipping), balanced 2x2/4-col role grid, left-aligned mobile topbar */
 .sidebar {
   height: 100vh;
   max-height: 100vh;
@@ -3914,17 +3824,11 @@ textarea::placeholder {
   }
 }
 
-/* 5. Visual separation for primary CTA (Nielsen #8 / Overloaded Screen recipe) */
 @media (min-width: 769px) {
   #reportHazardBtn {
     margin-left: 8px;
   }
 }
-
-/* ============================================================================
-   v18: Cross-Tab Consistency Polish (Empty States, Filters, Analytics & Settings)
-   Addresses uxuiprinciples dead-end-states & inconsistent-actions across all tabs.
-   ============================================================================ */
 
 /* Helpful, calm empty states across Hazard Reports & Corrective Actions */
 .empty-state {
@@ -3938,7 +3842,6 @@ textarea::placeholder {
   line-height: 1.5;
 }
 
-/* Uniform 36px filter/search controls across Hazard Reports & Corrective Actions */
 .filter-bar input,
 .filter-bar select,
 .filter-bar button {
@@ -3973,10 +3876,6 @@ textarea::placeholder {
 .policy-item:last-child {
   border-bottom: 0;
 }
-
-/* ============================================================================
-   v19: Clean Table Header Row & Column Alignment (Action | Priority | Role | Due Date)
-   ============================================================================ */
 
 .data-table {
   width: 100%;
@@ -4022,11 +3921,6 @@ textarea::placeholder {
   font-variant-numeric: tabular-nums;
 }
 
-/* ============================================================================
-   v20: Half-Screen / Split-View Corrective Actions Table Readability
-   Prevents Action column from collapsing into narrow vertical word strips.
-   ============================================================================ */
-
 #actionsTable th:first-child,
 #actionsTable td:first-child {
   min-width: 240px;
@@ -4056,11 +3950,6 @@ textarea::placeholder {
   }
 }
 
-/* ============================================================================
-   v21: All-Table Narrow-Width Protection, WCAG AA Contrast & Split-View Spacing
-   ============================================================================ */
-
-/* 1. Protect primary column in both Hazard Reports & Corrective Actions tables */
 .data-table th:first-child,
 .data-table td:first-child {
   min-width: 240px;
@@ -4076,7 +3965,6 @@ textarea::placeholder {
   -webkit-overflow-scrolling: touch;
 }
 
-/* 2. Strengthen WCAG AA contrast on secondary text, helpers, placeholders & pills */
 .field-help,
 .table-card-footer,
 .command-center-subtitle,
@@ -4105,7 +3993,6 @@ textarea::placeholder {
   border-color: #c4cedb;
 }
 
-/* 3. Clean split-viewport spacing for header, status strip & sidebar footer */
 @media (max-width: 1200px) {
   .topbar {
     gap: 10px;
@@ -4126,10 +4013,6 @@ textarea::placeholder {
     gap: 6px;
   }
 }
-
-/* ============================================================================
-   v22: Accessibility — Universal :focus-visible & Safe Mobile Touch Targets
-   ============================================================================ */
 
 a:focus-visible,
 button:focus-visible,
@@ -4162,10 +4045,6 @@ textarea:focus-visible,
   }
 }
 
-/* ============================================================================
-   v23: WCAG AA (>= 4.5:1) Contrast on Command Center, Sync Labels & Narrow Wrapping
-   ============================================================================ */
-
 .status-strip-sync,
 .status-strip-cloud,
 .site-badge-label,
@@ -4189,10 +4068,6 @@ textarea:focus-visible,
   overflow-wrap: break-word;
   line-height: 1.25;
 }
-
-/* ============================================================================
-   v24: Clean Sidebar Label Truncation & Wrapping in Narrow/Split Viewports
-   ============================================================================ */
 
 .sidebar-brand,
 .site-badge,
@@ -4228,10 +4103,6 @@ textarea:focus-visible,
   flex-shrink: 0;
 }
 
-/* ============================================================================
-   v25: Clean 2-Column Mobile Topbar Controls (360px-480px)
-   ============================================================================ */
-
 @media (max-width: 480px) {
   .topbar-actions {
     display: grid;
@@ -4255,11 +4126,6 @@ textarea:focus-visible,
     margin-left: 0;
   }
 }
-
-/* ============================================================================
-   v26: Corrective Actions (#correctiveActionsSection) First-Column Readability
-   Prevents td.action-cell from collapsing into narrow vertical strips.
-   ============================================================================ */
 
 #correctiveActionsSection table {
   min-width: 780px;
@@ -4300,11 +4166,6 @@ textarea:focus-visible,
   flex-shrink: 0;
 }
 
-/* ============================================================================
-   v27: Final Plerdy Scan-Pattern & Tap-Target Polish
-   ============================================================================ */
-
-/* 1. Tighter vertical rhythm on top banners so search/filter & table sit higher */
 .demo-banner,
 .workflow-guide,
 .next-step-banner,
@@ -4325,7 +4186,6 @@ textarea:focus-visible,
   white-space: nowrap;
 }
 
-/* 3. Quieter secondary topbar toggles & unclipped #profileSwitcher in sidebar */
 .topbar-actions .btn-outline-subtle,
 .topbar-actions .demo-toggle-btn,
 .topbar-actions details > summary {
@@ -4340,10 +4200,6 @@ textarea:focus-visible,
   min-width: 0;
   box-sizing: border-box;
 }
-
-/* ============================================================================
-   v28: 53-Point UX Audit Polish (45-75ch Measure, Media Scaling, Reduced Motion, 320px & 44px Mobile Targets)
-   ============================================================================ */
 
 /* Readable 45-75ch line length on prose & explanatory copy */
 .page-subtitle,
@@ -4388,10 +4244,6 @@ img {
   }
 }
 
-/* ============================================================================
-   v29: High-Clarity First-Impression Hero & Primary CTA Conversion Hierarchy
-   ============================================================================ */
-
 .page-header {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -4429,11 +4281,6 @@ img {
   }
 }
 
-/* ============================================================================
-   v30: HeatGrid Attention Hierarchy — Dominant Primary CTA & Active Nav,
-   Quiet Ghost Utility Controls (>= 4.5:1 Contrast Preserved)
-   ============================================================================ */
-
 /* High-clarity active workflow nav item */
 .nav-item.active {
   background: var(--text-navy);
@@ -4450,7 +4297,6 @@ img {
   color: #ffffff;
 }
 
-/* Quiet ghost styling for secondary/utility buttons (maintaining >= 4.5:1 contrast) */
 #liveFeedToggleBtn,
 #cloudSignInBtn,
 #cloudSignOutBtn,
@@ -4479,10 +4325,6 @@ img {
   color: var(--text-navy);
   border-color: #94a3b8;
 }
-
-/* ============================================================================
-   v31: 5-Step AI Agent Execution Pipeline Strip & Simulated/Live Badges
-   ============================================================================ */
 
 .agent-pipeline-strip {
   display: flex;
@@ -4558,10 +4400,6 @@ img {
   margin: 0 0 14px;
   line-height: 1.45;
 }
-
-/* ============================================================================
-   v32: Focused Hazard + Action Inbox (3 KPIs, Help Modal & Admin/Demo Drawer)
-   ============================================================================ */
 
 .summary-grid--3col {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4651,10 +4489,6 @@ img {
   font-size: 0.8rem;
   color: #2d3644;
 }
-
-/* ============================================================================
-   v33: High-Trust HSE Decision Gate Card & Calm Field-Ready Manual Safety Mode
-   ============================================================================ */
 
 /* Calm, intentional field-ready Manual Safety Mode (not an error banner) */
 .fallback-notice,
@@ -4758,10 +4592,6 @@ img {
   color: #2d3644;
 }
 
-/* ============================================================================
-   v34: Unified System Status Pill, Critical/High Row Accents & Clean Pilot CTA
-   ============================================================================ */
-
 .status-strip {
   display: inline-flex;
   flex-wrap: wrap;
@@ -4818,11 +4648,6 @@ img {
   padding: 3px 10px;
 }
 
-/* ============================================================================
-   v35: Mobile-First Field Experience (<= 768px Card Tables, < 640px Full-Screen
-   Modal, Camera Dropzone & RTL-Safe Mirroring)
-   ============================================================================ */
-
 /* Prominent Add Site Photo / Camera dropzone */
 .photo-dropzone {
   display: flex;
@@ -4855,7 +4680,6 @@ img {
   box-shadow: inset -4px 0 0 #ea580c;
 }
 
-/* Mobile-first card transformation for Hazard Reports & Corrective Actions (<= 768px) */
 @media (max-width: 768px) {
   html,
   body {
@@ -4964,10 +4788,6 @@ img {
     justify-content: center;
   }
 }
-
-/* ============================================================================
-   v36: Dedicated Sign In Modal, Calm Read-Only Guidance & Sidebar Auth Status
-   ============================================================================ */
 
 .sidebar-auth-status {
   width: 100%;
@@ -5081,10 +4901,6 @@ img {
   text-decoration: underline;
 }
 
-/* ============================================================================
-   v37: Persistent DEMO DATA / LIVE Dataset Badges & Audit Log Filter Bar
-   ============================================================================ */
-
 .dataset-badge-row {
   display: flex;
   align-items: center;
@@ -5131,12 +4947,6 @@ img {
   margin: 6px 0 8px;
   border-radius: 4px;
 }
-
-/* ============================================================================
-   v38: Industrial Enterprise HSE Command Center Design System
-   Deep Navy (#101C2C) Sidebar | Slate Blue (#16283A) Active/Hover |
-   Safety Teal (#087E8B) Brand Accent | Cloud Gray (#F1F4F7) Canvas
-   ============================================================================ */
 
 :root {
   --bg-page: #f1f4f7;
@@ -5323,10 +5133,6 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
-/* ============================================================================
-   v39: Visual 5-Step AI Command Center Workflow & Guided 4-Step Hazard Modal
-   ============================================================================ */
-
 .agent-spec-strip {
   display: flex;
   flex-wrap: wrap;
@@ -5472,10 +5278,6 @@ textarea:focus-visible {
   color: #5a6370;
 }
 
-/* ============================================================================
-   v40: Unified Deep Navy Sidebar, Single-Baseline KPIs, Single-Dot Pills & Unclipped DUE
-   ============================================================================ */
-
 /* 1. Unified Deep Navy sidebar & footer (zero white-on-white bleed) */
 .sidebar,
 .sidebar-brand,
@@ -5514,7 +5316,6 @@ textarea:focus-visible {
   border: 1px solid #d97706;
 }
 
-/* 4. Remove duplicate ::before bullet inside Priority pills (keep single .badge-dot) */
 .badge--critical::before,
 .badge--high::before,
 .badge--medium::before,
@@ -5537,11 +5338,6 @@ textarea:focus-visible {
   }
 }
 
-/* ============================================================================
-   v41: Enterprise Overview Density, Operational Type Scale & 950px Table Fit
-   ============================================================================ */
-
-/* Tighten top chrome so 4 KPIs + first Hazard rows appear above the fold at 950x950 */
 .page-header {
   padding: 12px 18px;
   margin-bottom: 8px;
@@ -5617,10 +5413,6 @@ textarea:focus-visible {
     max-width: 230px;
   }
 }
-
-/* ============================================================================
-   v42: Pre-Freeze Visual Polish (4-Item Status Bar, Density & Sidebar Footer)
-   ============================================================================ */
 
 /* Compact rectangular 4-item system-status bar matching KPI card geometry */
 .status-strip.status-strip--4col {
@@ -5777,7 +5569,6 @@ textarea:focus-visible {
   padding: 12px 16px 8px;
 }
 
-/* Give bottom-left Deep Navy sidebar account block comfortable breathing room & strict dark-navy surface */
 .sidebar,
 .sidebar .sidebar-footer,
 .sidebar-footer {
@@ -5849,7 +5640,6 @@ textarea:focus-visible {
   max-width: 100%;
 }
 
-/* Guarantee Sign In & Access Code modals stay above all drawers and never blocked in read-only mode */
 #signInModal.modal-overlay.open,
 #accessCodeModal.modal-overlay.open {
   display: flex !important;
@@ -5862,10 +5652,6 @@ textarea:focus-visible {
 #accessCodeModal.modal-overlay.open {
   z-index: 1250 !important;
 }
-
-/* ============================================================================
-   v43: Corrective Actions Table Column Locks, Meta Flex & <= 900px Cards
-   ============================================================================ */
 
 .table-responsive {
   overflow-x: auto;
@@ -5994,10 +5780,6 @@ table.actions-table td:nth-child(5) {
   }
 }
 
-/* ============================================================================
-   v44: Crisp White Sign In Modal Card, Google OAuth & Safety Teal CTA
-   ============================================================================ */
-
 #signInModal .signin-modal-card,
 #signInModal .auth-modal-card {
   background: #ffffff;
@@ -6112,10 +5894,6 @@ table.actions-table td:nth-child(5) {
   text-decoration: underline;
 }
 
-/* ============================================================================
-   v45: Before & After Sign In Polish + Remove AI Status Left Accent Bar
-   ============================================================================ */
-
 /* Before Sign In: crisp input focus rings & balanced vertical rhythm */
 #signInModal .signin-cloud-form .form-group {
   display: flex;
@@ -6158,7 +5936,6 @@ table.actions-table td:nth-child(5) {
   color: #2d3644;
 }
 
-/* After Sign In: high-contrast signed-in pill & clean Sign Out button on Deep Navy */
 .sidebar-footer #sidebarAuthStatus.sidebar-auth-status:not(.hidden) {
   display: inline-flex;
   align-items: center;
@@ -6195,10 +5972,6 @@ table.actions-table td:nth-child(5) {
   padding-left: 0 !important;
   background: transparent !important;
 }
-
-/* ============================================================================
-   v46: Toast Bottom-Right Placement, Field Contrast, Analyze & Demo Badges
-   ============================================================================ */
 
 /* Never overlap left sidebar or auth controls */
 .toast {
@@ -6275,10 +6048,6 @@ button[data-action="analyze"]:hover {
   border: 1px solid #c4cedb;
   white-space: nowrap;
 }
-
-/* ============================================================================
-   v47: Minor Sign In Modal Spacing & Google Button Hover Polish
-   ============================================================================ */
 
 #signInModal .signin-divider {
   margin: 4px 0 6px;
@@ -6390,11 +6159,6 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   font-weight: 600;
 }
 
-/* ============================================================================
-   v52: Lighthouse CLS < 0.05, Composited Animations & WCAG AA 100 Contrast
-   ============================================================================ */
-
-/* Reserve explicit heights on above-the-fold chrome so JS hydration causes zero shift */
 .page-header {
   min-height: 74px;
 }
@@ -6426,7 +6190,6 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   min-height: 112px;
 }
 
-/* Composited-only row highlight animation (avoid background-color repaint) */
 @keyframes rowHighlight {
   0% { opacity: 0.65; }
   100% { opacity: 1; }
@@ -6444,8 +6207,6 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   color: #374151;
 }
 
-/* v53: Eliminate #summaryGrid 0.482 CLS (prevent #fallbackNotice from pushing KPIs down)
-   and remove non-composited color/border transitions on admin toggle buttons */
 #fallbackNotice {
   display: none !important;
 }
@@ -6487,7 +6248,6 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
   color: #06646f;
 }
 
-/* v55: Voice Engine v2 Controls (40px+ accessible targets) & Inline Cleanup Review Box */
 .voice-ctrl-btn {
   min-height: 40px !important;
   padding: 6px 12px !important;
@@ -6505,10 +6265,6 @@ h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title,
 /* v56: Typography polish (text-wrap: balance & font-kerning: normal) */
 body, h1, h2, h3 { font-kerning: normal; }
 h1, h2, h3 { text-wrap: balance; }
-
-/* ============================================================================
-   v57: 4 Design Fixes (No Side-Tab Stripes, Flat Cards, Mobile Padding, Sidebar Contrast)
-   ============================================================================ */
 
 /* 1. Remove one-sided left accent stripes & left inset box-shadows */
 td.hazard-title-cell,
@@ -6547,7 +6303,6 @@ tr.priority-high td.hazard-title-cell {
   padding-top: 12px !important;
 }
 
-/* 3. Prevent mobile body/footer text from touching viewport edge (min 16px-24px padding) */
 footer {
   padding-left: 20px !important;
   padding-right: 20px !important;
@@ -6560,7 +6315,6 @@ footer .footer-meta {
   box-sizing: border-box;
 }
 
-/* 4. Fix low-contrast #5a6370 text on #101c2c Deep Navy sidebar (>= 4.5:1 WCAG AA) */
 .sidebar .profile-badge,
 .sidebar .brand-sub,
 .sidebar .nav-section-label,
@@ -6569,11 +6323,6 @@ footer .footer-meta {
   color: #d6dde6 !important;
 }
 
-/* ============================================================================
-   v58: Unified Low-Profile Top Status Strip & Deliberate 8px/16px Rhythm
-   ============================================================================ */
-
-/* Fuse stacked demo/status/read-only bars into one clean, low-profile strip */
 .page-header {
   margin-bottom: 12px;
 }
@@ -6625,10 +6374,6 @@ footer .footer-meta {
   padding: 14px 18px 10px;
 }
 
-/* ============================================================================
-   v59: Ultra-Compact Above-the-Fold Strip & Deduplicated Table Demo Tags
-   ============================================================================ */
-
 .demo-banner,
 .readonly-guidance-banner {
   padding: 4px 12px !important;
@@ -6641,23 +6386,16 @@ footer .footer-meta {
   min-height: 50px;
 }
 
-/* Keep the single authoritative top Demo Data banner; hide redundant per-row pills */
 #hazardReportsSection .demo-record-tag,
 #correctiveActionsSection .demo-record-tag,
 .table-card-subtitle .demo-only {
   display: none !important;
 }
 
-/* ============================================================================
-   v60: Single Slim ~40px Top Status Strip & Strict Hidden Guide Card
-   ============================================================================ */
-
-/* Keep #howToUseCard strictly out of document flow on initial load until ? Help opens it */
 #howToUseCard.hidden {
   display: none !important;
 }
 
-/* Collapse .status-strip--4col into a single slim ~40px horizontal bar on desktop */
 .status-strip.status-strip--4col {
   min-height: 40px !important;
   padding: 6px 14px !important;
@@ -6684,7 +6422,6 @@ footer .footer-meta {
   }
 }
 
-/* Keep .demo-banner-note compact so demo + read-only banners stay ultra-slim */
 .demo-banner-note {
   display: none !important;
 }
@@ -6704,10 +6441,6 @@ footer .footer-meta {
   padding: 4px 12px !important;
   min-height: 32px !important;
 }
-
-/* ============================================================================
-   v61: Zero Mid-Word Breaks & Balanced Column Proportions in .status-strip--4col
-   ============================================================================ */
 
 @media (min-width: 901px) {
   .status-strip.status-strip--4col {
@@ -6736,10 +6469,6 @@ footer .footer-meta {
   word-break: normal !important;
   overflow-wrap: normal !important;
 }
-
-/* ============================================================================
-   v62: Corrective Actions Zoom (80%-110%) Stability & Unclipped Role/Due/Status
-   ============================================================================ */
 
 #correctiveActionsSection,
 #correctiveActionsSection .table-responsive {
@@ -6791,7 +6520,6 @@ footer .footer-meta {
   margin-top: 0;
 }
 
-/* v64: Offset desktop footer past fixed 260px left sidebar so nothing overlaps */
 @media (min-width: 769px) {
   body > footer {
     margin-left: 260px !important;
@@ -6801,7 +6529,6 @@ footer .footer-meta {
   }
 }
 
-/* v65: Info/Privacy/Terms modal readability, confirmation banner & destructive separation */
 .pilot-confirm-banner {
   padding: 10px 12px;
   border-radius: 6px;
@@ -6824,7 +6551,6 @@ footer .footer-meta {
   border-top: 1px solid #dde2e8;
 }
 
-/* v66: 40px footer bottom breathing room & Privacy modal bottom destructive action styling */
 @media (min-width: 769px) {
   body > footer {
     margin-left: 260px !important;
@@ -6860,7 +6586,6 @@ footer .footer-meta {
   border-color: #b91c1c !important;
 }
 
-/* v67: Guarantee #governanceModal, #infoModal & #cmmsModal open cleanly above all drawers */
 #governanceModal.modal-overlay.open,
 #infoModal.modal-overlay.open,
 #cmmsModal.modal-overlay.open {
@@ -6936,7 +6661,6 @@ footer .footer-meta {
   color: #ffffff !important;
 }
 
-/* v70: Strict column containment in .status-strip--4col so STORAGE never bleeds into SYNC */
 .status-strip--4col .status-item {
   overflow: hidden;
   min-width: 0;
@@ -6957,7 +6681,6 @@ footer .footer-meta {
   text-overflow: ellipsis;
 }
 
-/* v71: iPhone / narrow-mobile (<= 520px) single-column card stacking & zero overflow */
 @media (max-width: 768px) {
   table.actions-table tbody td,
   table.actions-table tbody td input,
@@ -6987,10 +6710,6 @@ footer .footer-meta {
     min-width: 0 !important;
   }
 }
-
-/* ============================================================================
-   v72: Sticky Report Hazard Modal Footer & 320px-430px Narrow-Phone Ergonomics
-   ============================================================================ */
 
 #hazardModal .modal-dialog {
   display: flex;
@@ -7052,7 +6771,6 @@ footer .footer-meta {
   }
 }
 
-/* v73: Zero horizontal overflow inside #hazardModal at 320px & full-width stacked actions <= 480px */
 #hazardModal .modal-dialog,
 #hazardModal form,
 #hazardModal .modal-actions,
@@ -7093,7 +6811,6 @@ footer .footer-meta {
   }
 }
 
-/* v74: Permanently prevent #hazardModal .modal-actions clipping on <= 480px (320px SE) */
 @media (max-width: 480px) {
   #hazardModal .modal-actions {
     position: static !important;
@@ -7121,7 +6838,6 @@ footer .footer-meta {
   }
 }
 
-/* v75: Zero horizontal overflow & stacked Cancel/Unlock buttons in #accessCodeModal <= 480px */
 @media (max-width: 480px) {
   #accessCodeModal .modal-dialog,
   #accessCodeModal .modal-card,
@@ -7156,7 +6872,6 @@ footer .footer-meta {
   }
 }
 
-/* v76: Permanent #accessCodeModal 320px fix — no overflow clipping on .modal-actions or flex stretching */
 @media (max-width: 480px) {
   #accessCodeModal .modal-dialog {
     height: auto !important;
@@ -7198,7 +6913,6 @@ footer .footer-meta {
   }
 }
 
-/* v77: Mobile sidebar drawer stacking (above backdrop), pointer-events & 44px tap targets */
 @media (max-width: 768px) {
   #sidebarBackdrop {
     z-index: 1040 !important;
@@ -7225,7 +6939,6 @@ footer .footer-meta {
   }
 }
 
-/* v78: Closed modals NEVER paint or intercept taps; guarantee #openModalBtn tappable on 320px */
 .modal-overlay:not(.open):not(.is-open):not([data-open="true"]) {
   display: none !important;
   pointer-events: none !important;
@@ -7243,7 +6956,6 @@ footer .footer-meta {
   }
 }
 
-/* v79: Single-column full-text .status-strip--4col on <= 480px (zero ellipsis truncation) */
 @media (max-width: 480px) {
   .status-strip.status-strip--4col {
     grid-template-columns: 1fr !important;
@@ -7274,10 +6986,6 @@ footer .footer-meta {
     overflow-wrap: break-word !important;
   }
 }
-
-/* ============================================================================
-   v82: Full Arabic-First RTL Mirroring (Sidebar, Footer, Status Strip & Font)
-   ============================================================================ */
 
 [dir="rtl"] body {
   font-family: "Noto Sans Arabic", "Inter", "Segoe UI", Tahoma, sans-serif;
@@ -7315,10 +7023,6 @@ footer .footer-meta {
 [dir="rtl"] .hazard-table td {
   text-align: right;
 }
-
-/* ============================================================================
-   v83: 320px-430px Mobile Zero-Overflow Audit (Tables, Forms, Admin & Modals)
-   ============================================================================ */
 
 @media (max-width: 480px) {
   html,
@@ -7383,7 +7087,6 @@ footer .footer-meta {
   }
 }
 
-/* v84: RTL bidi plaintext (prevents misplaced leading periods) & full-width site selector */
 [dir="rtl"] .page-subtitle,
 [dir="rtl"] .table-card-subtitle,
 [dir="rtl"] .stat-meta,
@@ -7407,7 +7110,6 @@ footer .footer-meta {
   text-overflow: ellipsis;
 }
 
-/* v88: Beginner- & Accessibility-Friendly Help Panel ("One Step at a Time" & Read Aloud) */
 .guide-card-controls {
   display: flex;
   align-items: center;
@@ -7672,7 +7374,6 @@ footer .footer-meta {
   outline-offset: 2px;
 }
 
-/* v95: Responsive Readability for Hazard Reports & Corrective Actions Tables (Zero Horizontal Scroll) */
 #hazardReportsSection .table-responsive,
 #correctiveActionsSection .table-responsive {
   overflow-x: auto;
@@ -7796,7 +7497,6 @@ footer .footer-meta {
   #correctiveActionsSection tbody td:nth-child(5)::before { content: "Status"; }
 }
 
-/* v80: Clean Footer Visual Hierarchy (1 Primary CTA + Balanced 4x2 Quiet Text Links) */
 .footer-cta-row {
   width: 100%;
   display: flex;
@@ -7841,7 +7541,6 @@ footer .footer-meta {
   }
 }
 
-/* v81: Balanced 2x2 full-text desktop grid for .status-strip--4col (zero ellipsis truncation) */
 @media (min-width: 641px) {
   .status-strip.status-strip--4col {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -7871,15 +7570,10 @@ footer .footer-meta {
   }
 }
 
-/* ============================================================================
-   v82: Full Arabic-First RTL Mirroring (Sidebar, Footer, Status Strip & Font)
-   ============================================================================ */
-
 [dir="rtl"] body {
   font-family: "Noto Sans Arabic", "Inter", "Segoe UI", Tahoma, sans-serif;
 }
 
-/* v96: Compact laptop spacing (1024px–1366px) for zero-scroll 7-col Hazard & 5-col Action tables */
 @media (min-width: 1024px) and (max-width: 1366px) {
   .sidebar {
     width: 224px;
@@ -7894,7 +7588,6 @@ footer .footer-meta {
   }
 }
 
-/* v99: Responsive #howToUseCard & #guidedTourTooltip (320px phones to 1440px+ laptops) */
 @media (max-width: 767px) {
   #howToUseCard .guide-card-header {
     position: relative;
@@ -7976,7 +7669,6 @@ footer .footer-meta {
   order: -1;
 }
 
-/* v101: Emergency / Stop-Work Crisis Banner (zero-CLS inside Hazard Detail) */
 .emergency-stopwork-banner {
   margin: 8px 0;
   padding: 10px 14px;
@@ -8026,7 +7718,6 @@ footer .footer-meta {
   outline-offset: 2px;
 }
 
-/* v106: Complete prefers-reduced-motion coverage for skip link, spotlight & guide cards */
 @media (prefers-reduced-motion: reduce) {
   .skip-to-main,
   .guided-tour-spotlight,
@@ -8036,7 +7727,6 @@ footer .footer-meta {
   }
 }
 
-/* v107: Dynamic Viewport (100dvh), Notched Safe-Area Insets, Coarse Touch Targets & Dark Theme */
 .app-layout,
 .sidebar,
 .admin-demo-drawer {
@@ -8154,7 +7844,6 @@ footer .footer-meta {
   border: 1px solid #475569 !important;
 }
 
-/* v110: Region-Aware Sample Hazard Chips (zero-CLS inside modal, 320px & RTL safe) */
 .hazard-sample-chips {
   display: flex;
   flex-wrap: wrap;
@@ -8193,7 +7882,6 @@ footer .footer-meta {
   border-color: #334155;
 }
 
-/* Agentic Workflow Panel (/api/agent) — zero-CLS, 320px-safe, dark-mode ready */
 .autonomous-agent-panel {
   margin: 14px 0;
   padding: 14px;
@@ -8307,7 +7995,6 @@ footer .footer-meta {
   min-height: 44px;
 }
 
-/* feat/modal-ui-polish: compact voice silence selector without altering DOM contracts */
 #voiceSilenceTimeoutSelect.capture-lang-select {
   width: auto;
   min-width: 5.5rem;
@@ -8375,7 +8062,6 @@ box-shadow: 0 1px 2px rgba(8, 126, 139, 0.14);
 .priority-dot--medium { background: #ca8a04; }
 .priority-dot--low { background: #087e8b; }
 
-/* Demo UX polish: single scroll owner, label contrast, chip spacing, 44px targets */
 body:has(#hazardModal.open),
 body:has(.modal-overlay.open) {
 overflow: hidden;
@@ -8582,7 +8268,6 @@ table:has(#correctiveActionsBody) thead th {
   margin-top: 12px;
   box-shadow: 0 -10px 18px -6px #ffffff;
 }
-/* Narrow/half-screen: surface Status & Mark Complete without horizontal clipping */
 @media (max-width: 900px) {
   table:has(#correctiveActionsBody) {
     display: block;
@@ -8790,7 +8475,6 @@ border-radius: 10px;
 .ca-pill-btn { min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }
 .ca-pill-btn.is-active { border-color: #0f766e; background: #ccfbf1; color: #115e59; }
 
-/* v-local-v13: sticky HSE verify footer, compact spacing & dropzone styling */
 #hseVerifyModal .modal-dialog { display: flex; flex-direction: column; max-height: 90dvh; overflow: hidden; }
 #hseVerifyModal .verify-modal-body { flex: 1 1 auto; overflow-y: auto; padding-bottom: 12px; }
 #hseVerifyModal .form-group { margin-bottom: 10px; }
@@ -8820,7 +8504,6 @@ top: 16px !important;
 right: 16px !important;
 z-index: 2000 !important;
 }
-/* v-local-v16: Safety Analytics summary grid, compact breakdowns & collapsible meta */
 #safetyAnalyticsView .kpi-grid,
 #safetyAnalyticsView .metrics-grid,
 [data-view="analytics"] .summary-grid {
@@ -8851,7 +8534,6 @@ z-index: 2000 !important;
 grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 }
-/* v-local-v18: Responsive Safety Analytics KPI grid for split-screen & tablet widths */
 @media (min-width: 768px) {
 #safetyAnalyticsView .kpi-grid,
 #safetyAnalyticsView .metrics-grid,
@@ -8866,7 +8548,6 @@ grid-template-columns: repeat(4, minmax(0, 1fr));
 grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 }
-/* v-local-v19: Prevent 320px horizontal overflow & compact mobile toolbar wrapping */
 @media (max-width: 480px) {
   html, body, #mainContent, .main-wrapper, [data-view="analytics"] {
     max-width: 100%;
@@ -8918,7 +8599,6 @@ overflow-wrap: anywhere;
 }
 }
 
-/* v-local-v22: Plain-language visual hierarchy in Safety Analytics without breaking gates */
 #safetyAnalyticsView .demo-badge,
 #safetyAnalyticsView [data-demo-badge],
 #safetyAnalyticsView .control-tower-meta,
@@ -9112,7 +8792,6 @@ body[data-role-bucket="worker"] #hazardModal .modal-actions #cancelModalBtn {
   min-height: 46px;
 }
 
-/* Accessibility polish: touch targets, non-color badge cues & opt-in high contrast */
 #openModalBtn,
 .btn-primary,
 .btn-hse-approve,
@@ -9215,7 +8894,6 @@ body[data-role-bucket="hse_officer"] #correctiveActionsSection .row-overdue {
   color: #334155;
 }
 
-/* Visual design polish: surfaces, 8px radii, button hierarchy, typography, charts & accordions */
 :root:not([data-theme="dark"]) body,
 :root:not([data-theme="dark"]) .main-wrapper {
   background-color: #f4f6f9;
@@ -9397,7 +9075,6 @@ body[data-role-bucket="hse_officer"] #correctiveActionsSection .row-overdue {
   background-color: #1e293b;
 }
 
-/* Worker Hazard Reports table: clean fit with zero horizontal scroll on desktop & mobile */
 body[data-role-bucket="worker"] #hazardReportsSection .table-responsive {
   overflow-x: hidden;
   max-width: 100%;
@@ -9512,7 +9189,6 @@ bdi {
   margin-top: 4px;
 }
 
-/* RTL bidi isolation for Settings descriptions, governance rows & Data/Sync panel */
 [dir="rtl"] #settingsSection .analytics-card-sub,
 [dir="rtl"] #settingsSection .field-help,
 [dir="rtl"] #settingsSection .policy-title,
@@ -9558,7 +9234,6 @@ bdi {
   font-weight: 600;
 }
 
-/* RTL Hazard Reports scroll (non-worker), toast bidi isolation & email pill wrapping */
 [dir="rtl"] body:not([data-role-bucket="worker"]) #hazardReportsSection {
   overflow: hidden;
 }
@@ -9682,7 +9357,6 @@ bdi {
   color: #f8fafc;
 }
 
-/* Final pass: dark-mode surfaces/contrast, 1100px zero-overflow & worker RTL assignee fit */
 [data-theme="dark"] {
   --bg-surface: #111c30;
   --bg-subtle: #162238;
@@ -9838,7 +9512,6 @@ body[data-role-bucket="worker"] #hazardReportsSection .hazard-table .assignee-ce
   box-shadow: inset -3px 0 0 #16a34a;
 }
 
-/* Half-screen (Win+Left / Win+Right) responsive layout & docked modal footer */
 @media (max-width: 900px) {
   .main-wrapper,
   [dir="rtl"] .main-wrapper,
@@ -10059,7 +9732,6 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
   }
 }
 
-/* Clean single focus ring on #hazardDescription (no double outline + box-shadow halo or caption overlap) */
 #hazardModal .form-group:focus-within {
   outline: none;
   box-shadow: none;
@@ -10088,7 +9760,6 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
   outline-color: #38bdf8;
 }
 
-/* Single accessible :focus-visible ring on + Report New Hazard CTA (no double outline/shadow halo) */
 #openModalBtn.btn-primary:focus:not(:focus-visible) {
   outline: none;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
@@ -10144,9 +9815,6 @@ body:not([data-role-bucket="worker"]) #hazardReportsSection .hazard-table td:nth
   color: #cbd5e1;
 }
 
-/* ============================================================================
-   Responsive Layout, EN/AR Adjustable Buttons, Truncation & Dropdown Safety
-   ============================================================================ */
 html,
 body {
   max-width: 100%;
@@ -10546,168 +10214,43 @@ body[data-ui-mode="worker"] #actionsExportMenu {
   border-radius: 8px;
   background: var(--bg-subtle, #f8fafc);
 }
-[data-theme="dark"] .actions-export-tray {
-  background: #162238;
-  border-color: #334155;
+[data-theme="dark"] .actions-export-tray{background:#162238;border-color:#334155;}
+@media (max-width:768px){
+  .btn-primary,.btn-secondary,.btn-outline-subtle,.btn-ghost,.actions-export-summary,.filter-btn{min-height:44px;}
+  .page-actions-utilities{border-inline-end:none;padding-inline-end:0;width:100%;justify-content:flex-start;gap:6px;}
+  .actions-export-menu,.actions-export-summary,.actions-export-tray>*{max-width:100%;}
+  .actions-export-menu{width:100%;}
 }
-
-@media (max-width: 768px) {
-  .btn-primary,
-  .btn-secondary,
-  .btn-outline-subtle,
-  .btn-ghost,
-  .actions-export-summary,
-  .filter-btn {
-    min-height: 44px;
-  }
-  .page-actions-utilities {
-    border-inline-end: none;
-    padding-inline-end: 0;
-    width: 100%;
-    justify-content: flex-start;
-    gap: 6px;
-  }
-  .actions-export-menu,
-  .actions-export-summary,
-  .actions-export-tray > * {
-    max-width: 100%;
-  }
-  .actions-export-menu {
-    width: 100%;
-  }
-}
-
-/* Progressive disclosure & worker simple-mode declutter */
-.demo-banner,
-.readonly-guidance-banner {
-  padding: 8px 12px;
-  margin-bottom: 10px;
-}
-.status-strip {
-  padding: 8px 12px;
-  margin-bottom: 12px;
-}
-.footer-note-details {
-  display: inline;
-  margin-inline-start: 6px;
-}
-.footer-note-details > summary {
-  display: inline;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--brand-teal, #087e8b);
-  text-decoration: underline;
-  list-style: none;
-}
-.footer-note-details > summary::-webkit-details-marker {
-  display: none;
-}
-[data-theme="dark"] .footer-note-details > summary {
-  color: #38bdf8;
-}
-.footer-note-details[open] > span {
-  display: block;
-  margin-top: 4px;
-}
-@media (max-width: 900px) {
-  #aiStatusHint {
-    display: none;
-  }
-}
-body[data-ui-mode="worker"] .status-strip,
-body[data-ui-mode="worker"] #openAdminDrawerBtn,
-body[data-ui-mode="worker"] #adminDemoDrawer,
-body[data-ui-mode="worker"] #executionLogDrawer,
-body[data-ui-mode="worker"] #advancedSystemInfo,
-body[data-ui-mode="worker"] #demoDevTools,
-body[data-ui-mode="worker"] #exportCsvBtn,
-body[data-ui-mode="worker"] #hazardOpsSummary,
-body[data-ui-mode="worker"] .command-center-diagnostics {
-  display: none !important;
-}
-
-/* Responsive wrapping, safe-area insets, RTL & paint perf polish */
-#correctiveActionsSection .actions-table td:first-child {
-  overflow-wrap: anywhere;
-}
-#correctiveActionsSection .actions-table .badge,
-#hazardReportsSection .hazard-table .badge {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-.table-card-footer {
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
-  line-height: 1.45;
-}
-[dir="rtl"] .table-card-footer,
-[dir="rtl"] .actions-export-tray {
-  text-align: start;
-}
-.admin-demo-drawer {
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
-}
-.modal-dialog {
-  max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
-}
-#analyticsSection,
-#agentCommandCenterSection,
-#settingsSection {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
-}
-details > summary:focus-visible {
-  outline: 2px solid var(--brand-teal, #087e8b);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-.settings-pref-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px 12px;
-  margin-top: 12px;
-}
-.settings-pref-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.settings-pref-field > .form-label {
-  margin: 0;
-  font-size: 12px;
-}
-.settings-pref-field > select {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-.settings-utility-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.settings-reset-wrap {
-  margin-inline-start: auto;
-  padding-inline-start: 10px;
-  border-inline-start: 1px solid var(--border-color, #dde2e8);
-}
-[data-theme="dark"] .settings-reset-wrap {
-  border-inline-start-color: #334155;
-}
-@media (max-width: 640px) {
-  .settings-reset-wrap {
-    margin-inline-start: 0;
-    padding-inline-start: 0;
-    border-inline-start: none;
-    width: 100%;
-    padding-top: 8px;
-    border-top: 1px solid var(--border-color, #dde2e8);
-  }
-  [data-theme="dark"] .settings-reset-wrap {
-    border-top-color: #334155;
-  }
-}
+.demo-banner,.readonly-guidance-banner{padding:8px 12px;margin-bottom:10px;}
+.status-strip{padding:8px 12px;margin-bottom:12px;}
+.footer-note-details{display:inline;margin-inline-start:6px;}
+.footer-note-details>summary{display:inline;cursor:pointer;font-weight:600;color:var(--brand-teal,#087e8b);text-decoration:underline;list-style:none;}
+.footer-note-details>summary::-webkit-details-marker{display:none;}
+[data-theme="dark"] .footer-note-details>summary{color:#38bdf8;}
+.footer-note-details[open]>span{display:block;margin-top:4px;}
+@media (max-width:900px){#aiStatusHint{display:none;}}
+body[data-ui-mode="worker"] .status-strip,body[data-ui-mode="worker"] #openAdminDrawerBtn,body[data-ui-mode="worker"] #adminDemoDrawer,body[data-ui-mode="worker"] #executionLogDrawer,body[data-ui-mode="worker"] #advancedSystemInfo,body[data-ui-mode="worker"] #demoDevTools,body[data-ui-mode="worker"] #exportCsvBtn,body[data-ui-mode="worker"] #hazardOpsSummary,body[data-ui-mode="worker"] .command-center-diagnostics{display:none!important;}
+#correctiveActionsSection .actions-table td:first-child{overflow-wrap:anywhere;}
+#correctiveActionsSection .actions-table .badge,#hazardReportsSection .hazard-table .badge{flex-shrink:0;white-space:nowrap;}
+.table-card-footer{flex-wrap:wrap;align-items:flex-start;gap:8px;line-height:1.45;}
+[dir="rtl"] .table-card-footer,[dir="rtl"] .actions-export-tray{text-align:start;}
+.admin-demo-drawer{padding-bottom:max(16px,env(safe-area-inset-bottom));}
+.modal-dialog{max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)));}
+#analyticsSection,#agentCommandCenterSection,#settingsSection{content-visibility:auto;contain-intrinsic-size:auto 420px;}
+details>summary:focus-visible{outline:2px solid var(--brand-teal,#087e8b);outline-offset:2px;border-radius:6px;}
+.settings-pref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 12px;margin-top:12px;}
+.settings-pref-field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.settings-pref-field>.form-label{margin:0;font-size:12px;}
+.settings-pref-field>select{width:100%;max-width:100%;min-width:0;}
+.settings-utility-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;}
+.settings-reset-wrap{margin-inline-start:auto;padding-inline-start:10px;border-inline-start:1px solid var(--border-color,#dde2e8);}
+[data-theme="dark"] .settings-reset-wrap{border-inline-start-color:#334155;}
+@media (max-width:640px){.settings-reset-wrap{margin-inline-start:0;padding-inline-start:0;border-inline-start:none;width:100%;padding-top:8px;border-top:1px solid var(--border-color,#dde2e8);}[data-theme="dark"] .settings-reset-wrap{border-top-color:#334155;}}
+.action-details{margin-top:4px;font-size:12px;}
+.action-details-toggle{display:inline-block;cursor:pointer;font-weight:600;color:var(--brand-teal,#087e8b);list-style:none;}
+.action-details-toggle::-webkit-details-marker{display:none;}
+.action-details-toggle::before{content:"▸ ";font-size:11px;}
+.action-details[open]>.action-details-toggle::before{content:"▾ ";}
+.action-details-body{margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--bg-subtle,#f8fafc);border:1px solid var(--border-color,#dde2e8);color:var(--text-secondary,#334155);line-height:1.45;display:flex;flex-direction:column;gap:4px;}
+[data-theme="dark"] .action-details-toggle{color:#38bdf8;}
+[data-theme="dark"] .action-details-body{background:#162238;border-color:#334155;color:#cbd5e1;}

@@ -313,7 +313,7 @@
       const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
       const cloudActions = await loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
       if (cloudHazards && cloudHazards.length > 0) {
-        hazards = mergeById(hazards, cloudHazards.map(h => ({
+        hazards = mergeById(hazards, cloudHazards.map(h => alignSevereSamplePriority({
           id: h.id,
           hazard: h.hazard,
           location: h.location,
@@ -1072,7 +1072,7 @@
         reportedAt: daysAgoIso(4),
         hazard: "Missing safety barrier",
         location: "Podium Deck — North Edge",
-        priority: "High",
+        priority: "Critical",
         assignedTo: "Deepak Nair",
         status: "In Progress",
         isDemo: true,
@@ -1092,7 +1092,7 @@
         reportedAt: daysAgoIso(12),
         hazard: "Unsecured scaffolding plank",
         location: "Tower , Level 11 Facade",
-        priority: "Medium",
+        priority: "High",
         assignedTo: "Mateo Santos",
         status: "In Progress",
         isDemo: true,
@@ -1220,13 +1220,21 @@
     }
   }
 
+  function alignSevereSamplePriority(h) {
+    if (!h || h.priority !== "Medium") return h;
+    const t = String(h.hazard || "");
+    if (/unprotected\s+slab\s+edge|missing\s+safety\s+barrier/i.test(t)) return { ...h, priority: "Critical" };
+    if (/exposed\s+400v\s+electrical\s+cable|exposed\s+electrical\s+cable|unsecured\s+scaffolding/i.test(t)) return { ...h, priority: "High" };
+    return h;
+  }
+
   function loadHazards() {
     try {
       const saved = localStorage.getItem(dataStorageKey("hazards"));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.map((item, idx) => ({
+          return parsed.map((item, idx) => alignSevereSamplePriority({
             ...item,
             id: item.id || `hz-loaded-${idx}`,
             isDemo:
@@ -3110,13 +3118,12 @@ function screenHazardInput(text) {
       "Fix-it tasks checked & closed",
     ];
     const scopedH = hazards.filter((h) => demoModeOn || !h.isDemo).length;
-    const scopedA = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
     if (reportCountBadge) {
       const isArBadge = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
       reportCountBadge.setAttribute("dir", isArBadge ? "rtl" : "ltr");
       reportCountBadge.innerHTML = isArBadge
-        ? `<bdi dir="rtl">${scopedH} مخاطر · ${scopedA} إجراءات تصحيحية (${scopedH + scopedA} ${demoModeOn ? "سجل تجريبي" : "سجل حي"})</bdi>`
-        : `<bdi dir="ltr">${scopedH} Hazards · ${scopedA} Fix-It Tasks (${scopedH + scopedA}${demoModeOn ? " Demo Records)" : " Live Records)"}</bdi>`;
+        ? `<bdi dir="rtl">${scopedH} ${scopedH === 1 ? "تقرير" : "تقارير"}</bdi>`
+        : `<bdi dir="ltr">${scopedH === 1 ? "1 report" : `${scopedH} reports`}</bdi>`;
     }
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
       if (cardMeta[i]) el.textContent = cardMeta[i];
@@ -3204,7 +3211,7 @@ function screenHazardInput(text) {
     const linked = correctiveActions.find((a) => a.hazardDescription === hazard.hazard);
     if (!linked) return { label: "Not started", cls: "ai-assist--none" };
     if (linked.status === "Verified Closed" && linked.verifiedByHse) {
-      return { label: "Verified by HSE", cls: "ai-assist--verified" };
+      return { label: "Checked by Safety Officer", cls: "ai-assist--verified" };
     }
     if (linked.status === "Awaiting HSE Review") {
       return { label: "Analysis ready \u00b7 Safety Officer check needed", cls: "ai-assist--review" };
@@ -3292,6 +3299,25 @@ function screenHazardInput(text) {
   }
   // HAZARD_DRAFT_HELPERS_END
 
+  function stripTrailingRegCode(s) {
+    return String(s || "").replace(/\s*\((?:ADOSH-SF|Dubai Res\.|OSHA)[^)]*\)\.?\s*$/i, "").trim();
+  }
+  function summarizeActionText(s) {
+    const full = String(s || "").trim();
+    const clean = stripTrailingRegCode(full);
+    const m = clean.match(/^(.+?[.!?])(?:\s+|$)/);
+    const first = m ? m[1] : clean;
+    const summary = first.length > 92 ? first.slice(0, 89).trim() + "…" : first;
+    return { summary, full, hasMore: full.length > summary.length + 2 };
+  }
+  function formatDisplaySiteLocation(val, isAr) {
+    const s = String(val || "").trim();
+    const m = s.match(/^GPS\s+tag\s+attached\s*\((?:±|\+\/-)?\s*(\d+)\s*m\)/i);
+    if (m) return isAr ? `موقع العمل المحفوظ (تقريباً ${m[1]} م)` : `Saved site location (approx. ${m[1]} m)`;
+    if (isGpsStatusLeakString(s)) return isAr ? "موقع العمل غير محدد" : "Site location not entered";
+    return s;
+  }
+
   function formatHazardGeoTag(geoTag, isAr) {
     if (!geoTag || typeof geoTag !== "object") return null;
     const lat = Number(geoTag.lat);
@@ -3306,7 +3332,7 @@ function screenHazardInput(text) {
       latStr,
       lngStr,
       coordsText,
-      tableLabel: `${isAr ? "إحداثيات GPS" : "GPS"}: ${coordsText}`,
+      tableLabel: Number.isFinite(accNum) && accNum >= 0 ? (isAr ? `موقع العمل المحفوظ (تقريباً ${Math.round(accNum)} م)` : `Saved site location (approx. ${Math.round(accNum)} m)`) : `${isAr ? "موقع العمل المحفوظ" : "Saved site location"}: ${latStr}, ${lngStr}`,
       mapUrl: `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lngStr}#map=17/${latStr}/${lngStr}`,
     };
   }
@@ -3325,7 +3351,7 @@ function screenHazardInput(text) {
     const overdue = hazard.status === "Overdue" || (linked ? isActionOverdue(linked) : false);
     const verified = !!(linked && linked.status === "Verified Closed" && linked.verifiedByHse);
     const verificationText = verified
-      ? "Verified by HSE"
+      ? "Checked by Safety Officer"
       : linked
         ? "Not checked \u2014 Safety Officer check needed"
         : "No corrective action raised yet";
@@ -3341,7 +3367,7 @@ function screenHazardInput(text) {
       ["Verification", escapeHtml(verificationText)],
       ["AI Assist", escapeHtml(ai.label)],
       ["Last updated", escapeHtml(formatDetailDate(lastUpdated, true))],
-      ["Site location", escapeHtml(hazard.location || "Not recorded")],
+      ["Site location", escapeHtml(formatDisplaySiteLocation(hazard.location, false) || "Not recorded")],
       ["GPS location", (() => {
         const g = formatHazardGeoTag(hazard.geoTag, false);
         if (!g) return "Not captured";
@@ -3471,12 +3497,13 @@ function screenHazardInput(text) {
           const priorityClass = getPriorityBadgeClass(item.priority);
           const statusClass = getStatusBadgeClass(item.status);
           const initials = getInitials(item.assignedTo);
-          const geoRowFmt = formatHazardGeoTag(item.geoTag, typeof currentLanguage !== "undefined" && currentLanguage === "ar");
+          const isArRow = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
+          const geoRowFmt = formatHazardGeoTag(item.geoTag, isArRow);
 
           return `
             <tr class="${rowClass}" data-hazard-id="${escapeHtml(item.id)}">
-              <td class="hazard-title-cell"><bdi dir="auto">${escapeHtml(item.hazard)}</bdi>${item.audioReviewFlag && item.audioReviewFlag.flagged ? `<div class="field-help" style="margin-top:2px;font-size:11.5px;">${escapeHtml((typeof currentLanguage !== "undefined" && currentLanguage === "ar") ? "تم إرفاق تسجيل صوتي — يُنصح بالمراجعة اليدوية" : (item.audioReviewFlag.label || "Audio attached — manual review recommended"))}</div>` : ""}</td>
-              <td class="location-cell"><bdi dir="auto">${escapeHtml(item.location)}</bdi>${geoRowFmt ? `<div class="field-help" style="margin-top:2px;font-size:11.5px;"><bdi dir="auto">${escapeHtml(geoRowFmt.tableLabel)}</bdi></div>` : ""}</td>
+              <td class="hazard-title-cell" title="${escapeHtml(item.hazard)}"><bdi dir="auto">${escapeHtml(stripTrailingRegCode(item.hazard))}</bdi>${item.audioReviewFlag && item.audioReviewFlag.flagged ? `<div class="field-help" style="margin-top:2px;font-size:11.5px;">${escapeHtml(isArRow ? "تم إرفاق تسجيل صوتي — يُنصح بالمراجعة اليدوية" : (item.audioReviewFlag.label || "Audio attached — manual review recommended"))}</div>` : ""}</td>
+              <td class="location-cell"><bdi dir="auto">${escapeHtml(formatDisplaySiteLocation(item.location, isArRow))}</bdi>${geoRowFmt ? `<div class="field-help" style="margin-top:2px;font-size:11.5px;"><bdi dir="auto">${escapeHtml(geoRowFmt.tableLabel)}</bdi></div>` : ""}</td>
               <td>
                 <span class="badge ${priorityClass}">
                   <span class="badge-dot"></span>
@@ -3602,21 +3629,24 @@ function screenHazardInput(text) {
           const overdueTag = overdue ? `<div class="overdue-pill">${currentLanguage === "ar" ? "متأخر" : "Overdue"}</div>` : "";
           const verifiedBadge =
             item.status === "Verified Closed" && item.verifiedByHse
-              ? `<div class="verified-note">Manually confirmed for HSE closure</div>`
+              ? `<div class="verified-note">Checked by Safety Officer</div>`
               : "";
           const roleDisplayHint = (currentLanguage === "ar" && UI_AR_STRINGS.roles[item.responsibleRole]) ? UI_AR_STRINGS.roles[item.responsibleRole] : "";
+          const isArAct = currentLanguage === "ar";
+          const actText = summarizeActionText(item.suggestedAction);
+          const locText = formatDisplaySiteLocation(item.siteLocation, isArAct);
+          const hasDetails = actText.hasMore || Boolean(item.hazardDescription) || Boolean(item.contractor);
 
           return `
             <tr class="${rowClasses.join(" ")}" data-action-id="${escapeHtml(item.id)}">
               <td class="action-cell">
-                <div class="action-primary-text"><bdi dir="auto">${escapeHtml(item.suggestedAction)}</bdi></div>
+                <div class="action-primary-text" title="${escapeHtml(actText.full)}"><bdi dir="auto">${escapeHtml(actText.summary)}</bdi></div>
                 <div class="action-meta">
                   ${demoTag}
                   <span class="action-category-pill"><bdi dir="auto">${escapeHtml(item.category)}</bdi></span>
-                  <span class="action-meta-item"><bdi dir="auto">${escapeHtml(item.hazardDescription)}</bdi></span>
-                  <span class="action-meta-item action-meta-loc"><bdi dir="auto">${escapeHtml(item.siteLocation)}</bdi></span>
-                  ${item.contractor ? '<span class="action-meta-item"><bdi dir="auto">Contractor: ' + escapeHtml(item.contractor) + '</bdi></span>' : ''}
+                  <span class="action-meta-item action-meta-loc"><bdi dir="auto">${escapeHtml(locText)}</bdi></span>
                 </div>
+                ${hasDetails ? `<details class="action-details"><summary class="action-details-toggle">${isArAct ? "التفاصيل" : "Details"}</summary><div class="action-details-body">${actText.hasMore ? `<div><bdi dir="auto">${escapeHtml(actText.full)}</bdi></div>` : ""}${item.hazardDescription ? `<div><strong>${isArAct ? "الخطر:" : "Hazard:"}</strong> <bdi dir="auto">${escapeHtml(item.hazardDescription)}</bdi></div>` : ""}${item.contractor ? `<div><strong>${isArAct ? "المقاول:" : "Contractor:"}</strong> <bdi dir="auto">${escapeHtml(item.contractor)}</bdi></div>` : ""}</div></details>` : ""}
               </td>
               <td>
                 <span class="badge ${priorityClass}">
@@ -5956,6 +5986,10 @@ function screenHazardInput(text) {
       committedSegments.push(existing);
       descEl.value = existing ? `${existing.replace(/[.]+$/, "")}. ${phrase}.` : `${phrase}.`;
       descEl.dispatchEvent(new Event("input", { bubbles: true }));
+      if (prioritySelect && (prioritySelect.value === "Medium" || prioritySelect.value === "Low")) {
+        const guessP = analyzeHazardDescription(phrase).priority;
+        if (guessP === "Critical" || guessP === "High") prioritySelect.value = guessP;
+      }
       if (!pendingVoiceGeoTag && voiceGeoStatusCode !== "denied" && voiceGeoStatusCode !== "unavailable") {
         captureOptionalGeoTag({ forceRefresh: false, timeoutMs: 4000, allowHighAccuracyRetry: true });
       }
@@ -6878,15 +6912,15 @@ function screenHazardInput(text) {
   function getRegionSampleHazards(regionId) {
     if (regionId === "us-osha") {
       return [
-        { label: "Fall hazard (OSHA 1926.501)", text: "Missing guardrails on Level 4 deck edge, 12 ft drop without fall arrest (OSHA 1926.501)." },
-        { label: "Electrical / LOTO (1926.405)", text: "Damaged 480V temporary wiring near Sector 4 panel without LOTO tag (OSHA 1926.405)." },
-        { label: "Trenching (1926.651)", text: "Unshored 6 ft trench excavation near main access road with loose spoil pile (OSHA 1926.651)." },
+        { label: "Fall hazard (OSHA 1926.501)", priority: "Critical", text: "Missing guardrails on Level 4 deck edge, 12 ft drop without fall arrest (OSHA 1926.501)." },
+        { label: "Electrical / LOTO (1926.405)", priority: "High", text: "Damaged 480V temporary wiring near Sector 4 panel without LOTO tag (OSHA 1926.405)." },
+        { label: "Trenching (1926.651)", priority: "Critical", text: "Unshored 6 ft trench excavation near main access road with loose spoil pile (OSHA 1926.651)." },
       ];
     }
     return [
-      { label: "Exposed cable & PPE (CoP 47.0)", text: "Exposed 400V electrical cable near Tower B generator, missing PPE (ADOSH-SF CoP 47.0)." },
-      { label: "Unprotected edge (CoP 23.0)", text: "Unprotected slab edge on Level 4 podium without guardrails or toe-board (ADOSH-SF CoP 23.0)." },
-      { label: "Blocked exit (Dubai Res. 112)", text: "Blocked emergency exit corridor on Ground Floor with stacked formwork (Dubai Res. 112/2026)." },
+      { label: "Exposed cable & PPE (CoP 47.0)", priority: "High", text: "Exposed 400V electrical cable near Tower B generator, missing PPE (ADOSH-SF CoP 47.0)." },
+      { label: "Unprotected edge (CoP 23.0)", priority: "Critical", text: "Unprotected slab edge on Level 4 podium without guardrails or toe-board (ADOSH-SF CoP 23.0)." },
+      { label: "Blocked exit (Dubai Res. 112)", priority: "High", text: "Blocked emergency exit corridor on Ground Floor with stacked formwork (Dubai Res. 112/2026)." },
     ];
   }
 
@@ -6911,6 +6945,7 @@ function screenHazardInput(text) {
         btn.textContent = "+ " + sample.label;
         btn.addEventListener("click", () => {
           descEl.value = sample.text;
+          if (prioritySelect && sample.priority) prioritySelect.value = sample.priority;
           descEl.dispatchEvent(new Event("input", { bubbles: true }));
           descEl.focus();
           renderChips();
@@ -7457,16 +7492,17 @@ function screenHazardInput(text) {
     const badge = document.getElementById("profileBadge");
     const sel = document.getElementById("profileSwitcher");
     if (badge) {
-      badge.textContent = "Site: " + friendlySiteLabel(appSettings) + " · Officer: " + friendlyInspectorLabel(appSettings);
-      badge.title = badge.textContent + " (" + appSettings.siteId + " / " + appSettings.inspectorId + ")";
+      badge.textContent = currentLanguage === "ar" ? "الملف النشط" : "Active Profile";
+      badge.title = "Site: " + friendlySiteLabel(appSettings) + " · Officer: " + friendlyInspectorLabel(appSettings) + " (" + appSettings.siteId + " / " + appSettings.inspectorId + ")";
     }
     if (!sel) return;
     profileList = loadProfiles();
     if (!profileList.some((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId)) {
       profileList.unshift({ siteId: appSettings.siteId, inspectorId: appSettings.inspectorId, officerName: appSettings.officerName, siteName: appSettings.siteName });
     }
+    const multiSite = new Set(profileList.map((p) => friendlySiteLabel(p))).size > 1;
     sel.innerHTML = profileList
-      .map((p, i) => '<option value="' + i + '">' + escapeHtml(friendlyInspectorLabel(p)) + " — " + escapeHtml(friendlySiteLabel(p)) + "</option>")
+      .map((p, i) => '<option value="' + i + '">' + escapeHtml(multiSite ? friendlyInspectorLabel(p) + " — " + friendlySiteLabel(p) : friendlyInspectorLabel(p)) + "</option>")
       .join("");
     sel.value = String(profileList.findIndex((p) => p.siteId === appSettings.siteId && p.inspectorId === appSettings.inspectorId));
     syncSelectTitle(sel);
