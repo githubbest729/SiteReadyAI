@@ -1027,7 +1027,7 @@
               <div class="policy-list">
                 <div class="policy-row">
                   <div>
-                    <div class="policy-title">AI Review Disclaimer</div>
+                    <div class="policy-title">Safety Check Note</div>
                     <div class="policy-desc">All AI suggestions require qualified HSE officer review before action creation.</div>
                   </div>
                   <span class="badge badge--resolved">Enforced</span>
@@ -1093,7 +1093,7 @@
                   <div class="settings-pref-field">
                     <label for="regionPresetSelect" class="form-label">Safety Rules:</label>
                     <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset" title="Switch jurisdiction and safety standard (UAE ADOSH-SF or US OSHA 29 CFR 1926)">
-                      <option value="uae-adosh" selected>UAE / GCC (ADOSH-SF v4.1 &amp; Dubai Res. 112/2026)</option>
+                      <option value="uae-adosh" selected>UAE Safety Rules (ADOSH / Dubai)</option>
                       <option value="us-osha">United States (OSHA 29 CFR 1926 + JHA)</option>
                     </select>
                   </div>
@@ -1157,9 +1157,9 @@
           <span class="report-step">4. Tracked Action</span>
         </div>
         <div id="modalNextStep" class="modal-next-step" aria-live="polite">
-          <span id="modalStepChip" class="step-chip">Step 1 of 6</span>
+          <span id="modalStepChip" class="step-chip">Step 1 of 4</span>
           <span id="modalStepText">
-            Enter a hazard description, then click <strong>Start Analysis</strong>.
+            Enter a hazard description and location, then click <strong>Submit Report</strong>.
           </span>
         </div>
 
@@ -1183,14 +1183,19 @@
               <button type="button" id="undoSegmentBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Undo last voice segment">Undo segment</button>
               <button type="button" id="undoTranscriptBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Restore original transcript">Restore original</button>
               <button type="button" id="clearHazardDescBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Clear hazard description">Clear</button>
-              <label id="audioClipOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Saves a short clip on this device only (off by default).">
-                <input type="checkbox" id="audioClipOptInToggle" />
-                <span>Keep recording on phone</span>
-              </label>
-              <label id="serverTranscribeOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Signed-in users only (off by default). Sends audio to type your note, then deletes it right away.">
-                <input type="checkbox" id="serverTranscribeOptInToggle" />
-                <span>Online voice typing</span>
-              </label>
+              <details class="voice-more-details">
+                <summary class="btn-link-subtle voice-more-summary">More</summary>
+                <div class="voice-more-tray">
+                  <label id="audioClipOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Saves a short clip on this device only (off by default).">
+                    <input type="checkbox" id="audioClipOptInToggle" />
+                    <span>Keep recording on phone</span>
+                  </label>
+                  <label id="serverTranscribeOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Signed-in users only (off by default). Sends audio to type your note, then deletes it right away.">
+                    <input type="checkbox" id="serverTranscribeOptInToggle" />
+                    <span>Online voice typing</span>
+                  </label>
+                </div>
+              </details>
             </div>
           </div>
           <span id="voiceInputStatus" class="field-help" aria-live="polite">Ready to speak · Pauses OK: 20s</span>
@@ -1436,7 +1441,14 @@
 
         <div class="form-group">
           <label for="manualRole" class="form-label">Assigned Role</label>
-          <input type="text" id="manualRole" class="form-input" list="roleSuggestions" placeholder="e.g., Site Supervisor" />
+          <select id="manualRole" class="form-select" aria-label="Assigned role">
+            <option value="">Choose a role</option>
+            <option value="Site Supervisor">Site Supervisor</option>
+            <option value="HSE Officer">HSE Officer</option>
+            <option value="Lead HSE Officer">Lead HSE Officer</option>
+            <option value="Project Manager">Project Manager</option>
+            <option value="Safety Engineer">Safety Engineer</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -1450,7 +1462,7 @@
         </div>
 
         <div class="form-group">
-          <label for="contractorInput" class="form-label">Contractor / subcontractor (optional)</label>
+          <label for="contractorInput" class="form-label">Company Name (optional)</label>
           <input type="text" id="contractorInput" class="form-input" maxlength="120" placeholder="e.g., ABC Electrical LLC" />
         </div>
 
@@ -1458,7 +1470,7 @@
           <label for="hazardEvidence" class="form-label">Add Site Photo / Camera (optional)</label>
           <div class="photo-dropzone">
             <input type="file" id="hazardEvidence" class="form-input photo-dropzone-input" accept="image/*" capture="environment" />
-            <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Stored locally on device for HSE reference — typed hazard text drives AI triage (max 250 KB).</span>
+            <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Photos only — saved on this device.</span>
           </div>
           <img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
         </div>

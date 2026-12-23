@@ -2141,12 +2141,12 @@
           : "A safety officer must review and approve every hazard action before closure.";
       }
       const policyPairs = [
-        ["إخلاء مسؤولية مراجعة الذكاء الاصطناعي", "All AI suggestions require qualified HSE officer review before action creation.", "تتطلب جميع اقتراحات الذكاء الاصطناعي مراجعة مسؤول سلامة مؤهل قبل إنشاء الإجراء."],
+        ["ملاحظة فحص السلامة", "All AI suggestions require qualified HSE officer review before action creation.", "تتطلب جميع اقتراحات الذكاء الاصطناعي مراجعة مسؤول سلامة مؤهل قبل إنشاء الإجراء."],
         ["موافقة مسؤول السلامة قبل بدء التصحيح", "Fix-up work cannot be created until a safety officer approves.", "لا يمكن إنشاء أعمال تصحيحية قبل موافقة مسؤول السلامة."],
         ["التحقق اليدوي من الإغلاق بواسطة السلامة", "Marking an action Verified Closed requires a safety officer to approve in person.", "يتطلب تحديد الإجراء كمغلق ومعتمد توقيعاً يدوياً صريحاً."],
       ];
       const policyTitleEn = [
-        "AI Review Disclaimer",
+        "Safety Check Note",
         "A safety officer must approve before fix-up work starts",
         "Safety Officer Must Sign Off to Close",
       ];
@@ -2662,20 +2662,23 @@ function screenHazardInput(text) {
     const stages = {
       report: {
         chip: "Step 1 of 6",
+        modalChip: "Step 1 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Click <em>Load Demo Scenario</em> or <em>+ Report Hazard</em> to start the safety workflow.",
         modalHtml:
-          "Enter a hazard description and location, then click <strong>Start Analysis</strong>.",
+          "Enter a hazard description and location, then click <strong>Submit Report</strong>.",
       },
       analyze: {
         chip: "Step 2 of 6",
+        modalChip: "Step 2 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Click <em>Start Analysis</em> to run the AI Hazard Assistant.",
         modalHtml:
-          "Click <strong>Start Analysis</strong> to generate a category, priority, and action.",
+          "Click <strong>Start Analysis</strong> for a safety check, or click <strong>Submit Report</strong>.",
       },
       approve: {
         chip: "Step 3 of 6",
+        modalChip: "Step 3 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Review the AI suggestion and click <em>Approve</em> (or <em>Edit Action</em> / <em>Reject</em>) in the HSE review step.",
         modalHtml:
@@ -2683,6 +2686,7 @@ function screenHazardInput(text) {
       },
       rejected: {
         chip: "Step 3 of 6",
+        modalChip: "Step 3 of 4",
         dashboardHtml:
           "<strong>Suggestion rejected:</strong> No action was created. Re-analyze a revised hazard or close the form.",
         modalHtml:
@@ -2690,6 +2694,7 @@ function screenHazardInput(text) {
       },
       create: {
         chip: "Step 4 of 6",
+        modalChip: "Step 4 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Click <em>Create Corrective Action</em> to log and assign the approved action.",
         modalHtml:
@@ -2697,31 +2702,34 @@ function screenHazardInput(text) {
       },
       track: {
         chip: "Step 5 of 6",
+        modalChip: "Step 1 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> In <em>Corrective Actions</em>, update Responsible Role, Due Date, or Status (e.g., <em>In Progress</em> &rarr; <em>Awaiting HSE Review</em>).",
         modalHtml:
-          "Enter a hazard description and click <strong>Start Analysis</strong>.",
+          "Enter a hazard description and location, then click <strong>Submit Report</strong>.",
       },
       verify: {
         chip: "Step 6 of 6",
+        modalChip: "Step 1 of 4",
         dashboardHtml:
           "<strong>Next step:</strong> Select <em>Verified Closed</em> on an action to demonstrate manual HSE officer closure verification.",
         modalHtml:
-          "Enter a hazard description and click <strong>Start Analysis</strong>.",
+          "Enter a hazard description and location, then click <strong>Submit Report</strong>.",
       },
       complete: {
         chip: "Workflow Complete",
+        modalChip: "Step 1 of 4",
         dashboardHtml:
           "<strong>Demo complete:</strong> Full workflow demonstrated (Report &rarr; Analyze &rarr; HSE Approve &rarr; Create &rarr; Track &rarr; Verify Closure). Try <em>Export Corrective Actions CSV</em> or <em>Safety Analytics</em>.",
         modalHtml:
-          "Enter a hazard description and click <strong>Start Analysis</strong>.",
+          "Enter a hazard description and location, then click <strong>Submit Report</strong>.",
       },
     };
 
     const current = stages[stage] || stages.report;
     nextStepChip.textContent = current.chip;
     nextStepText.innerHTML = current.dashboardHtml;
-    modalStepChip.textContent = current.chip;
+    modalStepChip.textContent = current.modalChip || current.chip;
     modalStepText.innerHTML = current.modalHtml;
   }
 
@@ -3991,6 +3999,17 @@ function screenHazardInput(text) {
   }
 
   // Reopens the Report New Hazard modal with the unanswered draft and AI result after F5 / restart.
+  function setManualRoleValue(val) {
+    if (!manualRoleEl) return;
+    const v = String(val || "").trim();
+    if (v && manualRoleEl.tagName === "SELECT" && !Array.from(manualRoleEl.options).some((o) => o.value === v)) {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      manualRoleEl.appendChild(opt);
+    }
+    manualRoleEl.value = v;
+  }
+
   function restoreHazardDraftAfterRefresh() {
     const draft = parseHazardDraft(localStorage.getItem(dataStorageKey(HAZARD_DRAFT_LABEL)));
     if (!draft) return;
@@ -3999,7 +4018,7 @@ function screenHazardInput(text) {
     locationInput.value = sanitizeManualSiteLocation(draft.location);
     if (draft.priority) prioritySelect.value = draft.priority;
     if (manualCategoryEl) manualCategoryEl.value = draft.manualCategory || "";
-    if (manualRoleEl) manualRoleEl.value = draft.manualRole || "";
+    setManualRoleValue(draft.manualRole || "");
     if (draft.evidence && isSafeImageDataUrl(draft.evidence.dataUrl)) {
       pendingEvidence = draft.evidence;
       hazardEvidenceStatus.textContent = "Attached: " + pendingEvidence.name + " (restored after refresh)";
@@ -4039,7 +4058,7 @@ function screenHazardInput(text) {
         if (hasOption) manualCategoryEl.value = suggestedCategory;
       }
       if (manualRoleEl && !manualRoleEl.value && aiRole && aiRole.textContent) {
-        manualRoleEl.value = aiRole.textContent.trim();
+        setManualRoleValue(aiRole.textContent.trim());
       }
       aiResultCard.classList.remove("hidden");
       analyzeHazardBtn.classList.remove("hidden");
@@ -4082,7 +4101,7 @@ function screenHazardInput(text) {
   function clearPendingEvidence() {
     pendingEvidence = null;
     if (hazardEvidenceInput) hazardEvidenceInput.value = "";
-    if (hazardEvidenceStatus) hazardEvidenceStatus.textContent = "No photo attached. Images only, max 250 KB.";
+    if (hazardEvidenceStatus) hazardEvidenceStatus.textContent = "No photo attached. Photos only.";
     if (hazardEvidencePreview) {
       hazardEvidencePreview.removeAttribute("src");
       hazardEvidencePreview.classList.add("hidden");
@@ -4731,7 +4750,7 @@ function screenHazardInput(text) {
   });
   descriptionInput.addEventListener("input", saveHazardDraft);
   if (manualCategoryEl) manualCategoryEl.addEventListener("change", saveHazardDraft);
-  if (manualRoleEl) manualRoleEl.addEventListener("input", saveHazardDraft);
+  if (manualRoleEl) { manualRoleEl.addEventListener("input", saveHazardDraft); manualRoleEl.addEventListener("change", saveHazardDraft); }
   locationInput.addEventListener("input", () => {
     if (isGpsStatusLeakString(locationInput.value)) locationInput.value = "";
     saveHazardDraft();
@@ -4848,7 +4867,7 @@ function screenHazardInput(text) {
       if (hasOption) manualCategoryEl.value = liveSuggestedCategory;
     }
     if (manualRoleEl && !manualRoleEl.value && aiRole && aiRole.textContent) {
-      manualRoleEl.value = aiRole.textContent.trim();
+      setManualRoleValue(aiRole.textContent.trim());
     }
 
     if (!silentWorker) {
@@ -9118,7 +9137,11 @@ function screenHazardInput(text) {
       queueHumanApproval("repeat_hazard", repeatsResult.outputs.systemicIssue + ". " + repeatsResult.outputs.repeatHazardsFound + " repeat patterns detected.", repeatsResult.outputs);
     }
     if (complianceResult.outputs.missingItems.length > 0) {
-      queueHumanApproval("compliance_gap", "Documentation incomplete: " + complianceResult.outputs.missingItems[0], complianceResult.outputs);
+      const firstGap = complianceResult.outputs.missingItems[0];
+      const gapMsg = /50% photos/i.test(firstGap)
+        ? "attach photos for at least half of reports"
+        : "Missing info: " + firstGap.replace(/^\u25cb\s*/, "");
+      queueHumanApproval("compliance_gap", gapMsg, complianceResult.outputs);
     }
 
     agentStatusState.safetyIntelligence = "idle";
@@ -9443,12 +9466,12 @@ function renderAgentCommandCenter() {
     
     let html = "";
     const isLiveMode = aiMode === "live" && !simulateAiOffline;
-    const modeLabel = isLiveMode ? "Live AI (/api/analyze)" : "Simulated / Manual Safety Fallback";
+    const modeLabel = isLiveMode ? "Live AI (/api/analyze)" : "Backup Rules Active";
     const hasCycle = Boolean(lastCycleTrace && lastCycleTrace.trace && lastCycleTrace.trace.length > 0);
     const stepStatus = hasCycle ? "Completed" : "Pending";
     const stepCls = hasCycle ? "workflow-status-pill--done" : "workflow-status-pill--pending";
     html += "<div class='agent-spec-strip' role='region' aria-label='Agent governance specification'>" +
-      "<span class='spec-chip'><strong>Engine:</strong> " + (isLiveMode ? "Live AI" : "Offline Safety Rules") + "</span>" +
+      "<span class='spec-chip'><strong>Mode:</strong> " + (isLiveMode ? "Live AI" : "Offline Rules") + "</span>" +
       "<span class='spec-chip'><strong>Human Approval:</strong> Required</span>" +
       "<span class='spec-chip'><strong>Auto-Close:</strong> Off</span>" +
       "<span class='agent-mode-pill " + (isLiveMode ? "agent-mode-pill--live" : "agent-mode-pill--sim") + "'>" + modeLabel + "</span>" +
@@ -9521,7 +9544,10 @@ function renderAgentCommandCenter() {
     if (pendingCount > 0) {
       html += "<div class='agent-followup-queue'><h4>Items Waiting for Review (" + pendingCount + ")</h4>";
       queuedFollowups.filter(f => f.status === "pending").slice(0, 3).forEach(f => {
-        html += "<div class='followup-item followup-" + f.type + "'><span class='followup-type'>" + f.type.replace(/_/g, " ") + "</span><span class='followup-desc'>" + escapeHtml(f.description) + "</span></div>";
+        const isPhotoGap = f.type === "compliance_gap" && /photos|50%/i.test(f.description || "");
+        const fLabel = isPhotoGap ? "Missing Photos" : f.type.replace(/_/g, " ");
+        const fDesc = isPhotoGap ? "attach photos for at least half of reports" : f.description;
+        html += "<div class='followup-item followup-" + f.type + "'><span class='followup-type'>" + escapeHtml(fLabel) + "</span><span class='followup-desc'>" + escapeHtml(fDesc) + "</span></div>";
       });
       html += "</div>";
     }
