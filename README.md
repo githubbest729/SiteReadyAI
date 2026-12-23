@@ -228,6 +228,10 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 
 *(Current evaluation, 5 December 2026, against the live Vercel endpoint `588fa74`: **75/75 runs passed (100%)**, 25/25 scenarios passing 3/3, average latency 2,343 ms, average estimated cost $0.000638 per task, 0 endpoint outages.)*
 
+### Testing Scope: CI Contract Checks vs. Independent Browser Verification
+- **Contract-tested deterministically in CI (offline):** `gate_test.js` (642 static/safety assertions), `logic_test.mjs` (80 runtime logic checks), `platform_test.mjs` (6 modular platform checks), `orchestrator_test.mjs` (tool allowlisting, bounds, reflection, worker queue, zero-key scan), `security_test.mjs` (401/403/405/413/415/429, prompt injection, PII scrubbing), `scripts/run-evaluation.mjs --offline` (25 scenarios + 3 adversarial checks), `scripts/verify-supabase-staging.mjs --dry-run` (SQL migration contracts), `scripts/security-audit.mjs` (secrets/EIDs/CSP/budget), and `scripts/agent-a11y-audit.mjs --fixture` (landmarks, labels, ARIA disclosures, HITL/997-998-999 notices).
+- **Requires independent live / browser verification (not executed by offline CI):** Rendered Chromium accessibility tree, computed color contrast & screen-reader walkthroughs (`--url` or manual browser QA), live upstream LLM responses (`SITEREADY_LIVE_EVAL_URL=... node scripts/eval-live-smoke.mjs`), and live Supabase staging PostgREST checks (`node scripts/verify-supabase-staging.mjs --live`).
+
 ---
 
 ## 13. Links

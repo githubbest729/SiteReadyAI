@@ -15,6 +15,40 @@ const MAX_BODY_BYTES = 16384;
 const MAX_STEPS = 5;
 const AGENT_TIMEOUT_MS = 8000;
 const MANUAL_BASELINE_MINUTES = 45;
+export const MAX_GOAL_CHARS = 1000;
+export const MAX_CONTEXT_CHARS = 2000;
+export const ALLOWED_AGENT_TOOLS = Object.freeze([
+  "search_regulations",
+  "check_permit_status",
+  "draft_corrective_action",
+  "request_human_approval",
+]);
+const ALLOWED_AGENT_TOOL_SET = new Set(ALLOWED_AGENT_TOOLS);
+
+export function validateAgentToolCall(toolName, args = {}) {
+  const name = String(toolName || "").trim();
+  if (!ALLOWED_AGENT_TOOL_SET.has(name)) {
+    return {
+      ok: false,
+      tool: scrubPii(name).slice(0, 80),
+      code: "DISALLOWED_TOOL",
+      message: "Tool is not in the bounded agent allowlist.",
+      autoClosure: false,
+      needs_human_approval: true,
+    };
+  }
+  if (!args || typeof args !== "object" || Array.isArray(args)) {
+    return {
+      ok: false,
+      tool: name,
+      code: "INVALID_ARGS",
+      message: "Tool arguments must be an object.",
+      autoClosure: false,
+      needs_human_approval: true,
+    };
+  }
+  return { ok: true, tool: name };
+}
 
 const SITE_PERMITS = JSON.parse(
   fs.readFileSync(new URL("../data/site_permits.json", import.meta.url), "utf8")
@@ -154,8 +188,8 @@ function detectClarifyingQuestions(goal, context) {
 export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS }) {
   const runStart = Date.now();
   const safeRegion = normalizeRegion(regionId);
-  const cleanGoal = scrubPii(String(goal || "").trim());
-  const cleanContext = scrubPii(typeof context === "string" ? context : JSON.stringify(context || ""));
+  const cleanGoal = scrubPii(String(goal || "").trim()).slice(0, MAX_GOAL_CHARS);
+  const cleanContext = scrubPii(typeof context === "string" ? context : JSON.stringify(context || "")).slice(0, MAX_CONTEXT_CHARS);
   const stepCap = Math.max(1, Math.min(MAX_STEPS, Number(maxSteps) || MAX_STEPS));
   const { siteId, permitType } = inferSiteAndPermit(cleanGoal, cleanContext);
 
@@ -201,6 +235,11 @@ export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS 
   }
 
   function recordStep(toolName, input, fn) {
+    if (!ALLOWED_AGENT_TOOL_SET.has(toolName)) {
+      const err = new Error(`Disallowed agent tool: ${toolName}`);
+      err.code = "DISALLOWED_TOOL";
+      throw err;
+    }
     const t0 = Date.now();
     const output = fn();
     const durationMs = Math.max(0, Date.now() - t0);
@@ -268,9 +307,11 @@ export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS 
   const estimatedManualMinutesSaved = Math.max(1, MANUAL_BASELINE_MINUTES - Math.ceil(totalDurationMs / 60000));
   const metricsTag = `[totalDurationMs=${totalDurationMs}, stepsExecuted=${stepsExecuted}, estimatedManualMinutesSaved=${estimatedManualMinutesSaved}m vs 45m manual baseline]`;
 
-  const summary = clarifying_questions.length > 0
-    ? `Drafted ${proposed_actions.length} action(s) under ${safeRegion} in ${stepsExecuted} step(s). Clarifying site details are needed, and manual HSE Officer approval is required before finalizing. ${metricsTag}`
-    : `Completed ${stepsExecuted} bounded step(s) under ${safeRegion} and proposed ${proposed_actions.length} corrective action draft(s). ${approvalReason} ${metricsTag}`;
+  const summary = scrubPii(
+    clarifying_questions.length > 0
+      ? `Drafted ${proposed_actions.length} action(s) under ${safeRegion} in ${stepsExecuted} step(s). Clarifying site details are needed, and manual HSE Officer approval is required before finalizing. ${metricsTag}`
+      : `Completed ${stepsExecuted} bounded step(s) under ${safeRegion} and proposed ${proposed_actions.length} corrective action draft(s). ${approvalReason} ${metricsTag}`
+  );
 
   return {
     plan,

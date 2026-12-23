@@ -54,6 +54,9 @@ jobs:
       - name: Run deterministic offline AI evaluation
         run: node scripts/run-evaluation.mjs --offline
 
+      - name: Run accessibility & HITL DOM contract audit
+        run: node scripts/agent-a11y-audit.mjs --fixture
+
       - name: Run dependency audit (non-blocking)
         run: |
           if [ -f package-lock.json ]; then

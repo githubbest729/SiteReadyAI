@@ -385,3 +385,10 @@ test("offline AI evaluation and opt-in live smoke script run cleanly", () => {
   });
   assert.match(smokeOut, /SKIP: SITEREADY_LIVE_EVAL_URL not set/);
 });
+
+test("scripts/agent-a11y-audit.mjs --fixture passes cleanly", () => {
+  const out = execFileSync(process.execPath, [path.join(__dirname, "scripts", "agent-a11y-audit.mjs"), "--fixture"], {
+    encoding: "utf8",
+  });
+  assert.match(out, /OK: agent-a11y-audit passed/);
+});
