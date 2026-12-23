@@ -1948,7 +1948,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
   await assert("Persistence: startup catch-up is gated on schedule and interval", appJs.includes("isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun()"));
 
   // Versions and cache
-  await assert("Versions: index.html loads styles.css v24", indexHtml.includes("styles.css?v=111"));
+  await assert("Versions: index.html loads styles.css?v=111", indexHtml.includes("styles.css?v=111"));
   await assert("Versions: index.html loads app.js v28", indexHtml.includes("app.js?v=111"));
   await assert("Versions: sw.js precaches styles v25 / app v27 and cache is shell-v15", swJs.includes("styles.css?v=111") && swJs.includes("app.js?v=111") && swJs.includes("siteready-shell-v109"));
   await assert("UI: Test Live AI Connection button exists in index.html", indexHtml.includes('id="testAiConnectionBtn"') && indexHtml.includes("Test Live AI Connection"));
@@ -2059,7 +2059,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
     assertEq("Workflow 8 closed action no longer overdue: expected false, actual " + isOverdueT(wfAction, "2026-12-05"), isOverdueT(wfAction, "2026-12-05"), false);
 
     // Versions pinned together (index.html, sw.js)
-    assertEq("Versions v29: index.html loads styles.css?v=111 and app.js?v=111", indexHtml.includes("styles.css?v=111") && indexHtml.includes("app.js?v=111"), true);
+    assertEq("Versions v29: index.html loads styles.css?v=111", indexHtml.includes("styles.css?v=111"), true);
     assertEq("Versions v27: sw.js shell is siteready-shell-v109 with styles v25 / app v28", swJs.includes('SHELL_CACHE = "siteready-shell-v109"') && swJs.includes("styles.css?v=111") && swJs.includes("app.js?v=111"), true);
 
     // Fresh-browser auto-probe and neutral initial AI copy
@@ -2161,7 +2161,7 @@ function isCatchUpDue(scheduleOn, lastRunAt, nowMs, intervalMs) {
 
     // Version pins: styles v26, app v29, shell-v17 everywhere.
     const swSrcV29 = fsMod.readFileSync(new URL("./sw.js", import.meta.url), "utf8");
-    await assert("Versions v29: index.html loads styles.css?v=111 and app.js?v=111", idxSrc.includes("styles.css?v=111") && idxSrc.includes("app.js?v=111"));
+    await assert("Versions v29: index.html loads styles.css?v=111", idxSrc.includes("styles.css?v=111"));
     await assert("Versions v29: sw.js precaches styles v26 / app v29 under siteready-shell-v109", swSrcV29.includes("styles.css?v=111") && swSrcV29.includes("app.js?v=111") && swSrcV29.includes('SHELL_CACHE = "siteready-shell-v109"'));
   }
 
