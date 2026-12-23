@@ -10277,3 +10277,17 @@ details>summary:focus-visible{outline:2px solid var(--brand-teal,#076b77);outlin
   max-height: 560px;
   overflow-y: auto;
 }
+
+/* Lock header actions and CLS-prone hazard table card */
+.page-actions {
+  min-height: 44px;
+  contain: layout style;
+}
+#hazardReportsSection,
+#hazardReportsSection .table-card,
+#hazardReportsSection .table-responsive {
+  overflow-anchor: none;
+}
+#hazardReportsSection :is(th, td, .badge, button) {
+  font-synthesis-weight: none;
+}
