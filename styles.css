@@ -10305,3 +10305,17 @@ details>summary:focus-visible{outline:2px solid var(--brand-teal,#076b77);outlin
   min-height: 44px;
   contain: layout style;
 }
+
+/* CLS-v4: strict table & header shift lock */
+.main-wrapper .page-header .page-actions {
+  min-height: 44px;
+  flex-wrap: nowrap;
+  contain: layout style;
+}
+main#mainContent section#hazardReportsSection.table-card {
+  contain: layout;
+  overflow-anchor: none;
+}
+main#mainContent section#hazardReportsSection :is(th, td) {
+  overflow-wrap: anywhere;
+}
