@@ -72,7 +72,10 @@ export default async function logErrorHandler(req, res, deps = {}) {
   try {
     raw = await readBody(req);
   } catch (_) {
-    raw = "";
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ ok: false, error: "invalid_json" }));
+    return;
   }
   if (Buffer.byteLength(raw, "utf8") > MAX_ERROR_BYTES) {
     res.statusCode = 413;
@@ -85,6 +88,12 @@ export default async function logErrorHandler(req, res, deps = {}) {
   try {
     parsed = JSON.parse(raw || "{}");
   } catch (_) {
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ ok: false, error: "invalid_json" }));
+    return;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ ok: false, error: "invalid_json" }));

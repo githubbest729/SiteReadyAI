@@ -226,6 +226,18 @@ test("/api/log-error enforces 405, 413, 400, 429, and scrubs PII", async () => {
   await logErrorHandler({ method: "POST", headers: {}, body: "{oops" }, res400);
   assert.equal(res400.statusCode, 400);
 
+  // Simulate Vercel Node runtime throwing Invalid JSON from lazy req.body getter
+  const vercelMalformedReq = { method: "POST", headers: { "content-type": "application/json" } };
+  Object.defineProperty(vercelMalformedReq, "body", {
+    get() {
+      throw new Error("Invalid JSON");
+    },
+  });
+  const resVercel400 = makeRes();
+  await logErrorHandler(vercelMalformedReq, resVercel400);
+  assert.equal(resVercel400.statusCode, 400);
+  assert.equal(resVercel400.getJson().error, "invalid_json");
+
   const logs = [];
   const origLog = console.log;
   console.log = (line) => logs.push(String(line));
