@@ -52,16 +52,20 @@ function getClientIp(req) {
 function checkRateLimit(req, deps = {}) {
   const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_RATE_LIMIT_MAX;
   const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_RATE_LIMIT_WINDOW_MS;
-  const now = Date.now();
-  const bucketKey = `${getClientIp(req)}:${Math.floor(now / windowMs)}`;
-  const count = (platformRateBuckets.get(bucketKey) || 0) + 1;
-  platformRateBuckets.set(bucketKey, count);
+  const now = Number.isFinite(deps.nowMs) ? deps.nowMs : Date.now();
+  const ip = getClientIp(req);
   if (platformRateBuckets.size > 5000) {
-    for (const k of platformRateBuckets.keys()) {
-      if (!k.endsWith(`:${Math.floor(now / windowMs)}`)) platformRateBuckets.delete(k);
+    for (const [k, v] of platformRateBuckets.entries()) {
+      if (!v || now - v.windowStart >= windowMs) platformRateBuckets.delete(k);
     }
   }
-  return count <= max;
+  const entry = platformRateBuckets.get(ip);
+  if (!entry || now - entry.windowStart >= windowMs) {
+    platformRateBuckets.set(ip, { windowStart: now, count: 1 });
+    return 1 <= max;
+  }
+  entry.count += 1;
+  return entry.count <= max;
 }
 
 export function resetPlatformRateLimitForTest() {

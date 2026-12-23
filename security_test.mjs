@@ -97,23 +97,21 @@ test("/api/platform enforces 405, 413, 400, 401 auth checks, 429 rate limit, and
   );
   assert.equal(res401Expired.statusCode, 401);
 
-  // 429 rate limit
+  // 429 rate limit (fixed nowMs + isolated IP so minute-boundary ticks can never flake)
   resetPlatformRateLimitForTest();
-  const rOk = makeRes();
-  await platformHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.0.99" }, body: { action: "glossary_map", text: "bhara" } }, rOk, {
-    env: {},
-    rateLimitMax: 1,
-  });
-  assert.equal(rOk.statusCode, 200);
-  const r429 = makeRes();
-  await platformHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.0.99" }, body: { action: "glossary_map", text: "bhara" } }, r429, {
-    env: {},
-    rateLimitMax: 1,
-  });
-  assert.equal(r429.statusCode, 429);
-  assert.equal(r429.getJson().autoClosure, false);
-  assert.equal(r429.getJson().needs_human_approval, true);
-  resetPlatformRateLimitForTest();
+  const rlOpts = { env: {}, rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 };
+  try {
+    const rOk = makeRes();
+    await platformHandler({ method: "POST", headers: { "x-forwarded-for": "10.99.0.1" }, body: { action: "glossary_map", text: "bhara" } }, rOk, rlOpts);
+    assert.equal(rOk.statusCode, 200);
+    const r429 = makeRes();
+    await platformHandler({ method: "POST", headers: { "x-forwarded-for": "10.99.0.1" }, body: { action: "glossary_map", text: "bhara" } }, r429, rlOpts);
+    assert.equal(r429.statusCode, 429);
+    assert.equal(r429.getJson().autoClosure, false);
+    assert.equal(r429.getJson().needs_human_approval, true);
+  } finally {
+    resetPlatformRateLimitForTest();
+  }
 });
 
 test("/api/transcribe enforces 405, 401, 403 consent/tenant, 413, and 415", async () => {
@@ -246,11 +244,11 @@ test("/api/log-error enforces 405, 413, 400, 429, and scrubs PII", async () => {
     await logErrorHandler(
       {
         method: "POST",
-        headers: { "x-forwarded-for": "10.0.0.42" },
+        headers: { "x-forwarded-for": "10.99.0.2" },
         body: { message: "Crash for ali@company.ae tel +971501234567 EID 784-1990-1234567-1" },
       },
       resOk,
-      { rateLimitMax: 1 }
+      { rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
     );
     assert.equal(resOk.statusCode, 200);
     assert.equal(logs.length, 1);
@@ -261,9 +259,9 @@ test("/api/log-error enforces 405, 413, 400, 429, and scrubs PII", async () => {
 
     const res429 = makeRes();
     await logErrorHandler(
-      { method: "POST", headers: { "x-forwarded-for": "10.0.0.42" }, body: { message: "retry" } },
+      { method: "POST", headers: { "x-forwarded-for": "10.99.0.2" }, body: { message: "retry" } },
       res429,
-      { rateLimitMax: 1 }
+      { rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
     );
     assert.equal(res429.statusCode, 429);
   } finally {
@@ -285,19 +283,26 @@ test("/api/agent enforces 405, 413, 429, and needs_human_approval: true", async 
   assert.equal(res413.statusCode, 413);
   assert.equal(res413.getJson().needs_human_approval, true);
 
-  const r1 = makeRes();
-  await agentHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.0.77" }, body: { goal: "check scaffold" } }, r1, {
-    rateLimitMax: 1,
-  });
-  assert.equal(r1.statusCode, 200);
-  const r429 = makeRes();
-  await agentHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.0.77" }, body: { goal: "check scaffold" } }, r429, {
-    rateLimitMax: 1,
-  });
-  assert.equal(r429.statusCode, 429);
-  assert.equal(r429.getJson().needs_human_approval, true);
-  assert.equal(r429.getJson().autoClosure, false);
-  resetAgentRateLimitForTest();
+  try {
+    const r1 = makeRes();
+    await agentHandler({ method: "POST", headers: { "x-forwarded-for": "10.99.0.3" }, body: { goal: "check scaffold" } }, r1, {
+      rateLimitMax: 1,
+      rateLimitWindowMs: 60_000,
+      nowMs: 1_700_000_000_000,
+    });
+    assert.equal(r1.statusCode, 200);
+    const r429 = makeRes();
+    await agentHandler({ method: "POST", headers: { "x-forwarded-for": "10.99.0.3" }, body: { goal: "check scaffold" } }, r429, {
+      rateLimitMax: 1,
+      rateLimitWindowMs: 60_000,
+      nowMs: 1_700_000_000_000,
+    });
+    assert.equal(r429.statusCode, 429);
+    assert.equal(r429.getJson().needs_human_approval, true);
+    assert.equal(r429.getJson().autoClosure, false);
+  } finally {
+    resetAgentRateLimitForTest();
+  }
 });
 
 test("scripts/security-audit.mjs passes on the repository", () => {
@@ -424,12 +429,23 @@ test("OWASP headers, /api/tts & /api/monitor limits, zero stack leaks, and secur
   await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.55.1" }, body: "a".repeat(9000) }, tts413);
   assert.equal(tts413.statusCode, 413);
 
-  const ttsOk = makeRes();
-  await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.55.2" }, body: { text: "Test" } }, ttsOk, { rateLimitMax: 1 });
-  const tts429 = makeRes();
-  await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.55.2" }, body: { text: "Test" } }, tts429, { rateLimitMax: 1 });
-  assert.equal(tts429.statusCode, 429);
-  resetTtsRateLimitForTest();
+  try {
+    const ttsOk = makeRes();
+    await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.99.0.4" }, body: { text: "Test" } }, ttsOk, {
+      rateLimitMax: 1,
+      rateLimitWindowMs: 60_000,
+      nowMs: 1_700_000_000_000,
+    });
+    const tts429 = makeRes();
+    await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.99.0.4" }, body: { text: "Test" } }, tts429, {
+      rateLimitMax: 1,
+      rateLimitWindowMs: 60_000,
+      nowMs: 1_700_000_000_000,
+    });
+    assert.equal(tts429.statusCode, 429);
+  } finally {
+    resetTtsRateLimitForTest();
+  }
 
   // /api/monitor: 413 oversized POST + security headers
   const prevCron = process.env.CRON_SECRET;

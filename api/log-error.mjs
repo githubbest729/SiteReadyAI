@@ -12,12 +12,16 @@ const DEFAULT_RATE_LIMIT_WINDOW_MS = 60_000;
 function checkRateLimit(req, deps = {}) {
   const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_RATE_LIMIT_MAX;
   const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_RATE_LIMIT_WINDOW_MS;
+  const now = Number.isFinite(deps.nowMs) ? deps.nowMs : Date.now();
   const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
   const ip = typeof xff === "string" && xff.trim() ? xff.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
-  const key = `${ip}:${Math.floor(Date.now() / windowMs)}`;
-  const count = (rateBuckets.get(key) || 0) + 1;
-  rateBuckets.set(key, count);
-  return count <= max;
+  const entry = rateBuckets.get(ip);
+  if (!entry || now - entry.windowStart >= windowMs) {
+    rateBuckets.set(ip, { windowStart: now, count: 1 });
+    return 1 <= max;
+  }
+  entry.count += 1;
+  return entry.count <= max;
 }
 
 export function resetLogErrorRateLimitForTest() {
