@@ -245,6 +245,25 @@ export function parseMultipartFormData(bodyBuffer, contentTypeHeader) {
   return { ok: true, fields, file };
 }
 
+const transcribeRateBuckets = new Map();
+const DEFAULT_TRANSCRIBE_RATE_MAX = 30;
+const DEFAULT_TRANSCRIBE_RATE_WINDOW_MS = 60_000;
+
+function checkTranscribeRateLimit(req, deps = {}) {
+  const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_TRANSCRIBE_RATE_MAX;
+  const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_TRANSCRIBE_RATE_WINDOW_MS;
+  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
+  const ip = typeof xff === "string" && xff.trim() ? xff.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
+  const key = `${ip}:${Math.floor(Date.now() / windowMs)}`;
+  const count = (transcribeRateBuckets.get(key) || 0) + 1;
+  transcribeRateBuckets.set(key, count);
+  return count <= max;
+}
+
+export function resetTranscribeRateLimitForTest() {
+  transcribeRateBuckets.clear();
+}
+
 export default async function transcribeHandler(req, res, deps = {}) {
   const env = deps.env || process.env;
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
@@ -255,7 +274,9 @@ export default async function transcribeHandler(req, res, deps = {}) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Vary", "Origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
 
   if (req.method === "OPTIONS") {
     res.statusCode = 204;
@@ -267,6 +288,16 @@ export default async function transcribeHandler(req, res, deps = {}) {
       ok: false,
       error: "method_not_allowed",
       message: "Use POST.",
+      autoClosure: false,
+      needs_human_approval: true,
+    });
+    return;
+  }
+  if (!checkTranscribeRateLimit(req, deps)) {
+    sendJson(res, 429, {
+      ok: false,
+      error: "rate_limited",
+      message: "Too many transcription requests. Please wait a moment and try again.",
       autoClosure: false,
       needs_human_approval: true,
     });

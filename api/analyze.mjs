@@ -250,6 +250,9 @@ export default async function vercelAnalyze(req, res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Vary", "Origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
 
   if (req.method === "OPTIONS") {
     res.statusCode = 204;
@@ -430,7 +433,9 @@ export default async function vercelAnalyze(req, res) {
       fallbackRecommended: true,
       autoClosure: false,
       needs_human_approval: true,
-      message: (err && err.message) ? redactPiiForAi(err.message) : "The AI assistant is temporarily busy or unavailable. Your hazard report has been saved locally so no work is lost.",
+      message: isTimeout
+        ? "The AI assistant timed out. Your hazard report has been saved locally."
+        : "The AI assistant is temporarily busy or unavailable. Your hazard report has been saved locally so no work is lost.",
     }));
     return;
   }

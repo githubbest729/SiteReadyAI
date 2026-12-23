@@ -94,6 +94,15 @@ for (const directive of ["default-src 'self'", "object-src 'none'", "base-uri 's
 assert.equal(headerMap.get("x-content-type-options"), "nosniff", "Missing X-Content-Type-Options: nosniff");
 assert.ok(headerMap.get("referrer-policy"), "Missing Referrer-Policy header");
 assert.ok(headerMap.get("cross-origin-opener-policy"), "Missing Cross-Origin-Opener-Policy header");
+assert.ok((headerMap.get("strict-transport-security") || "").includes("max-age="), "Missing Strict-Transport-Security header");
+
+// Verify all api/*.mjs handlers set X-Content-Type-Options and Cache-Control.
+const apiDir = path.join(ROOT, "api");
+for (const entry of fs.readdirSync(apiDir).filter((f) => f.endsWith(".mjs"))) {
+  const src = fs.readFileSync(path.join(apiDir, entry), "utf8");
+  assert.match(src, /X-Content-Type-Options/i, `Missing X-Content-Type-Options in api/${entry}`);
+  assert.match(src, /Cache-Control/i, `Missing Cache-Control in api/${entry}`);
+}
 
 // Verify 5-file core shell budget (<= 750 KB) and Vercel api/ function limit (<= 12).
 const shellFiles = ["index.html", "styles.css", "app.js", "sw.js", "region-presets.js"];

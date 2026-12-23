@@ -5,7 +5,26 @@
  */
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_TEXT_CHARS = 1500;
+const MAX_BODY_BYTES = 8192;
 const ALLOWED_VOICES = new Set(["alloy", "echo", "fable", "onyx", "nova", "shimmer"]);
+const ttsRateBuckets = new Map();
+const DEFAULT_TTS_RATE_MAX = 30;
+const DEFAULT_TTS_RATE_WINDOW_MS = 60_000;
+
+function checkTtsRateLimit(req, deps = {}) {
+  const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_TTS_RATE_MAX;
+  const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_TTS_RATE_WINDOW_MS;
+  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
+  const ip = typeof xff === "string" && xff.trim() ? xff.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
+  const key = `${ip}:${Math.floor(Date.now() / windowMs)}`;
+  const count = (ttsRateBuckets.get(key) || 0) + 1;
+  ttsRateBuckets.set(key, count);
+  return count <= max;
+}
+
+export function resetTtsRateLimitForTest() {
+  ttsRateBuckets.clear();
+}
 
 async function readBody(req) {
   if (req.body !== undefined && req.body !== null) {
@@ -23,12 +42,15 @@ function scrubPii(text) {
     .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[redacted phone]");
 }
 
-export default async function ttsHandler(req, res) {
+export default async function ttsHandler(req, res, deps = {}) {
   const origin = req.headers && typeof req.headers.origin === "string" ? req.headers.origin : "";
   if (ALLOWED_ORIGINS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Vary", "Origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
 
   if (req.method === "OPTIONS") {
     res.statusCode = 204;
@@ -41,10 +63,22 @@ export default async function ttsHandler(req, res) {
     res.end(JSON.stringify({ ok: false, error: "method_not_allowed", message: "Use POST." }));
     return;
   }
+  if (!checkTtsRateLimit(req, deps)) {
+    res.statusCode = 429;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ ok: false, error: "rate_limited", fallbackRecommended: true }));
+    return;
+  }
 
   let parsed = {};
   try {
     const raw = await readBody(req);
+    if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+      res.statusCode = 413;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ ok: false, error: "payload_too_large", fallbackRecommended: true, message: "Request body exceeds 8 KB limit." }));
+      return;
+    }
     parsed = JSON.parse(raw || "{}");
   } catch (_) {
     res.statusCode = 400;

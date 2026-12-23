@@ -11,6 +11,7 @@ import { sendEscalationAlert } from "../netlify/functions/escalation-alert.mjs";
 
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const CRON_SCHEDULE = "0 6 * * *";
+const MAX_BODY_BYTES = 65536;
 
 async function readBody(req) {
   if (req.body !== undefined && req.body !== null) {
@@ -38,6 +39,9 @@ export default async function vercelMonitor(req, res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Vary", "Origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Content-Type", "application/json");
 
   if (req.method === "OPTIONS") {
@@ -89,6 +93,11 @@ export default async function vercelMonitor(req, res) {
   if (req.method === "POST") {
     try {
       const raw = await readBody(req);
+      if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+        res.statusCode = 413;
+        res.end(JSON.stringify({ ok: false, error: "payload_too_large", message: "Request body exceeds 64 KB limit." }));
+        return;
+      }
       const parsed = raw ? JSON.parse(raw) : {};
       if (Array.isArray(parsed.items)) items = parsed.items;
     } catch (_) {

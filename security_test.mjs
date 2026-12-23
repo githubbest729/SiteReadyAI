@@ -392,3 +392,61 @@ test("scripts/agent-a11y-audit.mjs --fixture passes cleanly", () => {
   });
   assert.match(out, /OK: agent-a11y-audit passed/);
 });
+
+test("OWASP headers, /api/tts & /api/monitor limits, zero stack leaks, and security-smoke skip", async () => {
+  const { default: ttsHandler, resetTtsRateLimitForTest } = await import("./api/tts.mjs");
+  const { resetTranscribeRateLimitForTest } = await import("./api/transcribe.mjs");
+  resetTtsRateLimitForTest();
+  resetTranscribeRateLimitForTest();
+
+  // /api/tts: 405, 413 oversized, 429 rate limit + security headers
+  const tts405 = makeRes();
+  await ttsHandler({ method: "GET", headers: {} }, tts405);
+  assert.equal(tts405.statusCode, 405);
+  assert.equal(tts405.headers["x-content-type-options"], "nosniff");
+  assert.equal(tts405.headers["cache-control"], "no-store");
+  assert.equal(tts405.headers["referrer-policy"], "no-referrer");
+  assert.equal(tts405.headers["vary"], "Origin");
+
+  const tts413 = makeRes();
+  await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.55.1" }, body: "a".repeat(9000) }, tts413);
+  assert.equal(tts413.statusCode, 413);
+
+  const ttsOk = makeRes();
+  await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.55.2" }, body: { text: "Test" } }, ttsOk, { rateLimitMax: 1 });
+  const tts429 = makeRes();
+  await ttsHandler({ method: "POST", headers: { "x-forwarded-for": "10.0.55.2" }, body: { text: "Test" } }, tts429, { rateLimitMax: 1 });
+  assert.equal(tts429.statusCode, 429);
+  resetTtsRateLimitForTest();
+
+  // /api/monitor: 413 oversized POST + security headers
+  const prevCron = process.env.CRON_SECRET;
+  try {
+    process.env.CRON_SECRET = "smoke-secret";
+    const mon413 = makeRes();
+    await monitorHandler(
+      { method: "POST", headers: { authorization: "Bearer smoke-secret" }, body: "x".repeat(70000) },
+      mon413
+    );
+    assert.equal(mon413.statusCode, 413);
+    assert.equal(mon413.headers["x-content-type-options"], "nosniff");
+    assert.equal(mon413.headers["cache-control"], "no-store");
+    assert.equal(mon413.headers["referrer-policy"], "no-referrer");
+  } finally {
+    if (prevCron === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = prevCron;
+  }
+
+  // Zero stack-trace leakage on error responses
+  const rawErr = JSON.stringify(tts413.getJson());
+  assert.equal(/\bat\s+[A-Za-z0-9_$.]+\s*\(|node:internal/.test(rawErr), false);
+
+  // scripts/security-smoke.mjs skips cleanly when SITEREADY_SECURITY_SMOKE_URL is unset
+  const env = { ...process.env };
+  delete env.SITEREADY_SECURITY_SMOKE_URL;
+  const smokeOut = execFileSync(process.execPath, [path.join(__dirname, "scripts", "security-smoke.mjs")], {
+    encoding: "utf8",
+    env,
+  });
+  assert.match(smokeOut, /SKIP: SITEREADY_SECURITY_SMOKE_URL not set/);
+});
