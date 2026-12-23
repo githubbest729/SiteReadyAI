@@ -755,11 +755,11 @@
           </div>
           <div id="analyticsDecisionSupport" class="analytics-grid analytics-decision-grid"></div>
           <details id="adminControlTowerDetails" class="admin-disclosure" style="margin-bottom:14px;">
-  <summary style="cursor:pointer;font-weight:600;padding:8px 2px;">Admin &amp; Audit Details (Control Tower / WORM)</summary>
-  <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Multi-Site Portfolio Control Tower">
+  <summary style="cursor:pointer;font-weight:600;padding:8px 2px;">Extra Safety Logs</summary>
+  <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Extra Safety Logs">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <h2 class="table-card-title" style="margin:0;">Multi-Site Portfolio Control Tower</h2>
-              <span id="controlTowerWormBadge" class="badge badge--resolved">WORM Audit Lock: Active</span>
+              <h2 class="table-card-title" style="margin:0;">Extra Safety Logs</h2>
+              <span id="controlTowerWormBadge" class="badge badge--resolved">Safety Log Lock: Active</span>
             </div>
             <div id="controlTowerMetrics" style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#2d3644;"></div>
           </div>
@@ -776,7 +776,7 @@
                 </span>
               </div>
               <div id="analyticsTotalActions" class="stat-value">0</div>
-              <div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Total corrective actions</div>
+              <div class="stat-meta"><span class="demo-only">Demo Data &bull; </span>Total fix-it tasks</div>
             </article>
 
             <article class="stat-card">
@@ -790,7 +790,7 @@
                 </span>
               </div>
               <div id="analyticsClosureRate" class="stat-value">0%</div>
-              <div class="stat-meta stat-meta--positive">Manual HSE verification required</div>
+              <div class="stat-meta stat-meta--positive">Safety Officer check needed</div>
             </article>
 
             <article class="stat-card">
@@ -826,9 +826,9 @@
             <article class="analytics-card analytics-card--wide">
               <div class="analytics-card-header">
                 <div>
-                  <h2 class="analytics-card-title">Corrective Action Pipeline</h2>
+                  <h2 class="analytics-card-title">Fix-It Progress</h2>
                   <p class="analytics-card-sub">
-                    Live distribution across Open, In Progress, Awaiting HSE Review, and Verified Closed
+                    Live status across Open, In Progress, Waiting for Safety Check, and Checked &amp; Closed
                   </p>
                 </div>
                 <span class="demo-record-tag">Demo Data</span>
@@ -851,7 +851,7 @@
               <div class="analytics-card-header">
                 <div>
                   <h2 class="analytics-card-title">Priority Distribution</h2>
-                  <p class="analytics-card-sub">Breakdown across Critical, High, Medium, and Low corrective actions</p>
+                  <p class="analytics-card-sub">Breakdown across Critical, High, Medium, and Low fix-it tasks</p>
                 </div>
               </div>
               <div id="analyticsPriorityBars" class="bar-list"></div>
@@ -945,13 +945,13 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="settingOfficerRole" class="form-label">Local browser role (local profile only)</label>
+                  <label for="settingOfficerRole" class="form-label">Your role on this device</label>
                   <select id="settingOfficerRole" class="form-input" aria-label="Local browser officer role">
                     <option value="Lead HSE Officer">Lead Safety Officer</option>
                     <option value="HSE Inspector">Safety Inspector</option>
                     <option value="Site Supervisor">Site Supervisor</option>
                   </select>
-                  <p id="settingOfficerRoleHelp" class="field-help">Updates only your local browser profile (controls local log actions). When signed in, cloud permissions and approvals remain server-enforced via Supabase JWT/RLS.</p>
+                  <p id="settingOfficerRoleHelp" class="field-help">Updates your role on this device only. Signed-in team permissions are always checked by the server.</p>
                 </div>
 
                 <div class="form-group">
@@ -987,7 +987,7 @@
                     />
                     <button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" style="min-height:38px;white-space:nowrap;">Show</button>
                   </div>
-                  <p class="field-help">Local browser gate code for offline/demo profile actions (separate from signed-in cloud RBAC, which is enforced server-side via Supabase JWT/RLS).</p>
+                  <p class="field-help">Passcode for this device only. Signed-in team permissions are always checked by the server.</p>
                 </div>
 
                 <div class="form-group">
@@ -1060,12 +1060,15 @@
               <div class="settings-sync-panel" aria-label="Data and sync status">
                 <h3 class="info-subhead" style="margin-top:0;">Data &amp; Sync Status</h3>
                 <ul class="settings-sync-list">
-                  <li><strong>Tenant &amp; Site Isolation:</strong> Records are scoped per <code>(Site ID, Inspector ID)</code> locally and isolated per company tenant via Supabase RLS when signed in.</li>
-                  <li><strong>Production Infrastructure:</strong> Designed for Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Verified Closed restricted to authorized HSE roles).</li>
-                  <li><strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).</li>
-                  <li><strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.</li>
-                  <li><strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.</li>
+                  <li><strong>Site Isolation:</strong> Each site and user stays separate on this device and in your team cloud workspace.</li>
+                  <li><strong>Device Storage:</strong> Saved in this browser so it works offline without signal.</li>
+                  <li><strong>Cloud Backup:</strong> Optional team backup when you sign in.</li>
+                  <li><strong>AI Privacy:</strong> Phone numbers and emails are removed before hazard text is checked.</li>
                 </ul>
+                <details class="footer-note-details" style="display:block;margin:8px 0 0;">
+                  <summary>More App Details</summary>
+                  <span>Production infrastructure: Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Checked &amp; Closed restricted to authorized Safety Officer roles).</span>
+                </details>
                 <div id="companyOnboardingBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
                   <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Create Your Isolated Company Workspace</div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1330,7 +1333,7 @@
 
           <div id="hseApprovalBox" class="hse-approval-box" aria-live="polite">
             <div class="hse-approval-header">
-              <span class="hse-approval-title">HSE Review Required</span>
+              <span class="hse-approval-title">Safety Officer Check Needed</span>
               <span id="hseApprovalBadge" class="approval-pill approval-pill--pending">
                 Requires HSE Approval
               </span>

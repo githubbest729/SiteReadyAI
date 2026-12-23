@@ -1008,7 +1008,7 @@
     },
     Settings: {
       title: "Workspace Settings",
-      subtitle: "Configure active site details, default SLA targets, local storage, and optional Supabase cloud sync (RLS).",
+      subtitle: "Set your site details, fix-time goals, device storage, and optional Cloud backup.",
     },
   };
 
@@ -1795,7 +1795,7 @@
     modals: {
       signInModalTitle: { en: "Sign in to sync your site data", ar: "تسجيل الدخول لمزامنة بيانات الموقع" },
       verifyModalTitle: { en: "Safety Officer Check Required", ar: "مطلوب تحقق مسؤول السلامة" },
-      controlTowerWormBadge: { en: "WORM Audit Lock: Active", ar: "قفل التدقيق الثابت: نشط" },
+      controlTowerWormBadge: { en: "Safety Log Lock: Active", ar: "قفل التدقيق الثابت: نشط" },
     },
     roles: {
       "Field Worker": "عامل ميداني",
@@ -2068,7 +2068,7 @@
       const labelMap = {
         settingSiteName: ["الموقع الإنشائي النشط", "Active Construction Site"],
         settingOfficerName: ["اسم مسؤول السلامة الرئيسي", "Lead HSE Officer Name"],
-        settingOfficerRole: ["الدور المحلي في المتصفح (ملف محلي فقط)", "Local browser role (local profile only)"],
+        settingOfficerRole: ["دورك على هذا الجهاز", "Your role on this device"],
         settingSiteId: ["معرّف الموقع (لفصل السجلات)", "Site ID (keep records separate)"],
         settingInspectorId: ["معرّف المفتش (لفصل المستخدمين)", "Inspector ID (keep users separate)"],
         settingAccessCode: ["رمز وصول مشرف الموقع (بوابة المتصفح المحلية)", "Site Supervisor Access Code (Local Browser Gate)"],
@@ -2092,14 +2092,14 @@
       const helps = settingsCard1.querySelectorAll("#settingsForm .field-help");
       const helpPairs = [
         [
-          '<bdi dir="rtl">يُحدّث ملف المتصفح المحلي فقط (يتحكم بإجراءات السجل المحلية). عند تسجيل الدخول، تبقى صلاحيات السحابة والاعتمادات مفروضة من الخادم عبر <bdi dir="ltr"><code dir="ltr">Supabase JWT/RLS</code></bdi>.</bdi>',
-          "Updates only your local browser profile (controls local log actions). When signed in, cloud permissions and approvals remain server-enforced via Supabase JWT/RLS.",
+          '<bdi dir="rtl">يُحدّث دورك على هذا الجهاز فقط. عند تسجيل الدخول، يتحقق الخادم دائماً من صلاحيات الفريق.</bdi>',
+          "Updates your role on this device only. Signed-in team permissions are always checked by the server.",
         ],
         ["يستخدم لفصل سجلات هذا الموقع في هذا المتصفح.", "Used to keep this site's records separate on this browser."],
         ["يحصل كل مفتش على هذا المتصفح على سجلات معزولة بالكامل.", "Each inspector on this browser gets their own fully isolated records."],
         [
-          '<bdi dir="rtl">رمز بوابة محلي على هذا المتصفح لإجراءات الوضع المحلي/التجريبي (منفصل عن صلاحيات السحابة المفروضة من الخادم عبر <bdi dir="ltr"><code dir="ltr">Supabase JWT/RLS</code></bdi>).</bdi>',
-          "Local browser gate code for offline/demo profile actions (separate from signed-in cloud RBAC, which is enforced server-side via Supabase JWT/RLS).",
+          '<bdi dir="rtl">رمز مرور لهذا الجهاز فقط. عند تسجيل الدخول، يتحقق الخادم دائماً من صلاحيات الفريق.</bdi>',
+          "Passcode for this device only. Signed-in team permissions are always checked by the server.",
         ],
       ];
       helps.forEach((h, idx) => {
@@ -2162,18 +2162,16 @@
       const syncHead = settingsCard2.querySelector(".settings-sync-panel .info-subhead");
       if (syncHead) syncHead.textContent = isAr ? "حالة البيانات والمزامنة" : "Data & Sync Status";
       const syncItemsEn = [
-        '<strong>Tenant &amp; Site Isolation:</strong> Records are scoped per <code>(Site ID, Inspector ID)</code> locally and isolated per company tenant via Supabase RLS when signed in.',
-        '<strong>Production Infrastructure:</strong> Designed for Vercel Pro + Supabase Pro (Supavisor transaction pooling + JWT-scoped RLS; Verified Closed restricted to authorized HSE roles).',
-        '<strong>Primary Storage:</strong> Browser <code>localStorage</code> (offline-first, works without signal).',
-        '<strong>Cloud Sync:</strong> Optional Supabase Row-Level Security (RLS) when signed in.',
-        '<strong>Outbound AI Privacy:</strong> Phone numbers and email addresses are redacted before analysis.',
+        '<strong>Site Isolation:</strong> Each site and user stays separate on this device and in your team cloud workspace.',
+        '<strong>Device Storage:</strong> Saved in this browser so it works offline without signal.',
+        '<strong>Cloud Backup:</strong> Optional team backup when you sign in.',
+        '<strong>AI Privacy:</strong> Phone numbers and emails are removed before hazard text is checked.',
       ];
       const syncItemsAr = [
-        '<strong>عزل المستأجر والموقع:</strong> <bdi dir="rtl">تُفصل السجلات محلياً لكل <bdi dir="ltr"><code dir="ltr">(Site ID, Inspector ID)</code></bdi> وتُعزل سحابياً عبر <bdi dir="ltr"><code dir="ltr">Supabase RLS</code></bdi> عند تسجيل الدخول.</bdi>',
-        '<strong>البنية التحتية للإنتاج:</strong> <bdi dir="rtl">مصمم لمنصتي <bdi dir="ltr"><code dir="ltr">Vercel Pro + Supabase Pro</code></bdi> (تجميع <bdi dir="ltr"><code dir="ltr">Supavisor</code></bdi> وسياسات <bdi dir="ltr"><code dir="ltr">JWT RLS</code></bdi>؛ الإغلاق المعتمد مقتصر على أدوار السلامة المصرح لها).</bdi>',
-        '<strong>التخزين الأساسي:</strong> <bdi dir="rtl">ذاكرة المتصفح <bdi dir="ltr"><code dir="ltr">localStorage</code></bdi> (العمل دون اتصال أولاً).</bdi>',
-        '<strong>المزامنة السحابية:</strong> <bdi dir="rtl">اختيارية عبر <bdi dir="ltr"><code dir="ltr">Supabase Row-Level Security (RLS)</code></bdi> عند تسجيل الدخول.</bdi>',
-        '<strong>خصوصية الذكاء الاصطناعي:</strong> <bdi dir="rtl">تُحجب أرقام الهواتف وعناوين البريد الإلكتروني قبل التحليل.</bdi>',
+        '<strong>عزل المواقع:</strong> <bdi dir="rtl">تبقى بيانات كل موقع ومستخدم منفصلة على هذا الجهاز وفي مساحة فريقك السحابية.</bdi>',
+        '<strong>تخزين الجهاز:</strong> <bdi dir="rtl">محفوظ في هذا المتصفح ليعمل دون اتصال بالإنترنت.</bdi>',
+        '<strong>النسخ الاحتياطي السحابي:</strong> <bdi dir="rtl">نسخ احتياطي اختياري للفريق عند تسجيل الدخول.</bdi>',
+        '<strong>خصوصية الذكاء الاصطناعي:</strong> <bdi dir="rtl">تُحذف أرقام الهواتف والبريد الإلكتروني قبل فحص نص الخطر.</bdi>',
       ];
       settingsCard2.querySelectorAll(".settings-sync-list li").forEach((li, idx) => {
         if (!syncItemsEn[idx]) return;
@@ -2214,7 +2212,7 @@
       roleEl.textContent = isAr ? (UI_AR_STRINGS.roles[baseRole] || baseRole) : localizeLabel("roles", baseRole);
     }
     const ctTitle = document.querySelector("#portfolioControlTowerCard .table-card-title");
-    if (ctTitle) ctTitle.textContent = isAr ? "برج التحكم متعدد المواقع" : "Multi-Site Portfolio Control Tower";
+    if (ctTitle) ctTitle.textContent = isAr ? "برج التحكم متعدد المواقع" : "Extra Safety Logs";
     if (typeof renderPortfolioControlTower === "function") renderPortfolioControlTower();
     if (typeof renderHazardsTable === "function" && typeof tableBody !== "undefined" && tableBody) renderHazardsTable();
     if (typeof renderCorrectiveActions === "function" && typeof correctiveActionsBody !== "undefined" && correctiveActionsBody) renderCorrectiveActions();
@@ -3107,9 +3105,9 @@ function screenHazardInput(text) {
 
     const cardMeta = [
       "Open hazard reports",
-      "Corrective actions in progress",
-      "Corrective actions past due",
-      "Corrective actions verified closed",
+      "Fix-it tasks in progress",
+      "Fix-it tasks past due",
+      "Fix-it tasks checked & closed",
     ];
     const scopedH = hazards.filter((h) => demoModeOn || !h.isDemo).length;
     const scopedA = correctiveActions.filter((a) => demoModeOn || !a.isDemo).length;
@@ -3118,7 +3116,7 @@ function screenHazardInput(text) {
       reportCountBadge.setAttribute("dir", isArBadge ? "rtl" : "ltr");
       reportCountBadge.innerHTML = isArBadge
         ? `<bdi dir="rtl">${scopedH} مخاطر · ${scopedA} إجراءات تصحيحية (${scopedH + scopedA} ${demoModeOn ? "سجل تجريبي" : "سجل حي"})</bdi>`
-        : `<bdi dir="ltr">${scopedH} Hazards · ${scopedA} Corrective Actions (${scopedH + scopedA}${demoModeOn ? " Demo Records)" : " Live Records)"}</bdi>`;
+        : `<bdi dir="ltr">${scopedH} Hazards · ${scopedA} Fix-It Tasks (${scopedH + scopedA}${demoModeOn ? " Demo Records)" : " Live Records)"}</bdi>`;
     }
     document.querySelectorAll("#summaryGrid .stat-meta").forEach((el, i) => {
       if (cardMeta[i]) el.textContent = cardMeta[i];
@@ -3209,9 +3207,9 @@ function screenHazardInput(text) {
       return { label: "Verified by HSE", cls: "ai-assist--verified" };
     }
     if (linked.status === "Awaiting HSE Review") {
-      return { label: "Analysis ready \u00b7 HSE review required", cls: "ai-assist--review" };
+      return { label: "Analysis ready \u00b7 Safety Officer check needed", cls: "ai-assist--review" };
     }
-    return { label: "Corrective action recommended \u00b7 HSE approval required", cls: "ai-assist--action" };
+    return { label: "Fix-it task suggested \u00b7 Safety Officer check needed", cls: "ai-assist--action" };
   }
 
   function formatDetailDate(value, withTime) {
@@ -3329,7 +3327,7 @@ function screenHazardInput(text) {
     const verificationText = verified
       ? "Verified by HSE"
       : linked
-        ? "Not verified \u2014 HSE approval required"
+        ? "Not checked \u2014 Safety Officer check needed"
         : "No corrective action raised yet";
     const lastUpdated = linked && linked.approvedAt ? linked.approvedAt : hazard.reportedAt || null;
     const overdueHtml = overdue
@@ -4731,7 +4729,7 @@ function screenHazardInput(text) {
       analyzeModeForRecord = "live";
       recordAuditEvent("analyze");
       if (!silentWorker) {
-        showToast("Live AI analysis ready. HSE review required before creating action.", "success");
+        showToast("Safety check ready. Safety Officer check needed before creating a task.", "success");
       }
     } else {
       // AI request failed (HTTP error, timeout, or network error) → fall back with explicit message
