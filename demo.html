@@ -160,7 +160,7 @@
                 stroke-linejoin="round"
               />
             </svg>
-            Corrective Actions
+            Fix-It Tasks
           </span>
           <span id="navActionCount" class="nav-count">4</span>
         </button>
@@ -180,7 +180,7 @@
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7v5m0 4h.01" stroke-linecap="round" />
             </svg>
-            Agent Command Center
+            AI Helper
           </span>
         </button>
 
@@ -207,7 +207,7 @@
         <div id="sidebarOfficerAvatar" class="officer-avatar">TM</div>
         <div class="officer-info">
           <div id="sidebarOfficerName" class="officer-name">Tariq Al-Mansoori</div>
-          <div class="officer-role">Lead HSE Officer</div>
+          <div class="officer-role">Lead Safety Officer</div>
         </div>
         <div id="sidebarAuthStatus" class="sidebar-auth-status hidden"></div>
         <button type="button" id="sidebarAuthBtn" class="btn-outline-subtle sidebar-auth-btn" aria-label="Sign in or sign out of cloud account">Sign In</button>
@@ -251,7 +251,7 @@
               <span id="languageToggleLabel">عربي / EN</span>
             </button>
             <button type="button" id="openHelpDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard" title="Open MizanHSE quick guide (Shortcut: ?)">? Help</button>
-            <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Demo &amp; Setup controls">Demo &amp; Setup</button>
+            <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Practice Mode &amp; Setup controls">Practice Mode &amp; Setup</button>
             <button type="button" id="openModalBtn" class="btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false">
                 <path d="M12 5v14M5 12h14" stroke-linecap="round" />
@@ -269,12 +269,12 @@
               Demo Data — Not Live Site Data
             </span>
             <span class="demo-banner-note">
-              Sample construction-site data (Demo Mode). It is not live site data and is not AI output. To begin real site logging, click <strong>Start Clean Pilot</strong> (records stay local in this browser until you sign in to sync).
+              Sample construction-site data (Demo Mode). It is not live site data and is not AI output. To begin real site logging, click <strong>Clear Practice List</strong> (records stay local in this browser until you sign in to sync).
             </span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" id="demoOpenSettingsBtn" class="btn-outline-subtle clean-pilot-btn" title="Open Workspace, Region &amp; Sync settings">Workspace &amp; Sync</button>
-            <button type="button" id="startCleanPilotBtn" class="btn-outline-subtle clean-pilot-btn">Start Clean Pilot</button>
+            <button type="button" id="startCleanPilotBtn" class="btn-outline-subtle clean-pilot-btn">Clear Practice List</button>
           </div>
         </section>
 
@@ -341,17 +341,17 @@
         <div id="syncLocalPrompt" class="sync-local-prompt hidden" role="region" aria-label="Sync local records">
           <span id="syncLocalPromptText">You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?</span>
           <div class="sync-local-actions">
-            <button type="button" id="syncLocalNowBtn" class="btn-primary sync-local-btn">Sync Local Hazards</button>
+            <button type="button" id="syncLocalNowBtn" class="btn-primary sync-local-btn">Save Phone Reports</button>
             <button type="button" id="dismissSyncPromptBtn" class="btn-outline-subtle sync-local-btn">Dismiss</button>
           </div>
         </div>
 
         <!-- Slide-over Demo & Setup Drawer (houses training/demo toggles and collapsed developer tools) -->
         <div id="adminDemoBackdrop" class="admin-drawer-backdrop hidden" aria-hidden="true"></div>
-        <aside id="adminDemoDrawer" class="admin-demo-drawer" aria-label="Demo and Setup Controls" aria-hidden="true">
+        <aside id="adminDemoDrawer" class="admin-demo-drawer" aria-label="Practice Mode and Setup Controls" aria-hidden="true">
           <div class="admin-drawer-header">
-            <h2 class="admin-drawer-title">Demo &amp; Setup</h2>
-            <button type="button" id="closeAdminDrawerBtn" class="modal-close-btn" aria-label="Close Demo and Setup drawer">
+            <h2 class="admin-drawer-title">Practice Mode &amp; Setup</h2>
+            <button type="button" id="closeAdminDrawerBtn" class="modal-close-btn" aria-label="Close Practice Mode and Setup drawer">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                 <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
               </svg>
@@ -359,18 +359,18 @@
           </div>
           <div class="admin-drawer-body">
             <p class="field-help" style="margin:0 0 10px 0;line-height:1.45;">
-              <strong>Scope guide:</strong> Controls below affect <strong>sample training records</strong> in Demo Mode unless you are signed into a live site workspace. Your live site records are never deleted by demo resets.
+              <strong>Scope guide:</strong> These buttons only change practice items. Real site records are never erased.
             </p>
             <div class="admin-drawer-group">
               <button type="button" id="demoModeToggleBtn" class="btn-outline-subtle demo-mode-toggle" aria-pressed="true" title="Show or hide sample training records">
-                Demo Mode: On
+                Practice Data: On
               </button>
-              <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Test the manual HSE workflow without an active AI connection">Test Without AI Connection: Off</button>
-              <button type="button" id="startCleanPilotDrawerBtn" class="btn-outline-subtle clean-pilot-btn" title="Hide sample records and start with a clean live site workspace">Start Clean Pilot</button>
-              <button type="button" id="restoreDemoDataBtn" class="btn-outline-subtle" title="Restores sample training records only — does not alter live site records">Restore Sample Records (Demo Only)</button>
+              <button type="button" id="simulateAiOfflineBtn" class="btn-outline-subtle simulate-ai-offline-toggle" aria-pressed="false" title="Test the manual HSE workflow without an active AI connection">Offline Test: Off</button>
+              <button type="button" id="startCleanPilotDrawerBtn" class="btn-outline-subtle clean-pilot-btn" title="Hide sample records and start with a clean live site workspace">Clear Practice List</button>
+              <button type="button" id="restoreDemoDataBtn" class="btn-outline-subtle" title="Restores sample training records only — does not alter live site records">Load Practice Examples</button>
             </div>
             <details id="demoDevTools" class="demo-dev-drawer">
-              <summary class="btn-outline-subtle demo-dev-summary">Authorized / Developer Tools ▾</summary>
+              <summary class="btn-outline-subtle demo-dev-summary">Boss / Tech Tools ▾</summary>
               <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
                 <button type="button" id="loadDemoBtn" class="btn-demo">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false">
@@ -385,20 +385,20 @@
               </div>
             </details>
             <details id="advancedSystemInfo" class="advanced-sysinfo" open>
-              <summary class="advanced-sysinfo-summary">Advanced system information</summary>
+              <summary class="advanced-sysinfo-summary">More App Details</summary>
               <div class="advanced-sysinfo-body">
                 <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
                   <span id="liveClock" class="live-facts-item">Today: —</span>
-                  <span id="liveTelemetry" class="live-facts-item live-facts-live">LIVE records: —</span>
-                  <span id="liveDataSplit" class="live-facts-item live-facts-demo">DEMO records: —</span>
-                  <button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Live feed: On</button>
+                  <span id="liveTelemetry" class="live-facts-item live-facts-live">Real items: —</span>
+                  <span id="liveDataSplit" class="live-facts-item live-facts-demo">Practice items: —</span>
+                  <button type="button" id="liveFeedToggleBtn" class="btn-outline-subtle" aria-pressed="true">Auto-refresh: On</button>
                 </div>
               </div>
             </details>
             <div class="admin-secondary-stats" aria-label="Secondary site counters">
               <span>Open Critical/High: <strong id="openCriticalCount">0</strong></span>
-              <span>Awaiting HSE Approval: <strong id="awaitingHseCount">1</strong></span>
-              <span>Heat Stress Alerts: <strong id="heatStressAlertCount">0</strong> (<span id="heatStressAlertMeta">No active heat stress alerts.</span>)</span>
+              <span>Waiting for Safety Officer: <strong id="awaitingHseCount">1</strong></span>
+              <span>Hot Weather Warnings: <strong id="heatStressAlertCount">0</strong> (<span id="heatStressAlertMeta">No active heat stress alerts.</span>)</span>
             </div>
           </div>
         </aside>
@@ -531,7 +531,7 @@
               </span>
             </div>
             <div id="inProgressCount" class="stat-value">—</div>
-            <div class="stat-meta">Corrective actions in progress</div>
+            <div class="stat-meta">Fix-it tasks in progress</div>
           </article>
 
           <article class="stat-card">
@@ -545,12 +545,12 @@
               </span>
             </div>
             <div id="overdueActionsCount" class="stat-value">—</div>
-            <div class="stat-meta stat-meta--alert">Corrective actions past due</div>
+            <div class="stat-meta stat-meta--alert">Fix-it tasks past due</div>
           </article>
 
           <article class="stat-card">
             <div class="stat-card-top">
-              <span class="stat-label">Verified Closed</span>
+              <span class="stat-label">Checked &amp; Closed</span>
               <span class="stat-icon stat-icon--green" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="9" />
@@ -559,7 +559,7 @@
               </span>
             </div>
             <div id="resolvedCount" class="stat-value">—</div>
-            <div class="stat-meta stat-meta--positive">Corrective actions verified closed</div>
+            <div class="stat-meta stat-meta--positive">Fix-it tasks checked &amp; closed</div>
           </article>
         </section>
 
@@ -654,9 +654,9 @@
         >
           <div class="table-card-header">
             <div>
-              <div class="table-card-title">Corrective Actions</div>
+              <div class="table-card-title">Fix-It Tasks</div>
               <p class="table-card-subtitle">
-                Track assigned corrective actions, overdue dates, and manual HSE closure verification.
+                Track assigned fix-it tasks, due dates, and manual safety sign-off.
               </p>
             </div>
             <div class="actions-controls">
@@ -672,23 +672,23 @@
                   <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
                   <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" />
                 </svg>
-                Export Corrective Actions CSV
+                Export Fix-It Tasks (CSV)
               </button>
-              <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Audit Pack PDF template">
+              <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Safety Summary PDF template">
                 <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification)</option>
                 <option value="dubai-decree-19">Dubai Municipality (Decree 19/2025 &amp; Res. 112/2026)</option>
                 <option value="osh-cmp">OSH-CMP (CoP 53.1) Excerpt</option>
                 <option value="incident-starter">Incident / Near-Miss Investigation Starter</option>
                 <option value="ptw-log">PTW / High-Risk Activity Linkage Log</option>
-                <option value="monthly-hse">Monthly / Project HSE Performance Report</option>
+                <option value="monthly-hse">Monthly / Project Safety Performance Report</option>
                 <option value="legal-register">Legal / 2026 CoP Register Extract</option>
                 <option value="training-matrix">Training / Competency Matrix Snapshot</option>
                 <option value="sovereign-ai-gov">Data Processing &amp; Sovereign AI Governance Note</option>
                 <option value="cop-compliance-matrix">Feature-to-CoP / Dubai Guide Compliance Matrix</option>
                 <option value="agentic-oversight-brief">One-Page &quot;Agentic AI with Human Oversight&quot; Brief</option>
               </select>
-              <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Export Audit Pack (PDF)</button>
-              <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">CMMS Export &amp; Webhook</button>
+              <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Safety Summary (PDF)</button>
+              <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">Export for Repair App</button>
               <span id="actionCountBadge" class="count-pill">4 actions</span>
             </div>
           </div>
@@ -847,14 +847,14 @@
         <section id="agentCommandCenterSection" class="hidden" aria-label="AI agent command center">
           <div class="command-center-card">
             <div class="command-center-header">
-              <h2 class="command-center-title">Monitoring &amp; HSE Escalation Controls</h2>
-              <p class="command-center-subtitle">Advisory drafts and escalation alerts run in seconds; physical containment, emergency dispatch (UAE 997 / 998 / 999), and hazard closure always require manual human HSE verification.</p>
+              <h2 class="command-center-title">Safety Checks &amp; Urgent Alerts</h2>
+              <p class="command-center-subtitle">Quick safety tips and urgent alerts run in seconds; real-world fixes, emergency calls (UAE 997 / 998 / 999), and closing reports always need a Safety Officer.</p>
             </div>
             <details class="command-center-diagnostics">
-              <summary>Diagnostics, Monitoring &amp; Agentic Check</summary>
+              <summary>More Checks &amp; Settings</summary>
             <div class="agent-options" role="region" aria-label="Agent monitoring options">
               <button type="button" id="agentScheduleToggleBtn" class="btn-outline-subtle" aria-pressed="true">Scheduled monitoring: On (every 60 s)</button>
-              <p class="field-help">Server-side monitoring runs independently via Vercel Cron (/api/monitor, daily schedule) alongside optional 60-second live checks when the dashboard is open. It only queues items for HSE review and never approves or closes anything.</p>
+              <p class="field-help">Automatic checks run daily on the server and every 60 seconds while this page is open. They only put items in the Safety Officer queue and never approve or close anything.</p>
               <div class="agent-endpoint-row">
                 <label for="agentEndpointInput" class="form-label">Live AI endpoint (optional https:// URL, leave blank for Manual Safety Mode)</label>
                 <div class="agent-endpoint-inputs">
@@ -870,7 +870,7 @@
             </div>
             <div id="autonomousAgentPanel" class="autonomous-agent-panel" role="region" aria-label="Bounded Autonomous Safety Check">
               <h3 class="info-subhead" style="margin:0 0 4px;">Bounded Autonomous Safety Check (Max 5 Steps)</h3>
-              <p class="field-help" style="margin:0 0 8px;">Runs a multi-step regulation lookup and corrective-action draft via <code>/api/agent</code>. Always pauses for mandatory HSE Officer Approve / Edit / Reject sign-off.</p>
+              <p class="field-help" style="margin:0 0 8px;">Runs a multi-step safety check and fix-it draft via <code>/api/agent</code>. Always pauses for a Safety Officer to approve, edit, or reject.</p>
               <label for="autonomousGoalInput" class="form-label" style="font-size:12px;">Safety Goal or Hazard Context</label>
               <div class="autonomous-agent-controls">
                 <input type="text" id="autonomousGoalInput" class="form-input" dir="auto" placeholder="e.g., Tower B crane lift readiness check — verify permit &amp; draft action" />
@@ -929,8 +929,8 @@
                 <div class="form-group">
                   <label for="settingOfficerRole" class="form-label">Local browser role (local profile only)</label>
                   <select id="settingOfficerRole" class="form-input" aria-label="Local browser officer role">
-                    <option value="Lead HSE Officer">Lead HSE Officer</option>
-                    <option value="HSE Inspector">HSE Inspector</option>
+                    <option value="Lead HSE Officer">Lead Safety Officer</option>
+                    <option value="HSE Inspector">Safety Inspector</option>
                     <option value="Site Supervisor">Site Supervisor</option>
                   </select>
                   <p id="settingOfficerRoleHelp" class="field-help">Updates only your local browser profile (controls local log actions). When signed in, cloud permissions and approvals remain server-enforced via Supabase JWT/RLS.</p>
@@ -1035,7 +1035,7 @@
 
               <div class="settings-actions">
                 <button type="button" id="settingsExportCsvBtn" class="btn-outline-subtle">
-                  Export Corrective Actions CSV
+                  Export Fix-It Tasks (CSV)
                 </button>
               </div>
 
@@ -1683,7 +1683,7 @@
   <div id="cmmsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cmmsModalTitle">
     <div class="modal-card signin-modal-card" style="max-width:520px;background:#ffffff;color:#0d1526;border-radius:14px;padding:24px;">
       <div class="modal-header signin-modal-header">
-        <h2 id="cmmsModalTitle" class="modal-title">CMMS Export &amp; Webhook</h2>
+        <h2 id="cmmsModalTitle" class="modal-title">Export for Repair App</h2>
         <button type="button" id="closeCmmsModalBtn" class="modal-close-btn" aria-label="Close CMMS modal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
             <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />

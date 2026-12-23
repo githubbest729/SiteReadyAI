@@ -264,8 +264,8 @@
                   <label for="audioQueueTranscriptInput">What was said (even if messy)</label>
                   <input id="audioQueueTranscriptInput" type="text" placeholder="e.g., bhara loose near gen yard..." />
                 </div>
-                <div class="platform-field" style="flex:0 1 150px;">
-                  <label for="audioQueueConfidenceInput">How clear? (0 to 1)</label>
+                <div class="platform-field" style="flex:0 1 220px;">
+                  <label for="audioQueueConfidenceInput">How clear? (0 = noisy, 1 = clear)</label>
                   <input id="audioQueueConfidenceInput" type="number" min="0" max="1" step="0.05" value="0.55" />
                 </div>
                 <button type="button" id="audioQueueRecordBtn" class="btn-outline-subtle" style="min-height:44px;">🎙 Record Note</button>

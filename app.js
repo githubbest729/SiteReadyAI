@@ -442,11 +442,11 @@
             } else if (cloudSyncStatus === "error" || hasPendingLocalSync) {
               syncPromptText.innerHTML = isArSync
                 ? '<bdi dir="rtl">تم حفظ بلاغ الخطر الجديد بأمان على هذا الجهاز. المزامنة السحابية معلّقة — اضغط مزامنة المخاطر المحلية لإعادة المحاولة.</bdi>'
-                : '<bdi dir="auto">Your new hazard report is saved safely on this device. Cloud sync is pending — click Sync Local Hazards to retry.</bdi>';
+                : '<bdi dir="auto">Your new hazard report is saved safely on this device. Cloud sync is pending — click Save Phone Reports to retry.</bdi>';
             } else {
               syncPromptText.innerHTML = isArSync
                 ? '<bdi dir="rtl">المزامنة السحابية مفعّلة (<bdi dir="ltr">☁️ Synced</bdi>). لديك أيضاً سجلات محلية سابقة في المتصفح — اضغط مزامنة المخاطر المحلية لنسخها احتياطياً لفريقك.</bdi>'
-                : '<bdi dir="auto">Cloud sync is active (☁️ Synced). You also have earlier browser-local records — click Sync Local Hazards to back them up for your team.</bdi>';
+                : '<bdi dir="auto">Cloud sync is active (☁️ Synced). You also have earlier browser-local records — click Save Phone Reports to back them up for your team.</bdi>';
             }
           }
           syncPrompt.classList.remove("hidden");
@@ -768,7 +768,7 @@
     if (banner) banner.classList.toggle("hidden", !showBanner);
     document.body.classList.toggle("live-enterprise", isLiveEnterpriseMode(isCloudAuthenticated(), demoModeOn));
     if (toggle) {
-      toggle.textContent = demoModeOn ? "Demo Mode: On" : "Demo Mode: Off";
+      toggle.textContent = demoModeOn ? "Practice Data: On" : "Practice Data: Off";
       toggle.setAttribute("aria-pressed", String(demoModeOn));
       toggle.classList.toggle("active-toggle", demoModeOn);
     }
@@ -988,23 +988,23 @@
   const VIEW_META = {
     Overview: {
       title: "Site Safety Overview",
-      subtitle: "Monitor hazards and corrective actions across your construction site.",
+      subtitle: "Track site hazards and fix-it tasks across your work site.",
     },
     "Hazard Reports": {
       title: "Hazard Reports",
-      subtitle: "Search, filter, and launch AI hazard analysis on reported site hazards.",
+      subtitle: "Search, filter, and check reported site hazards.",
     },
     "Corrective Actions": {
-      title: "Corrective Actions",
-      subtitle: "Assign responsible roles, manage due dates, and complete manual HSE closure verification.",
+      title: "Fix-It Tasks",
+      subtitle: "Assign owners, set due dates, and confirm manual safety sign-off.",
     },
     "Safety Analytics": {
       title: "Safety Analytics",
       subtitle: "Live safety breakdowns calculated from your current site records.",
     },
     "Agent Command Center": {
-      title: "AI Agent Command Center",
-      subtitle: "Real tool execution, escalation queue, and HSE follow-ups. All decisions require manual human approval.",
+      title: "AI Helper",
+      subtitle: "Automatic safety checks, urgent alerts, and pending tasks. Every decision needs a real person to approve.",
     },
     Settings: {
       title: "Workspace Settings",
@@ -1787,14 +1787,14 @@
     nav: {
       overview: { en: "Overview", ar: "نظرة عامة" },
       hazards: { en: "Hazard Reports", ar: "تقارير المخاطر" },
-      actions: { en: "Corrective Actions", ar: "الإجراءات التصحيحية" },
+      actions: { en: "Fix-It Tasks", ar: "الإجراءات التصحيحية" },
       analytics: { en: "Safety Analytics", ar: "تحليلات السلامة" },
-      agent: { en: "Agent Command Center", ar: "مركز قيادة الوكيل" },
+      agent: { en: "AI Helper", ar: "مركز قيادة الوكيل" },
       settings: { en: "Settings", ar: "الإعدادات" },
     },
     modals: {
       signInModalTitle: { en: "Sign in to sync your site data", ar: "تسجيل الدخول لمزامنة بيانات الموقع" },
-      verifyModalTitle: { en: "HSE Officer Verification Required", ar: "مطلوب تحقق مسؤول السلامة" },
+      verifyModalTitle: { en: "Safety Officer Check Required", ar: "مطلوب تحقق مسؤول السلامة" },
       controlTowerWormBadge: { en: "WORM Audit Lock: Active", ar: "قفل التدقيق الثابت: نشط" },
     },
     roles: {
@@ -1835,11 +1835,29 @@
     },
   };
 
+  const UI_EN_PLAIN_LABELS = {
+    roles: {
+      "HSE Officer": "Safety Officer",
+      "Lead HSE Officer": "Lead Safety Officer",
+      "HSE Inspector": "Safety Inspector",
+    },
+    statuses: {
+      "Awaiting HSE Review": "Waiting for Safety Check",
+      "Verified Closed": "Checked & Closed",
+    },
+    sectionNav: {
+      "Corrective Actions": "Fix-It Tasks",
+      "Agent Command Center": "AI Helper",
+    },
+  };
+
   function localizeLabel(mapName, value) {
     if (typeof currentLanguage !== "undefined" && currentLanguage === "ar") {
       const m = UI_AR_STRINGS[mapName];
       if (m && Object.prototype.hasOwnProperty.call(m, value)) return m[value];
     }
+    const enMap = UI_EN_PLAIN_LABELS[mapName];
+    if (enMap && Object.prototype.hasOwnProperty.call(enMap, value)) return enMap[value];
     return value;
   }
 
@@ -1876,7 +1894,7 @@
     });
     document.querySelectorAll(".sidebar .nav-link[data-section]").forEach((btn) => {
       const sec = btn.getAttribute("data-section");
-      const targetText = isAr ? (UI_AR_STRINGS.sectionNav[sec] || sec) : sec;
+      const targetText = isAr ? (UI_AR_STRINGS.sectionNav[sec] || sec) : localizeLabel("sectionNav", sec);
       const labelSpan = btn.querySelector(".nav-label") || Array.from(btn.children).find(
         (el) => el.tagName === "SPAN" && !el.classList.contains("nav-badge") && !el.classList.contains("count-pill") && !el.id.includes("Count")
       );
@@ -1884,7 +1902,7 @@
       else setButtonTextKeepIcons(btn, targetText);
     });
     setButtonTextKeepIcons(document.getElementById("openModalBtn"), isAr ? "الإبلاغ عن خطر جديد" : "Report New Hazard");
-    setButtonTextKeepIcons(document.getElementById("openAdminDrawerBtn"), isAr ? "العرض التجريبي والإعداد" : "Demo & Setup");
+    setButtonTextKeepIcons(document.getElementById("openAdminDrawerBtn"), isAr ? "العرض التجريبي والإعداد" : "Practice Mode & Setup");
     const helpBtn = document.getElementById("openHelpDrawerBtn");
     if (helpBtn) helpBtn.textContent = isAr ? "؟ مساعدة" : "? Help";
     const hzTitle = document.getElementById("hazardSectionTitle");
@@ -1981,7 +1999,7 @@
       renderVoiceAudioStatus(voiceAudioStatusCode, typeof pendingVoiceAudioClip !== "undefined" ? pendingVoiceAudioClip : null);
     }
     const caTitle = document.querySelector("#correctiveActionsSection .table-card-title");
-    if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Corrective Actions";
+    if (caTitle) caTitle.textContent = isAr ? "الإجراءات التصحيحية" : "Fix-It Tasks";
     const roText = document.getElementById("readOnlyGuidanceText");
     if (roText) {
       roText.setAttribute("dir", isAr ? "rtl" : "ltr");
@@ -1999,7 +2017,7 @@
         : '<bdi dir="auto">You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?</bdi>';
     }
     const syncNowBtn = document.getElementById("syncLocalNowBtn");
-    if (syncNowBtn) syncNowBtn.textContent = isAr ? "مزامنة المخاطر المحلية" : "Sync Local Hazards";
+    if (syncNowBtn) syncNowBtn.textContent = isAr ? "مزامنة المخاطر المحلية" : "Save Phone Reports";
     const dismissSyncBtn = document.getElementById("dismissSyncPromptBtn");
     if (dismissSyncBtn) dismissSyncBtn.textContent = isAr ? "إخفاء" : "Dismiss";
     document.querySelectorAll("#correctiveActionsSection .filter-btn[data-filter]").forEach((btn) => {
@@ -2007,15 +2025,15 @@
       btn.textContent = isAr ? (UI_AR_STRINGS.filters[f] || f) : f;
     });
     const expCaCsvBtn = document.getElementById("exportCsvBtn");
-    if (expCaCsvBtn) setButtonTextKeepIcons(expCaCsvBtn, isAr ? "تصدير الإجراءات (CSV)" : "Export Corrective Actions CSV");
+    if (expCaCsvBtn) setButtonTextKeepIcons(expCaCsvBtn, isAr ? "تصدير الإجراءات (CSV)" : "Export Fix-It Tasks (CSV)");
     const expAuditPdfBtn = document.getElementById("exportAuditPackPdfBtn");
-    if (expAuditPdfBtn) expAuditPdfBtn.textContent = isAr ? "تصدير ملف التدقيق (PDF)" : "Export Audit Pack (PDF)";
+    if (expAuditPdfBtn) expAuditPdfBtn.textContent = isAr ? "تصدير ملف التدقيق (PDF)" : "Safety Summary (PDF)";
     const openCmmsBtn = document.getElementById("openCmmsModalBtn");
-    if (openCmmsBtn) openCmmsBtn.textContent = isAr ? "تصدير CMMS وويب هوك" : "CMMS Export & Webhook";
+    if (openCmmsBtn) openCmmsBtn.textContent = isAr ? "تصدير CMMS وويب هوك" : "Export for Repair App";
     document.querySelectorAll("#correctiveActionsBody .js-status-select").forEach((sel) => {
       const keepVal = sel.value;
       Array.from(sel.options).forEach((opt) => {
-        opt.textContent = isAr ? (UI_AR_STRINGS.statuses[opt.value] || opt.value) : opt.value;
+        opt.textContent = isAr ? (UI_AR_STRINGS.statuses[opt.value] || opt.value) : localizeLabel("statuses", opt.value);
       });
       sel.value = keepVal;
     });
@@ -2068,7 +2086,7 @@
       const roleSel = document.getElementById("settingOfficerRole");
       if (roleSel) {
         Array.from(roleSel.options).forEach((opt) => {
-          opt.textContent = isAr ? (UI_AR_STRINGS.roles[opt.value] || opt.value) : opt.value;
+          opt.textContent = isAr ? (UI_AR_STRINGS.roles[opt.value] || opt.value) : localizeLabel("roles", opt.value);
         });
       }
       const helps = settingsCard1.querySelectorAll("#settingsForm .field-help");
@@ -2140,7 +2158,7 @@
         if (pb) pb.textContent = isAr ? "مُفعّل" : "Enforced";
       });
       const expCsv = document.getElementById("settingsExportCsvBtn");
-      if (expCsv) expCsv.textContent = isAr ? "تصدير الإجراءات التصحيحية (CSV)" : "Export Corrective Actions CSV";
+      if (expCsv) expCsv.textContent = isAr ? "تصدير الإجراءات التصحيحية (CSV)" : "Export Fix-It Tasks (CSV)";
       const syncHead = settingsCard2.querySelector(".settings-sync-panel .info-subhead");
       if (syncHead) syncHead.textContent = isAr ? "حالة البيانات والمزامنة" : "Data & Sync Status";
       const syncItemsEn = [
@@ -2193,7 +2211,7 @@
       const baseRole = typeof resolveSidebarRoleLabel === "function"
         ? resolveSidebarRoleLabel()
         : ((typeof appSettings !== "undefined" && appSettings.officerRole) || "Lead HSE Officer");
-      roleEl.textContent = isAr ? (UI_AR_STRINGS.roles[baseRole] || baseRole) : baseRole;
+      roleEl.textContent = isAr ? (UI_AR_STRINGS.roles[baseRole] || baseRole) : localizeLabel("roles", baseRole);
     }
     const ctTitle = document.querySelector("#portfolioControlTowerCard .table-card-title");
     if (ctTitle) ctTitle.textContent = isAr ? "برج التحكم متعدد المواقع" : "Multi-Site Portfolio Control Tower";
@@ -2502,7 +2520,7 @@ function screenHazardInput(text) {
         simulator: {
           records: fakeHazards,
           lastUpdated: new Date().toISOString(),
-          source: "SIMULATOR (Demo)",
+          source: "Fake test items",
           status: "online"
         }
       };
@@ -2525,7 +2543,7 @@ function screenHazardInput(text) {
     clockEl.textContent = "Today: " + dateText + " · " + timeText;
     
     // Q3 & Q8: Show live telemetry, demo records, cloud sync status, and external/simulated feed status
-    let telemetryHtml = "LIVE records: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
+    let telemetryHtml = "Real items: " + liveHazards.length + " hazards · " + openLive + " open actions · " + overdueLive + " overdue";
     
     // Add cloud sync status indicator
     if (currentAuthUser) {
@@ -2542,20 +2560,21 @@ function screenHazardInput(text) {
     
     const externalFeed = liveFeeds.external || liveFeeds.simulator;
     if (externalFeed && externalFeed.records && externalFeed.records.length > 0) {
-      telemetryHtml += " · <strong>" + externalFeed.source + ":</strong> " + externalFeed.records.length + " " + 
-                       (externalFeed.source.includes("SIMULATOR") ? "simulated" : "external") + 
-                       " items (last: " + new Date(externalFeed.lastUpdated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ")";
+      const isSim = externalFeed === liveFeeds.simulator;
+      telemetryHtml += " · <strong>" + externalFeed.source + ":</strong> " + externalFeed.records.length +
+                       (isSim ? "" : " external items") +
+                       " (last: " + new Date(externalFeed.lastUpdated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ")";
     }
     
     const telemetryEl = document.getElementById("liveTelemetry");
     if (telemetryEl) telemetryEl.innerHTML = telemetryHtml;
     
     const demoEl = document.getElementById("liveDataSplit");
-    if (demoEl) demoEl.textContent = "DEMO records: " + demoCount + " (marked DEMO)";
+    if (demoEl) demoEl.textContent = "Practice items: " + demoCount;
     
     const btn = document.getElementById("liveFeedToggleBtn");
     if (btn) {
-      btn.textContent = "Live feed: " + (liveFeedOn ? "On" : "Paused");
+      btn.textContent = "Auto-refresh: " + (liveFeedOn ? "On" : "Paused");
       btn.setAttribute("aria-pressed", String(liveFeedOn));
     }
   }
@@ -5734,7 +5753,7 @@ function screenHazardInput(text) {
     // Never remove, drop, or alter safety-critical negations (no, not, without, missing, never, none).
     const fixes = [
       [/\b(scaf+old|scaff\s*old|scaffold\s*ing)\b/gi, "scaffolding"],
-      [/\b(guard\s*rail|gardrail|guard\s*real)\b/gi, "guardrail"],
+      [/\b(guard\s*rail|gardrail|quardrail|guard\s*real)\b/gi, "guardrail"],
       [/\b(sub\s*station|sub\s*stay\s*shun)\b/gi, "substation"],
       [/\b(eletrical|electric)\s+cables?\b/gi, "electrical cable"],
       [/\boil\s+leek\b/gi, "oil leak"],
@@ -8329,7 +8348,7 @@ function screenHazardInput(text) {
     const btn = document.getElementById("simulateAiOfflineBtn");
     if (!btn) return;
     btn.setAttribute("aria-pressed", simulateAiOffline ? "true" : "false");
-    btn.textContent = "Test Without AI Connection: " + (simulateAiOffline ? "On" : "Off");
+    btn.textContent = "Offline Test: " + (simulateAiOffline ? "On" : "Off");
   }
   function wireAiResilienceControls() {
     const simBtn = document.getElementById("simulateAiOfflineBtn");
@@ -8565,9 +8584,9 @@ function screenHazardInput(text) {
     if (isLive) {
       if (fbNotice) fbNotice.classList.add("hidden");
       if (modalBanner) modalBanner.classList.add("hidden");
-      if (aiTag) aiTag.textContent = "AI Suggestion \u2014 Pending HSE Review";
+      if (aiTag) aiTag.textContent = "AI Tip \u2014 Needs Safety Officer Check";
     } else {
-      if (aiTag) aiTag.textContent = "Rule Engine Fallback \u2014 Pending HSE Review";
+      if (aiTag) aiTag.textContent = "Offline Safety Rules \u2014 Needs Safety Officer Check";
     }
   }
 
@@ -8578,8 +8597,8 @@ function screenHazardInput(text) {
     if (live && (aiResult.requiresEscalation || aiResult.severity === "High" || aiResult.severity === "Critical" || aiResult.confidence < 75 || aiResult.outOfScope)) {
       container.classList.remove("hidden");
       container.innerHTML =
-        "<strong>ESCALATION \u2014 HSE Officer Review Required</strong>" +
-        "<p>Confidence " + aiResult.confidence + "% (" + (aiResult.outOfScope ? "outside AI scope" : aiResult.confidence < 75 ? "below 75%" : (aiResult.severity || "High") + " severity — mandatory HSE review") + "). Approve or edit the action in the HSE review step before creating it.</p>" +
+        "<strong>URGENT \u2014 Safety Officer Check Required</strong>" +
+        "<p>Match " + aiResult.confidence + "% (" + (aiResult.outOfScope ? "outside app scope" : aiResult.confidence < 75 ? "below 75%" : (aiResult.severity || "High") + " risk — needs safety check") + "). Approve or edit this task before saving it.</p>" +
         "<button type=\"button\" id=\"acknowledgeEscalationBtn\" class=\"btn-primary\">Acknowledge &amp; Continue</button>";
       const btn = document.getElementById("acknowledgeEscalationBtn");
       if (btn) btn.addEventListener("click", () => {
@@ -9349,25 +9368,25 @@ function renderAgentCommandCenter() {
     const stepStatus = hasCycle ? "Completed" : "Pending";
     const stepCls = hasCycle ? "workflow-status-pill--done" : "workflow-status-pill--pending";
     html += "<div class='agent-spec-strip' role='region' aria-label='Agent governance specification'>" +
-      "<span class='spec-chip'><strong>Engine:</strong> " + (isLiveMode ? "Claude Haiku / Gemini" : "Rule Engine Fallback") + "</span>" +
+      "<span class='spec-chip'><strong>Engine:</strong> " + (isLiveMode ? "Live AI" : "Offline Safety Rules") + "</span>" +
       "<span class='spec-chip'><strong>Human Approval:</strong> Required</span>" +
-      "<span class='spec-chip'><strong>Auto-Closure:</strong> Disabled</span>" +
+      "<span class='spec-chip'><strong>Auto-Close:</strong> Off</span>" +
       "<span class='agent-mode-pill " + (isLiveMode ? "agent-mode-pill--live" : "agent-mode-pill--sim") + "'>" + modeLabel + "</span>" +
-      (demoModeOn ? "<span class='agent-sim-badge'>Simulated Demo Data</span>" : "") +
+      (demoModeOn ? "<span class='agent-sim-badge'>Sample Data</span>" : "") +
       "</div>";
-    const lastReason = (aiResult && aiResult.escalationReason) ? aiResult.escalationReason : "High/Critical severity, low confidence (<75%), or safety-critical keywords (electrical, chemical, height, fire) automatically trigger mandatory HSE Officer review.";
-    html += "<div class='agent-decision-explain'><div><strong>AI Decision Explanation:</strong> " + escapeHtml(lastReason) + "</div>" +
-      "<button type='button' id='openApprovalQueueBtn' class='btn-outline-subtle' onclick=\"(document.querySelector('.nav-link[data-section=\\'Corrective Actions\\']') || document.querySelector('.nav-item[data-view=actions]'))?.click()\">Open Human Approval Queue &rarr;</button></div>";
-    html += "<p class='agent-oversight-note'><strong>Oversight &amp; limits:</strong> Advisory drafts and alerts run in seconds, not automated containment or emergency dispatch (call UAE 997 / 998 / 999 for active emergencies). AI drafts are not legal or ADOSH-SF safety sign-off; every action requires human HSE Officer approval and manual closure verification.</p>";
+    const lastReason = (aiResult && aiResult.escalationReason) ? aiResult.escalationReason : "High risk, unclear wording (below 75%), or electrical, chemical, fall, and fire reports always go to a Safety Officer first.";
+    html += "<div class='agent-decision-explain'><div><strong>Why this needs a check:</strong> " + escapeHtml(lastReason) + "</div>" +
+      "<button type='button' id='openApprovalQueueBtn' class='btn-outline-subtle' onclick=\"(document.querySelector('.nav-link[data-section=\\'Corrective Actions\\']') || document.querySelector('.nav-item[data-view=actions]'))?.click()\">Open Approval List &rarr;</button></div>";
+    html += "<p class='agent-oversight-note'><strong>Limits:</strong> Quick tips and alerts run in seconds, but this app never stops work, shuts off machines, or calls emergency services (call UAE 997 / 998 / 999 for active emergencies). A Safety Officer must approve and close every task by hand.</p>";
 
     // Collapsed telemetry accordion placed directly above .agent-followup-queue
-    html += "<details class='agent-telemetry-accordion'><summary>System Telemetry, Workflow &amp; Reasoning Trace (" + recentTools.length + " tool calls)</summary>";
-    html += "<div class='agent-workflow-grid' role='region' aria-label='5-step AI agent execution workflow'>" +
-      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>1. Trigger</span><span class='workflow-status-pill " + stepCls + "'>" + stepStatus + "</span></div><div class='wf-desc'>Hazard Received</div></div>" +
-      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>2. Decision</span><span class='workflow-status-pill " + stepCls + "'>" + stepStatus + "</span></div><div class='wf-desc'>" + (isLiveMode ? "AI Risk Analysis" : "Rule Engine Fallback") + "</div></div>" +
-      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>3. Tool / Data</span><span class='workflow-status-pill " + stepCls + "'>" + stepStatus + "</span></div><div class='wf-desc'>ADOSH-SF Assessment &amp; PII Check</div></div>" +
-      "<div class='agent-workflow-card agent-workflow-card--gate'><div class='wf-top'><span class='wf-num'>4. Human Approval</span><span class='workflow-status-pill workflow-status-pill--review'>Awaiting Review</span></div><div class='wf-desc'>Mandatory HSE Officer Review</div></div>" +
-      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>5. Observable Result</span><span class='workflow-status-pill workflow-status-pill--pending'>Pending</span></div><div class='wf-desc'>Tracked Action &amp; Verified Closure</div></div>" +
+    html += "<details class='agent-telemetry-accordion'><summary>Details &amp; How AI Checked (" + recentTools.length + " steps)</summary>";
+    html += "<div class='agent-workflow-grid' role='region' aria-label='5-step AI safety check workflow'>" +
+      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>1. Trigger</span><span class='workflow-status-pill " + stepCls + "'>" + stepStatus + "</span></div><div class='wf-desc'>Report Received</div></div>" +
+      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>2. Decision</span><span class='workflow-status-pill " + stepCls + "'>" + stepStatus + "</span></div><div class='wf-desc'>" + (isLiveMode ? "AI Risk Check" : "Offline Safety Rules") + "</div></div>" +
+      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>3. Tool / Data</span><span class='workflow-status-pill " + stepCls + "'>" + stepStatus + "</span></div><div class='wf-desc'>Safety Rules &amp; Privacy Check</div></div>" +
+      "<div class='agent-workflow-card agent-workflow-card--gate'><div class='wf-top'><span class='wf-num'>4. Officer Check</span><span class='workflow-status-pill workflow-status-pill--review'>Waiting</span></div><div class='wf-desc'>Safety Officer Approval Needed</div></div>" +
+      "<div class='agent-workflow-card'><div class='wf-top'><span class='wf-num'>5. Result</span><span class='workflow-status-pill workflow-status-pill--pending'>Pending</span></div><div class='wf-desc'>Tracked Fix-It Task &amp; Checked Closure</div></div>" +
       "</div>";
     html += "<div class='agent-roles-grid'>";
     Object.keys(agentStatusState).filter(k => k !== "lastCycleAt" && k !== "nextCycleAt").forEach(role => {
@@ -9389,7 +9408,7 @@ function renderAgentCommandCenter() {
       const overdueCount = Number.isFinite(ctx.overdueCount) ? ctx.overdueCount : (Array.isArray(ctx.overdueActions) ? ctx.overdueActions.length : 0);
       const repeatPatterns = Number.isFinite(ctx.repeatPatterns) ? ctx.repeatPatterns : (Array.isArray(ctx.repeatZones) ? ctx.repeatZones.length : 0);
       const complianceScore = Number.isFinite(ctx.complianceScore) ? ctx.complianceScore : 0;
-      html += "<div class='agent-trace'><h4>Reasoning Trace — Last Cycle (" + lastCycleTrace.trace.length + " steps)</h4>";
+      html += "<div class='agent-trace'><h4>How AI Checked — Last Run (" + lastCycleTrace.trace.length + " steps)</h4>";
       html += "<p class='field-help'>Shared context: site " + escapeHtml(ctx.siteId || appSettings.siteName || "—") + ", " + hazardCount + " hazard(s), risk " + escapeHtml(ctx.riskLevel || "Low") + ", " + overdueCount + " overdue, " + repeatPatterns + " repeat pattern(s), compliance " + complianceScore + "%.</p>";
       lastCycleTrace.trace.forEach(s => {
         const received = Object.keys(s.received).map(k => k.replace(/([A-Z])/g, " $1").toLowerCase() + ": " + s.received[k]).join(", ");
@@ -9420,14 +9439,14 @@ function renderAgentCommandCenter() {
     html += "</details>";
 
     if (pendingCount > 0) {
-      html += "<div class='agent-followup-queue'><h4>Pending Follow-ups (" + pendingCount + ")</h4>";
+      html += "<div class='agent-followup-queue'><h4>Items Waiting for Review (" + pendingCount + ")</h4>";
       queuedFollowups.filter(f => f.status === "pending").slice(0, 3).forEach(f => {
         html += "<div class='followup-item followup-" + f.type + "'><span class='followup-type'>" + f.type.replace(/_/g, " ") + "</span><span class='followup-desc'>" + escapeHtml(f.description) + "</span></div>";
       });
       html += "</div>";
     }
 
-    html += "<div class='agent-command-actions'><button type='button' id='runAgentCycleBtn' class='btn-primary'>Run Agent Cycle</button></div>";
+    html += "<div class='agent-command-actions'><button type='button' id='runAgentCycleBtn' class='btn-primary'>Run Safety Check</button></div>";
     
     container.innerHTML = html;
     
