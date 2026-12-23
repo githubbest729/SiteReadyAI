@@ -525,7 +525,7 @@ export default async function transcribeHandler(req, res, deps = {}) {
       rawTranscript = String((data && data.text) || "").trim();
       provider = "openai";
     } else {
-      const model = String(env.GEMINI_STT_MODEL || env.GEMINI_MODEL || "gemini-2.5-flash-lite");
+      const model = String(env.GEMINI_STT_MODEL || env.GEMINI_MODEL || "gemini-3.5-flash-lite");
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
       const resp = await fetchImpl(url, {
         method: "POST",

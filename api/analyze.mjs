@@ -463,8 +463,16 @@ export default async function vercelAnalyze(req, res) {
   if (result.statusCode >= 400 && responseBody) {
     try {
       const errParsed = JSON.parse(responseBody);
-      if (errParsed && typeof errParsed.error === "string") {
-        errorCode = errParsed.error.slice(0, 64);
+      if (errParsed && typeof errParsed === "object") {
+        if (typeof errParsed.error === "string") {
+          errorCode = errParsed.error.slice(0, 64);
+        }
+        errParsed.traceId = errParsed.traceId || traceId;
+        errParsed.mode = errParsed.mode || "fallback_recommended";
+        errParsed.fallbackRecommended = true;
+        errParsed.autoClosure = false;
+        errParsed.needs_human_approval = true;
+        responseBody = JSON.stringify(errParsed);
       }
     } catch (_) {}
   }
