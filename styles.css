@@ -412,58 +412,8 @@ textarea {
   margin-top: 6px;
 }
 
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 20px;
-  border-radius: 10px;
-  border: none;
-  background-color: var(--accent-green);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--shadow-button);
-  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
-  white-space: nowrap;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-green-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.24);
-}
-
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
-}
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
-  color: var(--text-navy);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.btn-secondary:hover {
-  background-color: var(--bg-hover);
 }
 
 .btn-demo {
@@ -486,28 +436,6 @@ textarea {
 .btn-demo:hover {
   background-color: #1e3a5f;
   transform: translateY(-1px);
-}
-
-.btn-outline-subtle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
-  color: var(--text-navy);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.btn-outline-subtle:hover {
-  background-color: var(--bg-hover);
-  border-color: #94a3b8;
 }
 
 .btn-outline-subtle.active-toggle {
@@ -4480,50 +4408,6 @@ img {
   gap: 8px;
 }
 
-/* Visually subdue secondary developer/demo controls */
-.page-actions #demoModeToggleBtn,
-.page-actions #simulateAiOfflineBtn,
-.page-actions #demoDevTools > summary,
-.page-actions #languageToggleBtn {
-  min-height: 32px;
-  padding: 5px 10px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  background: #f6f7f9;
-  color: #414b59;
-  border: 1px solid #dde2e8;
-  box-shadow: none;
-}
-
-.page-actions #demoModeToggleBtn:hover,
-.page-actions #simulateAiOfflineBtn:hover,
-.page-actions #demoDevTools > summary:hover,
-.page-actions #languageToggleBtn:hover {
-  background: #f1f5f9;
-  color: var(--text-navy);
-  border-color: #c4cedb;
-}
-
-/* Unmistakably prominent primary CTA */
-#openModalBtn.btn-primary {
-  min-height: 42px;
-  padding: 10px 20px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  background: var(--accent-green);
-  color: #ffffff;
-  border: 1px solid var(--accent-green);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
-  margin-left: 6px;
-}
-
-#openModalBtn.btn-primary:hover {
-  background: var(--accent-green-hover);
-  border-color: var(--accent-green-hover);
-  box-shadow: 0 6px 16px rgba(21, 128, 61, 0.34);
-}
-
 @media (max-width: 768px) {
   .page-header {
     padding: 12px 14px;
@@ -4540,14 +4424,6 @@ img {
    v30: HeatGrid Attention Hierarchy — Dominant Primary CTA & Active Nav,
    Quiet Ghost Utility Controls (>= 4.5:1 Contrast Preserved)
    ============================================================================ */
-
-/* Dominant primary CTA */
-#openModalBtn.btn-primary {
-  background: #15803d;
-  color: #ffffff;
-  letter-spacing: 0.01em;
-  box-shadow: 0 4px 14px rgba(21, 128, 61, 0.32);
-}
 
 /* High-clarity active workflow nav item */
 .nav-item.active {
@@ -9382,12 +9258,6 @@ body[data-role-bucket="hse_officer"] #correctiveActionsSection .row-overdue {
 .btn-create-action:hover {
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
 }
-:root:not([data-theme="dark"]) .btn-outline-subtle,
-:root:not([data-theme="dark"]) .btn-secondary {
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #0f172a;
-}
 .table-card-header { padding: 14px 18px; }
 .stat-card { padding: 14px 16px; }
 .analytics-card { padding: 16px 18px; gap: 12px; }
@@ -10744,4 +10614,41 @@ body[data-ui-mode="worker"] #exportCsvBtn,
 body[data-ui-mode="worker"] #hazardOpsSummary,
 body[data-ui-mode="worker"] .command-center-diagnostics {
   display: none !important;
+}
+
+/* Responsive wrapping, safe-area insets, RTL & paint perf polish */
+#correctiveActionsSection .actions-table td:first-child {
+  overflow-wrap: anywhere;
+}
+#correctiveActionsSection .actions-table .badge,
+#hazardReportsSection .hazard-table .badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.table-card-footer {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+}
+[dir="rtl"] .table-card-footer,
+[dir="rtl"] .actions-export-tray {
+  text-align: start;
+}
+.admin-demo-drawer {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.modal-dialog {
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
+}
+#analyticsSection,
+#agentCommandCenterSection,
+#settingsSection {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+details > summary:focus-visible {
+  outline: 2px solid var(--brand-teal, #087e8b);
+  outline-offset: 2px;
+  border-radius: 6px;
 }

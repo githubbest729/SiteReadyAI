@@ -73,7 +73,7 @@ status: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:tru
 └──────────────────────────────────────────────────────────────┘
                                ▼
 ┌──────────────────────────────────────────────────────────────┐
-│  LocalStorage Immutable Audit Log                            │
+│  LocalStorage Hash-Chained Audit Log (Tamper-Evident)        │
 │  • Timestamped entries for every transition                  │
 │  • Officer name + action + status                            │
 │  • Exportable JSON (workflow-log.json)                       │
@@ -105,7 +105,7 @@ rules:
   trail) on the user's device by default. Nothing leaves the browser unless the
   user chooses one of these two paths:
   1. **Live AI hop** (when connected): the hazard text, location and officer name (`reporter`) go to the Vercel function.
-  2. **Optional signed-in Supabase sync**: records and audit events are stored in that user's cloud account, protected by RLS.
+  2. **Optional signed-in Supabase sync**: records and audit events are stored in that user's cloud account under a Supabase RLS design tested with mocks / client-side gates (not a live DB audit or penetration test). Server-side checks cover payload validation, PII scrubbing, rate limiting, and `autoClosure: false` / human-approval invariants.
 - The user can **Export** the workflow log (JSON) or **Wipe** all data at any time.
 
 ---
@@ -255,10 +255,10 @@ insufficient — the officer must add a note or photo reference.
 
 ---
 
-## 7. LocalStorage Immutable Audit Log
+## 7. LocalStorage Hash-Chained Audit Log
 
 Every state transition is written to `localStorage` under keys like
-`siteready_audit_v1`. Entries are append-only (immutable once written).
+`siteready_audit_v1`. Entries form an append-only, tamper-evident hash-chained audit log in browser storage (not hardware WORM).
 
 ```json
 {
@@ -324,5 +324,5 @@ An **Execution Log & Metrics** drawer shows the audit trail in real time.
 2. **Operational data stays in-browser** — only anonymized hazard text reaches the AI.
 3. **Human approval is mandatory** for any action creation.
 4. **Fallback is automatic and transparent** — no silent simulation.
-5. **Audit log is immutable** and exportable.
+5. **Audit log is append-only, tamper-evident (hash-chained)**, and exportable.
 6. **Fallback JSON shape matches AI JSON shape** — UI never knows the difference.

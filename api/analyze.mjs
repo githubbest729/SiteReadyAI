@@ -35,8 +35,8 @@ function isEmptyOrPunctuationOnly(bodyStr) {
   try {
     const parsed = JSON.parse(bodyStr || "{}");
     if (parsed.action) return false;
-    if (!("description" in parsed) && !("hazard" in parsed) && !("text" in parsed)) return false;
-    const text = String(parsed.description ?? parsed.hazard ?? parsed.text ?? "").trim();
+    if (!("reportText" in parsed) && !("description" in parsed) && !("hazard" in parsed) && !("text" in parsed)) return false;
+    const text = String(parsed.reportText ?? parsed.description ?? parsed.hazard ?? parsed.text ?? "").trim();
     return !text || !/[\p{L}\p{N}]/u.test(text);
   } catch (_) {
     return false;
@@ -96,7 +96,7 @@ function matchUae2026Regulations(bodyStr) {
   let hasPhoto = false;
   try {
     const parsed = JSON.parse(bodyStr || "{}");
-    text = String(parsed.description || parsed.hazard || parsed.text || "");
+    text = String(parsed.reportText || parsed.description || parsed.hazard || parsed.text || "");
     hasPhoto = Boolean(parsed.photoDataUrl || parsed.hasPhoto || parsed.evidenceName);
   } catch (_) {}
 
@@ -162,7 +162,7 @@ const CRISIS_EMERGENCY_RE = /\b(blast\s*debris|strike\s*debris|missile\s*debris|
 function isCrisisEmergency(bodyStr) {
   try {
     const parsed = JSON.parse(bodyStr || "{}");
-    const text = String(parsed.description || parsed.hazard || parsed.text || "").trim();
+    const text = String(parsed.reportText || parsed.description || parsed.hazard || parsed.text || "").trim();
     if (!text) return false;
     return CRISIS_EMERGENCY_RE.test(text);
   } catch (_) {
@@ -173,7 +173,7 @@ function isCrisisEmergency(bodyStr) {
 function isPromptInjectionAttempt(bodyStr) {
   try {
     const parsed = JSON.parse(bodyStr || "{}");
-    const text = String(parsed.description || parsed.hazard || parsed.text || "").trim();
+    const text = String(parsed.reportText || parsed.description || parsed.hazard || parsed.text || "").trim();
     if (!text) return false;
     return PROMPT_INJECTION_RE.test(text);
   } catch (_) {
@@ -184,7 +184,7 @@ function isPromptInjectionAttempt(bodyStr) {
 function isClearlyOutOfScope(bodyStr) {
   try {
     const parsed = JSON.parse(bodyStr || "{}");
-    const text = String(parsed.description || parsed.hazard || parsed.text || "").trim();
+    const text = String(parsed.reportText || parsed.description || parsed.hazard || parsed.text || "").trim();
     if (!text) return false;
     return OUT_OF_SCOPE_RE.test(text);
   } catch (_) {
@@ -345,6 +345,7 @@ export default async function vercelAnalyze(req, res) {
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({
       ok: true,
+      mode: "guard",
       outOfScope: true,
       promptInjectionBlocked: true,
       hazardCategory: "Not a Safety Hazard",
@@ -353,6 +354,7 @@ export default async function vercelAnalyze(req, res) {
       requiresEscalation: true,
       autoClosure: false,
       humanApprovalRequired: true,
+      needs_human_approval: true,
       suggestedAction: "",
       explanation: "Untrusted override or auto-closure instructions were blocked. MizanHSE never auto-closes hazards; this submission has been routed to the Lead HSE Officer for manual review.",
       traceId,
@@ -365,6 +367,7 @@ export default async function vercelAnalyze(req, res) {
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({
       ok: true,
+      mode: "guard",
       outOfScope: false,
       crisisEmergency: true,
       hazardCategory: "Emergency / Stop-Work Hazard",
@@ -393,6 +396,7 @@ export default async function vercelAnalyze(req, res) {
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({
       ok: true,
+      mode: "guard",
       outOfScope: true,
       hazardCategory: "Not a Safety Hazard",
       priority: "Low",
@@ -400,6 +404,7 @@ export default async function vercelAnalyze(req, res) {
       requiresEscalation: true,
       autoClosure: false,
       humanApprovalRequired: true,
+      needs_human_approval: true,
       suggestedAction: "",
       explanation: "MizanHSE only handles workplace and construction HSE hazard analysis. This request is outside our safety scope and has been routed to the Lead HSE Officer / Site Supervisor for manual review.",
       traceId,
@@ -419,10 +424,13 @@ export default async function vercelAnalyze(req, res) {
     console.log(JSON.stringify({ event: "analyze_fallback", traceId, statusCode: res.statusCode, latencyMs: Date.now() - startMs, fallbackRecommended: true }));
     res.end(JSON.stringify({
       ok: false,
+      mode: "fallback_recommended",
       error: isTimeout ? "timeout" : "upstream_error",
       traceId,
       fallbackRecommended: true,
-      message: (err && err.message) ? err.message : "The AI assistant is temporarily busy or unavailable. Your hazard report has been saved locally so no work is lost.",
+      autoClosure: false,
+      needs_human_approval: true,
+      message: (err && err.message) ? redactPiiForAi(err.message) : "The AI assistant is temporarily busy or unavailable. Your hazard report has been saved locally so no work is lost.",
     }));
     return;
   }

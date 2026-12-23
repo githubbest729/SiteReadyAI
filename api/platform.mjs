@@ -23,6 +23,91 @@ const ALLOWED_ORIGINS = [
 
 const sharedTriggerGate = createFacilityTriggerGate();
 const sharedBatchQueue = createLegacyBatchQueue();
+const platformRateBuckets = new Map();
+const DEFAULT_RATE_LIMIT_MAX = 60;
+const DEFAULT_RATE_LIMIT_WINDOW_MS = 60_000;
+const MUTATING_ACTIONS = new Set([
+  "facility_trigger_request",
+  "facility_trigger_verify",
+  "facility_trigger_reject",
+  "legacy_batch_ingest",
+  "legacy_batch_enqueue",
+  "orchestrate_autonomy",
+]);
+
+function scrubPii(text) {
+  return String(text || "")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
+    .replace(/\b784[- ]?\d{4}[- ]?\d{7}[- ]?\d\b/g, "[REDACTED_EID]")
+    .replace(/\b(passport|emirates\s*id|eid|badge|visa)\s*[:#-]?\s*[A-Z0-9-]{5,18}\b/gi, "$1: [REDACTED_ID]")
+    .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
+}
+
+function getClientIp(req) {
+  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
+  if (typeof xff === "string" && xff.trim()) return xff.split(",")[0].trim();
+  return String((req.socket && req.socket.remoteAddress) || "local");
+}
+
+function checkRateLimit(req, deps = {}) {
+  const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_RATE_LIMIT_MAX;
+  const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_RATE_LIMIT_WINDOW_MS;
+  const now = Date.now();
+  const bucketKey = `${getClientIp(req)}:${Math.floor(now / windowMs)}`;
+  const count = (platformRateBuckets.get(bucketKey) || 0) + 1;
+  platformRateBuckets.set(bucketKey, count);
+  if (platformRateBuckets.size > 5000) {
+    for (const k of platformRateBuckets.keys()) {
+      if (!k.endsWith(`:${Math.floor(now / windowMs)}`)) platformRateBuckets.delete(k);
+    }
+  }
+  return count <= max;
+}
+
+export function resetPlatformRateLimitForTest() {
+  platformRateBuckets.clear();
+}
+
+function decodeJwtPayload(token) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const json = Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+    const parsed = JSON.parse(json);
+    if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed.sub || typeof parsed.sub !== "string") return null;
+    if (parsed.exp !== undefined) {
+      const exp = Number(parsed.exp);
+      if (!Number.isFinite(exp) || exp * 1000 <= Date.now()) return null;
+    }
+    return parsed;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function verifyBearerToken(token, env, deps = {}) {
+  if (typeof deps.verifyAuth === "function") {
+    return deps.verifyAuth(token);
+  }
+  const supaUrl = String(env.SUPABASE_URL || "").replace(/\/+$/, "");
+  const supaKey = String(env.SUPABASE_ANON_KEY || "").trim();
+  if (supaUrl && supaKey) {
+    try {
+      const r = await fetch(`${supaUrl}/auth/v1/user`, {
+        headers: { apikey: supaKey, Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) return null;
+      const user = await r.json();
+      return user && user.id ? { id: user.id, app_metadata: user.app_metadata || {} } : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  const claims = decodeJwtPayload(token);
+  if (!claims) return null;
+  return { id: claims.sub, app_metadata: claims.app_metadata || {} };
+}
 
 function sendJson(res, statusCode, payload) {
   res.statusCode = statusCode;
@@ -86,6 +171,17 @@ export default async function platformHandler(req, res, deps = {}) {
     return;
   }
 
+  if (!checkRateLimit(req, deps)) {
+    sendJson(res, 429, {
+      ok: false,
+      error: "rate_limited",
+      message: "Too many requests. Please wait a moment and try again.",
+      autoClosure: false,
+      needs_human_approval: true,
+    });
+    return;
+  }
+
   let bodyStr = "";
   try {
     bodyStr = await readBody(req);
@@ -113,6 +209,39 @@ export default async function platformHandler(req, res, deps = {}) {
 
   const action = String((payload && payload.action) || "").trim();
   const gate = deps.triggerGate || sharedTriggerGate;
+
+  // Enforce Bearer token checks on mutating actions when configured OR when an Authorization header is sent.
+  if (MUTATING_ACTIONS.has(action)) {
+    const authHeader = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "").trim();
+    const requireAuth =
+      env.PLATFORM_REQUIRE_AUTH === "true" ||
+      Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY && env.PLATFORM_ALLOW_ANON_DEMO !== "true");
+
+    if (requireAuth || authHeader) {
+      const m = authHeader.match(/^Bearer\s+(\S+)$/i);
+      if (!m) {
+        sendJson(res, 401, {
+          ok: false,
+          error: "unauthorized",
+          message: "Valid Bearer authentication token required for this action.",
+          autoClosure: false,
+          needs_human_approval: true,
+        });
+        return;
+      }
+      const verifiedUser = await verifyBearerToken(m[1], env, deps);
+      if (!verifiedUser) {
+        sendJson(res, 401, {
+          ok: false,
+          error: "unauthorized",
+          message: scrubPii("Authentication token is invalid or expired."),
+          autoClosure: false,
+          needs_human_approval: true,
+        });
+        return;
+      }
+    }
+  }
 
   if (action === "analyze_modular") {
     const reportText = String(payload.reportText || "").trim();

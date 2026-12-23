@@ -372,8 +372,8 @@
               <button type="button" id="restoreDemoDataBtn" class="btn-outline-subtle" title="Restores sample training records only — does not alter live site records">Load Practice Examples</button>
             </div>
             <details id="demoDevTools" class="demo-dev-drawer">
-              <summary class="btn-outline-subtle demo-dev-summary">Boss / Tech Tools ▾</summary>
-              <div class="demo-dev-body" role="group" aria-label="Demo and developer tools">
+              <summary class="btn-outline-subtle demo-dev-summary" aria-expanded="false" aria-controls="demoDevBody">Boss / Tech Tools ▾</summary>
+              <div id="demoDevBody" class="demo-dev-body" role="group" aria-label="Demo and developer tools">
                 <button type="button" id="loadDemoBtn" class="btn-demo">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false">
                     <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round" />
@@ -387,8 +387,8 @@
               </div>
             </details>
             <details id="advancedSystemInfo" class="advanced-sysinfo">
-              <summary class="advanced-sysinfo-summary">More App Details</summary>
-              <div class="advanced-sysinfo-body">
+              <summary class="advanced-sysinfo-summary" aria-expanded="false" aria-controls="advancedSystemInfoBody">More App Details</summary>
+              <div id="advancedSystemInfoBody" class="advanced-sysinfo-body">
                 <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
                   <span id="liveClock" class="live-facts-item">Today: —</span>
                   <span id="liveTelemetry" class="live-facts-item live-facts-live">Real items: —</span>
@@ -432,7 +432,7 @@
               <button type="button" id="exportWorkflowLogBtn" class="btn-outline-subtle">Export workflow-log.json</button>
               <button type="button" id="wipeLogBtn" class="btn-outline-subtle">Wipe log</button>
             </div>
-            <p class="log-honesty-note">Browser-local audit logs are prototype-scoped to this device/session; centralized append-only WORM storage is planned for production.</p>
+            <p class="log-honesty-note">Browser-local audit logs use an append-only, tamper-evident hash-chained log on this device (not hardware WORM); centralized production storage is planned.</p>
             <div id="executionLogContainer" class="log-scroll" style="max-height:60vh;overflow:auto;"></div>
           </div>
         </div>
@@ -670,7 +670,7 @@
               </div>
               <span id="actionCountBadge" class="count-pill">4 actions</span>
               <details id="actionsExportMenu" class="actions-export-menu">
-                <summary class="btn-outline-subtle actions-export-summary" aria-label="Open export and report options">
+                <summary class="btn-outline-subtle actions-export-summary" aria-expanded="false" aria-controls="actionsExportTray" aria-label="Open export and report options">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" focusable="false">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" />
                     <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
@@ -678,7 +678,7 @@
                   </svg>
                   Exports &amp; Reports ▾
                 </summary>
-                <div class="actions-export-tray" role="group" aria-label="Export options">
+                <div id="actionsExportTray" class="actions-export-tray" role="group" aria-label="Export options">
                   <button type="button" id="exportCsvBtn" class="btn-outline-subtle">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" focusable="false">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" />
@@ -755,7 +755,7 @@
           </div>
           <div id="analyticsDecisionSupport" class="analytics-grid analytics-decision-grid"></div>
           <details id="adminControlTowerDetails" class="admin-disclosure" style="margin-bottom:14px;">
-  <summary style="cursor:pointer;font-weight:600;padding:8px 2px;">Extra Safety Logs</summary>
+  <summary style="cursor:pointer;font-weight:600;padding:8px 2px;" aria-expanded="false" aria-controls="portfolioControlTowerCard">Extra Safety Logs</summary>
   <div id="portfolioControlTowerCard" class="table-card" style="padding:14px 18px;margin-bottom:14px;" aria-label="Extra Safety Logs">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <h2 class="table-card-title" style="margin:0;">Extra Safety Logs</h2>

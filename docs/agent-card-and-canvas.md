@@ -119,7 +119,7 @@ Single supervised AI agent with deterministic guardrails and automatic multi-tie
 - **`[Tested]` Health Probe:** \$0.00 (zero upstream LLM calls).
 
 ### 11. Built vs. Planned
-- **Built & Verified (`601/601` gate tests, `75/75` live benchmark):** Live dual-provider `/api/analyze`, zero-cost probe, outbound PII redaction, 8-second Manual Safety Mode fallback, offline PWA Service Worker, PBKDF2 access-code gate + Supabase RLS sync, mandatory HSE approval & closure verification, tamper-evident audit log, Arabic/EN i18n, Vercel Cron `/api/monitor`, one-command live E2E script (`scripts/verify-live-e2e.mjs`).
+- **Built & Verified (`601/601` gate tests, `75/75` live benchmark):** Live dual-provider `/api/analyze`, zero-cost probe, outbound PII redaction, 8-second Manual Safety Mode fallback, offline PWA Service Worker, PBKDF2 access-code gate + Supabase RLS design (tested with mocks / client-side gates, not a live DB audit or penetration test), server-side payload validation, PII scrubbing, rate limiting, mandatory HSE approval & closure verification (`autoClosure: false`), append-only tamper-evident hash-chained audit log, Arabic/EN i18n, Vercel Cron `/api/monitor`, one-command live E2E script (`scripts/verify-live-e2e.mjs`).
 - **Planned:** Automated WhatsApp/SMS intake bot, PDF ADOSH-SF audit report export, multi-site portfolio analytics, native iOS/Android photo compression.
 
 ### 12. Known Limitations

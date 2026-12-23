@@ -78,7 +78,7 @@ I'm not typing my name. I'm not typing the site. I'm just typing the hazard text
 
 **Step 6 — Safety Analytics.** I open the Analytics tab. You can see: live AI vs fallback requests, percentage breakdown, and the audit trail metrics.
 
-**Step 7 — Execution Log.** I open the Execution Log drawer. You can see every transition: report → analyze → approve → create. All timestamped, all immutable, all saved to localStorage.
+**Step 7 — Execution Log.** I open the Execution Log drawer. You can see every transition: report → analyze → approve → create. All timestamped, append-only and hash-chained (tamper-evident) in localStorage.
 
 **The payoff:** the AI produces a real result. The human officer approves it. The action is closed. And the full chain is in the audit log."
 

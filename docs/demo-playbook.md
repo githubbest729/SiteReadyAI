@@ -19,7 +19,7 @@ Verify the live production app at **https://sitereadyai.vercel.app/** (or **http
 | **2. Determine steps** | 9-category HSE classification, severity/confidence scoring, and deterministic escalation checks (`HIGH_RISK_RE`, PPE, vague-report rules). | Live via `/api/analyze` (Claude Haiku 4.5 / Gemini fallback) or **Simulated / Manual Safety Fallback** if offline/8s timeout. |
 | **3. Use tools or data** | Client PII redaction (`[PHONE]`/`[EMAIL]`), serverless `/api/analyze` & Vercel Cron `/api/monitor`, site ledger & Supabase RLS. | 5-step pipeline strip labels **`Live AI (/api/analyze)`** vs **`Simulated / Manual Safety Fallback`**. |
 | **4. Take action** | Drafts corrective action & queues escalations behind mandatory human HSE approval & closure verification. | Zero auto-approve / zero auto-close (`autoClosure: false`, `humanApprovalRequired: true`). |
-| **5. Return a result** | Creates tracked corrective action, updates KPIs/analytics, and logs immutable audit trail. | Verified live via `node scripts/verify-live-e2e.mjs` & `docs/metrics.json` (75/75). |
+| **5. Return a result** | Creates tracked corrective action, updates KPIs/analytics, and writes an append-only, tamper-evident hash-chained audit entry. | Verified live via `node scripts/verify-live-e2e.mjs` & `docs/metrics.json` (75/75). |
 
 ---
 

@@ -5,6 +5,24 @@
  */
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const MAX_ERROR_BYTES = 4096;
+const rateBuckets = new Map();
+const DEFAULT_RATE_LIMIT_MAX = 60;
+const DEFAULT_RATE_LIMIT_WINDOW_MS = 60_000;
+
+function checkRateLimit(req, deps = {}) {
+  const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_RATE_LIMIT_MAX;
+  const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_RATE_LIMIT_WINDOW_MS;
+  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
+  const ip = typeof xff === "string" && xff.trim() ? xff.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
+  const key = `${ip}:${Math.floor(Date.now() / windowMs)}`;
+  const count = (rateBuckets.get(key) || 0) + 1;
+  rateBuckets.set(key, count);
+  return count <= max;
+}
+
+export function resetLogErrorRateLimitForTest() {
+  rateBuckets.clear();
+}
 
 async function readBody(req) {
   if (req.body !== undefined && req.body !== null) {
@@ -22,7 +40,7 @@ function scrubPii(text) {
     .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, "[REDACTED_PHONE]");
 }
 
-export default async function logErrorHandler(req, res) {
+export default async function logErrorHandler(req, res, deps = {}) {
   const origin = req.headers && typeof req.headers.origin === "string" ? req.headers.origin : "";
   if (ALLOWED_ORIGINS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -38,6 +56,12 @@ export default async function logErrorHandler(req, res) {
     res.statusCode = 405;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ ok: false, error: "method_not_allowed" }));
+    return;
+  }
+  if (!checkRateLimit(req, deps)) {
+    res.statusCode = 429;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ ok: false, error: "rate_limited" }));
     return;
   }
 

@@ -33,5 +33,31 @@ jobs:
       - name: Run static gate suite (642 tests)
         run: node gate_test.js
 
-      - name: Run runtime logic test suite (64 tests)
+      - name: Run runtime logic test suite (80 tests)
         run: node --test logic_test.mjs
+
+      - name: Run platform test suite (6 tests)
+        run: node --test platform_test.mjs
+
+      - name: Run orchestrator test suite (8 tests)
+        run: node --test orchestrator_test.mjs
+
+      - name: Run security & API hardening test suite
+        run: node --test security_test.mjs
+
+      - name: Verify Supabase RLS migration contracts
+        run: node scripts/verify-supabase-staging.mjs --dry-run
+
+      - name: Run repo secret, PII, CSP & budget audit
+        run: node scripts/security-audit.mjs
+
+      - name: Run deterministic offline AI evaluation
+        run: node scripts/run-evaluation.mjs --offline
+
+      - name: Run dependency audit (non-blocking)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm audit --audit-level=high || true
+          else
+            echo "No package-lock.json (zero runtime npm dependencies)"
+          fi

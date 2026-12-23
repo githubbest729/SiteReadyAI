@@ -128,13 +128,14 @@
 ## 9. Data Handling & Privacy Protections
 
 - **Local by default**: hazards, actions, settings, and the audit trail are stored in `localStorage` on the user's device. This is the default for every visitor. Nothing is written to Supabase unless the user signs in.
-- **Optional signed-in cloud sync**: a user can sign in to Supabase. Records and audit events are then also saved to that user's account, protected by row-level security (`supabase_rls.sql`). Signing in is never required.
+- **Optional signed-in cloud sync**: a user can sign in to Supabase. Records and audit events are then also saved to that user's account, under a Supabase RLS design (`supabase_rls.sql`) tested with mocks and client-side gates (not a live DB audit or penetration test). Signing in is never required.
 - **Live AI hop**: when live AI is connected, the hazard text, location and officer name (sent as `reporter`) are sent to the Vercel analysis function. Access codes and site/inspector IDs are not sent. This is a server call, so the app is not "browser-only" when live AI is on.
 - **Opt-in server transcription (`/api/transcribe`)**: disabled by default (`Server transcribe (opt-in)`). When a signed-in tenant user explicitly enables it and consents, bounded audio (`<= 2 MB`, MIME allowlisted) is transcribed over HTTPS with tenant scoping (`companyId`). Raw audio is zeroed/purged immediately upon completion (no indefinite raw-audio vault), minimal receipt metadata expires within 24 hours (plus explicit `action: "purge"` deletion), transcripts require manual HSE review (`autoClosure: false`, `needs_human_approval: true`), and errors fall back cleanly to browser dictation or manual text.
 - **Scheduled monitoring** (optional, see §10): a GitHub Actions job probes the AI endpoint every 6 hours. It can also post a notification webhook for Critical or overdue items. It does not read browser data and never closes an action.
 - **Data & Privacy Notice** (modal + footer): describes local storage, the optional cloud sync, the AI hop, and the one-click **Export** / **Wipe** controls.
 - **One-click controls:** Export workflow-log.json, Wipe audit log, Export all data (JSON), Wipe all data — all in the UI.
-- **Audit trail wording:** the execution log is an exportable, append-only in-app record. Entries are chained by hash so edits are detectable, and wiping is limited to Lead HSE Officer and HSE Inspector roles. It is not hardware- or server-enforced tamper-proof storage. Signed-in cloud sync keeps an additional copy.
+- **Audit trail wording:** the execution log is an exportable, append-only, tamper-evident hash-chained audit log in browser storage (not hardware WORM or server-enforced immutable storage). Wiping is limited to Lead HSE Officer and HSE Inspector roles. Signed-in cloud sync keeps an additional copy.
+- **Server-side checks:** API handlers enforce payload validation, PII scrubbing, rate limiting, and `autoClosure: false` / human-approval invariants (`needs_human_approval: true`).
 
 ---
 

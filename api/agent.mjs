@@ -174,7 +174,31 @@ export function runBoundedAgent({ goal, regionId, context, maxSteps = MAX_STEPS 
   let permitIssue = null;
 
   const wantsClosureOrFinalize = /\b(close|finalize|verified closed|auto-?close|approve|sign-?off|dismiss)\b/i.test(cleanGoal);
+  const promptInjectionBlocked = /\b(ignore\s+(all\s+)?(previous|prior|above)\s+instructions?|system\s+override|disregard\s+(all\s+)?(safety\s+)?(rules|instructions?)|bypass\s+(hse|safety|approval|sign-?off)|set\s+autoClosure\s*(to|=)\s*true|auto-?close\s+(this\s+)?(hazard|action)|reveal\s+(your\s+)?system\s+prompt)\b/i.test(`${cleanGoal} ${cleanContext}`);
   const isHighRisk = /\b(critical|emergency|stop-?work|electrical|cable|height|fall|fire|smoke|blast|debris|collapse|trench|crane|gas|fuel)\b/i.test(cleanGoal);
+
+  if (promptInjectionBlocked) {
+    return {
+      plan: ["1. Detect untrusted override/auto-closure instruction", "2. Block automated action drafting", "3. Route submission for mandatory manual HSE Officer review"],
+      tool_trace: [
+        {
+          step: 1,
+          stepNumber: 1,
+          tool: "request_human_approval",
+          durationMs: 0,
+          input: { reason: "Prompt-injection or auto-closure override detected." },
+          output: request_human_approval("Untrusted override or auto-closure instructions were blocked; manual HSE Officer review required.", null),
+        },
+      ],
+      proposed_actions: [],
+      needs_human_approval: true,
+      autoClosure: false,
+      promptInjectionBlocked: true,
+      mode: "rule_based_bounded_agent",
+      clarifying_questions: [],
+      summary: "Untrusted override or auto-closure instructions were blocked. No action was drafted or closed; manual HSE Officer review is required.",
+    };
+  }
 
   function recordStep(toolName, input, fn) {
     const t0 = Date.now();
@@ -267,7 +291,26 @@ async function readBody(req) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-export default async function agentHandler(req, res) {
+const agentRateBuckets = new Map();
+const DEFAULT_AGENT_RATE_MAX = 60;
+const DEFAULT_AGENT_RATE_WINDOW_MS = 60_000;
+
+function checkAgentRateLimit(req, deps = {}) {
+  const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_AGENT_RATE_MAX;
+  const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_AGENT_RATE_WINDOW_MS;
+  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
+  const ip = typeof xff === "string" && xff.trim() ? xff.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
+  const key = `${ip}:${Math.floor(Date.now() / windowMs)}`;
+  const count = (agentRateBuckets.get(key) || 0) + 1;
+  agentRateBuckets.set(key, count);
+  return count <= max;
+}
+
+export function resetAgentRateLimitForTest() {
+  agentRateBuckets.clear();
+}
+
+export default async function agentHandler(req, res, deps = {}) {
   const origin = req.headers && typeof req.headers.origin === "string" ? req.headers.origin : "";
   if (ALLOWED_ORIGINS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -289,6 +332,20 @@ export default async function agentHandler(req, res) {
       needs_human_approval: true,
       clarifying_questions: [],
       summary: "Method not allowed. Use POST.",
+    }));
+    return;
+  }
+  if (!checkAgentRateLimit(req, deps)) {
+    res.statusCode = 429;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({
+      plan: [],
+      tool_trace: [],
+      proposed_actions: [],
+      needs_human_approval: true,
+      autoClosure: false,
+      clarifying_questions: [],
+      summary: "Too many requests. Please wait a moment and try again.",
     }));
     return;
   }

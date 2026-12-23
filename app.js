@@ -4708,6 +4708,10 @@ function screenHazardInput(text) {
     if (apiData && apiData.ok) {
       aiMode = "live";
       aiResult = apiData.analysis;
+      if (aiResult && typeof aiResult.confidence === "number" && Number.isFinite(aiResult.confidence)) {
+        aiResult.confidence = Math.max(0, Math.min(100, Math.round(aiResult.confidence)));
+      }
+      if (aiResult) aiResult.autoClosure = false;
       const isHighSev = aiResult && (aiResult.severity === "High" || aiResult.severity === "Critical");
       const isLowConf = aiResult && typeof aiResult.confidence === "number" && aiResult.confidence < 75;
       const isHazmat = /\b(spill\w*|leak\w*|diesel|fuel|chemical\w*|hazmat|solvent\w*|electric\w*|cable\w*|wir(e|ing)|shock|voltage|scaffold\w*|ladder\w*|fall\w*|height\w*|roof\w*|unprotected\s+edge|harness\w*|fire\w*|flame\w*|smoke|flammable|explosion|blocked\s+(exit|corridor|access|route|emergency)|emergency\s+(exit|access|route)|exits?|evacuat\w*|extinguisher\w*|confined\s+space\w*|manhole\w*|silo\w*|sewer\w*)\b/i.test(description);
@@ -4723,7 +4727,7 @@ function screenHazardInput(text) {
                 : "Out-of-scope input routed for manual review.";
         }
       }
-      aiLatencyMs = apiData.latency_ms;
+      aiLatencyMs = Number(apiData.latency_ms) || 0;
       autoAiRetryCount = 0;
       lastAiAnalysis = aiResult;
       analyzeModeForRecord = "live";
@@ -4741,6 +4745,8 @@ function screenHazardInput(text) {
         role: (manualRoleEl && manualRoleEl.value.trim()) || ruleGuess.role,
         actionText: Array.isArray(ruleGuess.action) ? ruleGuess.action.join(" ") : ruleGuess.action,
       });
+      aiResult.autoClosure = false;
+      aiLatencyMs = 0;
       lastAiAnalysis = aiResult;
       analyzeModeForRecord = "fallback";
       recordAuditEvent("analyze");
@@ -6265,10 +6271,10 @@ function screenHazardInput(text) {
         <div class="kpi"><strong>Total Actions:</strong> ${list.length}</div>
         <div class="kpi"><strong>Verified Closed:</strong> ${closedCount} (${closureRate}%)</div>
         <div class="kpi"><strong>Overdue:</strong> ${overdueCount}</div>
-        <div class="kpi"><strong>WORM Audit Entries:</strong> ${auditChainCount} (Append-Only)</div>
+        <div class="kpi"><strong>Hash-Chained Audit Entries:</strong> ${auditChainCount} (Append-Only)</div>
       </div>
       <table><thead><tr><th>Hazard, Action &amp; 2026 CoP / PTW</th><th>Location</th><th>Priority</th><th>Status</th><th>After Proof</th><th>Timestamp &amp; GPS</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-      <div class="worm"><strong>Governance &amp; WORM Audit Lock:</strong> Human-in-the-loop HSE approval enforced (auto-closure disabled). References: ADOSH-SF CoPs v4.1 (Feb 2026: CoP 26.0, 42.0, 44.0, 47.0, 53.1) &amp; Dubai Municipality Admin. Resolution No. (112) of 2026.</div>
+      <div class="worm"><strong>Governance &amp; Tamper-Evident Audit Log:</strong> Human-in-the-loop HSE approval enforced (auto-closure disabled). References: ADOSH-SF CoPs v4.1 (Feb 2026: CoP 26.0, 42.0, 44.0, 47.0, 53.1) &amp; Dubai Municipality Admin. Resolution No. (112) of 2026.</div>
       <div class="signoff">
         <div class="signoff-line">HSE Officer Signature &amp; Date</div>
         <div class="signoff-line">Principal Contractor / Site Manager Verification &amp; Stamp</div>
@@ -6488,7 +6494,7 @@ function screenHazardInput(text) {
         `<span><strong>In Progress:</strong> ${inProg}</span>` +
         `<span><strong>Overdue:</strong> ${overdue}</span>` +
         `<span><strong>Verified Closed:</strong> ${closed} (${rate}%)</span>` +
-        `<span><strong>WORM Audit Chain:</strong> ${auditCount} entries</span>` +
+        `<span><strong>Hash-Chained Audit Log:</strong> ${auditCount} entries</span>` +
         `<span><strong>Standard:</strong> ${preset.shortLabel} (${preset.hazardAnalysisTerm})</span>` +
         `<span><strong>Residency:</strong> ${residency}</span>`;
   
@@ -7764,6 +7770,10 @@ function screenHazardInput(text) {
   const adminDemoBackdrop = document.getElementById("adminDemoBackdrop");
   function setAdminDrawerOpen(open) {
     if (!adminDemoDrawer) return;
+    const wasOpen = adminDemoDrawer.classList.contains("open");
+    if (!open && adminDemoDrawer.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     adminDemoDrawer.classList.remove("hidden");
     adminDemoDrawer.hidden = false;
     if (adminDemoDrawer.style && typeof adminDemoDrawer.style.removeProperty === "function") {
@@ -7773,6 +7783,7 @@ function screenHazardInput(text) {
     }
     adminDemoDrawer.classList.toggle("open", open);
     adminDemoDrawer.setAttribute("aria-hidden", String(!open));
+    if ("inert" in adminDemoDrawer) adminDemoDrawer.inert = !open;
     if (adminDemoBackdrop) {
       adminDemoBackdrop.classList.toggle("hidden", !open);
       adminDemoBackdrop.hidden = !open;
@@ -7781,10 +7792,30 @@ function screenHazardInput(text) {
       }
     }
     if (openAdminDrawerBtn) openAdminDrawerBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      (closeAdminDrawerBtn || adminDemoDrawer).focus();
+    } else if (wasOpen && openAdminDrawerBtn) {
+      openAdminDrawerBtn.focus();
+    }
   }
   if (openAdminDrawerBtn) openAdminDrawerBtn.addEventListener("click", () => setAdminDrawerOpen(!adminDemoDrawer.classList.contains("open")));
   if (closeAdminDrawerBtn) closeAdminDrawerBtn.addEventListener("click", () => setAdminDrawerOpen(false));
   if (adminDemoBackdrop) adminDemoBackdrop.addEventListener("click", () => setAdminDrawerOpen(false));
+  document.addEventListener("toggle", (ev) => {
+    const det = ev.target;
+    if (det && det.tagName === "DETAILS") {
+      const sum = det.querySelector(":scope > summary");
+      if (sum) sum.setAttribute("aria-expanded", String(!!det.open));
+    }
+  }, true);
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    if (adminDemoDrawer && adminDemoDrawer.classList.contains("open")) {
+      setAdminDrawerOpen(false);
+    } else if (governanceModal && governanceModal.classList.contains("open")) {
+      closeGovernanceModal();
+    }
+  });
   const filterAwaitingHseBtn = document.getElementById("filterAwaitingHseBtn");
   if (filterAwaitingHseBtn) {
     filterAwaitingHseBtn.addEventListener("click", () => {
@@ -7810,11 +7841,16 @@ function screenHazardInput(text) {
     if (!governanceModal) return;
     governanceModal.classList.remove("hidden");
     governanceModal.classList.add("open");
+    if (closeGovernanceModalBtn) closeGovernanceModalBtn.focus();
   }
   function closeGovernanceModal() {
     if (!governanceModal) return;
+    if (governanceModal.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     governanceModal.classList.remove("open");
     governanceModal.classList.add("hidden");
+    if (openGovernanceModalBtn) openGovernanceModalBtn.focus();
   }
   if (openGovernanceModalBtn && governanceModal) {
     openGovernanceModalBtn.addEventListener("click", openGovernanceModal);

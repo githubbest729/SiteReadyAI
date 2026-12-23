@@ -360,9 +360,42 @@
       if (e.target === overlay) closeHub();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && hubOverlay && !hubOverlay.classList.contains("hidden")) {
+      if (!hubOverlay || hubOverlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") {
         closeHub();
+        return;
       }
+      if (e.key === "Tab") {
+        const dialog = hubOverlay.querySelector(".platform-hub-dialog");
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    const tabBtns = Array.from(overlay.querySelectorAll('[role="tablist"] .platform-tab-btn'));
+    tabBtns.forEach((tb, idx) => {
+      tb.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        const dir = e.key === "ArrowRight" ? 1 : -1;
+        const next = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
+        if (next) {
+          next.focus();
+          next.click();
+        }
+      });
     });
 
     // Audio queue events
@@ -673,17 +706,32 @@
     });
   }
 
+  let lastHubTrigger = null;
+
   function openHub(tabName = "docs") {
+    lastHubTrigger = document.activeElement;
     buildHubDom();
     hubOverlay.classList.remove("hidden");
+    hubOverlay.setAttribute("aria-hidden", "false");
+    const triggerBtn = document.getElementById("openPlatformHubBtn");
+    if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
     const targetBtn = hubOverlay.querySelector(`[data-platform-tab="${tabName}"]`);
     if (targetBtn) targetBtn.click();
     hubOverlay.querySelector("#closePlatformHubBtn")?.focus();
   }
 
   function closeHub() {
-    if (hubOverlay) hubOverlay.classList.add("hidden");
-    document.getElementById("openPlatformHubBtn")?.focus();
+    if (hubOverlay) {
+      if (hubOverlay.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      hubOverlay.classList.add("hidden");
+      hubOverlay.setAttribute("aria-hidden", "true");
+    }
+    const triggerBtn = document.getElementById("openPlatformHubBtn");
+    if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
+    const restoreEl = lastHubTrigger && typeof lastHubTrigger.focus === "function" ? lastHubTrigger : triggerBtn;
+    if (restoreEl) restoreEl.focus();
   }
 
   function attachHeaderButton() {
@@ -697,6 +745,8 @@
     btn.className = "btn-ghost platform-hub-trigger";
     btn.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
     btn.setAttribute("aria-label", "Open Help and Safety Tools");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", "platformHubOverlay");
     btn.addEventListener("click", () => openHub("docs"));
     if (utilities) {
       utilities.appendChild(btn);

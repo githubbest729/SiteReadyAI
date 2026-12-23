@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: rgba(15, 23, 42, 0.62);
 }
 .platform-hub-overlay.hidden {
@@ -185,6 +185,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow-wrap: anywhere;
 }
 .platform-item-head {
   display: flex;
@@ -261,6 +262,7 @@
   border-bottom: 1px solid #e2e8f0;
   text-align: start;
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 .platform-table th {
   background: #f1f5f9;
@@ -330,4 +332,19 @@
 [data-theme="dark"] .platform-table td,
 [data-theme="dark"] .platform-table-wrap {
   border-color: #334155;
+}
+.platform-tab-btn:focus-visible,
+.platform-hub-dialog button:focus-visible,
+.platform-field input:focus-visible,
+.platform-field select:focus-visible,
+.platform-field textarea:focus-visible {
+  outline: 2px solid #087e8b;
+  outline-offset: 2px;
+}
+[data-theme="dark"] .platform-tab-btn:focus-visible,
+[data-theme="dark"] .platform-hub-dialog button:focus-visible,
+[data-theme="dark"] .platform-field input:focus-visible,
+[data-theme="dark"] .platform-field select:focus-visible,
+[data-theme="dark"] .platform-field textarea:focus-visible {
+  outline-color: #38bdf8;
 }
