@@ -457,7 +457,7 @@
       if (cloudSyncIndicator) {
         if (cloudSyncStatus === "synced") {
           cloudSyncIndicator.textContent = "☁️ Synced";
-          cloudSyncIndicator.style.color = "#16a34a";
+          cloudSyncIndicator.style.color = "#15803d";
         } else if (cloudSyncStatus === "syncing") {
           cloudSyncIndicator.textContent = "☁️ Syncing...";
           cloudSyncIndicator.style.color = "#087e8b";
@@ -3793,7 +3793,7 @@ function screenHazardInput(text) {
       { label: "Open", color: "#d97706" },
       { label: "In Progress", color: "#087e8b" },
       { label: "Awaiting HSE Review", color: "#0f1e36" },
-      { label: "Verified Closed", color: "#16a34a" },
+      { label: "Verified Closed", color: "#15803d" },
     ];
 
     analyticsStatusStackedBar.innerHTML = statusConfig
