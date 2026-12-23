@@ -212,7 +212,7 @@ test("4. Internationalization & Region Preset Architecture (region-presets.js & 
   const presetsSource = fs.readFileSync(path.join(__dirname, "region-presets.js"), "utf8");
   const sandbox = { globalThis: {} };
   vm.runInNewContext(presetsSource, sandbox);
-  const { getSiteReadyRegionPreset, formatRegionTerms } = sandbox.globalThis;
+  const { getSiteReadyRegionPreset, formatRegionTerms, formatCurrency } = sandbox.globalThis;
 
   await t.test("resolves default uae-adosh preset and us-osha proof preset", () => {
     const uae = getSiteReadyRegionPreset("uae-adosh");
@@ -232,6 +232,15 @@ test("4. Internationalization & Region Preset Architecture (region-presets.js & 
     assert.equal(usEn.residencyCloud, "US Regional Cloud (Local-First)");
     assert.match(usAr.residencyCloud, /الولايات المتحدة/);
     assert.equal(usEn.signOffRole, "Competent Person / Safety Manager");
+  });
+
+  await t.test("formatCurrency exposes AED for uae-adosh and USD for us-osha", () => {
+    assert.equal(getSiteReadyRegionPreset("uae-adosh").currency, "AED");
+    assert.equal(getSiteReadyRegionPreset("us-osha").currency, "USD");
+    assert.equal(formatCurrency(1250, "uae-adosh"), "AED 1,250.00");
+    assert.equal(formatCurrency(1250, "us-osha"), "USD 1,250.00");
+    assert.equal(formatCurrency(1250), "AED 1,250.00");
+    assert.equal(formatCurrency("invalid", "uae-adosh"), "AED 0.00");
   });
 
   await t.test("api/analyze.mjs allowlists regionId and dispatches OSHA 29 CFR 1926 citations for us-osha", () => {

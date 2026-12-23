@@ -15,6 +15,7 @@
       permitTerm: "Permit-to-Work (PTW)",
       signOffRole: "HSE Officer",
       locale: "en-AE",
+      currency: "AED",
       supportedLocales: ["en", "ar"],
       defaultDirection: "ltr",
       dataResidency: {
@@ -42,6 +43,7 @@
       permitTerm: "Safe Work Permit / LOTO",
       signOffRole: "Competent Person / Safety Manager",
       locale: "en-US",
+      currency: "USD",
       supportedLocales: ["en", "ar"],
       defaultDirection: "ltr",
       dataResidency: {
@@ -75,18 +77,40 @@
       correctiveActionTerm: preset.correctiveActionTerm,
       permitTerm: preset.permitTerm,
       signOffRole: preset.signOffRole,
+      currency: preset.currency || "AED",
       residencyCloud: isAr ? preset.dataResidency.cloudLabelAr : preset.dataResidency.cloudLabelEn,
       residencyLocal: isAr ? preset.dataResidency.localLabelAr : preset.dataResidency.localLabelEn,
       aiContextBlock: preset.aiContextBlock,
     };
   }
 
+  function formatCurrency(amount, regionId) {
+    const preset = getSiteReadyRegionPreset(regionId);
+    const code = preset.currency || "AED";
+    const num = Number(amount);
+    if (!Number.isFinite(num)) return `${code} 0.00`;
+    try {
+      return new Intl.NumberFormat(preset.locale || "en-AE", {
+        style: "currency",
+        currency: code,
+        currencyDisplay: "code",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+        .format(num)
+        .replace(/\u00a0/g, " ");
+    } catch (_e) {
+      return `${code} ${num.toFixed(2)}`;
+    }
+  }
+
   if (root) {
     root.SITEREADY_REGION_PRESETS = REGION_PRESETS;
     root.getSiteReadyRegionPreset = getSiteReadyRegionPreset;
     root.formatRegionTerms = formatRegionTerms;
+    root.formatCurrency = formatCurrency;
   }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { REGION_PRESETS, getSiteReadyRegionPreset, formatRegionTerms };
+    module.exports = { REGION_PRESETS, getSiteReadyRegionPreset, formatRegionTerms, formatCurrency };
   }
 })(typeof globalThis !== "undefined" ? globalThis : window);
