@@ -10260,4 +10260,20 @@ details>summary:focus-visible{outline:2px solid var(--brand-teal,#076b77);outlin
 .voice-more-tray{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:6px;padding:6px 8px;border-radius:6px;background:var(--bg-subtle,#f8fafc);border:1px solid var(--border-color,#dde2e8);}
 [data-theme="dark"] .voice-more-tray{background:#162238;border-color:#334155;}
 
-#hazardReportsSection{min-height:360px;}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Segoe UI"), local("Helvetica Neue"), local("Arial");
+  size-adjust: 101%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+#hazardReportsSection {
+  min-height: 420px;
+  contain: layout style;
+}
+#hazardReportsSection .table-responsive {
+  max-height: 560px;
+  overflow-y: auto;
+}
