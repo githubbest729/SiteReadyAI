@@ -955,7 +955,7 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="settingSiteId" class="form-label">Site ID (keep records separate)</label>
+                  <label for="settingSiteId" class="form-label">Site Folder Name</label>
                   <input
                     type="text"
                     id="settingSiteId"
@@ -966,7 +966,7 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="settingInspectorId" class="form-label">Inspector ID (keep users separate)</label>
+                  <label for="settingInspectorId" class="form-label">Worker Folder Name</label>
                   <input
                     type="text"
                     id="settingInspectorId"
@@ -977,7 +977,7 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="settingAccessCode" class="form-label">Site Supervisor Access Code (Local Browser Gate)</label>
+                  <label for="settingAccessCode" class="form-label">Supervisor PIN (this device only)</label>
                   <div class="access-code-row">
                     <input
                       type="password"
@@ -1044,8 +1044,8 @@
 
                 <div class="policy-row">
                   <div>
-                    <div class="policy-title">Manual HSE Closure Verification</div>
-                    <div class="policy-desc">Marking an action Verified Closed requires explicit manual sign-off.</div>
+                    <div class="policy-title">Safety Officer Must Sign Off to Close</div>
+                    <div class="policy-desc">Marking an action Verified Closed requires a safety officer to approve in person.</div>
                   </div>
                   <span class="badge badge--resolved">Enforced</span>
                 </div>
@@ -1053,7 +1053,7 @@
 
               <div class="settings-actions">
                 <button type="button" id="settingsExportCsvBtn" class="btn-outline-subtle">
-                  Export Fix-It Tasks (CSV)
+                  Download Task List (Excel/CSV)
                 </button>
               </div>
 
@@ -1090,21 +1090,29 @@
                   </div>
                   <div id="teamInviteStatus" class="field-help hidden" role="status" aria-live="polite" style="margin-top:6px;"></div>
                 </div>
-                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <label for="regionPresetSelect" class="form-label" style="margin:0;font-size:12px;">Region &amp; Standard:</label>
-                  <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset" title="Switch jurisdiction and safety standard (UAE ADOSH-SF or US OSHA 29 CFR 1926)">
-                    <option value="uae-adosh" selected>UAE / GCC (ADOSH-SF v4.1 &amp; Dubai Res. 112/2026)</option>
-                    <option value="us-osha">United States (OSHA 29 CFR 1926 + JHA)</option>
-                  </select>
-                  <label for="dataResidencySelect" class="form-label" style="margin:0;font-size:12px;">Data Residency:</label>
-                  <select id="dataResidencySelect" class="form-input capture-lang-select" aria-label="Data residency preference" title="Choose local-only browser storage or preferred regional cloud sync">
-                    <option value="local-only">Offline / Local Only</option>
-                    <option value="uae-regional" selected>UAE / Regional Cloud Preferred</option>
-                    <option value="standard-cloud">Standard Cloud</option>
-                  </select>
+                <div class="settings-pref-grid">
+                  <div class="settings-pref-field">
+                    <label for="regionPresetSelect" class="form-label">Safety Rules:</label>
+                    <select id="regionPresetSelect" class="form-input capture-lang-select" aria-label="Region and safety standard preset" title="Switch jurisdiction and safety standard (UAE ADOSH-SF or US OSHA 29 CFR 1926)">
+                      <option value="uae-adosh" selected>UAE / GCC (ADOSH-SF v4.1 &amp; Dubai Res. 112/2026)</option>
+                      <option value="us-osha">United States (OSHA 29 CFR 1926 + JHA)</option>
+                    </select>
+                  </div>
+                  <div class="settings-pref-field">
+                    <label for="dataResidencySelect" class="form-label">Where Data Is Saved:</label>
+                    <select id="dataResidencySelect" class="form-input capture-lang-select" aria-label="Data residency preference" title="Choose local-only browser storage or preferred regional cloud sync">
+                      <option value="local-only">Offline / Local Only</option>
+                      <option value="uae-regional" selected>UAE / Regional Cloud Preferred</option>
+                      <option value="standard-cloud">Standard Cloud</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="settings-utility-row">
                   <button type="button" id="themeToggleBtn" class="btn-outline-subtle" aria-pressed="false" style="font-size:12.5px;min-height:44px;" title="Toggle Light or Dark theme">🌙 Dark Mode</button>
-                  <button type="button" id="exportOfflineBackupBtn" class="btn-outline-subtle" style="font-size:12.5px;min-height:44px;" title="Download a single offline JSON backup of all hazards and corrective actions">Export Offline Emergency Backup (JSON)</button>
-                  <button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
+                  <button type="button" id="exportOfflineBackupBtn" class="btn-outline-subtle" style="font-size:12.5px;min-height:44px;" title="Download a single offline JSON backup of all hazards and corrective actions">Save Emergency Backup File</button>
+                  <div class="settings-reset-wrap">
+                    <button type="button" id="resetDemoDataSafeBtn" class="btn-outline-subtle" style="font-size:12.5px;">Reset Demo Data</button>
+                  </div>
                 </div>
               </div>
             </article>

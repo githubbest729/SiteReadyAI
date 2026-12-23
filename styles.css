@@ -10662,3 +10662,52 @@ details > summary:focus-visible {
   outline-offset: 2px;
   border-radius: 6px;
 }
+.settings-pref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 12px;
+  margin-top: 12px;
+}
+.settings-pref-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.settings-pref-field > .form-label {
+  margin: 0;
+  font-size: 12px;
+}
+.settings-pref-field > select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.settings-utility-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.settings-reset-wrap {
+  margin-inline-start: auto;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--border-color, #dde2e8);
+}
+[data-theme="dark"] .settings-reset-wrap {
+  border-inline-start-color: #334155;
+}
+@media (max-width: 640px) {
+  .settings-reset-wrap {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-inline-start: none;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color, #dde2e8);
+  }
+  [data-theme="dark"] .settings-reset-wrap {
+    border-top-color: #334155;
+  }
+}

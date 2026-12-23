@@ -2069,9 +2069,9 @@
         settingSiteName: ["الموقع الإنشائي النشط", "Active Construction Site"],
         settingOfficerName: ["اسم مسؤول السلامة الرئيسي", "Lead HSE Officer Name"],
         settingOfficerRole: ["دورك على هذا الجهاز", "Your role on this device"],
-        settingSiteId: ["معرّف الموقع (لفصل السجلات)", "Site ID (keep records separate)"],
-        settingInspectorId: ["معرّف المفتش (لفصل المستخدمين)", "Inspector ID (keep users separate)"],
-        settingAccessCode: ["رمز وصول مشرف الموقع (بوابة المتصفح المحلية)", "Site Supervisor Access Code (Local Browser Gate)"],
+        settingSiteId: ["اسم مجلد الموقع", "Site Folder Name"],
+        settingInspectorId: ["اسم مجلد العامل", "Worker Folder Name"],
+        settingAccessCode: ["الرقم السري للمشرف (على هذا الجهاز فقط)", "Supervisor PIN (this device only)"],
         slaHighDays: ["حرج / عالي", "Critical / High"],
         slaMediumDays: ["متوسط", "Medium"],
         slaLowDays: ["منخفض", "Low"],
@@ -2135,12 +2135,12 @@
       const policyPairs = [
         ["إخلاء مسؤولية مراجعة الذكاء الاصطناعي", "All AI suggestions require qualified HSE officer review before action creation.", "تتطلب جميع اقتراحات الذكاء الاصطناعي مراجعة مسؤول سلامة مؤهل قبل إنشاء الإجراء."],
         ["موافقة مسؤول السلامة قبل بدء التصحيح", "Fix-up work cannot be created until a safety officer approves.", "لا يمكن إنشاء أعمال تصحيحية قبل موافقة مسؤول السلامة."],
-        ["التحقق اليدوي من الإغلاق بواسطة السلامة", "Marking an action Verified Closed requires explicit manual sign-off.", "يتطلب تحديد الإجراء كمغلق ومعتمد توقيعاً يدوياً صريحاً."],
+        ["التحقق اليدوي من الإغلاق بواسطة السلامة", "Marking an action Verified Closed requires a safety officer to approve in person.", "يتطلب تحديد الإجراء كمغلق ومعتمد توقيعاً يدوياً صريحاً."],
       ];
       const policyTitleEn = [
         "AI Review Disclaimer",
         "A safety officer must approve before fix-up work starts",
-        "Manual HSE Closure Verification",
+        "Safety Officer Must Sign Off to Close",
       ];
       settingsCard2.querySelectorAll(".policy-row").forEach((row, idx) => {
         if (!policyPairs[idx]) return;
@@ -2158,7 +2158,7 @@
         if (pb) pb.textContent = isAr ? "مُفعّل" : "Enforced";
       });
       const expCsv = document.getElementById("settingsExportCsvBtn");
-      if (expCsv) expCsv.textContent = isAr ? "تصدير الإجراءات التصحيحية (CSV)" : "Export Fix-It Tasks (CSV)";
+      if (expCsv) expCsv.textContent = isAr ? "تنزيل قائمة المهام (Excel/CSV)" : "Download Task List (Excel/CSV)";
       const syncHead = settingsCard2.querySelector(".settings-sync-panel .info-subhead");
       if (syncHead) syncHead.textContent = isAr ? "حالة البيانات والمزامنة" : "Data & Sync Status";
       const syncItemsEn = [
@@ -2179,9 +2179,9 @@
         li.innerHTML = isAr ? syncItemsAr[idx] : syncItemsEn[idx];
       });
       const regionLbl = settingsCard2.querySelector('label[for="regionPresetSelect"]');
-      if (regionLbl) regionLbl.innerHTML = isAr ? '<bdi dir="auto">المنطقة والمعيار:</bdi>' : "Region &amp; Standard:";
+      if (regionLbl) regionLbl.innerHTML = isAr ? '<bdi dir="auto">قواعد السلامة:</bdi>' : "Safety Rules:";
       const resLbl = settingsCard2.querySelector('label[for="dataResidencySelect"]');
-      if (resLbl) resLbl.innerHTML = isAr ? '<bdi dir="auto">موقع حفظ البيانات:</bdi>' : "Data Residency:";
+      if (resLbl) resLbl.innerHTML = isAr ? '<bdi dir="auto">مكان حفظ البيانات:</bdi>' : "Where Data Is Saved:";
       const themeBtnEl = document.getElementById("themeToggleBtn");
       if (themeBtnEl) {
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -2190,7 +2190,7 @@
           : (isDark ? "☀️ Light Mode" : "🌙 Dark Mode");
       }
       const backupBtn = document.getElementById("exportOfflineBackupBtn");
-      if (backupBtn) backupBtn.textContent = isAr ? "تصدير نسخة احتياطية طارئة (JSON)" : "Export Offline Emergency Backup (JSON)";
+      if (backupBtn) backupBtn.textContent = isAr ? "حفظ ملف النسخ الاحتياطي الطارئ" : "Save Emergency Backup File";
       const resetDemoSafe = document.getElementById("resetDemoDataSafeBtn");
       if (resetDemoSafe) resetDemoSafe.textContent = isAr ? "إعادة تعيين البيانات التجريبية" : "Reset Demo Data";
       const createWsBtn = document.getElementById("createCompanyWorkspaceBtn");
