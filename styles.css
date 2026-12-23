@@ -1111,6 +1111,7 @@ textarea {
 }
 
 .inline-input,
+.inline-select,
 .inline-date,
 .inline-status-select {
   padding: 7px 10px;
@@ -1126,6 +1127,12 @@ textarea {
   width: 155px;
 }
 
+.inline-select {
+  min-width: 155px;
+  max-width: 100%;
+  cursor: pointer;
+}
+
 .inline-date {
   width: 142px;
   font-variant-numeric: tabular-nums;
@@ -1138,12 +1145,14 @@ textarea {
 }
 
 .inline-input:hover,
+.inline-select:hover,
 .inline-date:hover,
 .inline-status-select:hover {
   border-color: var(--border-strong);
 }
 
 .inline-input:focus,
+.inline-select:focus,
 .inline-date:focus,
 .inline-status-select:focus {
   outline: none;
@@ -8775,7 +8784,8 @@ border-radius: 10px;
 #correctiveActionsBody select.js-status-select[data-status='Verified Closed'], #correctiveActionsBody select.js-status-select:has(option[value='Verified Closed']:checked) { background: #15803d !important; color: #ffffff !important; border-color: #166534 !important; }
 
 /* v-local-v12: segmented status pills & high-contrast role input */
-#correctiveActionsBody .js-role-input { border: 2px solid #0f172a; font-weight: 700; background: #ffffff; color: #0f172a; }
+#correctiveActionsBody .js-role-input { border: 1px solid var(--border-color, #cbd5e1); font-weight: 500; background: var(--bg-surface, #ffffff); color: var(--text-navy, #0f172a); }
+[data-theme="dark"] #correctiveActionsBody .js-role-input { background: #1e293b; border-color: #475569; color: #f8fafc; }
 .ca-status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ca-pill-btn { min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }
 .ca-pill-btn.is-active { border-color: #0f766e; background: #ccfbf1; color: #115e59; }

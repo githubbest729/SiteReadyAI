@@ -3590,6 +3590,14 @@ function screenHazardInput(text) {
             return `<option value="${escapeHtml(statusOption)}" ${selected}>${escapeHtml(localizeLabel("statuses", statusOption))}</option>`;
           }).join("");
 
+          const currentRole = String(item.responsibleRole || "").trim();
+          const roleChoices = ["Site Supervisor", "HSE Officer", "Lead HSE Officer", "Project Manager", "Safety Engineer"];
+          if (currentRole && !roleChoices.includes(currentRole)) roleChoices.push(currentRole);
+          const roleOptions = roleChoices.map((roleOpt) => {
+            const selected = roleOpt === currentRole ? "selected" : "";
+            return `<option value="${escapeHtml(roleOpt)}" ${selected}>${escapeHtml(localizeLabel("roles", roleOpt))}</option>`;
+          }).join("");
+
           const demoTag = item.isDemo ? `<span class="demo-record-tag">Demo Data</span>` : "";
           const overdueTag = overdue ? `<div class="overdue-pill">${currentLanguage === "ar" ? "متأخر" : "Overdue"}</div>` : "";
           const verifiedBadge =
@@ -3617,15 +3625,14 @@ function screenHazardInput(text) {
                 </span>
               </td>
               <td>
-                <input
-                  type="text"
-                  class="inline-input js-role-input"
+                <select
+                  class="inline-select js-role-input"
                   dir="auto"
-                  list="roleSuggestions"
-                  value="${escapeHtml(item.responsibleRole)}"
-                  ${roleDisplayHint ? `title="${escapeHtml(roleDisplayHint)}" placeholder="${escapeHtml(roleDisplayHint)}"` : ""}
+                  ${roleDisplayHint ? `title="${escapeHtml(roleDisplayHint)}"` : ""}
                   aria-label="Responsible role"
-                />
+                >
+                  ${roleOptions}
+                </select>
               </td>
               <td>
                 <input
