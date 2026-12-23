@@ -242,7 +242,7 @@
           <div>
             <h1 id="pageTitle" class="page-title">Site Safety Overview</h1>
             <p id="pageSubtitle" class="page-subtitle">
-              Log site hazards, draft corrective actions, and verify closure against UAE ADOSH-SF rules.
+              Report site hazards, track fixes, and confirm safety sign-off.
             </p>
           </div>
 
@@ -270,8 +270,8 @@
               <span class="demo-data-pill-dot" aria-hidden="true"></span>
               Demo Data — Not Live Site Data
             </span>
-            <span class="demo-banner-note">
-              Sample construction-site data (Demo Mode). It is not live site data and is not AI output. To begin real site logging, click <strong>Clear Practice List</strong> (records stay local in this browser until you sign in to sync).
+            <span class="demo-banner-note" title="Sample construction-site data (Demo Mode). Not live site data or AI output.">
+              Practice data only — click <strong>Clear Practice List</strong> to start real site logs.
             </span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -303,7 +303,7 @@
             <span class="status-item-val">
               <span id="aiModeBadge" class="ai-mode-badge">Checking live AI connection…</span>
             </span>
-            <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Operational data stays in-browser; hazard text is the only data sent to the AI safety check.</span>
+            <span id="aiStatusHint" class="status-strip-hint" title="Operational data stays in-browser; hazard text is the only data sent to the AI safety check.">Only hazard text is checked.</span>
           </div>
           <div class="status-item">
             <span class="status-item-label">Storage</span>
@@ -328,7 +328,7 @@
               <rect x="4" y="11" width="16" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-linecap="round" />
             </svg>
-            <span id="readOnlyGuidanceText">Local mode (saved in this browser, read-only). Sign in or enter a supervisor code to edit, back up, and sync site records.</span>
+            <span id="readOnlyGuidanceText">Saved on this device only — sign in or enter a supervisor code to edit and sync.</span>
           </span>
           <button type="button" id="readOnlySignInBtn" class="btn-outline-subtle readonly-signin-btn">Sign In</button>
         </div>
@@ -341,7 +341,7 @@
 
         <!-- Non-intrusive Local Unsynced Hazards Prompt (shown after cloud sign-in if local records exist) -->
         <div id="syncLocalPrompt" class="sync-local-prompt hidden" role="region" aria-label="Sync local records">
-          <span id="syncLocalPromptText">You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?</span>
+          <span id="syncLocalPromptText">Save your phone reports to the cloud so your team can see them?</span>
           <div class="sync-local-actions">
             <button type="button" id="syncLocalNowBtn" class="btn-primary sync-local-btn">Save Phone Reports</button>
             <button type="button" id="dismissSyncPromptBtn" class="btn-outline-subtle sync-local-btn">Dismiss</button>
@@ -386,7 +386,7 @@
                 <button type="button" id="triggerAgentDemoBtn" class="btn-outline-subtle">Run Agent Demo (Escalation Trigger)</button>
               </div>
             </details>
-            <details id="advancedSystemInfo" class="advanced-sysinfo" open>
+            <details id="advancedSystemInfo" class="advanced-sysinfo">
               <summary class="advanced-sysinfo-summary">More App Details</summary>
               <div class="advanced-sysinfo-body">
                 <div id="liveFactsBar" class="live-facts-bar" aria-live="polite">
@@ -737,7 +737,11 @@
               <path d="M12 8v4m0 4h.01" stroke-linecap="round" />
             </svg>
             <span>
-              Tracking data is saved in local browser storage by default for instant demo access, with optional Supabase multi-user cloud sync (Row-Level Security). Actions are never automatically marked safe — a qualified HSE officer must manually verify closure.
+              A Safety Officer must check and close every task by hand.
+              <details class="footer-note-details">
+                <summary>Storage details</summary>
+                <span>Saved in this browser by default, with optional team cloud sync (Row-Level Security).</span>
+              </details>
             </span>
           </div>
         </section>

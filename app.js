@@ -2004,8 +2004,8 @@
     if (roText) {
       roText.setAttribute("dir", isAr ? "rtl" : "ltr");
       roText.innerHTML = isAr
-        ? '<bdi dir="rtl">الوضع المحلي (محفوظ في هذا المتصفح، للقراءة فقط). سجّل الدخول أو أدخل رمز المشرف للتعديل والنسخ الاحتياطي ومزامنة سجلات الموقع.</bdi>'
-        : '<bdi dir="auto">Local mode (saved in this browser, read-only). Sign in or enter a supervisor code to edit, back up, and sync site records.</bdi>';
+        ? '<bdi dir="rtl">محفوظ على هذا الجهاز فقط — سجّل الدخول أو أدخل رمز المشرف للتعديل والمزامنة.</bdi>'
+        : '<bdi dir="auto">Saved on this device only — sign in or enter a supervisor code to edit and sync.</bdi>';
     }
     const roSignIn = document.getElementById("readOnlySignInBtn");
     if (roSignIn) roSignIn.textContent = isAr ? "تسجيل الدخول" : "Sign In";
@@ -2013,8 +2013,8 @@
     if (syncPromptText) {
       syncPromptText.setAttribute("dir", isAr ? "rtl" : "ltr");
       syncPromptText.innerHTML = isAr
-        ? '<bdi dir="auto">لديك تقارير مخاطر محفوظة محلياً في هذا المتصفح. هل تريد نسخها احتياطياً ومزامنتها مع حسابك السحابي ليتمكن فريقك من الوصول إليها؟</bdi>'
-        : '<bdi dir="auto">You have local hazard records saved in this browser. Back them up and sync them to your cloud account so your team can access them?</bdi>';
+        ? '<bdi dir="auto">هل تريد حفظ بلاغات هذا الجهاز في السحابة ليراها فريقك؟</bdi>'
+        : '<bdi dir="auto">Save your phone reports to the cloud so your team can see them?</bdi>';
     }
     const syncNowBtn = document.getElementById("syncLocalNowBtn");
     if (syncNowBtn) syncNowBtn.textContent = isAr ? "مزامنة المخاطر المحلية" : "Save Phone Reports";
@@ -7731,6 +7731,8 @@ function screenHazardInput(text) {
     }
     toggleGuideBtn.classList.toggle("active-toggle", show);
     toggleGuideBtn.setAttribute("aria-expanded", String(show));
+    const helpBtnSync = document.getElementById("openHelpDrawerBtn");
+    if (helpBtnSync) helpBtnSync.setAttribute("aria-expanded", String(show));
   }
 
   loadDemoBtn.addEventListener("click", loadDemoScenario);
@@ -8112,7 +8114,8 @@ function screenHazardInput(text) {
   } catch (e) {
     guideVisited = false;
   }
-  setGuideVisibility(resolveGuideDefault(storedGuideState, guideVisited), false);
+  const isCompactScreen = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 900px)").matches;
+  setGuideVisibility(storedGuideState === "expanded" ? true : (isCompactScreen ? false : resolveGuideDefault(storedGuideState, guideVisited)), false);
 
   // Demo Mode switch + compact demo-tools popover (UI only; no data changes)
   const demoModeToggleBtn = document.getElementById("demoModeToggleBtn");
@@ -10262,7 +10265,7 @@ function syncWorkerMainPaneDeclutter() {
 
   // Always hidden for workers, restored visible for supervisor & hse_officer
   applyGroup(
-    ".status-strip, #openAdminDrawerBtn, #hazardOpsSummary, .footer-cta-row, #openPilotInquiryBtn, #demoOpenSettingsBtn, #exportCsvBtn, #auditPackTemplateSelect, #exportAuditPackPdfBtn, #openCmmsModalBtn, #correctiveActionsSection .filter-group, #hazardModal #reportFlowSteps, #hazardModal #modalNextStep, #hazardModal .capture-voice-controls, #hazardModal #voiceInputStatus, #hazardModal #voiceInputStatus + .field-help, #hazardModal .ai-assistant-bar, #hazardModal #discardDraftBtn",
+    ".status-strip, #openAdminDrawerBtn, #actionsExportMenu, #advancedSystemInfo, #demoDevTools, #hazardOpsSummary, .footer-cta-row, #openPilotInquiryBtn, #demoOpenSettingsBtn, #exportCsvBtn, #auditPackTemplateSelect, #exportAuditPackPdfBtn, #openCmmsModalBtn, #correctiveActionsSection .filter-group, #hazardModal #reportFlowSteps, #hazardModal #modalNextStep, #hazardModal .capture-voice-controls, #hazardModal #voiceInputStatus, #hazardModal #voiceInputStatus + .field-help, #hazardModal .ai-assistant-bar, #hazardModal #discardDraftBtn",
     "visible"
   );
 

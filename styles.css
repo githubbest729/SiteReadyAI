@@ -10638,3 +10638,52 @@ body[data-ui-mode="worker"] #actionsExportMenu {
     width: 100%;
   }
 }
+
+/* Progressive disclosure & worker simple-mode declutter */
+.demo-banner,
+.readonly-guidance-banner {
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.status-strip {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.footer-note-details {
+  display: inline;
+  margin-inline-start: 6px;
+}
+.footer-note-details > summary {
+  display: inline;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand-teal, #087e8b);
+  text-decoration: underline;
+  list-style: none;
+}
+.footer-note-details > summary::-webkit-details-marker {
+  display: none;
+}
+[data-theme="dark"] .footer-note-details > summary {
+  color: #38bdf8;
+}
+.footer-note-details[open] > span {
+  display: block;
+  margin-top: 4px;
+}
+@media (max-width: 900px) {
+  #aiStatusHint {
+    display: none;
+  }
+}
+body[data-ui-mode="worker"] .status-strip,
+body[data-ui-mode="worker"] #openAdminDrawerBtn,
+body[data-ui-mode="worker"] #adminDemoDrawer,
+body[data-ui-mode="worker"] #executionLogDrawer,
+body[data-ui-mode="worker"] #advancedSystemInfo,
+body[data-ui-mode="worker"] #demoDevTools,
+body[data-ui-mode="worker"] #exportCsvBtn,
+body[data-ui-mode="worker"] #hazardOpsSummary,
+body[data-ui-mode="worker"] .command-center-diagnostics {
+  display: none !important;
+}
