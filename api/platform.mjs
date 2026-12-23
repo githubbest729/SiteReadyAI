@@ -9,6 +9,11 @@ import { mapNoisySpeechToActions } from "../lib/glossary-mapper.mjs";
 import { evaluateAudioConfidence } from "../lib/audio-fallback-queue.mjs";
 import { createFacilityTriggerGate } from "../lib/facility-trigger-gate.mjs";
 import { ingestLegacyBatch, MAX_BATCH_BYTES } from "../workers/legacy-ingestion-worker.mjs";
+import { createLegacyBatchQueue } from "../workers/batch-queue.mjs";
+import { MANUAL_EMERGENCY_REMINDER } from "../lib/orchestrator/contracts.mjs";
+import { createNativeRunner } from "../lib/orchestrator/native-runner.mjs";
+import { createLangChainAdapter } from "../lib/orchestrator/langchain-adapter.mjs";
+import { createAutoGenAdapter } from "../lib/orchestrator/autogen-adapter.mjs";
 
 const ALLOWED_ORIGINS = [
   "https://githubbest729.github.io",
@@ -17,6 +22,7 @@ const ALLOWED_ORIGINS = [
 ];
 
 const sharedTriggerGate = createFacilityTriggerGate();
+const sharedBatchQueue = createLegacyBatchQueue();
 
 function sendJson(res, statusCode, payload) {
   res.statusCode = statusCode;
@@ -64,7 +70,11 @@ export default async function platformHandler(req, res, deps = {}) {
   if (req.method === "GET") {
     const urlStr = String(req.url || "");
     if (!urlStr || urlStr.includes("action=adapters")) {
-      sendJson(res, 200, { ok: true, ...registry.getRegistryStatus() });
+      sendJson(res, 200, {
+        ok: true,
+        ...registry.getRegistryStatus(),
+        runners: ["native", "langchain", "autogen"],
+      });
       return;
     }
     sendJson(res, 400, { ok: false, error: "invalid_action", message: "Use GET ?action=adapters" });
@@ -166,6 +176,120 @@ export default async function platformHandler(req, res, deps = {}) {
     });
     const code = out.ok ? 200 : (out.code === "BATCH_TOO_LARGE" ? 413 : 400);
     sendJson(res, code, out);
+    return;
+  }
+
+  if (action === "orchestrate_autonomy") {
+    const report = payload.report && typeof payload.report === "object" ? payload.report : {};
+    const rawText = String(report.rawText || payload.goal || "").trim();
+    if (rawText.length < 3) {
+      sendJson(res, 400, {
+        ok: false,
+        error: "invalid_payload",
+        message: "report.rawText or goal (min 3 chars) is required.",
+      });
+      return;
+    }
+    const runnerDeps = {
+      env,
+      registry,
+      triggerGate: gate,
+      ...(deps.audioQueue ? { audioQueue: deps.audioQueue } : {}),
+      ...(deps.sensorProvider ? { sensorProvider: deps.sensorProvider } : {}),
+      ...(deps.idempotencyStore ? { idempotencyStore: deps.idempotencyStore } : {}),
+      ...(deps.auditLogger ? { auditLogger: deps.auditLogger } : {}),
+      ...(deps.langchainRuntime ? { langchainRuntime: deps.langchainRuntime } : {}),
+      ...(deps.autogenRuntime ? { autogenRuntime: deps.autogenRuntime } : {}),
+    };
+    const requestedRunner = String(payload.runner || "native").trim().toLowerCase();
+    const runner =
+      requestedRunner === "langchain"
+        ? createLangChainAdapter(runnerDeps)
+        : requestedRunner === "autogen"
+          ? createAutoGenAdapter(runnerDeps)
+          : createNativeRunner(runnerDeps);
+
+    const result = await runner.run({
+      runId: payload.runId,
+      goal: payload.goal,
+      report,
+      context: payload.context,
+      idempotencyKey: payload.idempotencyKey,
+      bounds: payload.bounds,
+      env,
+    });
+    sendJson(res, 200, {
+      ok: true,
+      result,
+      manualEmergencyReminder: MANUAL_EMERGENCY_REMINDER,
+      autoClosure: false,
+      needs_human_approval: true,
+      executed: false,
+    });
+    return;
+  }
+
+  const batchQueue = deps.batchQueue || sharedBatchQueue;
+
+  if (action === "legacy_batch_enqueue") {
+    const enq = batchQueue.enqueue({
+      format: payload.format,
+      content: payload.content,
+      siteId: payload.siteId,
+      submittedBy: payload.submittedBy,
+    });
+    if (!enq.ok) {
+      const code = enq.code === "BATCH_TOO_LARGE" ? 413 : (enq.code === "QUEUE_FULL" ? 429 : 400);
+      sendJson(res, code, enq);
+      return;
+    }
+    if (payload.wait === true) {
+      const completedJob = await enq.promise;
+      sendJson(res, 200, {
+        ok: true,
+        job: completedJob,
+        stats: batchQueue.getStats(),
+        autoClosure: false,
+        needs_human_approval: true,
+        autoTriggersDisabled: true,
+      });
+      return;
+    }
+    sendJson(res, 202, {
+      ok: true,
+      jobId: enq.jobId,
+      status: enq.status,
+      queueDepth: enq.queueDepth,
+      autoClosure: false,
+      needs_human_approval: true,
+      autoTriggersDisabled: true,
+    });
+    return;
+  }
+
+  if (action === "legacy_batch_status") {
+    if (payload.jobId) {
+      const job = batchQueue.getJob(payload.jobId);
+      if (!job) {
+        sendJson(res, 404, { ok: false, error: "not_found", message: "Batch job not found." });
+        return;
+      }
+      sendJson(res, 200, {
+        ok: true,
+        job,
+        stats: batchQueue.getStats(),
+        autoClosure: false,
+        needs_human_approval: true,
+      });
+      return;
+    }
+    sendJson(res, 200, {
+      ok: true,
+      jobs: batchQueue.listJobs(),
+      stats: batchQueue.getStats(),
+      autoClosure: false,
+      needs_human_approval: true,
+    });
     return;
   }
 
