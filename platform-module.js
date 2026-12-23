@@ -268,8 +268,8 @@
                   <label for="audioQueueConfidenceInput">How clear? (0 = noisy, 1 = clear)</label>
                   <input id="audioQueueConfidenceInput" type="number" min="0" max="1" step="0.05" value="0.55" />
                 </div>
-                <button type="button" id="audioQueueRecordBtn" class="btn-outline-subtle" style="min-height:44px;">🎙 Record Note</button>
-                <button type="button" id="audioQueueAddBtn" class="btn-primary" style="min-height:44px;">Send for Officer Check</button>
+                <button type="button" id="audioQueueRecordBtn" class="btn-outline-subtle">🎙 Record Note</button>
+                <button type="button" id="audioQueueAddBtn" class="btn-primary">Send for Officer Check</button>
               </div>
               <div id="audioQueueStatus" class="platform-hub-sub" style="margin-top:6px;"></div>
             </div>
@@ -297,7 +297,7 @@
                   <label for="triggerSummaryInput">What is the danger?</label>
                   <input id="triggerSummaryInput" type="text" placeholder="e.g., Live cable on floor at Tower B Level 4" />
                 </div>
-                <button type="button" id="submitTriggerRequestBtn" class="btn-primary" style="min-height:44px;">Send for Officer Check</button>
+                <button type="button" id="submitTriggerRequestBtn" class="btn-primary">Send for Officer Check</button>
               </div>
               <div id="triggerGateStatus" class="platform-hub-sub" style="margin-top:6px;"></div>
             </div>
@@ -322,7 +322,7 @@
                   <label for="batchFileInput">Choose a file (optional)</label>
                   <input id="batchFileInput" type="file" accept=".csv,.xml,.txt,.tsv" />
                 </div>
-                <button type="button" id="runBatchValidateBtn" class="btn-primary" style="min-height:44px;">Check File</button>
+                <button type="button" id="runBatchValidateBtn" class="btn-primary">Check File</button>
               </div>
               <div class="platform-field" style="margin-top:8px;">
                 <label for="batchContentInput">Or paste your list below</label>
@@ -532,8 +532,8 @@
           ${hintsHtml ? `<ul style="margin:4px 0 0;padding-inline-start:18px;font-size:12.5px;">${hintsHtml}</ul>` : ""}
           ${item.status === "pending_hse_audio_review" ? `
             <div class="platform-form-row" style="margin-top:4px;">
-              <button type="button" class="btn-primary js-audio-approve" data-clip-id="${esc(item.clipId)}" style="min-height:38px;">Use in Report</button>
-              <button type="button" class="btn-outline-subtle js-audio-dismiss" data-clip-id="${esc(item.clipId)}" style="min-height:38px;">Ignore Note</button>
+              <button type="button" class="btn-primary js-audio-approve" data-clip-id="${esc(item.clipId)}">Use in Report</button>
+              <button type="button" class="btn-outline-subtle js-audio-dismiss" data-clip-id="${esc(item.clipId)}">Ignore Note</button>
             </div>
           ` : `<div class="platform-hub-sub">Checked by ${esc(item.reviewedBy || "Safety Officer")} · ${esc(item.rationale || "")}</div>`}
         </div>
@@ -611,8 +611,8 @@
                 <label>Short reason (at least 12 letters)</label>
                 <input type="text" class="js-trg-rationale" placeholder="Write why you approve or reject this alert..." />
               </div>
-              <button type="button" class="btn-primary js-trg-approve" data-trigger-id="${esc(tr.triggerId)}" style="min-height:38px;">Approve Alert</button>
-              <button type="button" class="btn-outline-subtle js-trg-reject" data-trigger-id="${esc(tr.triggerId)}" style="min-height:38px;">Reject</button>
+              <button type="button" class="btn-primary js-trg-approve" data-trigger-id="${esc(tr.triggerId)}">Approve Alert</button>
+              <button type="button" class="btn-outline-subtle js-trg-reject" data-trigger-id="${esc(tr.triggerId)}">Reject</button>
             </div>
           ` : `<div class="platform-hub-sub">Checked by ${esc(tr.verifiedBy || "Safety Officer")} · ${esc(tr.rationale || "")} · No automatic alarm sent</div>`}
         </div>
@@ -687,17 +687,23 @@
   }
 
   function attachHeaderButton() {
+    const utilities = document.querySelector(".page-actions-utilities");
     const actions = document.querySelector(".page-actions");
-    if (!actions || document.getElementById("openPlatformHubBtn")) return;
+    const container = utilities || actions;
+    if (!container || document.getElementById("openPlatformHubBtn")) return;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "openPlatformHubBtn";
-    btn.className = "btn-outline-subtle platform-hub-trigger";
+    btn.className = "btn-ghost platform-hub-trigger";
     btn.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
     btn.setAttribute("aria-label", "Open Help and Safety Tools");
     btn.addEventListener("click", () => openHub("docs"));
-    const reportBtn = document.getElementById("openModalBtn");
-    actions.insertBefore(btn, reportBtn || null);
+    if (utilities) {
+      utilities.appendChild(btn);
+    } else {
+      const reportBtn = document.getElementById("openModalBtn");
+      actions.insertBefore(btn, reportBtn || null);
+    }
   }
 
   function attachGlossaryHintsToModal() {

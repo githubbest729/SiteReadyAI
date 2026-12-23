@@ -247,11 +247,13 @@
           </div>
 
           <div class="page-actions">
-            <button type="button" id="languageToggleBtn" class="btn-outline-subtle language-toggle" title="Toggle between English and Arabic">
-              <span id="languageToggleLabel">عربي / EN</span>
-            </button>
-            <button type="button" id="openHelpDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="howToUseCard" title="Open MizanHSE quick guide (Shortcut: ?)">? Help</button>
-            <button type="button" id="openAdminDrawerBtn" class="btn-outline-subtle" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Practice Mode &amp; Setup controls">Practice Mode &amp; Setup</button>
+            <div class="page-actions-utilities" role="group" aria-label="Workspace tools and language">
+              <button type="button" id="languageToggleBtn" class="btn-ghost language-toggle" title="Toggle between English and Arabic">
+                <span id="languageToggleLabel">عربي / EN</span>
+              </button>
+              <button type="button" id="openHelpDrawerBtn" class="btn-ghost" aria-expanded="false" aria-controls="howToUseCard" title="Open MizanHSE quick guide (Shortcut: ?)">? Help</button>
+              <button type="button" id="openAdminDrawerBtn" class="btn-ghost" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Practice Mode &amp; Setup controls">Practice Mode &amp; Setup</button>
+            </div>
             <button type="button" id="openModalBtn" class="btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false">
                 <path d="M12 5v14M5 12h14" stroke-linecap="round" />
@@ -440,7 +442,7 @@
           <div class="guide-card-header">
             <h2 class="guide-card-title">How to use MizanHSE</h2>
             <div class="guide-card-controls">
-              <button type="button" id="guideQuickStartBtn" class="btn-primary" title="Jump straight to reporting a hazard">Quick Start (Report Hazard)</button>
+              <button type="button" id="guideQuickStartBtn" class="btn-secondary" title="Jump straight to reporting a hazard">Quick Start (Report Hazard)</button>
               <button type="button" id="guideStepModeBtn" class="btn-outline-subtle" aria-pressed="false" title="Start interactive step-by-step Guided Tour">One Step at a Time (Guided Tour)</button>
               <button type="button" id="guideReadAloudBtn" class="btn-outline-subtle" aria-pressed="false" title="Read the help steps aloud">🔊 Read Aloud</button>
               <button type="button" id="closeGuideBtn" class="modal-close-btn" aria-label="Hide guide">
@@ -666,30 +668,42 @@
                 <button type="button" class="filter-btn" data-filter="In Progress">In Progress</button>
                 <button type="button" class="filter-btn" data-filter="Closed">Closed</button>
               </div>
-              <button type="button" id="exportCsvBtn" class="btn-outline-subtle">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" />
-                  <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
-                  <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" />
-                </svg>
-                Export Fix-It Tasks (CSV)
-              </button>
-              <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Safety Summary PDF template">
-                <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification)</option>
-                <option value="dubai-decree-19">Dubai Municipality (Decree 19/2025 &amp; Res. 112/2026)</option>
-                <option value="osh-cmp">OSH-CMP (CoP 53.1) Excerpt</option>
-                <option value="incident-starter">Incident / Near-Miss Investigation Starter</option>
-                <option value="ptw-log">PTW / High-Risk Activity Linkage Log</option>
-                <option value="monthly-hse">Monthly / Project Safety Performance Report</option>
-                <option value="legal-register">Legal / 2026 CoP Register Extract</option>
-                <option value="training-matrix">Training / Competency Matrix Snapshot</option>
-                <option value="sovereign-ai-gov">Data Processing &amp; Sovereign AI Governance Note</option>
-                <option value="cop-compliance-matrix">Feature-to-CoP / Dubai Guide Compliance Matrix</option>
-                <option value="agentic-oversight-brief">One-Page &quot;Agentic AI with Human Oversight&quot; Brief</option>
-              </select>
-              <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Safety Summary (PDF)</button>
-              <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">Export for Repair App</button>
               <span id="actionCountBadge" class="count-pill">4 actions</span>
+              <details id="actionsExportMenu" class="actions-export-menu">
+                <summary class="btn-outline-subtle actions-export-summary" aria-label="Open export and report options">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" focusable="false">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
+                    <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" />
+                  </svg>
+                  Exports &amp; Reports ▾
+                </summary>
+                <div class="actions-export-tray" role="group" aria-label="Export options">
+                  <button type="button" id="exportCsvBtn" class="btn-outline-subtle">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" focusable="false">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round" />
+                      <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round" />
+                      <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" />
+                    </svg>
+                    Export Fix-It Tasks (CSV)
+                  </button>
+                  <select id="auditPackTemplateSelect" class="form-input capture-lang-select" aria-label="Safety Summary PDF template">
+                    <option value="adosh-sf">Abu Dhabi ADOSH-SF (Element 8 Close-Out Verification)</option>
+                    <option value="dubai-decree-19">Dubai Municipality (Decree 19/2025 &amp; Res. 112/2026)</option>
+                    <option value="osh-cmp">OSH-CMP (CoP 53.1) Excerpt</option>
+                    <option value="incident-starter">Incident / Near-Miss Investigation Starter</option>
+                    <option value="ptw-log">PTW / High-Risk Activity Linkage Log</option>
+                    <option value="monthly-hse">Monthly / Project Safety Performance Report</option>
+                    <option value="legal-register">Legal / 2026 CoP Register Extract</option>
+                    <option value="training-matrix">Training / Competency Matrix Snapshot</option>
+                    <option value="sovereign-ai-gov">Data Processing &amp; Sovereign AI Governance Note</option>
+                    <option value="cop-compliance-matrix">Feature-to-CoP / Dubai Guide Compliance Matrix</option>
+                    <option value="agentic-oversight-brief">One-Page &quot;Agentic AI with Human Oversight&quot; Brief</option>
+                  </select>
+                  <button type="button" id="exportAuditPackPdfBtn" class="btn-outline-subtle">Safety Summary (PDF)</button>
+                  <button type="button" id="openCmmsModalBtn" class="btn-outline-subtle">Export for Repair App</button>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -1881,7 +1895,7 @@
       <div class="guided-tour-top">
         <span id="guidedTourBadge" class="guided-tour-badge">Step 1 of 6</span>
         <div class="guided-tour-top-actions">
-          <button type="button" id="guidedTourQuickStartBtn" class="btn-primary guided-tour-mini-btn" title="Jump straight to reporting a hazard">Quick Start</button>
+          <button type="button" id="guidedTourQuickStartBtn" class="btn-secondary guided-tour-mini-btn" title="Jump straight to reporting a hazard">Quick Start</button>
           <button type="button" id="guidedTourReadBtn" class="btn-outline-subtle guided-tour-mini-btn" aria-pressed="false" title="Read this step aloud">🔊 Read Aloud</button>
           <button type="button" id="guidedTourSkipBtn" class="btn-outline-subtle guided-tour-mini-btn">Skip</button>
         </div>
