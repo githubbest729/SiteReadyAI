@@ -203,129 +203,129 @@
       <div class="platform-hub-dialog">
         <div class="platform-hub-header">
           <div>
-            <h2 id="platformHubTitle" class="platform-hub-title">Docs &amp; Safety Pipelines</h2>
-            <p class="platform-hub-sub">System Boundaries · Field Reporting Protocols · Escalation Triggers · HITL Pipelines</p>
+            <h2 id="platformHubTitle" class="platform-hub-title">Help &amp; Safety Tools</h2>
+            <p class="platform-hub-sub">What this app does · How to report · When to call for help</p>
           </div>
-          <button type="button" id="closePlatformHubBtn" class="modal-close-btn" aria-label="Close Docs and Safety Pipelines">✕</button>
+          <button type="button" id="closePlatformHubBtn" class="modal-close-btn" aria-label="Close Help and Safety Tools">✕</button>
         </div>
 
-        <div class="platform-hub-tabs" role="tablist" aria-label="Platform hub sections">
-          <button type="button" class="platform-tab-btn active" role="tab" aria-selected="true" data-platform-tab="docs">Documentation</button>
-          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform-tab="audio">Audio Fallback Queue <span id="audioQueueCountBadge" class="platform-badge platform-badge--warn">0</span></button>
-          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform-tab="triggers">Facility Trigger Gate</button>
-          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform-tab="batch">Legacy PDF/Excel Worker</button>
+        <div class="platform-hub-tabs" role="tablist" aria-label="Help and safety tool sections">
+          <button type="button" class="platform-tab-btn active" role="tab" aria-selected="true" data-platform-tab="docs">Safety Rules &amp; Help</button>
+          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform-tab="audio">Unclear Voice Notes <span id="audioQueueCountBadge" class="platform-badge platform-badge--warn">0</span></button>
+          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform-tab="triggers">Site-Wide Alerts</button>
+          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform-tab="batch">Upload Old Files</button>
         </div>
 
         <div class="platform-hub-body">
-          <!-- TAB 1: IN-APP DOCUMENTATION -->
+          <!-- TAB 1: SAFETY RULES & HELP -->
           <section id="platformDocsTab" class="platform-panel" role="tabpanel">
             <div class="platform-alert">
-              <strong>Emergency Notice:</strong> Active fire, gas leak, or earthquake emergency? Evacuate immediately and call UAE Civil Defence (<strong>997</strong>), Ambulance (<strong>998</strong>), or Police (<strong>999</strong>) — or your local emergency number. MizanHSE never dispatches emergency services automatically.
+              <strong>Emergency?</strong> If there is a fire, gas leak, or earthquake right now, leave the area immediately. Call Civil Defence (<strong>997</strong>), Ambulance (<strong>998</strong>), or Police (<strong>999</strong>) — or your local emergency number. This app never calls emergency services for you.
             </div>
             <div class="platform-grid">
               <article class="platform-card">
-                <h3>System Boundaries</h3>
+                <h3>What This App Can &amp; Cannot Do</h3>
                 <ul>
-                  <li><strong>Advisory AI Only:</strong> Modular adapters (Anthropic, Gemini, deterministic Rule Fallback) draft suggestions; humans decide.</li>
-                  <li><strong>Zero Auto-Closure:</strong> <code>autoClosure: false</code> and <code>needs_human_approval: true</code> are enforced across every API and queue.</li>
-                  <li><strong>No Autonomous Hardware Control:</strong> No sensor-to-action shutdowns, IoT floor-plan routing, or unguarded dispatch.</li>
-                  <li><strong>Privacy &amp; Audio:</strong> PII (emails, phones, Emirates IDs) is scrubbed before outbound AI calls. Opt-in server transcription deletes raw audio immediately; fallback review clips stay device-local.</li>
-                  <li><strong>Decoupled Backend:</strong> API routes (<code>/api/analyze</code>, <code>/api/transcribe</code>, <code>/api/platform</code>) isolate provider keys server-side.</li>
+                  <li><strong>Suggestions Only:</strong> Smart tips help draft reports, but a real person always decides what to do.</li>
+                  <li><strong>No Automatic Closing:</strong> A safety officer must check and close every report by hand.</li>
+                  <li><strong>No Automatic Alarms:</strong> This app never shuts off machines, changes maps, or calls emergency services.</li>
+                  <li><strong>Your Privacy:</strong> Emails, phone numbers, and ID numbers are hidden before text is checked. Saved voice notes stay on this phone or computer.</li>
+                  <li><strong>Works Offline:</strong> Even without internet, simple safety rules still help check your report.</li>
                 </ul>
               </article>
               <article class="platform-card">
-                <h3>Field Reporting Protocols</h3>
+                <h3>How to Report a Hazard</h3>
                 <ul>
-                  <li><strong>Multimodal Intake:</strong> Capture hazard reports via text, photo evidence, or EN/AR voice dictation.</li>
-                  <li><strong>Location Tagging:</strong> Optional browser GPS <code>geoTag</code> attaches automatically when permitted; manual <code>#siteLocation</code> remains authoritative.</li>
-                  <li><strong>Glossary-to-Action Mapping:</strong> JSON/YAML multilingual glossaries normalize noisy speech (EN, AR, HI/UR, BN) into advisory categories and action drafts without altering raw text.</li>
-                  <li><strong>Low-Confidence Fallback:</strong> Ambiguous, noisy, or short voice clips are preserved in the Audio Fallback Queue for manual HSE Officer review before draft creation.</li>
+                  <li><strong>Pick How You Report:</strong> Type a short note, add a photo, or speak in English or Arabic.</li>
+                  <li><strong>Add the Place:</strong> Phone location can help fill in the spot, but always type the exact area name if you can.</li>
+                  <li><strong>Everyday Site Words:</strong> Common words in English, Arabic, Hindi, Urdu, and Bengali are matched to helpful safety tips. Your original note stays the same.</li>
+                  <li><strong>Noisy or Unclear Audio:</strong> If a voice note is hard to hear, save it in <strong>Unclear Voice Notes</strong> so a safety officer can listen to it first.</li>
                 </ul>
               </article>
               <article class="platform-card">
-                <h3>Escalation Triggers</h3>
+                <h3>When to Stop Work &amp; Call Help</h3>
                 <ul>
-                  <li><strong>Critical / High SLA:</strong> Electrical, fall, fire, and gas/spill risks highlight for priority HSE triage and stop-work review.</li>
-                  <li><strong>HITL Facility Gate:</strong> Zone stop-work, muster, evacuation advisories, and utility isolation requests require an authorized HSE Officer, separation of duties (<code>approver !== requester</code>), 3-point checklist, and written rationale.</li>
-                  <li><strong>Manual Dispatch:</strong> Approved triggers mark <code>approved_ready_for_dispatch</code> only — site leadership performs real-world execution and 997/998/999 calls.</li>
-                  <li><strong>Legacy Batch Gate:</strong> PDF/Excel/CSV imports run through a separate worker pipeline (schema, PII scrub, formula neutralization, dedupe) before HSE import sign-off.</li>
+                  <li><strong>Serious Risks First:</strong> Live wires, fall risks, fires, and gas or chemical leaks are marked urgent for the safety team.</li>
+                  <li><strong>Site-Wide Alerts Need Two People:</strong> Asking to stop a zone or clear a site needs a different safety officer to check 3 safety boxes and write a short reason.</li>
+                  <li><strong>Real Calls Are Always Manual:</strong> Approving an alert marks it ready only. Site leaders make the real call and dial 997 / 998 / 999 when needed.</li>
+                  <li><strong>Old Files Are Checked First:</strong> Uploaded spreadsheets or lists are checked for errors and hidden personal details before an officer adds them.</li>
                 </ul>
               </article>
             </div>
           </section>
 
-          <!-- TAB 2: LOW-CONFIDENCE AUDIO FALLBACK QUEUE -->
+          <!-- TAB 2: UNCLEAR VOICE NOTES -->
           <section id="platformAudioQueueTab" class="platform-panel hidden" role="tabpanel">
             <div class="platform-card">
-              <h3>Record &amp; Queue Low-Confidence Audio Clip (Device-Local Review)</h3>
-              <p class="platform-hub-sub" style="margin-bottom:10px;">Preserves raw audio clips locally for HSE Officer review when speech recognition confidence is low or site noise is high. Never auto-approves or uploads raw clips to a permanent server vault.</p>
+              <h3>Save a Hard-to-Hear Voice Note</h3>
+              <p class="platform-hub-sub" style="margin-bottom:10px;">If the site is loud or the words look wrong, save your voice note here. It stays on this device so a safety officer can listen before adding a report.</p>
               <div class="platform-form-row">
                 <div class="platform-field">
-                  <label for="audioQueueTranscriptInput">Raw transcript / spoken note</label>
+                  <label for="audioQueueTranscriptInput">What was said (even if messy)</label>
                   <input id="audioQueueTranscriptInput" type="text" placeholder="e.g., bhara loose near gen yard..." />
                 </div>
                 <div class="platform-field" style="flex:0 1 150px;">
-                  <label for="audioQueueConfidenceInput">Confidence (0–1)</label>
+                  <label for="audioQueueConfidenceInput">How clear? (0 to 1)</label>
                   <input id="audioQueueConfidenceInput" type="number" min="0" max="1" step="0.05" value="0.55" />
                 </div>
-                <button type="button" id="audioQueueRecordBtn" class="btn-outline-subtle" style="min-height:44px;">🎙 Record Clip</button>
-                <button type="button" id="audioQueueAddBtn" class="btn-primary" style="min-height:44px;">Queue for HSE Review</button>
+                <button type="button" id="audioQueueRecordBtn" class="btn-outline-subtle" style="min-height:44px;">🎙 Record Note</button>
+                <button type="button" id="audioQueueAddBtn" class="btn-primary" style="min-height:44px;">Send for Officer Check</button>
               </div>
               <div id="audioQueueStatus" class="platform-hub-sub" style="margin-top:6px;"></div>
             </div>
             <div id="audioQueueList" class="platform-list"></div>
           </section>
 
-          <!-- TAB 3: HITL FACILITY-WIDE TRIGGER GATE -->
+          <!-- TAB 3: SITE-WIDE ALERTS -->
           <section id="platformTriggerGateTab" class="platform-panel hidden" role="tabpanel">
             <div class="platform-alert">
-              <strong>Mandatory Human-in-the-Loop Gate:</strong> No facility-wide trigger executes automatically. Approver must differ from requester, hold HSE Officer role, complete all 3 checks, and enter a rationale (&ge; 12 chars). Active emergencies still require calling <strong>997 / 998 / 999</strong> directly.
+              <strong>Officer Check Required:</strong> Nothing sends automatically. A different safety officer must check all 3 boxes and write a short reason before an alert is ready. In a real emergency, call <strong>997 / 998 / 999</strong> right away.
             </div>
             <div class="platform-card">
-              <h3>Request Facility-Wide Trigger (Staged for Verification)</h3>
+              <h3>Ask for a Site-Wide Alert</h3>
               <div class="platform-form-row">
                 <div class="platform-field" style="flex:0 1 240px;">
-                  <label for="triggerScopeSelect">Trigger Scope</label>
-                  <select id="triggerScopeSelect" aria-label="Facility-wide trigger scope">
-                    <option value="stop_work_zone">Zone Stop-Work Order</option>
-                    <option value="site_wide_evacuation_advisory">Site-Wide Evacuation Advisory</option>
-                    <option value="emergency_muster_alert">Emergency Muster Alert</option>
-                    <option value="utility_isolation_advisory">Utility / Power Isolation Advisory</option>
+                  <label for="triggerScopeSelect">Type of Alert</label>
+                  <select id="triggerScopeSelect" aria-label="Type of site-wide alert">
+                    <option value="stop_work_zone">Stop Work in One Area</option>
+                    <option value="site_wide_evacuation_advisory">Leave the Site Warning</option>
+                    <option value="emergency_muster_alert">Go to Assembly Point</option>
+                    <option value="utility_isolation_advisory">Shut Off Power or Water</option>
                   </select>
                 </div>
                 <div class="platform-field">
-                  <label for="triggerSummaryInput">Verified Hazard Summary</label>
-                  <input id="triggerSummaryInput" type="text" placeholder="e.g., Exposed energized cable at Tower B L4 substation" />
+                  <label for="triggerSummaryInput">What is the danger?</label>
+                  <input id="triggerSummaryInput" type="text" placeholder="e.g., Live cable on floor at Tower B Level 4" />
                 </div>
-                <button type="button" id="submitTriggerRequestBtn" class="btn-primary" style="min-height:44px;">Submit to Verification Gate</button>
+                <button type="button" id="submitTriggerRequestBtn" class="btn-primary" style="min-height:44px;">Send for Officer Check</button>
               </div>
               <div id="triggerGateStatus" class="platform-hub-sub" style="margin-top:6px;"></div>
             </div>
             <div id="triggerGateList" class="platform-list"></div>
           </section>
 
-          <!-- TAB 4: LEGACY PDF / EXCEL BATCH INGESTION WORKER -->
+          <!-- TAB 4: UPLOAD OLD FILES -->
           <section id="platformBatchIngestTab" class="platform-panel hidden" role="tabpanel">
             <div class="platform-card">
-              <h3>Separate Legacy PDF / Excel Batch Ingestion Pipeline</h3>
-              <p class="platform-hub-sub" style="margin-bottom:10px;">Runs behind a strict validation gate (2 MB / 250 rows max, PII scrubbing, formula neutralization, schema check, deduplication). Staged rows remain <code>pending_hse_import_approval</code> (<code>autoClosure: false</code>).</p>
+              <h3>Upload Old Safety Lists</h3>
+              <p class="platform-hub-sub" style="margin-bottom:10px;">Upload old spreadsheet or text lists (up to 2 MB or 250 lines). Personal details are hidden, bad lines are flagged, duplicates are skipped, and a safety officer checks every item first.</p>
               <div class="platform-form-row">
                 <div class="platform-field" style="flex:0 1 180px;">
-                  <label for="batchFormatSelect">Legacy Format</label>
-                  <select id="batchFormatSelect" aria-label="Legacy batch format">
-                    <option value="csv">Excel / CSV (.csv)</option>
-                    <option value="excel_xml">Excel SpreadsheetML (.xml)</option>
-                    <option value="pdf_text">PDF Text Extract (.txt / paste)</option>
+                  <label for="batchFormatSelect">File Type</label>
+                  <select id="batchFormatSelect" aria-label="File type">
+                    <option value="csv">Spreadsheet (.csv)</option>
+                    <option value="excel_xml">Excel XML (.xml)</option>
+                    <option value="pdf_text">Copied PDF Text (.txt)</option>
                   </select>
                 </div>
                 <div class="platform-field">
-                  <label for="batchFileInput">Upload file (optional)</label>
+                  <label for="batchFileInput">Choose a file (optional)</label>
                   <input id="batchFileInput" type="file" accept=".csv,.xml,.txt,.tsv" />
                 </div>
-                <button type="button" id="runBatchValidateBtn" class="btn-primary" style="min-height:44px;">Validate &amp; Stage Batch</button>
+                <button type="button" id="runBatchValidateBtn" class="btn-primary" style="min-height:44px;">Check File</button>
               </div>
               <div class="platform-field" style="margin-top:8px;">
-                <label for="batchContentInput">Batch content (CSV, Excel XML, or pipe-separated PDF text lines)</label>
+                <label for="batchContentInput">Or paste your list below</label>
                 <textarea id="batchContentInput" rows="4" placeholder="hazardDescription,siteLocation,priority,dueDate&#10;Loose bhara guardrail on level 4,Tower B — Level 4,High,2026-12-30"></textarea>
               </div>
               <div id="batchIngestStatus" class="platform-hub-sub" style="margin-top:6px;"></div>
@@ -373,11 +373,11 @@
     recBtn.addEventListener("click", async () => {
       if (activeRecorder && activeRecorder.state === "recording") {
         activeRecorder.stop();
-        recBtn.textContent = "🎙 Record Clip";
+        recBtn.textContent = "🎙 Record Note";
         return;
       }
       if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
-        statusEl.textContent = "MediaRecorder not supported in this browser — you can still queue the transcript text.";
+        statusEl.textContent = "This browser cannot record voice. You can still type your note above.";
         return;
       }
       try {
@@ -392,15 +392,15 @@
           const reader = new FileReader();
           reader.onload = () => {
             lastRecordedDataUrl = typeof reader.result === "string" ? reader.result : "";
-            statusEl.textContent = `Raw clip captured locally (${Math.round(blob.size / 1024)} KB). Click "Queue for HSE Review" to preserve.`;
+            statusEl.textContent = `Voice note saved here (${Math.round(blob.size / 1024)} KB). Click "Send for Officer Check" to keep it.`;
           };
           reader.readAsDataURL(blob);
         };
         activeRecorder.start();
-        recBtn.textContent = "⏹ Stop Clip";
-        statusEl.textContent = "Recording local clip… press Stop when finished.";
+        recBtn.textContent = "⏹ Stop Recording";
+        statusEl.textContent = "Recording… click Stop when done.";
       } catch (_err) {
-        statusEl.textContent = "Microphone access unavailable or denied — transcript-only fallback ready.";
+        statusEl.textContent = "Microphone is blocked or not available. You can still type your note above.";
       }
     });
 
@@ -424,7 +424,7 @@
       saveJsonList(AUDIO_QUEUE_KEY, audioQueue.slice(0, 25));
       lastRecordedDataUrl = "";
       overlay.querySelector("#audioQueueTranscriptInput").value = "";
-      statusEl.textContent = "Queued locally for manual HSE Officer review.";
+      statusEl.textContent = "Saved on this device for a safety officer to listen to.";
       renderAudioQueue();
     });
 
@@ -434,7 +434,7 @@
       const summary = overlay.querySelector("#triggerSummaryInput").value.trim();
       const tStatus = overlay.querySelector("#triggerGateStatus");
       if (summary.length < 8) {
-        tStatus.textContent = "Please enter a hazard summary (min 8 characters).";
+        tStatus.textContent = "Please write a short description of the danger first.";
         return;
       }
       const req = {
@@ -451,7 +451,7 @@
       triggerRequests.unshift(req);
       saveJsonList(TRIGGER_GATE_KEY, triggerRequests.slice(0, 25));
       overlay.querySelector("#triggerSummaryInput").value = "";
-      tStatus.textContent = "Trigger staged as pending_hse_verification. Requires HSE Officer approval + 3-point checklist.";
+      tStatus.textContent = "Alert sent. A different safety officer must check all 3 boxes and approve it.";
       renderTriggerGate();
     });
 
@@ -480,19 +480,19 @@
         outEl.innerHTML = "";
         return;
       }
-      bStatus.textContent = `Validation Gate: ${res.staged.length} staged (pending_hse_import_approval) · ${res.rejected.length} rejected. autoClosure: false.`;
+      bStatus.textContent = `File checked: ${res.staged.length} ready for officer check · ${res.rejected.length} skipped due to errors.`;
       let html = "";
       if (res.staged.length) {
-        html += `<div class="platform-table-wrap"><table class="platform-table"><thead><tr><th>Row</th><th>Hazard (PII Redacted)</th><th>Location</th><th>Priority</th><th>Suggested Category</th><th>Status</th></tr></thead><tbody>`;
+        html += `<div class="platform-table-wrap"><table class="platform-table"><thead><tr><th>Line</th><th>Hazard (private info hidden)</th><th>Place</th><th>Priority</th><th>Type</th><th>Status</th></tr></thead><tbody>`;
         for (const s of res.staged) {
-          html += `<tr><td>${s.rowNumber}</td><td>${esc(s.desc)}</td><td>${esc(s.loc)}</td><td>${esc(s.priority)}</td><td>${esc(s.category)}</td><td><span class="platform-badge platform-badge--ok">${esc(s.stageStatus)}</span></td></tr>`;
+          html += `<tr><td>${s.rowNumber}</td><td>${esc(s.desc)}</td><td>${esc(s.loc)}</td><td>${esc(s.priority)}</td><td>${esc(s.category)}</td><td><span class="platform-badge platform-badge--ok">Waiting for Officer</span></td></tr>`;
         }
         html += `</tbody></table></div>`;
       }
       if (res.rejected.length) {
-        html += `<div class="platform-table-wrap" style="margin-top:8px;"><table class="platform-table"><thead><tr><th>Row</th><th>Rejected Reasons</th><th>Preview</th></tr></thead><tbody>`;
+        html += `<div class="platform-table-wrap" style="margin-top:8px;"><table class="platform-table"><thead><tr><th>Line</th><th>Problem</th><th>Text</th></tr></thead><tbody>`;
         for (const r of res.rejected) {
-          html += `<tr><td>${r.rowNumber}</td><td><span class="platform-badge platform-badge--err">${esc(r.errors.join(", "))}</span></td><td>${esc(r.preview)}</td></tr>`;
+          html += `<tr><td>${r.rowNumber}</td><td><span class="platform-badge platform-badge--err">${esc(r.errors.join(", ").replace(/_/g, " "))}</span></td><td>${esc(r.preview)}</td></tr>`;
         }
         html += `</tbody></table></div>`;
       }
@@ -514,27 +514,28 @@
     const listEl = document.getElementById("audioQueueList");
     if (!listEl) return;
     if (!audioQueue.length) {
-      listEl.innerHTML = `<div class="platform-card"><p class="platform-hub-sub">No low-confidence audio clips queued right now.</p></div>`;
+      listEl.innerHTML = `<div class="platform-card"><p class="platform-hub-sub">No unclear voice notes waiting right now.</p></div>`;
       return;
     }
+    const audioStatusLabel = (st) => st === "approved_to_draft" ? "Added to Draft" : (st === "dismissed" ? "Dismissed" : "Waiting for Officer");
     listEl.innerHTML = audioQueue.map((item) => {
       const badgeCls = item.status === "approved_to_draft" ? "platform-badge--ok" : (item.status === "dismissed" ? "platform-badge--err" : "platform-badge--warn");
       const hintsHtml = (item.glossaryHints || []).map((h) => `<li><strong>${esc(h.term)}</strong> → ${esc(h.category)} (${esc(h.ref)}): ${esc(h.action)}</li>`).join("");
       return `
         <div class="platform-item" data-clip-id="${esc(item.clipId)}">
           <div class="platform-item-head">
-            <span><strong>${esc(item.clipId)}</strong> · Confidence: ${esc(item.confidence)}</span>
-            <span class="platform-badge ${badgeCls}">${esc(item.status)}</span>
+            <span><strong>Voice Note</strong> · Clarity: ${esc(item.confidence)}</span>
+            <span class="platform-badge ${badgeCls}">${esc(audioStatusLabel(item.status))}</span>
           </div>
-          <div>Raw transcript: <bdi dir="auto">${esc(item.rawTranscript || "(empty — audio clip preserved)")}</bdi></div>
+          <div>Saved words: <bdi dir="auto">${esc(item.rawTranscript || "(empty — voice recording saved)")}</bdi></div>
           ${item.clipDataUrl ? `<audio controls src="${esc(item.clipDataUrl)}" style="width:100%;max-width:420px;"></audio>` : ""}
           ${hintsHtml ? `<ul style="margin:4px 0 0;padding-inline-start:18px;font-size:12.5px;">${hintsHtml}</ul>` : ""}
           ${item.status === "pending_hse_audio_review" ? `
             <div class="platform-form-row" style="margin-top:4px;">
-              <button type="button" class="btn-primary js-audio-approve" data-clip-id="${esc(item.clipId)}" style="min-height:38px;">Verify &amp; Fill Draft</button>
-              <button type="button" class="btn-outline-subtle js-audio-dismiss" data-clip-id="${esc(item.clipId)}" style="min-height:38px;">Dismiss</button>
+              <button type="button" class="btn-primary js-audio-approve" data-clip-id="${esc(item.clipId)}" style="min-height:38px;">Use in Report</button>
+              <button type="button" class="btn-outline-subtle js-audio-dismiss" data-clip-id="${esc(item.clipId)}" style="min-height:38px;">Ignore Note</button>
             </div>
-          ` : `<div class="platform-hub-sub">Reviewed by ${esc(item.reviewedBy || "HSE Officer")} · ${esc(item.rationale || "")}</div>`}
+          ` : `<div class="platform-hub-sub">Checked by ${esc(item.reviewedBy || "Safety Officer")} · ${esc(item.rationale || "")}</div>`}
         </div>
       `;
     }).join("");
@@ -545,12 +546,12 @@
         const rec = audioQueue.find((x) => x.clipId === id);
         if (!rec) return;
         if (!isHseOfficer()) {
-          alert("Only an authorized HSE Officer may verify queued audio clips.");
+          alert("Only a safety officer can approve voice notes.");
           return;
         }
         rec.status = "approved_to_draft";
         rec.reviewedBy = getCurrentActorId();
-        rec.rationale = "Verified and loaded into hazard report draft.";
+        rec.rationale = "Checked and copied into a hazard report.";
         saveJsonList(AUDIO_QUEUE_KEY, audioQueue);
         renderAudioQueue();
         const desc = document.getElementById("hazardDescription");
@@ -570,12 +571,12 @@
         const rec = audioQueue.find((x) => x.clipId === id);
         if (!rec) return;
         if (!isHseOfficer()) {
-          alert("Only an authorized HSE Officer may dismiss queued audio clips.");
+          alert("Only a safety officer can remove voice notes.");
           return;
         }
         rec.status = "dismissed";
         rec.reviewedBy = getCurrentActorId();
-        rec.rationale = "Dismissed after manual audio review.";
+        rec.rationale = "Removed after listening.";
         saveJsonList(AUDIO_QUEUE_KEY, audioQueue);
         renderAudioQueue();
       });
@@ -586,33 +587,34 @@
     const listEl = document.getElementById("triggerGateList");
     if (!listEl) return;
     if (!triggerRequests.length) {
-      listEl.innerHTML = `<div class="platform-card"><p class="platform-hub-sub">No facility-wide triggers awaiting HSE verification.</p></div>`;
+      listEl.innerHTML = `<div class="platform-card"><p class="platform-hub-sub">No site-wide alerts waiting right now.</p></div>`;
       return;
     }
+    const triggerStatusLabel = (st) => st === "approved_ready_for_dispatch" ? "Ready for Manual Action" : (st === "rejected" ? "Rejected" : "Waiting for Officer");
     listEl.innerHTML = triggerRequests.map((tr) => {
       const badgeCls = tr.status === "approved_ready_for_dispatch" ? "platform-badge--ok" : (tr.status === "rejected" ? "platform-badge--err" : "platform-badge--warn");
       return `
         <div class="platform-item" data-trigger-id="${esc(tr.triggerId)}">
           <div class="platform-item-head">
-            <span><strong>${esc(ALLOWED_TRIGGER_SCOPES[tr.scope] || tr.scope)}</strong> · Requester: ${esc(tr.requesterId)}</span>
-            <span class="platform-badge ${badgeCls}">${esc(tr.status)}</span>
+            <span><strong>${esc(ALLOWED_TRIGGER_SCOPES[tr.scope] || tr.scope)}</strong> · Asked by: ${esc(tr.requesterId)}</span>
+            <span class="platform-badge ${badgeCls}">${esc(triggerStatusLabel(tr.status))}</span>
           </div>
           <div>${esc(tr.summary)}</div>
           ${tr.status === "pending_hse_verification" ? `
             <div class="platform-check-list">
-              <label><input type="checkbox" class="js-chk-hazard" /> Hazard visually/verbally verified on site</label>
-              <label><input type="checkbox" class="js-chk-scope" /> Affected facility zone/scope confirmed</label>
-              <label><input type="checkbox" class="js-chk-997" /> Active emergencies escalated manually via 997 / 998 / 999</label>
+              <label><input type="checkbox" class="js-chk-hazard" /> I checked this danger in person or by radio</label>
+              <label><input type="checkbox" class="js-chk-scope" /> I confirmed which area is affected</label>
+              <label><input type="checkbox" class="js-chk-997" /> If urgent, I called 997 / 998 / 999 myself</label>
             </div>
             <div class="platform-form-row">
               <div class="platform-field">
-                <label>HSE Verification Rationale (min 12 chars)</label>
-                <input type="text" class="js-trg-rationale" placeholder="Reason for authorizing or rejecting trigger..." />
+                <label>Short reason (at least 12 letters)</label>
+                <input type="text" class="js-trg-rationale" placeholder="Write why you approve or reject this alert..." />
               </div>
-              <button type="button" class="btn-primary js-trg-approve" data-trigger-id="${esc(tr.triggerId)}" style="min-height:38px;">Verify &amp; Authorize</button>
+              <button type="button" class="btn-primary js-trg-approve" data-trigger-id="${esc(tr.triggerId)}" style="min-height:38px;">Approve Alert</button>
               <button type="button" class="btn-outline-subtle js-trg-reject" data-trigger-id="${esc(tr.triggerId)}" style="min-height:38px;">Reject</button>
             </div>
-          ` : `<div class="platform-hub-sub">Verified by ${esc(tr.verifiedBy || "HSE Officer")} · ${esc(tr.rationale || "")} · executed: false (manual dispatch only)</div>`}
+          ` : `<div class="platform-hub-sub">Checked by ${esc(tr.verifiedBy || "Safety Officer")} · ${esc(tr.rationale || "")} · No automatic alarm sent</div>`}
         </div>
       `;
     }).join("");
@@ -625,12 +627,12 @@
         if (!tr || !card) return;
         const st = document.getElementById("triggerGateStatus");
         if (!isHseOfficer()) {
-          st.textContent = "Blocked: Only an authorized HSE Officer can approve facility-wide triggers.";
+          st.textContent = "Only a safety officer can approve site-wide alerts.";
           return;
         }
         const approver = getCurrentActorId();
         if (approver.toLowerCase() === String(tr.requesterId).toLowerCase()) {
-          st.textContent = "Blocked (Separation of Duties): Approver cannot be the same user who requested the trigger.";
+          st.textContent = "A different safety officer must approve this alert.";
           return;
         }
         const c1 = card.querySelector(".js-chk-hazard")?.checked;
@@ -638,11 +640,11 @@
         const c3 = card.querySelector(".js-chk-997")?.checked;
         const rationale = card.querySelector(".js-trg-rationale")?.value.trim() || "";
         if (!c1 || !c2 || !c3) {
-          st.textContent = "Blocked: Complete all 3 HSE verification checks before authorizing.";
+          st.textContent = "Please check all 3 safety boxes first.";
           return;
         }
         if (rationale.length < 12) {
-          st.textContent = "Blocked: Verification rationale must be at least 12 characters.";
+          st.textContent = "Please write a short reason (at least 12 letters).";
           return;
         }
         tr.status = "approved_ready_for_dispatch";
@@ -650,7 +652,7 @@
         tr.verifiedBy = approver;
         tr.rationale = rationale;
         saveJsonList(TRIGGER_GATE_KEY, triggerRequests);
-        st.textContent = "Trigger verified and marked approved_ready_for_dispatch (manual execution only).";
+        st.textContent = "Alert approved. Site leaders must act on it by hand.";
         renderTriggerGate();
       });
     });
@@ -661,7 +663,7 @@
         const card = btn.closest(".platform-item");
         const tr = triggerRequests.find((x) => x.triggerId === id);
         if (!tr || !card) return;
-        const rationale = card.querySelector(".js-trg-rationale")?.value.trim() || "Rejected by HSE Officer";
+        const rationale = card.querySelector(".js-trg-rationale")?.value.trim() || "Rejected by safety officer";
         tr.status = "rejected";
         tr.verifiedBy = getCurrentActorId();
         tr.rationale = rationale;
@@ -691,8 +693,8 @@
     btn.type = "button";
     btn.id = "openPlatformHubBtn";
     btn.className = "btn-outline-subtle platform-hub-trigger";
-    btn.textContent = isAr() ? "الوثائق والمسارات" : "Docs & Pipelines";
-    btn.setAttribute("aria-label", "Open System Documentation and Safety Pipelines");
+    btn.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
+    btn.setAttribute("aria-label", "Open Help and Safety Tools");
     btn.addEventListener("click", () => openHub("docs"));
     const reportBtn = document.getElementById("openModalBtn");
     actions.insertBefore(btn, reportBtn || null);
@@ -715,7 +717,7 @@
         return;
       }
       hint.classList.remove("hidden");
-      hint.innerHTML = `<strong>Glossary Action Hint (advisory — raw text preserved):</strong> ` +
+      hint.innerHTML = `<strong>Helpful safety tip (your note stays unchanged):</strong> ` +
         hits.slice(0, 2).map((h) => `${esc(h.term)} → ${esc(h.category)} [${esc(h.severity)}, ${esc(h.ref)}]`).join(" · ");
     };
     desc.addEventListener("input", update);
@@ -730,7 +732,7 @@
       langBtn.addEventListener("click", () => {
         setTimeout(() => {
           const b = document.getElementById("openPlatformHubBtn");
-          if (b) b.textContent = isAr() ? "الوثائق والمسارات" : "Docs & Pipelines";
+          if (b) b.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
         }, 20);
       });
     }
