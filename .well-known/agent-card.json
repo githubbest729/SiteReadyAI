@@ -1,0 +1,37 @@
+{
+  "name": "MizanHSE",
+  "description": "Construction site safety management and UAE ADOSH-SF hazard triage assistant. Drafts advisory recommendations only; every corrective action and closure requires mandatory human HSE Officer approval.",
+  "url": "https://sitereadyai.vercel.app/demo.html",
+  "documentationUrl": "https://sitereadyai.vercel.app/llms.txt",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "safetyBoundaries": {
+    "autoClosure": false,
+    "needs_human_approval": true,
+    "manualEmergencyEscalation": ["997", "998", "999"],
+    "audioStorage": "MizanHSE does not store audio permanently."
+  },
+  "skills": [
+    {
+      "id": "hazard_triage",
+      "name": "Hazard Triage",
+      "description": "Classify construction site hazards against UAE ADOSH-SF and Dubai safety rules with PII redaction and prompt-injection screening.",
+      "endpoint": "/api/analyze"
+    },
+    {
+      "id": "corrective_action_drafting",
+      "name": "Corrective Action Drafting",
+      "description": "Draft advisory corrective actions and responsible role suggestions pending mandatory HSE Officer review and approval.",
+      "endpoint": "/api/analyze"
+    },
+    {
+      "id": "glossary_normalization",
+      "name": "Multilingual Glossary Normalization",
+      "description": "Normalize noisy site terminology and safety terms into structured hazard actions via platform endpoints.",
+      "endpoint": "/api/platform"
+    }
+  ]
+}

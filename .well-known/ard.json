@@ -1,0 +1,29 @@
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "identifier": "urn:air:sitereadyai.vercel.app:a2a:mizanhse-safety-agent",
+      "displayName": "MizanHSE Construction Safety Advisory Agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "https://sitereadyai.vercel.app/.well-known/agent-card.json",
+      "description": "Advisory UAE construction hazard triage and corrective-action drafting with mandatory human HSE Officer approval (autoClosure: false, needs_human_approval: true) and manual UAE 997/998/999 emergency escalation.",
+      "representativeQueries": [
+        "Triage a construction site hazard against UAE ADOSH-SF safety rules",
+        "Draft a corrective action for a missing guardrail or exposed electrical cable",
+        "Check Dubai Municipality and ADOSH-SF safety requirements for a site observation"
+      ]
+    },
+    {
+      "identifier": "urn:air:sitereadyai.vercel.app:docs:mizanhse-llms-guide",
+      "displayName": "MizanHSE Safety Platform Guide (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://sitereadyai.vercel.app/llms.txt",
+      "description": "Concise platform guide describing MizanHSE UAE ADOSH-SF and Dubai construction safety workflows, bilingual EN/AR RTL support, and human-in-the-loop approval gates.",
+      "representativeQueries": [
+        "How does MizanHSE handle UAE construction hazard reporting and HSE sign-off?",
+        "What are the safety boundaries and human approval gates in MizanHSE?",
+        "Where can I launch the MizanHSE interactive safety management demo?"
+      ]
+    }
+  ]
+}

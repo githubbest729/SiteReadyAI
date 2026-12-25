@@ -12,6 +12,8 @@ SiteReady AI helps UAE construction-site safety officers log hazards, generate s
 
 ## Key Links
 - [Live Web App](https://sitereadyai.vercel.app/)
+- [Interactive Demo](https://sitereadyai.vercel.app/demo.html)
+- [ARD Manifest](https://sitereadyai.vercel.app/.well-known/ard.json)
 - [Sitemap](https://sitereadyai.vercel.app/sitemap.xml)
 - [Overview Screenshot](https://sitereadyai.vercel.app/docs/overview.png)
 - [Agent Card & Canvas](https://sitereadyai.vercel.app/docs/agent-card-and-canvas.md)

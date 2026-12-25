@@ -9,6 +9,7 @@
     content="Log site hazards, draft corrective actions, and verify closure against UAE ADOSH-SF rules."
   />
   <link rel="canonical" href="https://sitereadyai.vercel.app/demo.html">
+  <link rel="ard" href="/.well-known/ard.json" />
   <link rel="alternate" hreflang="en" href="https://sitereadyai.vercel.app/" />
   <link rel="alternate" hreflang="x-default" href="https://sitereadyai.vercel.app/" />
   <meta property="og:type" content="website" />
@@ -921,14 +922,16 @@
                 </p>
               </div>
 
-              <form id="settingsForm" class="settings-form">
+              <form id="settingsForm" class="settings-form" toolname="update_site_safety_settings" tooldescription="Update active construction site name, Lead HSE Officer name, local device role, site/worker folder IDs, and fix-time SLA targets.">
                 <div class="form-group">
                   <label for="settingSiteName" class="form-label">Active Construction Site</label>
                   <input
                     type="text"
                     id="settingSiteName"
+                    name="siteName"
                     class="form-input"
                     placeholder="e.g., Al Maryah Tower, Abu Dhabi"
+                    toolparamdescription="Active construction site name shown across the workspace."
                     required
                   />
                 </div>
@@ -938,15 +941,17 @@
                   <input
                     type="text"
                     id="settingOfficerName"
+                    name="officerName"
                     class="form-input"
                     placeholder="e.g., Tariq Al-Mansoori"
+                    toolparamdescription="Lead HSE Officer full name for safety records."
                     required
                   />
                 </div>
 
                 <div class="form-group">
                   <label for="settingOfficerRole" class="form-label">Your role on this device</label>
-                  <select id="settingOfficerRole" class="form-input" aria-label="Local browser officer role">
+                  <select id="settingOfficerRole" name="officerRole" class="form-input" aria-label="Local browser officer role" toolparamdescription="Local browser officer role (Lead HSE Officer, HSE Inspector, or Site Supervisor).">
                     <option value="Lead HSE Officer">Lead Safety Officer</option>
                     <option value="HSE Inspector">Safety Inspector</option>
                     <option value="Site Supervisor">Site Supervisor</option>
@@ -959,8 +964,10 @@
                   <input
                     type="text"
                     id="settingSiteId"
+                    name="siteId"
                     class="form-input"
                     placeholder="e.g., al-maryah-tower"
+                    toolparamdescription="Local folder identifier used to isolate this site's records."
                   />
                   <p class="field-help">Used to keep this site's records separate on this browser.</p>
                 </div>
@@ -970,8 +977,10 @@
                   <input
                     type="text"
                     id="settingInspectorId"
+                    name="inspectorId"
                     class="form-input"
                     placeholder="e.g., tariq-al-mansoori" autocomplete="username"
+                    toolparamdescription="Local worker folder identifier used to isolate inspector records."
                   />
                   <p class="field-help">Each inspector on this browser gets their own fully isolated records.</p>
                 </div>
@@ -982,8 +991,10 @@
                     <input
                       type="password"
                       id="settingAccessCode"
+                      name="supervisorPin"
                       class="form-input"
                       placeholder="e.g., 1234" autocomplete="current-password"
+                      toolparamdescription="Optional device-only supervisor PIN (not used for server authentication)."
                     />
                     <button type="button" id="toggleAccessCodeVisBtn" class="btn-outline-subtle" aria-label="Show or hide access code" aria-pressed="false" style="min-height:38px;white-space:nowrap;">Show</button>
                   </div>
@@ -995,15 +1006,15 @@
                   <div class="sla-grid">
                     <div class="form-group">
                       <label for="slaHighDays" class="ai-field-label">Critical / High</label>
-                      <input type="number" id="slaHighDays" class="form-input" min="1" max="30" required />
+                      <input type="number" id="slaHighDays" name="slaHighDays" class="form-input" min="1" max="30" toolparamdescription="Target days to resolve Critical or High severity hazards (1-30)." required />
                     </div>
                     <div class="form-group">
                       <label for="slaMediumDays" class="ai-field-label">Medium</label>
-                      <input type="number" id="slaMediumDays" class="form-input" min="1" max="60" required />
+                      <input type="number" id="slaMediumDays" name="slaMediumDays" class="form-input" min="1" max="60" toolparamdescription="Target days to resolve Medium severity hazards (1-60)." required />
                     </div>
                     <div class="form-group">
                       <label for="slaLowDays" class="ai-field-label">Low</label>
-                      <input type="number" id="slaLowDays" class="form-input" min="1" max="90" required />
+                      <input type="number" id="slaLowDays" name="slaLowDays" class="form-input" min="1" max="90" toolparamdescription="Target days to resolve Low severity hazards (1-90)." required />
                     </div>
                   </div>
                 </div>
@@ -1072,7 +1083,7 @@
                 <div id="companyOnboardingBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
                   <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Create Your Isolated Company Workspace</div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <input type="text" id="newCompanyNameInput" class="form-input" placeholder="Company or Project Name (e.g., Emirates Civil &amp; MEP Contracting LLC)" style="flex:1;min-width:180px;" />
+                    <input type="text" id="newCompanyNameInput" class="form-input" aria-label="Company or project name" placeholder="Company or Project Name (e.g., Emirates Civil &amp; MEP Contracting LLC)" style="flex:1;min-width:180px;" />
                     <button type="button" id="createCompanyWorkspaceBtn" class="btn-primary" style="min-height:38px;">Create Workspace</button>
                   </div>
                   <div id="companyOnboardingStatus" class="field-help hidden" role="status" aria-live="polite" style="margin-top:6px;"></div>
@@ -1080,7 +1091,7 @@
                 <div id="teamInviteBox" class="hidden" style="margin-top:12px;padding:12px;background:#f6f7f9;border:1px solid #dde2e8;border-radius:8px;">
                   <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Invite Team Member (Owner)</div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <input type="email" id="inviteEmailInput" class="form-input" placeholder="teammate@company.ae" style="flex:1;min-width:160px;" />
+                    <input type="email" id="inviteEmailInput" class="form-input" aria-label="Teammate email address" placeholder="teammate@company.ae" style="flex:1;min-width:160px;" />
                     <select id="inviteRoleSelect" class="form-input" aria-label="Team member role" style="width:auto;min-width:120px;">
                       <option value="hse">HSE Officer (hse)</option>
                       <option value="inspector">Inspector (inspector)</option>
@@ -1147,7 +1158,7 @@
         </button>
       </div>
 
-      <form id="hazardForm" class="modal-form">
+      <form id="hazardForm" class="modal-form" toolname="draft_site_hazard_report" tooldescription="Draft a construction site hazard report with description, location, category, assigned role, and severity for mandatory human HSE Officer review (autoClosure disabled).">
         <div id="reportFlowSteps" class="report-flow-steps" role="region" aria-label="4-step hazard reporting workflow">
           <span class="report-step report-step--active">1. Describe Hazard</span>
           <span class="report-step-sep" aria-hidden="true">→</span>
@@ -1168,11 +1179,11 @@
           <div class="capture-voice-bar">
             <label for="hazardDescription" class="form-label" style="margin:0;">Hazard description</label>
             <div class="capture-voice-controls">
-              <select id="captureLangSelect" class="form-input capture-lang-select" aria-label="Hazard capture language">
+              <select id="captureLangSelect" name="captureLang" class="form-input capture-lang-select" aria-label="Hazard capture language" toolparamdescription="Capture language locale (en-US or ar-AE).">
                 <option value="en-US">English (en-US)</option>
                 <option value="ar-AE">العربية (ar-AE)</option>
               </select>
-              <select id="voiceSilenceTimeoutSelect" class="form-input capture-lang-select" aria-label="Voice silence timeout">
+              <select id="voiceSilenceTimeoutSelect" name="voiceSilenceTimeoutSec" class="form-input capture-lang-select" aria-label="Voice silence timeout" toolparamdescription="Voice dictation pause timeout in seconds (10, 15, or 20).">
                 <option value="10">10s pause</option>
                 <option value="15">15s pause</option>
                 <option value="20" selected>20s pause</option>
@@ -1188,11 +1199,11 @@
                 <summary class="btn-link-subtle voice-more-summary">More</summary>
                 <div class="voice-more-tray">
                   <label id="audioClipOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Saves a short clip on this device only (off by default).">
-                    <input type="checkbox" id="audioClipOptInToggle" />
+                    <input type="checkbox" id="audioClipOptInToggle" name="keepLocalAudioClip" toolparamdescription="Optional boolean to keep a short audio clip locally on this device only (default false)." />
                     <span>Keep recording on phone</span>
                   </label>
                   <label id="serverTranscribeOptInLabel" class="field-help" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;white-space:nowrap;" title="Signed-in users only (off by default). Sends audio to type your note, then deletes it right away.">
-                    <input type="checkbox" id="serverTranscribeOptInToggle" />
+                    <input type="checkbox" id="serverTranscribeOptInToggle" name="useServerTranscription" toolparamdescription="Optional boolean for signed-in server voice transcription with immediate deletion (default false)." />
                     <span>Online voice typing</span>
                   </label>
                 </div>
@@ -1207,10 +1218,12 @@
           </span>
           <textarea
             id="hazardDescription"
+            name="hazardDescription"
             class="form-input hazard-desc-textarea"
             rows="4"
             dir="auto"
             placeholder="e.g., Exposed electrical cable near Tower B generator, missing PPE."
+            toolparamdescription="Plain-language description of the construction site hazard, location context, and immediate safety risk."
             required
           ></textarea>
           <div id="hazardSampleChips" class="hazard-sample-chips" role="group" aria-label="Sample hazard examples"></div>
@@ -1363,7 +1376,7 @@
 
             <div class="hse-rationale-group">
               <label for="hseRationaleInput" class="ai-field-label">Optional HSE Rationale (recorded in audit log)</label>
-              <input type="text" id="hseRationaleInput" class="form-input" placeholder="e.g., Verified on-site at Level 4, electrician dispatched" autocomplete="off" />
+              <input type="text" id="hseRationaleInput" name="hseRationale" class="form-input" placeholder="e.g., Verified on-site at Level 4, electrician dispatched" autocomplete="off" toolparamdescription="Optional HSE Officer review rationale recorded in the safety audit log." />
             </div>
 
             <div id="hseEditBox" class="hse-edit-box hidden">
@@ -1372,9 +1385,11 @@
               </label>
               <textarea
                 id="hseEditTextarea"
+                name="hseEditedAction"
                 class="hse-edit-textarea"
                 rows="2"
                 placeholder="Refine the corrective action wording..."
+                toolparamdescription="Optional HSE Officer edited corrective action wording before approval."
               ></textarea>
             </div>
 
@@ -1414,9 +1429,11 @@
           <input
             type="text"
             id="siteLocation"
+            name="siteLocation"
             class="form-input"
             placeholder="e.g., Tower B — Level 4 Substation"
             autocomplete="off"
+            toolparamdescription="Specific construction site building, level, or zone where the hazard was observed."
             required
           />
           <div id="hazardGeoRow" class="field-help" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
@@ -1427,7 +1444,7 @@
 
         <div class="form-group">
           <label for="manualCategory" class="form-label">Category</label>
-          <select id="manualCategory" class="form-select" aria-label="Hazard category">
+          <select id="manualCategory" name="hazardCategory" class="form-select" aria-label="Hazard category" toolparamdescription="Safety hazard category matching UAE construction safety classifications.">
             <option value="">Choose a category</option>
             <option value="Electrical Hazard">Electrical Hazard</option>
             <option value="Working at Height / Fall Hazard">Working at Height / Fall Hazard</option>
@@ -1442,7 +1459,7 @@
 
         <div class="form-group">
           <label for="manualRole" class="form-label">Assigned Role</label>
-          <select id="manualRole" class="form-select" aria-label="Assigned role">
+          <select id="manualRole" name="assignedRole" class="form-select" aria-label="Assigned role" toolparamdescription="Responsible site role assigned to address the hazard.">
             <option value="">Choose a role</option>
             <option value="Site Supervisor">Site Supervisor</option>
             <option value="HSE Officer">HSE Officer</option>
@@ -1454,7 +1471,7 @@
 
         <div class="form-group">
           <label for="hazardPriority" class="form-label">Severity</label>
-          <select id="hazardPriority" class="form-select" aria-label="Hazard priority" required>
+          <select id="hazardPriority" name="hazardSeverity" class="form-select" aria-label="Hazard priority" toolparamdescription="Hazard severity level: Critical, High, Medium, or Low." required>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
@@ -1464,13 +1481,13 @@
 
         <div class="form-group">
           <label for="contractorInput" class="form-label">Company Name (optional)</label>
-          <input type="text" id="contractorInput" class="form-input" maxlength="120" placeholder="e.g., ABC Electrical LLC" />
+          <input type="text" id="contractorInput" name="contractorName" class="form-input" maxlength="120" placeholder="e.g., ABC Electrical LLC" toolparamdescription="Optional contractor or subcontractor company name (max 120 characters)." />
         </div>
 
         <div class="form-group">
           <label for="hazardEvidence" class="form-label">Add Site Photo / Camera (optional)</label>
           <div class="photo-dropzone">
-            <input type="file" id="hazardEvidence" class="form-input photo-dropzone-input" accept="image/*" capture="environment" />
+            <input type="file" id="hazardEvidence" name="sitePhotoFile" class="form-input photo-dropzone-input" accept="image/*" capture="environment" toolparamdescription="Optional site hazard photo attachment saved locally on device." />
             <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Photos only — saved on this device.</span>
           </div>
           <img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
@@ -1651,19 +1668,20 @@
         <form onsubmit="return false;">
           <input type="text" name="username" autocomplete="username" value="supervisor" tabindex="-1" aria-hidden="true" style="display:none;" />
           <div class="form-group">
-          <label for="accessCodeInput" class="form-label">Access Code</label>
-          <input
-            type="password"
-            id="accessCodeInput"
-            class="form-input"
-            placeholder="Enter the Site Supervisor access code"
-            autocomplete="current-password"
-          />
-          </form>
-          <p id="accessCodeError" class="access-error hidden">
-            Incorrect access code. Please try again.
-          </p>
-        </div>
+            <label for="accessCodeInput" class="form-label">Access Code</label>
+            <input
+              type="password"
+              id="accessCodeInput"
+              name="accessCode"
+              class="form-input"
+              placeholder="Enter the Site Supervisor access code"
+              autocomplete="current-password"
+            />
+          </div>
+        </form>
+        <p id="accessCodeError" class="access-error hidden">
+          Incorrect access code. Please try again.
+        </p>
 
         <div class="modal-actions">
           <button type="button" id="accessCodeCancelBtn2" class="btn-secondary">Cancel</button>
@@ -1815,11 +1833,11 @@
           <form onsubmit="return false;">
           <div class="form-group">
             <label for="cloudEmailInput" class="form-label">Email</label>
-            <input type="email" id="cloudEmailInput" class="form-input" placeholder="officer@company.ae" aria-label="Cloud account email" autocomplete="email" />
+            <input type="email" id="cloudEmailInput" name="email" class="form-input" placeholder="officer@company.ae" aria-label="Cloud account email" autocomplete="email" />
           </div>
           <div class="form-group">
             <label for="cloudPasswordInput" class="form-label">Password</label>
-            <input type="password" id="cloudPasswordInput" class="form-input" placeholder="Enter your password" aria-label="Cloud account password" autocomplete="current-password" />
+            <input type="password" id="cloudPasswordInput" name="password" class="form-input" placeholder="Enter your password" aria-label="Cloud account password" autocomplete="current-password" />
           </div>
                 </form>
           <div id="signInErrorMsg" class="signin-error-msg hidden" role="alert" aria-live="assertive"></div>
