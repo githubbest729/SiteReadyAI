@@ -16,7 +16,7 @@
     {
       "identifier": "urn:air:sitereadyai.vercel.app:docs:mizanhse-llms-guide",
       "displayName": "MizanHSE Safety Platform Guide (llms.txt)",
-      "type": "text/markdown",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://sitereadyai.vercel.app/llms.txt",
       "description": "Concise platform guide describing MizanHSE UAE ADOSH-SF and Dubai construction safety workflows, bilingual EN/AR RTL support, and human-in-the-loop approval gates.",
       "representativeQueries": [

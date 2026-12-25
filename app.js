@@ -3010,6 +3010,7 @@ function screenHazardInput(text) {
   }
 
   function switchSection(sectionName) {
+    const prevScrollY = typeof window !== "undefined" ? (window.scrollY || window.pageYOffset || 0) : 0;
     if (typeof syncRoleRoutingWithSession === "function") {
       syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
     }
@@ -3091,7 +3092,7 @@ function screenHazardInput(text) {
     }
 
     saveWorkspaceState();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (prevScrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   /* --------------------------------------------------------------------------

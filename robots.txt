@@ -2,5 +2,4 @@ User-agent: *
 Allow: /
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 
-Agentmap: https://sitereadyai.vercel.app/.well-known/ard.json
 Sitemap: https://sitereadyai.vercel.app/sitemap.xml

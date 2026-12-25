@@ -753,7 +753,6 @@
     btn.id = "openPlatformHubBtn";
     btn.className = "btn-ghost platform-hub-trigger";
     btn.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
-    btn.setAttribute("aria-label", "Open Help and Safety Tools");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", "platformHubOverlay");
     btn.dataset.hubBound = "1";

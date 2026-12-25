@@ -73,7 +73,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=112&r=3" />
+  <link rel="stylesheet" href="styles.css?v=112&r=4" />
   <link rel="stylesheet" href="platform.css?v=1" />
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -254,7 +254,7 @@
               </button>
               <button type="button" id="openHelpDrawerBtn" class="btn-ghost" aria-expanded="false" aria-controls="howToUseCard" title="Open MizanHSE quick guide (Shortcut: ?)">? Help</button>
               <button type="button" id="openAdminDrawerBtn" class="btn-ghost" aria-expanded="false" aria-controls="adminDemoDrawer" title="Open Practice Mode &amp; Setup controls">Practice Mode &amp; Setup</button>
-              <button type="button" id="openPlatformHubBtn" class="btn-ghost platform-hub-trigger" aria-label="Open Help and Safety Tools" aria-expanded="false" aria-controls="platformHubOverlay">Help &amp; Safety Tools</button>
+              <button type="button" id="openPlatformHubBtn" class="btn-ghost platform-hub-trigger" aria-expanded="false" aria-controls="platformHubOverlay">Help &amp; Safety Tools</button>
             </div>
             <button type="button" id="openModalBtn" class="btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false">
@@ -1189,11 +1189,11 @@
                 <option value="15">15s pause</option>
                 <option value="20" selected>20s pause</option>
               </select>
-              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn" aria-label="Dictate hazard description">🎙 Voice Input</button>
-              <button type="button" id="voicePauseBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Pause or resume voice dictation">⏸ Pause</button>
-              <button type="button" id="voiceStopBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden" aria-label="Stop voice dictation">⏹ Stop</button>
-              <button type="button" id="cleanTranscriptBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Review cleaned transcript suggestion">Clean up text</button>
-              <button type="button" id="undoSegmentBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Undo last voice segment">Undo segment</button>
+              <button type="button" id="voiceInputBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn">🎙 Voice Input</button>
+              <button type="button" id="voicePauseBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden">⏸ Pause</button>
+              <button type="button" id="voiceStopBtn" class="btn-outline-subtle voice-input-btn voice-ctrl-btn hidden">⏹ Stop</button>
+              <button type="button" id="cleanTranscriptBtn" class="btn-link-subtle voice-input-btn hidden">Clean up text</button>
+              <button type="button" id="undoSegmentBtn" class="btn-link-subtle voice-input-btn hidden">Undo segment</button>
               <button type="button" id="undoTranscriptBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Restore original transcript">Restore original</button>
               <button type="button" id="clearHazardDescBtn" class="btn-link-subtle voice-input-btn hidden" aria-label="Clear hazard description">Clear</button>
               <details class="voice-more-details">
@@ -1963,8 +1963,8 @@
   <script src="jargon-normalizer.js?v=1" defer></script>
   
   <script src="./role-routing.js?v=112"></script>
-  <script src="app.js?v=111" defer></script>
-  <script src="platform-module.js?v=2" defer></script>
+  <script src="app.js?v=111&r=2" defer></script>
+  <script src="platform-module.js?v=3" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
     if ("serviceWorker" in navigator) {

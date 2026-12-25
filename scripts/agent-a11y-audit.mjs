@@ -119,6 +119,9 @@ function auditAgenticArtifacts() {
           const hasUrl = typeof entry.url === "string" && entry.url.trim().length > 0;
           const hasData = Object.prototype.hasOwnProperty.call(entry, "data") && entry.data !== undefined;
           check(hasUrl !== hasData, "ard.location_xor", t, "Entry must define strictly one of url or data.");
+          if (hasUrl && entry.url.endsWith("/llms.txt")) {
+            check(entry.type.includes('profile="urn:air:agent-skills"'), "ard.llms_profile", t, 'llms.txt entry type must include profile="urn:air:agent-skills".');
+          }
           const q = entry.representativeQueries;
           check(Array.isArray(q) && q.length >= 2 && q.length <= 5, "ard.representativeQueries", t, "Entry must define 2-5 representativeQueries.");
         }
@@ -143,13 +146,20 @@ function auditAgenticArtifacts() {
     }
   }
 
-  // robots.txt Agentmap directive
+  // robots.txt SEO hygiene (no unknown Agentmap: directive)
   const robotsPath = path.join(ROOT, "robots.txt");
   if (fs.existsSync(robotsPath)) {
     const robots = fs.readFileSync(robotsPath, "utf8");
-    check(robots.includes("Agentmap: https://sitereadyai.vercel.app/.well-known/ard.json"), "robots.agentmap", "robots.txt", "robots.txt must contain Agentmap pointing to /.well-known/ard.json.");
+    check(!/^\s*Agentmap:/im.test(robots), "robots.no_agentmap", "robots.txt", "robots.txt must not contain unknown Agentmap: directive (breaks SEO robots-txt audit).");
   } else {
     findings.push({ level: "error", id: "robots.missing", target: "robots.txt", message: "Missing robots.txt." });
+  }
+
+  // vercel.json HTTP Link header ARD discovery
+  const vercelPath = path.join(ROOT, "vercel.json");
+  if (fs.existsSync(vercelPath)) {
+    const vercelSrc = fs.readFileSync(vercelPath, "utf8");
+    check(vercelSrc.includes('</.well-known/ard.json>; rel=\\"ard\\"') || vercelSrc.includes('</.well-known/ard.json>; rel="ard"'), "vercel.ard_link_header", "vercel.json", 'vercel.json must send Link header with </.well-known/ard.json>; rel="ard".');
   }
 
   // <link rel="ard"> in demo.html and index.html

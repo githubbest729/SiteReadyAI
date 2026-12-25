@@ -224,7 +224,7 @@ textarea {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .nav-link-main {
@@ -3755,7 +3755,6 @@ textarea,
 button,
 .btn-primary,
 .btn-outline-subtle,
-.sidebar-auth-btn,
 .nav-item {
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.1s ease-out;
 }
@@ -10564,3 +10563,8 @@ main#mainContent section#hazardReportsSection :is(th, td) {
 body[data-role-bucket="worker"] #demoBanner,body[data-role-bucket="worker"] .status-strip,body[data-role-bucket="worker"] #summaryGrid,body[data-role-bucket="worker"] #hazardOpsSummary,body[data-role-bucket="worker"] #hazardFilterToolbar,body[data-role-bucket="worker"] #correctiveActionsSection,body[data-role-bucket="worker"] #openAdminDrawerBtn,body[data-role-bucket="worker"] #demoOpenSettingsBtn,body[data-role-bucket="worker"] .sidebar-nav .nav-link:not([data-section="Hazard Reports"]){display:none;}
 .sidebar-footer .profile-select{min-height:36px;}
 .sidebar-footer .profile-badge{min-height:18px;}
+.sidebar-auth-btn{transition:opacity 0.15s ease,transform 0.1s ease-out;}
+.status-strip{contain:layout style;}
+.status-strip--4col .status-item-val{min-height:22px;}
+#hazardReportsSection .table-responsive{min-height:460px;}
+@media (max-width:768px){.status-strip.status-strip--4col{min-height:132px!important;}.page-title{min-height:32px;}}
