@@ -6078,7 +6078,7 @@ button[data-action="analyze"]:hover {
 
 /* v49: Display heading font (Plus Jakarta Sans) */
 :root {
-  --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 h1, h2, h3, .brand-title, .page-title, .table-card-title, .analytics-card-title, .modal-title {
@@ -10294,7 +10294,7 @@ details>summary:focus-visible{outline:2px solid var(--brand-teal,#076b77);outlin
 
 /* CLS-v3: font-swap & hydration containment */
 #hazardReportsSection {
-  min-height: 560px;
+  min-height: 640px;
   contain: layout style;
   overflow-anchor: none;
 }
@@ -10561,3 +10561,6 @@ main#mainContent section#hazardReportsSection :is(th, td) {
     margin-inline: 0;
   }
 }
+body[data-role-bucket="worker"] #demoBanner,body[data-role-bucket="worker"] .status-strip,body[data-role-bucket="worker"] #summaryGrid,body[data-role-bucket="worker"] #hazardOpsSummary,body[data-role-bucket="worker"] #hazardFilterToolbar,body[data-role-bucket="worker"] #correctiveActionsSection,body[data-role-bucket="worker"] #openAdminDrawerBtn,body[data-role-bucket="worker"] #demoOpenSettingsBtn,body[data-role-bucket="worker"] .sidebar-nav .nav-link:not([data-section="Hazard Reports"]){display:none;}
+.sidebar-footer .profile-select{min-height:36px;}
+.sidebar-footer .profile-badge{min-height:18px;}

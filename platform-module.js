@@ -737,8 +737,17 @@
   function attachHeaderButton() {
     const utilities = document.querySelector(".page-actions-utilities");
     const actions = document.querySelector(".page-actions");
+    const existing = document.getElementById("openPlatformHubBtn");
+    if (existing) {
+      existing.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
+      if (existing.dataset.hubBound !== "1") {
+        existing.dataset.hubBound = "1";
+        existing.addEventListener("click", () => openHub("docs"));
+      }
+      return;
+    }
     const container = utilities || actions;
-    if (!container || document.getElementById("openPlatformHubBtn")) return;
+    if (!container) return;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "openPlatformHubBtn";
@@ -747,6 +756,7 @@
     btn.setAttribute("aria-label", "Open Help and Safety Tools");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", "platformHubOverlay");
+    btn.dataset.hubBound = "1";
     btn.addEventListener("click", () => openHub("docs"));
     if (utilities) {
       utilities.appendChild(btn);
