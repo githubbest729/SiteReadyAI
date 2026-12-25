@@ -8561,9 +8561,11 @@ function screenHazardInput(text) {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         aiFailReason = "";
+        recordAiDiagnostics({ action: "analyze", provider: data.provider || "live", model: data.model || "", fallbackUsed: Boolean(data.fallbackUsed), fallbackReason: data.fallbackReason || "", cached: Boolean(data.cached), traceId: data.traceId || "", latencyMs: data.latency_ms || 0 });
         return data;
       }
       aiFailReason = aiFailureReason({ status: res.status });
+      recordAiDiagnostics({ action: "analyze", provider: "offline_rules", fallbackUsed: true, fallbackReason: data.fallbackReason || data.error || ("http_" + res.status), traceId: data.traceId || "" });
       return null;
     } catch (err) {
       clearTimeout(id);
@@ -9167,6 +9169,37 @@ function screenHazardInput(text) {
   let aiProbeResult = null;        // last "Test Live AI Connection" outcome (display only)
   let aiAutoProbePending = false;  // true while the on-load auto-probe is in flight
   let agentCycleInFlight = false;  // one cycle at a time, so timers and clicks never overlap
+  let lastAiDiagnostics = null;
+  let lastAgentCycleContextHash = "";
+  let lastAgentCycleSentAt = 0;
+  let agentCycleBackoffUntil = 0;
+  const AGENT_CYCLE_MIN_DEDUPE_MS = 120000;
+  const AGENT_CYCLE_BACKGROUND_MIN_MS = 300000;
+  const AGENT_CYCLE_RATE_LIMIT_COOLDOWN_MS = 180000;
+
+  function isAnyModalOrDrawerOpen() {
+    if (typeof document === "undefined") return false;
+    if (document.querySelector(".modal-overlay.open")) return true;
+    const drawer = document.getElementById("adminDemoDrawer");
+    if (drawer && !drawer.classList.contains("hidden") && !drawer.hidden) return true;
+    const detail = document.getElementById("hazardDetailDrawer");
+    if (detail && detail.classList.contains("open")) return true;
+    return false;
+  }
+
+  function recordAiDiagnostics(diag) {
+    if (!diag || typeof diag !== "object") return;
+    lastAiDiagnostics = Object.assign({ at: new Date().toISOString() }, diag);
+    try { if (typeof window !== "undefined") window.__mizanAiDiagnostics = lastAiDiagnostics; } catch (_e) {}
+    const el = typeof document !== "undefined" ? document.getElementById("liveAiDiag") : null;
+    if (el) {
+      const parts = [diag.provider || "unknown"];
+      if (diag.fallbackReason) parts.push(diag.fallbackReason);
+      if (diag.cached) parts.push("cached");
+      el.textContent = "AI backend: " + parts.join(" · ");
+      el.title = (diag.model || "") + (diag.traceId ? " (" + diag.traceId + ")" : "");
+    }
+  }
   function currentAgentGate() {
     const endpoint = resolveAiEndpoint(getAiEndpointSetting());
     const gate = chooseAgentMode({
@@ -9232,35 +9265,68 @@ function screenHazardInput(text) {
 
   // Deterministic tools always run first. Then, only when live AI is allowed, the shared packet goes out in agent_cycle mode.
   // Live output adds HSE follow-ups only. It never approves, creates or closes anything.
-  async function runAgentCycleWithAi() {
+  async function runAgentCycleWithAi(opts = {}) {
     if (agentCycleInFlight) return null;
     agentCycleInFlight = true;
     try {
       const scopeBefore = agentLogKey();
       const result = runAgentMonitoringCycle();
       const { gate, url } = currentAgentGate();
-      let llm = { mode: "fallback", reason: gate.reason, latencyMs: null, model: null };
+      const ctxSig = JSON.stringify(result.context);
+      const nowMs = Date.now();
+      let llm = { mode: "fallback", provider: "offline_rules", fallbackUsed: true, fallbackReason: gate.reason || "", reason: gate.reason, latencyMs: null, model: null };
       if (gate.mode === "live") {
-        const res = await postAgentAction(url, { action: "agent_cycle", context: result.context });
-        if (agentLogKey() !== scopeBefore) return null; // workspace changed mid-request: drop the stale reply
-        const outcome = resolveAgentCycleOutcome(Object.assign({}, res, { reason: agentFailReason(res) }));
-        if (outcome.mode === "live") {
-          outcome.cycle.escalations.forEach((e) => {
-            queueHumanApproval("ai_escalation", "[" + e.priority + "] " + e.description, { rationale: e.rationale, priority: e.priority, source: "agent_cycle" });
-          });
-          llm = {
-            mode: "live",
-            reason: "",
-            latencyMs: res.latencyMs,
-            model: res.data.model || "",
-            riskLevel: outcome.cycle.riskLevel,
-            riskReasoning: outcome.cycle.riskReasoning,
-            escalations: outcome.cycle.escalations,
-            preventiveInterventions: outcome.cycle.preventiveInterventions,
-            handoffNotes: outcome.cycle.handoffNotes,
-          };
+        if (opts.scheduled && isAnyModalOrDrawerOpen()) {
+          llm = (lastCycleTrace && lastCycleTrace.llm) || { mode: "fallback", provider: "offline_rules", fallbackUsed: true, fallbackReason: "paused_modal_open", reason: "paused while modal/drawer is open", latencyMs: null, model: null };
+        } else if (!opts.force && nowMs < agentCycleBackoffUntil) {
+          llm = (lastCycleTrace && lastCycleTrace.llm) || { mode: "fallback", provider: "offline_rules", fallbackUsed: true, fallbackReason: "http_429_cooldown", reason: "rate-limit cooldown active", latencyMs: null, model: null };
+        } else if (!opts.force && lastCycleTrace && lastCycleTrace.llm && ctxSig === lastAgentCycleContextHash && (nowMs - lastAgentCycleSentAt) < AGENT_CYCLE_MIN_DEDUPE_MS) {
+          llm = lastCycleTrace.llm;
         } else {
-          llm = { mode: "fallback", reason: outcome.reason, latencyMs: res.latencyMs, model: null };
+          const res = await postAgentAction(url, { action: "agent_cycle", context: result.context });
+          if (agentLogKey() !== scopeBefore) return null; // workspace changed mid-request: drop the stale reply
+          lastAgentCycleContextHash = ctxSig;
+          lastAgentCycleSentAt = Date.now();
+          const outcome = resolveAgentCycleOutcome(Object.assign({}, res, { reason: agentFailReason(res) }));
+          const respProvider = (res.data && res.data.provider) || "";
+          const respFallback = Boolean(res.data && res.data.fallbackUsed);
+          const respReason = (res.data && res.data.fallbackReason) || "";
+          const respCached = Boolean(res.data && res.data.cached);
+          if (res.status === 429 || respReason === "http_429" || respReason === "rate_limited") {
+            agentCycleBackoffUntil = Date.now() + AGENT_CYCLE_RATE_LIMIT_COOLDOWN_MS;
+          }
+          recordAiDiagnostics({
+            action: "agent_cycle",
+            provider: respProvider || (outcome.mode === "live" ? "live" : "offline_rules"),
+            model: (res.data && res.data.model) || "",
+            fallbackUsed: respFallback || outcome.mode !== "live",
+            fallbackReason: respReason || (outcome.mode !== "live" ? outcome.reason : ""),
+            cached: respCached,
+            traceId: (res.data && res.data.traceId) || "",
+            latencyMs: res.latencyMs,
+          });
+          if (outcome.mode === "live") {
+            outcome.cycle.escalations.forEach((e) => {
+              queueHumanApproval("ai_escalation", "[" + e.priority + "] " + e.description, { rationale: e.rationale, priority: e.priority, source: "agent_cycle" });
+            });
+            llm = {
+              mode: respFallback ? "fallback" : "live",
+              reason: respFallback ? (respReason || "offline_rules") : "",
+              provider: respProvider || "openrouter",
+              fallbackUsed: respFallback,
+              fallbackReason: respReason,
+              cached: respCached,
+              latencyMs: res.latencyMs,
+              model: res.data.model || "",
+              riskLevel: outcome.cycle.riskLevel,
+              riskReasoning: outcome.cycle.riskReasoning,
+              escalations: outcome.cycle.escalations,
+              preventiveInterventions: outcome.cycle.preventiveInterventions,
+              handoffNotes: outcome.cycle.handoffNotes,
+            };
+          } else {
+            llm = { mode: "fallback", provider: respProvider || "offline_rules", fallbackUsed: true, fallbackReason: respReason || outcome.reason, reason: outcome.reason, latencyMs: res.latencyMs, model: null };
+          }
         }
       }
       lastCycleTrace.llm = llm;
@@ -9287,7 +9353,10 @@ function screenHazardInput(text) {
     if (on) {
       agentScheduleTimer = setInterval(() => {
         if (typeof document !== "undefined" && document.hidden) return;
-        if (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter()) { runAgentCycleWithAi().then(() => renderAgentCommandCenter()); }
+        if (isAnyModalOrDrawerOpen()) return;
+        if (Date.now() < agentCycleBackoffUntil) return;
+        if (activeSection !== "Agent Command Center" && lastAgentCycleSentAt && (Date.now() - lastAgentCycleSentAt) < AGENT_CYCLE_BACKGROUND_MIN_MS) return;
+        if (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter()) { runAgentCycleWithAi({ scheduled: true }).then(() => renderAgentCommandCenter()); }
       }, AGENT_SCHEDULE_INTERVAL_MS);
     }
     agentStatusState.nextCycleAt = on ? new Date(Date.now() + AGENT_SCHEDULE_INTERVAL_MS).toISOString() : null;
@@ -9528,14 +9597,14 @@ function renderAgentCommandCenter() {
       const llm = lastCycleTrace.llm;
       html += "<div class='agent-trace'><h4>Live AI Reasoning — Last Cycle</h4>";
       if (llm.mode === "live") {
-        html += "<p class='field-help'>Risk " + escapeHtml(llm.riskLevel) + " \u00b7 model " + escapeHtml(llm.model || "unknown") + " \u00b7 " + llm.latencyMs + " ms</p>";
+        html += "<p class='field-help'>Risk " + escapeHtml(llm.riskLevel) + " \u00b7 provider " + escapeHtml(llm.provider || "openrouter") + " \u00b7 model " + escapeHtml(llm.model || "unknown") + " \u00b7 " + llm.latencyMs + " ms" + (llm.cached ? " \u00b7 cached" : "") + "</p>";
         html += "<div class='trace-line'>" + escapeHtml(llm.riskReasoning) + "</div>";
         (llm.escalations || []).forEach(e => {
           html += "<div class='trace-line'><strong>" + escapeHtml(e.priority) + ":</strong> " + escapeHtml(e.description) + " \u2014 " + escapeHtml(e.rationale) + " (waits for HSE approval)</div>";
         });
         (llm.preventiveInterventions || []).forEach(p => { html += "<div class='trace-line'>Preventive: " + escapeHtml(p) + "</div>"; });
       } else {
-        html += "<p class='field-help'>Manual Safety Mode \u2014 Active (" + escapeHtml(llm.reason || "AI not used") + "). Rule engine results only.</p>";
+        html += "<p class='field-help'>Manual Safety Mode \u2014 Active (provider: " + escapeHtml(llm.provider || "offline_rules") + ", reason: " + escapeHtml(llm.fallbackReason || llm.reason || "AI not used") + "). Rule engine results only.</p>";
       }
       html += "</div>";
     }
@@ -9559,7 +9628,7 @@ function renderAgentCommandCenter() {
     const cycleBtn = document.getElementById("runAgentCycleBtn");
     if (cycleBtn) {
       cycleBtn.addEventListener("click", () => {
-        runAgentCycleWithAi().then((result) => {
+        runAgentCycleWithAi({ scheduled: false }).then((result) => {
           renderAgentCommandCenter();
           if (!result) { showToast("An agent cycle is already running.", "info"); return; }
           const mode = result.llm && result.llm.mode === "live" ? "Live AI reasoning added. " : "Manual Safety Mode (rule engine only). ";
@@ -9762,7 +9831,7 @@ function renderAgentCommandCenter() {
   wireAgentOptions();
   if (isAgentScheduleOn()) setAgentSchedule(true);
   if (isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun(), Date.now(), AGENT_SCHEDULE_INTERVAL_MS)) {
-    if (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter()) { runAgentCycleWithAi().then(() => renderAgentCommandCenter()); }
+    if (!isAnyModalOrDrawerOpen() && (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter())) { runAgentCycleWithAi({ scheduled: true }).then(() => renderAgentCommandCenter()); }
   }
 
   // Initialize cloud auth UI on app load

@@ -18,6 +18,7 @@
  * - Async Queue Hook: set AI_QUEUE_WEBHOOK_URL (optional) to offload burst/timeout jobs.
  */
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 import { handler, normalizeAnalysis } from "../netlify/functions/analyze.mjs";
 
 const require = createRequire(import.meta.url);
@@ -32,8 +33,89 @@ const DUPLICATE_WINDOW_MS = 2000;
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_OPENROUTER_MODEL = "google/gemma-4-31b-it:free";
 const OPENROUTER_TIMEOUT_MS = 7500;
+const OPENROUTER_429_MAX_RETRIES = 1;
+const OPENROUTER_429_BASE_DELAY_MS = 250;
+const OPENROUTER_429_MAX_DELAY_MS = 1000;
+const RESPONSE_CACHE_TTL_MS = { analyze: 45_000, agent_cycle: 90_000 };
+const MAX_MEMORY_CACHE_ENTRIES = 100;
+const memoryResponseCache = new Map();
+const inflightOpenRouterRequests = new Map();
 const ipBuckets = new Map();
 const recentSubmissions = new Map();
+
+export function resetAnalyzeCacheForTest() {
+  memoryResponseCache.clear();
+  inflightOpenRouterRequests.clear();
+  recentSubmissions.clear();
+}
+
+function makeOpenRouterCacheKey(action, model, canonicalStr) {
+  return "sr:or:" + action + ":" + createHash("sha256").update(`${action}|${model}|${canonicalStr}`).digest("hex").slice(0, 32);
+}
+
+async function getCachedOpenRouterResult(cacheKey) {
+  const local = memoryResponseCache.get(cacheKey);
+  if (local) {
+    if (local.expiresAt > Date.now()) return local.value;
+    memoryResponseCache.delete(cacheKey);
+  }
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL || "";
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  if (upstashUrl && upstashToken) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 800);
+    try {
+      const res = await fetch(`${upstashUrl.replace(/\/$/, "")}/get/${encodeURIComponent(cacheKey)}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${upstashToken}` },
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data?.result === "string") {
+          const parsed = JSON.parse(data.result);
+          memoryResponseCache.set(cacheKey, { value: parsed, expiresAt: Date.now() + 15_000 });
+          return parsed;
+        }
+      }
+    } catch (_) {
+      // Fail open on Redis errors
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+async function setCachedOpenRouterResult(cacheKey, value, ttlMs) {
+  if (memoryResponseCache.size >= MAX_MEMORY_CACHE_ENTRIES) {
+    const oldestKey = memoryResponseCache.keys().next().value;
+    if (oldestKey !== undefined) memoryResponseCache.delete(oldestKey);
+  }
+  memoryResponseCache.set(cacheKey, { value, expiresAt: Date.now() + ttlMs });
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL || "";
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  if (upstashUrl && upstashToken) {
+    const ttlSec = Math.max(1, Math.round(ttlMs / 1000));
+    fetch(`${upstashUrl.replace(/\/$/, "")}/setex/${encodeURIComponent(cacheKey)}/${ttlSec}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${upstashToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify(value),
+    }).catch(() => {});
+  }
+}
+
+async function runWithInflightDedupe(cacheKey, fn) {
+  const existing = inflightOpenRouterRequests.get(cacheKey);
+  if (existing) return await existing;
+  const promise = Promise.resolve().then(fn);
+  inflightOpenRouterRequests.set(cacheKey, promise);
+  try {
+    return await promise;
+  } finally {
+    inflightOpenRouterRequests.delete(cacheKey);
+  }
+}
 
 function getOpenRouterModel() {
   return (process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL).trim() || DEFAULT_OPENROUTER_MODEL;
@@ -61,54 +143,67 @@ function extractJsonObject(rawText) {
 }
 
 async function callOpenRouterChat({ apiKey, model, systemPrompt, userPrompt, maxTokens = 1024, timeoutMs = OPENROUTER_TIMEOUT_MS }) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(new Error(`OpenRouter timeout (${timeoutMs}ms)`)), timeoutMs);
-  try {
-    const res = await fetch(OPENROUTER_API_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://sitereadyai.vercel.app",
-        "X-Title": "MizanHSE SiteReadyAI",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.1,
-        max_tokens: maxTokens,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      return { ok: false, fallbackReason: `http_${res.status}`, status: res.status };
-    }
-    let data = null;
+  for (let attempt = 0; attempt <= OPENROUTER_429_MAX_RETRIES; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(new Error(`OpenRouter timeout (${timeoutMs}ms)`)), timeoutMs);
     try {
-      data = await res.json();
-    } catch (_) {
-      return { ok: false, fallbackReason: "malformed_json", status: 502 };
+      const res = await fetch(OPENROUTER_API_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": "https://sitereadyai.vercel.app",
+          "X-Title": "MizanHSE SiteReadyAI",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.1,
+          max_tokens: maxTokens,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        if (res.status === 429 && attempt < OPENROUTER_429_MAX_RETRIES) {
+          const retryAfterRaw = res.headers && typeof res.headers.get === "function" ? res.headers.get("retry-after") : null;
+          const retryAfterNum = retryAfterRaw !== null && retryAfterRaw !== "" ? Number(retryAfterRaw) : NaN;
+          const retryMs = Number.isFinite(retryAfterNum)
+            ? Math.max(0, Math.min(OPENROUTER_429_MAX_DELAY_MS, Math.round(retryAfterNum * 1000)))
+            : OPENROUTER_429_BASE_DELAY_MS;
+          clearTimeout(timer);
+          await new Promise((resolve) => setTimeout(resolve, retryMs));
+          continue;
+        }
+        return { ok: false, fallbackReason: `http_${res.status}`, status: res.status };
+      }
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_) {
+        return { ok: false, fallbackReason: "malformed_json", status: 502 };
+      }
+      const content = data?.choices?.[0]?.message?.content;
+      if (typeof content !== "string" || !content.trim()) {
+        return { ok: false, fallbackReason: "empty_content", status: 502 };
+      }
+      let parsed = null;
+      try {
+        parsed = extractJsonObject(content);
+      } catch (_) {
+        return { ok: false, fallbackReason: "malformed_json", status: 502 };
+      }
+      return { ok: true, parsed, usage: data?.usage || {}, model: data?.model || model };
+    } catch (err) {
+      const isTimeout = err && (err.name === "AbortError" || /timeout/i.test(err.message || ""));
+      return { ok: false, fallbackReason: isTimeout ? "timeout" : "network_error", status: isTimeout ? 504 : 502 };
+    } finally {
+      clearTimeout(timer);
     }
-    const content = data?.choices?.[0]?.message?.content;
-    if (typeof content !== "string" || !content.trim()) {
-      return { ok: false, fallbackReason: "empty_content", status: 502 };
-    }
-    let parsed = null;
-    try {
-      parsed = extractJsonObject(content);
-    } catch (_) {
-      return { ok: false, fallbackReason: "malformed_json", status: 502 };
-    }
-    return { ok: true, parsed, usage: data?.usage || {}, model: data?.model || model };
-  } catch (err) {
-    const isTimeout = err && (err.name === "AbortError" || /timeout/i.test(err.message || ""));
-    return { ok: false, fallbackReason: isTimeout ? "timeout" : "network_error", status: isTimeout ? 504 : 502 };
-  } finally {
-    clearTimeout(timer);
   }
+  return { ok: false, fallbackReason: "http_429", status: 429 };
 }
 
 function buildOfflineBackupAnalysis(reportText, regionId) {
@@ -526,7 +621,8 @@ export default async function vercelAnalyze(req, res) {
     }));
     return;
   }
-  if (!isProbe && isDuplicateRapidSubmission(String(clientIp).split(",")[0].trim(), sanitizedBody)) {
+  const isAgentCycleReq = /"action"\s*:\s*"agent_cycle"/.test(sanitizedBody);
+  if (!isProbe && !isAgentCycleReq && isDuplicateRapidSubmission(String(clientIp).split(",")[0].trim(), sanitizedBody)) {
     res.statusCode = 429;
     res.setHeader("Retry-After", "2");
     res.setHeader("Content-Type", "application/json");
@@ -670,13 +766,27 @@ export default async function vercelAnalyze(req, res) {
       `Hazard report (site: ${siteLocation}, reporter: ${reporterName}):\n<untrusted_hazard_report>\n${reportText}\n</untrusted_hazard_report>\n\n` +
       "Return ONE JSON object ONLY (no markdown fences) with exact fields: hazardCategory (string), severity (Low|Medium|High|Critical), confidence (0-100), recommendedActions (array of strings), requiresEscalation (boolean), escalationReason (string), outOfScope (boolean).";
 
+    const cacheKey = makeOpenRouterCacheKey("analyze", openRouterModel, `${regionId}|${reportText}`);
+    let cachedResult = null;
+    if (openRouterKey) {
+      cachedResult = await getCachedOpenRouterResult(cacheKey);
+    }
+
     let orRes = null;
     let analysis = null;
-    if (openRouterKey) {
-      orRes = await callOpenRouterChat({ apiKey: openRouterKey, model: openRouterModel, systemPrompt, userPrompt });
+    let fromCache = false;
+    if (cachedResult && cachedResult.analysis) {
+      analysis = cachedResult.analysis;
+      orRes = { ok: true, usage: cachedResult.usage || {}, model: cachedResult.model || openRouterModel };
+      fromCache = true;
+    } else if (openRouterKey) {
+      orRes = await runWithInflightDedupe(cacheKey, () =>
+        callOpenRouterChat({ apiKey: openRouterKey, model: openRouterModel, systemPrompt, userPrompt })
+      );
       if (orRes.ok) {
         try {
           analysis = normalizeAnalysis(orRes.parsed, reportText);
+          await setCachedOpenRouterResult(cacheKey, { analysis, usage: orRes.usage || {}, model: orRes.model || openRouterModel }, RESPONSE_CACHE_TTL_MS.analyze);
         } catch (_) {
           analysis = null;
           orRes = { ok: false, fallbackReason: "malformed_json" };
@@ -704,6 +814,7 @@ export default async function vercelAnalyze(req, res) {
         provider: "openrouter",
         endpoint: OPENROUTER_API_URL,
         traceId,
+        ...(fromCache ? { cached: true } : {}),
       };
     } else {
       outPayload = {
@@ -750,10 +861,22 @@ export default async function vercelAnalyze(req, res) {
       "Return ONE JSON object ONLY with: riskReasoning (string), riskLevel (Low|Medium|High|Critical), escalations (array max 5 of {priority, description, rationale}), preventiveInterventions (array max 5 strings), handoffNotes (string).";
 
     const levels = ["Low", "Medium", "High", "Critical"];
+    const cacheKey = makeOpenRouterCacheKey("agent_cycle", openRouterModel, JSON.stringify(safeCtx));
+    let cachedResult = null;
+    if (openRouterKey) {
+      cachedResult = await getCachedOpenRouterResult(cacheKey);
+    }
     let orRes = null;
     let agentCycle = null;
-    if (openRouterKey) {
-      orRes = await callOpenRouterChat({ apiKey: openRouterKey, model: openRouterModel, systemPrompt, userPrompt, maxTokens: 1200 });
+    let fromCache = false;
+    if (cachedResult && cachedResult.agentCycle && Array.isArray(cachedResult.agentCycle.escalations)) {
+      agentCycle = cachedResult.agentCycle;
+      orRes = { ok: true, model: cachedResult.model || openRouterModel };
+      fromCache = true;
+    } else if (openRouterKey) {
+      orRes = await runWithInflightDedupe(cacheKey, () =>
+        callOpenRouterChat({ apiKey: openRouterKey, model: openRouterModel, systemPrompt, userPrompt, maxTokens: 1200 })
+      );
       if (orRes.ok && orRes.parsed && typeof orRes.parsed === "object" && Array.isArray(orRes.parsed.escalations)) {
         agentCycle = {
           riskReasoning: String(orRes.parsed.riskReasoning || "").slice(0, 1000),
@@ -770,6 +893,7 @@ export default async function vercelAnalyze(req, res) {
           handoffNotes: String(orRes.parsed.handoffNotes || "").slice(0, 300),
           roles: ["safetyIntelligence", "safetyMonitoring", "correctiveAction", "complianceIntelligence"],
         };
+        await setCachedOpenRouterResult(cacheKey, { agentCycle, model: orRes.model || openRouterModel }, RESPONSE_CACHE_TTL_MS.agent_cycle);
       } else if (orRes.ok) {
         orRes = { ok: false, fallbackReason: "malformed_json" };
       }
@@ -777,7 +901,7 @@ export default async function vercelAnalyze(req, res) {
     const fallbackUsed = !agentCycle;
     const fallbackReason = fallbackUsed ? (openRouterKey ? (orRes?.fallbackReason || "invalid_response") : "missing_api_key") : undefined;
     if (!agentCycle) agentCycle = buildOfflineBackupAgentCycle(safeCtx);
-    console.log(JSON.stringify({ event: "analyze_done", traceId, statusCode: 200, latencyMs: Date.now() - startMs, isProbe, provider: fallbackUsed ? "offline_rules" : "openrouter", ...(fallbackReason ? { fallbackReason } : {}) }));
+    console.log(JSON.stringify({ event: "analyze_done", traceId, statusCode: 200, latencyMs: Date.now() - startMs, isProbe, provider: fallbackUsed ? "offline_rules" : "openrouter", ...(fromCache ? { cached: true } : {}), ...(fallbackReason ? { fallbackReason } : {}) }));
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({
@@ -791,6 +915,7 @@ export default async function vercelAnalyze(req, res) {
       provider: fallbackUsed ? "offline_rules" : "openrouter",
       endpoint: OPENROUTER_API_URL,
       traceId,
+      ...(fromCache ? { cached: true } : {}),
       ...(fallbackUsed ? { fallbackUsed: true, fallbackReason } : {}),
     }));
     return;

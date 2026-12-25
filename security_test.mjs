@@ -480,7 +480,8 @@ test("OWASP headers, /api/tts & /api/monitor limits, zero stack leaks, and secur
 });
 
 test("api/analyze.mjs uses OpenRouter primary backend and falls back cleanly to offline rules", async () => {
-  const { default: vercelAnalyze } = await import("./api/analyze.mjs");
+  const { default: vercelAnalyze, resetAnalyzeCacheForTest } = await import("./api/analyze.mjs");
+  resetAnalyzeCacheForTest();
   const origFetch = globalThis.fetch;
   const saved = {
     orKey: process.env.OPENROUTER_API_KEY,
@@ -489,6 +490,7 @@ test("api/analyze.mjs uses OpenRouter primary backend and falls back cleanly to 
     gemKey: process.env.GEMINI_API_KEY,
   };
   const restore = () => {
+    resetAnalyzeCacheForTest();
     globalThis.fetch = origFetch;
     if (saved.orKey === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = saved.orKey;
     if (saved.orModel === undefined) delete process.env.OPENROUTER_MODEL; else process.env.OPENROUTER_MODEL = saved.orModel;
@@ -572,6 +574,95 @@ test("api/analyze.mjs uses OpenRouter primary backend and falls back cleanly to 
     assert.equal(noKey.data.needs_human_approval, true);
   } finally {
     restore();
+  }
+});
+
+test("api/analyze.mjs retries transient 429 once, deduplicates inflight agent_cycle requests, and caches live hits", async () => {
+  const { default: vercelAnalyze, resetAnalyzeCacheForTest } = await import("./api/analyze.mjs");
+  resetAnalyzeCacheForTest();
+  const origFetch = globalThis.fetch;
+  const savedOrKey = process.env.OPENROUTER_API_KEY;
+  const savedOrModel = process.env.OPENROUTER_MODEL;
+
+  try {
+    process.env.OPENROUTER_API_KEY = "test-openrouter-key";
+    delete process.env.OPENROUTER_MODEL;
+
+    // 1. Bounded 429 retry recovers on 2nd attempt
+    let retryCalls = 0;
+    globalThis.fetch = async () => {
+      retryCalls += 1;
+      if (retryCalls === 1) {
+        return { ok: false, status: 429, headers: { get: (k) => (k.toLowerCase() === "retry-after" ? "0" : null) }, json: async () => ({}) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          model: "google/gemma-4-31b-it:free",
+          choices: [{ message: { content: JSON.stringify({ riskReasoning: "Recovered", riskLevel: "High", escalations: [], preventiveInterventions: [], handoffNotes: "Review manually." }) } }],
+        }),
+      };
+    };
+    const rRec = makeRes();
+    await vercelAnalyze({ method: "POST", headers: { "x-forwarded-for": "198.51.100.51" }, body: JSON.stringify({ action: "agent_cycle", context: { riskLevel: "High", activeHazards: [{ description: "Retry case 1", category: "Electrical", priority: "High", location: "Tower B" }] } }) }, rRec);
+    assert.equal(retryCalls, 2);
+    assert.equal(rRec.getJson().provider, "openrouter");
+    assert.equal(rRec.getJson().autoClosure, false);
+    assert.equal(rRec.getJson().needs_human_approval, true);
+
+    // 2. Persistent 429 retries once (2 total attempts) then falls back cleanly (not cached)
+    let persistCalls = 0;
+    globalThis.fetch = async () => {
+      persistCalls += 1;
+      return { ok: false, status: 429, headers: { get: (k) => (k.toLowerCase() === "retry-after" ? "0" : null) }, json: async () => ({}) };
+    };
+    const r429 = makeRes();
+    await vercelAnalyze({ method: "POST", headers: { "x-forwarded-for": "198.51.100.52" }, body: JSON.stringify({ action: "agent_cycle", context: { riskLevel: "High", activeHazards: [{ description: "Persist 429", category: "Electrical", priority: "High", location: "Tower B" }] } }) }, r429);
+    assert.equal(persistCalls, 2);
+    assert.equal(r429.getJson().provider, "offline_rules");
+    assert.equal(r429.getJson().fallbackReason, "http_429");
+    assert.equal(r429.getJson().autoClosure, false);
+    assert.equal(r429.getJson().needs_human_approval, true);
+
+    // 3. Inflight deduplication + response caching across identical agent_cycle calls
+    let dedupeCalls = 0;
+    let releaseFetch = null;
+    globalThis.fetch = async () => {
+      dedupeCalls += 1;
+      await new Promise((resolve) => { releaseFetch = resolve; });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          model: "google/gemma-4-31b-it:free",
+          choices: [{ message: { content: JSON.stringify({ riskReasoning: "Cached result", riskLevel: "Medium", escalations: [], preventiveInterventions: [], handoffNotes: "Review manually." }) } }],
+        }),
+      };
+    };
+    const sharedBody = JSON.stringify({ action: "agent_cycle", context: { riskLevel: "Medium", activeHazards: [{ description: "Dedupe hazard", category: "PPE", priority: "Medium", location: "Gate 2" }] } });
+    const d1 = makeRes();
+    const d2 = makeRes();
+    const p1 = vercelAnalyze({ method: "POST", headers: { "x-forwarded-for": "198.51.100.53" }, body: sharedBody }, d1);
+    const p2 = vercelAnalyze({ method: "POST", headers: { "x-forwarded-for": "198.51.100.54" }, body: sharedBody }, d2);
+    await new Promise((r) => setTimeout(r, 20));
+    releaseFetch();
+    await Promise.all([p1, p2]);
+    assert.equal(dedupeCalls, 1);
+    assert.equal(d1.getJson().provider, "openrouter");
+    assert.equal(d2.getJson().provider, "openrouter");
+
+    const d3 = makeRes();
+    await vercelAnalyze({ method: "POST", headers: { "x-forwarded-for": "198.51.100.55" }, body: sharedBody }, d3);
+    assert.equal(dedupeCalls, 1);
+    assert.equal(d3.getJson().cached, true);
+    assert.equal(d3.getJson().autoClosure, false);
+    assert.equal(d3.getJson().needs_human_approval, true);
+  } finally {
+    resetAnalyzeCacheForTest();
+    globalThis.fetch = origFetch;
+    if (savedOrKey === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = savedOrKey;
+    if (savedOrModel === undefined) delete process.env.OPENROUTER_MODEL; else process.env.OPENROUTER_MODEL = savedOrModel;
   }
 });
 
