@@ -10331,18 +10331,18 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 #hazardModal .capture-voice-controls .capture-lang-select,
 #hazardModal .capture-voice-controls .voice-input-btn:not(.hidden),
 #hazardModal .capture-voice-controls .voice-more-summary {
-  height: 36px;
-  min-height: 36px !important;
-  border-radius: 8px;
+  height: 34px;
+  min-height: 34px !important;
+  border-radius: 8px !important;
   font-size: 13px !important;
   font-weight: 500;
   line-height: 1;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -10357,12 +10357,43 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   background: #ffffff;
   color: #334155;
 }
+#hazardModal #captureLangSelect {
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+  margin-inline-end: -6px;
+}
+#hazardModal #voiceSilenceTimeoutSelect {
+  border-start-start-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+  margin-inline-start: -1px;
+}
+#hazardModal .capture-voice-controls .capture-lang-select:hover,
+#hazardModal .capture-voice-controls .capture-lang-select:focus {
+  position: relative;
+  z-index: 1;
+}
 #hazardModal .capture-voice-controls .voice-input-btn:hover,
 #hazardModal .capture-voice-controls .capture-lang-select:hover {
   background: #f1f5f9;
   border-color: #94a3b8;
   color: #0f172a;
   box-shadow: none;
+}
+#hazardModal .capture-voice-controls #voiceInputBtn {
+  background: #f0fdfa;
+  border-color: #0f766e;
+  color: #0f766e;
+  font-weight: 600;
+}
+#hazardModal .capture-voice-controls #voiceInputBtn:hover {
+  background: #ccfbf1;
+  border-color: #0d665f;
+  color: #0b524c;
+}
+#hazardModal .capture-voice-controls .voice-input-btn svg {
+  color: currentColor;
+  stroke: currentColor;
+  opacity: 1;
 }
 #hazardModal .capture-voice-controls .voice-more-details {
   display: inline-flex;
@@ -10375,12 +10406,24 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   align-items: flex-start;
 }
 #hazardModal .capture-voice-controls .voice-more-summary {
-  background: transparent;
-  border: 1px solid transparent;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   color: #334155;
+  gap: 4px;
+}
+#hazardModal .capture-voice-controls .voice-more-summary::after {
+  content: "▾";
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.85;
+  transition: transform 0.15s ease;
+}
+#hazardModal .capture-voice-controls .voice-more-details[open] > .voice-more-summary::after {
+  transform: rotate(180deg);
 }
 #hazardModal .capture-voice-controls .voice-more-summary:hover {
   background: #f1f5f9;
+  border-color: #cbd5e1;
   color: #0f172a;
 }
 #hazardModal #hazardGeoRow {
@@ -10458,15 +10501,35 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   border-color: #475569;
   color: #f8fafc;
 }
+[data-theme="dark"] #hazardModal .capture-voice-controls #voiceInputBtn {
+  background: rgba(15, 118, 110, 0.22);
+  border-color: #2dd4bf;
+  color: #5eead4;
+}
+[data-theme="dark"] #hazardModal .capture-voice-controls #voiceInputBtn:hover {
+  background: rgba(15, 118, 110, 0.34);
+  border-color: #5eead4;
+  color: #99f6e4;
+}
 [data-theme="dark"] #hazardModal .capture-voice-controls .voice-more-summary {
+  background: #162238;
+  border-color: #334155;
   color: #cbd5e1;
 }
 [data-theme="dark"] #hazardModal .capture-voice-controls .voice-more-summary:hover {
   background: #1e293b;
+  border-color: #475569;
   color: #f8fafc;
 }
 @media (max-width: 768px) {
   #hazardModal .modal-actions > button {
     min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  #hazardModal #captureLangSelect,
+  #hazardModal #voiceSilenceTimeoutSelect {
+    border-radius: 8px !important;
+    margin-inline: 0;
   }
 }
