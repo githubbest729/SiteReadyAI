@@ -10334,7 +10334,13 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   gap: 6px;
 }
 #hazardModal .capture-voice-controls .capture-lang-select,
+#hazardModal .capture-voice-controls #captureLangSelect,
+#hazardModal .capture-voice-controls #voiceSilenceTimeoutSelect,
 #hazardModal .capture-voice-controls .voice-input-btn:not(.hidden),
+#hazardModal .capture-voice-controls #cleanTranscriptBtn:not(.hidden),
+#hazardModal .capture-voice-controls #undoSegmentBtn:not(.hidden),
+#hazardModal .capture-voice-controls #undoTranscriptBtn:not(.hidden),
+#hazardModal .capture-voice-controls #clearHazardDescBtn:not(.hidden),
 #hazardModal .capture-voice-controls .voice-more-summary {
   height: 34px;
   min-height: 34px !important;
@@ -10352,7 +10358,13 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   box-shadow: none;
 }
 #hazardModal .capture-voice-controls .capture-lang-select,
-#hazardModal .capture-voice-controls .voice-input-btn {
+#hazardModal .capture-voice-controls #captureLangSelect,
+#hazardModal .capture-voice-controls #voiceSilenceTimeoutSelect,
+#hazardModal .capture-voice-controls .voice-input-btn,
+#hazardModal .capture-voice-controls #cleanTranscriptBtn,
+#hazardModal .capture-voice-controls #undoSegmentBtn,
+#hazardModal .capture-voice-controls #undoTranscriptBtn,
+#hazardModal .capture-voice-controls #clearHazardDescBtn {
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #334155;
@@ -10373,6 +10385,10 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   z-index: 1;
 }
 #hazardModal .capture-voice-controls .voice-input-btn:hover,
+#hazardModal .capture-voice-controls #cleanTranscriptBtn:hover,
+#hazardModal .capture-voice-controls #undoSegmentBtn:hover,
+#hazardModal .capture-voice-controls #undoTranscriptBtn:hover,
+#hazardModal .capture-voice-controls #clearHazardDescBtn:hover,
 #hazardModal .capture-voice-controls .capture-lang-select:hover {
   background: #f1f5f9;
   border-color: #94a3b8;
@@ -10486,7 +10502,13 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   color: #0f172a;
 }
 [data-theme="dark"] #hazardModal .capture-voice-controls .capture-lang-select,
+[data-theme="dark"] #hazardModal .capture-voice-controls #captureLangSelect,
+[data-theme="dark"] #hazardModal .capture-voice-controls #voiceSilenceTimeoutSelect,
 [data-theme="dark"] #hazardModal .capture-voice-controls .voice-input-btn,
+[data-theme="dark"] #hazardModal .capture-voice-controls #cleanTranscriptBtn,
+[data-theme="dark"] #hazardModal .capture-voice-controls #undoSegmentBtn,
+[data-theme="dark"] #hazardModal .capture-voice-controls #undoTranscriptBtn,
+[data-theme="dark"] #hazardModal .capture-voice-controls #clearHazardDescBtn,
 [data-theme="dark"] #hazardModal #refreshGeoTagBtn,
 [data-theme="dark"] #hazardModal .photo-dropzone-input::file-selector-button {
   background: #1e293b;
@@ -10494,7 +10516,13 @@ main#mainContent section#hazardReportsSection :is(th, td) {
   color: #e2e8f0;
 }
 [data-theme="dark"] #hazardModal .capture-voice-controls .capture-lang-select:hover,
+[data-theme="dark"] #hazardModal .capture-voice-controls #captureLangSelect:hover,
+[data-theme="dark"] #hazardModal .capture-voice-controls #voiceSilenceTimeoutSelect:hover,
 [data-theme="dark"] #hazardModal .capture-voice-controls .voice-input-btn:hover,
+[data-theme="dark"] #hazardModal .capture-voice-controls #cleanTranscriptBtn:hover,
+[data-theme="dark"] #hazardModal .capture-voice-controls #undoSegmentBtn:hover,
+[data-theme="dark"] #hazardModal .capture-voice-controls #undoTranscriptBtn:hover,
+[data-theme="dark"] #hazardModal .capture-voice-controls #clearHazardDescBtn:hover,
 [data-theme="dark"] #hazardModal #refreshGeoTagBtn:hover,
 [data-theme="dark"] #hazardModal .photo-dropzone-input::file-selector-button:hover {
   background: #334155;
