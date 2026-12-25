@@ -15,3 +15,4 @@ pilot-notes/
 .vscode/
 
 scripts/ship-main.ps1
+.env*.local

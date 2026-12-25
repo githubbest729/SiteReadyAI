@@ -10319,3 +10319,9 @@ main#mainContent section#hazardReportsSection.table-card {
 main#mainContent section#hazardReportsSection :is(th, td) {
   overflow-wrap: anywhere;
 }
+#hazardModal.modal-overlay.open{z-index:1200;}
+@media (max-width:900px){
+  .footer-text-link{min-height:44px;display:inline-flex;align-items:center;padding:6px 10px;}
+  .footer-note-details>summary,.crisis-details>summary,.action-details-toggle{display:inline-flex;align-items:center;min-height:44px;padding:8px 4px;}
+  .sidebar-footer .profile-select{min-height:44px;padding:8px 30px 8px 10px;}
+}

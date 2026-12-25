@@ -2224,6 +2224,7 @@
     if (typeof renderPortfolioControlTower === "function") renderPortfolioControlTower();
     if (typeof renderHazardsTable === "function" && typeof tableBody !== "undefined" && tableBody) renderHazardsTable();
     if (typeof renderCorrectiveActions === "function" && typeof correctiveActionsBody !== "undefined" && correctiveActionsBody) renderCorrectiveActions();
+    if (typeof renderProfileSwitcher === "function") renderProfileSwitcher();
     if (typeof syncWorkerMainPaneDeclutter === "function") syncWorkerMainPaneDeclutter();
   }
 

@@ -35,11 +35,11 @@
       ]
     },
     {
-      "source": "/(styles\\.css|app\\.js|region-presets\\.js|assets/.*)",
+      "source": "/(styles\\.css|platform\\.css|app\\.js|region-presets\\.js|role-routing\\.js|jargon-normalizer\\.js|platform-module\\.js|jargon-dictionary\\.json|assets/.*)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=3600, stale-while-revalidate=86400"
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }
