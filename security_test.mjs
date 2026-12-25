@@ -478,3 +478,179 @@ test("OWASP headers, /api/tts & /api/monitor limits, zero stack leaks, and secur
   });
   assert.match(smokeOut, /SKIP: SITEREADY_SECURITY_SMOKE_URL not set/);
 });
+
+test("api/analyze.mjs uses OpenRouter primary backend and falls back cleanly to offline rules", async () => {
+  const { default: vercelAnalyze } = await import("./api/analyze.mjs");
+  const origFetch = globalThis.fetch;
+  const saved = {
+    orKey: process.env.OPENROUTER_API_KEY,
+    orModel: process.env.OPENROUTER_MODEL,
+    antKey: process.env.ANTHROPIC_API_KEY,
+    gemKey: process.env.GEMINI_API_KEY,
+  };
+  const restore = () => {
+    globalThis.fetch = origFetch;
+    if (saved.orKey === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = saved.orKey;
+    if (saved.orModel === undefined) delete process.env.OPENROUTER_MODEL; else process.env.OPENROUTER_MODEL = saved.orModel;
+    if (saved.antKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = saved.antKey;
+    if (saved.gemKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = saved.gemKey;
+  };
+  let ipSeq = 1;
+  const callAnalyze = async (body) => {
+    const res = makeRes();
+    await vercelAnalyze({ method: "POST", headers: { "x-forwarded-for": `198.51.100.${ipSeq++}` }, body: JSON.stringify(body) }, res);
+    return { status: res.statusCode, data: res.getJson() };
+  };
+
+  try {
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.OPENROUTER_MODEL;
+    process.env.OPENROUTER_API_KEY = "test-openrouter-key";
+
+    // 1. Default model + Bearer auth header
+    let captured = null;
+    globalThis.fetch = async (url, opts) => {
+      captured = { url: String(url), headers: opts.headers, body: JSON.parse(opts.body) };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          model: "google/gemma-4-31b-it:free",
+          usage: { prompt_tokens: 90, completion_tokens: 40, total_tokens: 130 },
+          choices: [{ message: { content: JSON.stringify({ hazardCategory: "Electrical Hazard", severity: "High", confidence: 88, recommendedActions: ["Isolate generator cable"], requiresEscalation: true, escalationReason: "Shock hazard", outOfScope: false }) } }],
+        }),
+      };
+    };
+    const okRes = await callAnalyze({ reportText: "Exposed electrical cable near Tower B generator" });
+    assert.equal(okRes.status, 200);
+    assert.equal(captured.url, "https://openrouter.ai/api/v1/chat/completions");
+    assert.equal(captured.headers.Authorization, "Bearer test-openrouter-key");
+    assert.equal(captured.headers["Content-Type"], "application/json");
+    assert.equal(captured.body.model, "google/gemma-4-31b-it:free");
+    assert.equal(okRes.data.provider, "openrouter");
+    assert.equal(okRes.data.model, "google/gemma-4-31b-it:free");
+    assert.equal(okRes.data.autoClosure, false);
+    assert.equal(okRes.data.needs_human_approval, true);
+
+    // 2. OPENROUTER_MODEL override
+    process.env.OPENROUTER_MODEL = "custom/test-model:free";
+    const ovRes = await callAnalyze({ reportText: "Missing guardrail on Level 4 podium edge" });
+    assert.equal(ovRes.status, 200);
+    assert.equal(captured.body.model, "custom/test-model:free");
+    delete process.env.OPENROUTER_MODEL;
+
+    // 3. Fallback on 429, 502, 404, malformed JSON, timeout
+    for (const scenario of [
+      { label: "http_429", fn: async () => ({ ok: false, status: 429, json: async () => ({}) }) },
+      { label: "http_502", fn: async () => ({ ok: false, status: 502, json: async () => ({}) }) },
+      { label: "http_404", fn: async () => ({ ok: false, status: 404, json: async () => ({}) }) },
+      { label: "malformed_json", fn: async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "{not-json" } }] }) }) },
+      { label: "timeout", fn: async () => { const e = new Error("OpenRouter timeout"); e.name = "AbortError"; throw e; } },
+    ]) {
+      globalThis.fetch = scenario.fn;
+      const fb = await callAnalyze({ reportText: `Exposed 400V cable scenario ${scenario.label}` });
+      assert.equal(fb.status, 200, scenario.label);
+      assert.equal(fb.data.provider, "offline_rules", scenario.label);
+      assert.equal(fb.data.fallbackUsed, true, scenario.label);
+      assert.equal(fb.data.fallbackReason, scenario.label, scenario.label);
+      assert.equal(fb.data.autoClosure, false, scenario.label);
+      assert.equal(fb.data.needs_human_approval, true, scenario.label);
+      assert.equal(fb.data.analysis.hazardCategory, "Electrical Hazard", scenario.label);
+    }
+
+    // 4. Fallback on missing API key (zero fetch calls)
+    delete process.env.OPENROUTER_API_KEY;
+    let called = false;
+    globalThis.fetch = async () => { called = true; throw new Error("should not call fetch"); };
+    const noKey = await callAnalyze({ reportText: "Unprotected slab edge on Level 4" });
+    assert.equal(noKey.status, 200);
+    assert.equal(called, false);
+    assert.equal(noKey.data.provider, "offline_rules");
+    assert.equal(noKey.data.fallbackReason, "missing_api_key");
+    assert.equal(noKey.data.autoClosure, false);
+    assert.equal(noKey.data.needs_human_approval, true);
+  } finally {
+    restore();
+  }
+});
+
+test("api/agent.mjs uses OpenRouter primary backend and falls back cleanly while preserving 6-key schema", async () => {
+  const { default: agentHandler, resetAgentRateLimitForTest } = await import("./api/agent.mjs");
+  const origFetch = globalThis.fetch;
+  const saved = {
+    orKey: process.env.OPENROUTER_API_KEY,
+    orModel: process.env.OPENROUTER_MODEL,
+  };
+  const restore = () => {
+    globalThis.fetch = origFetch;
+    if (saved.orKey === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = saved.orKey;
+    if (saved.orModel === undefined) delete process.env.OPENROUTER_MODEL; else process.env.OPENROUTER_MODEL = saved.orModel;
+    resetAgentRateLimitForTest();
+  };
+  const callAgent = async (goal) => {
+    const res = makeRes();
+    await agentHandler({ method: "POST", headers: { "x-forwarded-for": "198.51.100.200" }, body: JSON.stringify({ goal, regionId: "uae-adosh" }) }, res);
+    return { status: res.statusCode, data: res.getJson() };
+  };
+  const expectedKeys = ["clarifying_questions", "needs_human_approval", "plan", "proposed_actions", "summary", "tool_trace"];
+
+  try {
+    resetAgentRateLimitForTest();
+    delete process.env.OPENROUTER_MODEL;
+    process.env.OPENROUTER_API_KEY = "test-openrouter-key";
+
+    let captured = null;
+    globalThis.fetch = async (url, opts) => {
+      captured = { url: String(url), headers: opts.headers, body: JSON.parse(opts.body) };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          choices: [{ message: { content: JSON.stringify({ plan: ["Check hazard", "Escalate to HSE"], proposed_action: { title: "Isolate 400V cable", priority: "Critical" }, clarifying_questions: [], summary: "Drafted plan awaiting HSE approval.", needs_human_approval: false }) } }],
+        }),
+      };
+    };
+    const okRes = await callAgent("Exposed 400V cable near Tower B generator");
+    assert.equal(okRes.status, 200);
+    assert.equal(captured.url, "https://openrouter.ai/api/v1/chat/completions");
+    assert.equal(captured.headers.Authorization, "Bearer test-openrouter-key");
+    assert.equal(captured.body.model, "google/gemma-4-31b-it:free");
+    assert.deepEqual(Object.keys(okRes.data).sort(), expectedKeys);
+    assert.equal(okRes.data.needs_human_approval, true);
+    assert.equal(okRes.data.proposed_actions[0].autoClosure, false);
+    assert.equal(okRes.data.proposed_actions[0].requiresHseApproval, true);
+    assert.equal(okRes.data.proposed_actions[0].title, "Isolate 400V cable");
+
+    process.env.OPENROUTER_MODEL = "custom/agent-model:free";
+    await callAgent("Missing guardrail on Level 4 podium edge");
+    assert.equal(captured.body.model, "custom/agent-model:free");
+    delete process.env.OPENROUTER_MODEL;
+
+    for (const fn of [
+      async () => ({ ok: false, status: 429, json: async () => ({}) }),
+      async () => ({ ok: false, status: 502, json: async () => ({}) }),
+      async () => ({ ok: false, status: 404, json: async () => ({}) }),
+      async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "not-json" } }] }) }),
+      async () => { const e = new Error("OpenRouter timeout"); e.name = "AbortError"; throw e; },
+    ]) {
+      globalThis.fetch = fn;
+      const fb = await callAgent("Exposed cable near Tower B generator");
+      assert.equal(fb.status, 200);
+      assert.deepEqual(Object.keys(fb.data).sort(), expectedKeys);
+      assert.equal(fb.data.needs_human_approval, true);
+      assert.equal(fb.data.proposed_actions[0].autoClosure, false);
+    }
+
+    delete process.env.OPENROUTER_API_KEY;
+    let called = false;
+    globalThis.fetch = async () => { called = true; throw new Error("should not call fetch"); };
+    const noKey = await callAgent("Exposed cable near Tower B generator");
+    assert.equal(noKey.status, 200);
+    assert.equal(called, false);
+    assert.deepEqual(Object.keys(noKey.data).sort(), expectedKeys);
+    assert.equal(noKey.data.needs_human_approval, true);
+  } finally {
+    restore();
+  }
+});
