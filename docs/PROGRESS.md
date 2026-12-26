@@ -1,12 +1,12 @@
-# PROGRESS — Status at `b227821` / `519311c` / `874a33b`
+# PROGRESS — Status at `b227821` / `519311c` / `874a33b` / `148b4da`
 
-> HEAD commit: `874a33bc2455db81841b2cd50d1820f3b191e71c` (`874a33b`), pushed to `origin/main` (`519311c..874a33b`).
-> Tracked milestones: `b227821` (API/security hardening) · `519311c` (6-doc context pack + README/checklist sync) · `874a33b` (consolidated multi-tenant RLS migration draft).
+> HEAD commit: `148b4da3c8606d43e439c089bfd46fcfe2d355a3` (`148b4da`), pushed to `origin/main` (`6acfa22..148b4da`).
+> Tracked milestones: `b227821` (API/security hardening) · `519311c` (6-doc context pack + README/checklist sync) · `874a33b` (consolidated multi-tenant RLS migration draft) · `6acfa22` (live pre-migration RLS snapshot) · `148b4da` (WCAG 2.5.3 label fixes + rAF settings/scroll deferral).
 
-## 1. Verified Test & Audit Results (`b227821` / `519311c` / `874a33b`)
+## 1. Verified Test & Audit Results (`148b4da`)
 | Check | Result | Notes |
 |---|---|---|
-| `node scripts/security-audit.mjs` | **PASS** | `85 files scanned`, zero hardcoded secrets/EIDs, CSP & headers valid, 5-file shell **`748.70 KB / 750 KB`**, `api/ 7/12` |
+| `node scripts/security-audit.mjs` | **PASS** | `85 files scanned`, zero hardcoded secrets/EIDs, CSP & headers valid, 5-file shell **`749.18 KB / 750 KB`** (`0.82 KB` headroom), `api/ 7/12` |
 | `node gate_test.js` | **642 passed** | Exit code `0` |
 | `node --test logic_test.mjs` | **81/81 pass** | `0` fail (updated synthetic WebM test fixtures with EBML magic bytes) |
 | `node --test security_test.mjs` | **18/18 pass** | `0` fail (includes prod fail-closed `503`, `x-vercel-forwarded-for`, `/api/monitor` `429` + `timingSafeEqual`, trigger user/role binding, purge tenant check, audio magic bytes) |
@@ -24,8 +24,11 @@ Run immediately after pushing `b227821`:
 - `PASS [POST /api/transcribe]`: HTTP `401`, no stack trace
 - `PASS [POST /api/log-error]`: HTTP `400`, no stack trace
 - Overall: `OK: Live security smoke passed against https://sitereadyai.vercel.app`
+- Post-`148b4da` Lighthouse `gatherMode: "snapshot"` check (user-reported): `label-content-name-mismatch` **PASS** (`score: 1`, `0` failing items). Note: `categories.performance.score: 0` is a `gatherMode: "snapshot"` artifact (no navigation metrics collected), not a code regression.
 
-## 3. Recent Shipped Milestones (Up to `874a33b`)
+## 3. Recent Shipped Milestones (Up to `148b4da`)
+- `148b4da`: Fixed WCAG 2.5.3 `label-content-name-mismatch` on `#actionsExportMenu` summary and `.js-mark-complete-btn`, bumped `app.js?v=111&r=6`, guarded redundant `.value` writes in `populateSettingsForm()`, and deferred boot `populateSettingsForm()`, `switchSection()` scroll reset, and `requireAccess()` focus via `requestAnimationFrame` (`sw.js` verified network-first, untouched).
+- `6acfa22`: Recorded live Supabase pre-migration RLS findings in `docs/PROGRESS.md`.
 - `874a33b`: Drafted `supabase/migrations/20261227_consolidate_rls_policies.sql` (consolidates legacy/duplicate policies, removes standalone `OR user_id = auth.uid()` fallback on tenant tables, enforces `ENABLE` + `FORCE RLS`, keeps `audit_events` strictly append-only).
 - `519311c`: Added 6-doc context pack (`docs/PRD.md`, `APP_FLOW.md`, `TRD.md`, `UI.md`, `RULES.md`, `PROGRESS.md`) and synced `README.md` + `docs/security-verification-checklist.md` to `b227821`.
 - `b227821`: Fail-closed prod auth (`platform`, `transcribe`), `x-vercel-forwarded-for` precedence (all 7 routes), `/api/monitor` rate limit + `timingSafeEqual`, trigger identity/role binding, strict purge `companyId`, audio magic-byte validation, `escapeHtml()` polish, explicit photo `accept` attributes.
