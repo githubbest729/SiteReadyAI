@@ -20,7 +20,7 @@
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Tu60qmK9I3Wk6H31SH6_1Q_-uieVsaD";
   
   let supabaseClient = null;
-  let currentAuthUser = null;
+  let currentAuthUser = (typeof window !== "undefined" && window.__supabaseSession && window.__supabaseSession.user) ? window.__supabaseSession.user : null;
   let currentCompanyId = null;   // v10: tenant the signed-in user belongs to (company_members)
   let currentCompanyRole = null;
   let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
@@ -10641,7 +10641,7 @@ function syncUiModeFromAuthEvent(event, session) {
       ? SiteReadyAgentModule.buildAuthRoutingPayload(event, session, demoFlag)
       : { signedIn: Boolean(session && session.user), roleOrSession: session, opts: { isDemoMode: demoFlag, isAdminOverride: false } };
     if (typeof applyRoleRoutingUiMode === "function") {
-      applyRoleRoutingUiMode(payload.roleOrSession, payload.opts);
+      applyRoleRoutingUiMode(session || payload.roleOrSession, payload.opts);
     }
     syncRoleRoutingWithSession(session, event);
     syncWorkerMainPaneDeclutter();

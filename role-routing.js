@@ -52,7 +52,7 @@
   }
 
   function getStoredRoleHint(session) {
-    if (!session || !(session.user || session.access_token)) return "";
+    if (!session || !(session.user || session.access_token || session.id)) return "";
     try { return localStorage.getItem("mizanhse.lastRoleBucket") || ""; } catch (_e) { return ""; }
   }
 
