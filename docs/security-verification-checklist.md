@@ -22,7 +22,9 @@ All 7 handlers enforce:
 - Explicit HTTP method allowlist (`405` otherwise; `204` on `OPTIONS`)
 - Strict CORS origin allowlist (no wildcard `*`) + `Vary: Origin`
 - `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`
-- Request payload size caps (`413`) and per-IP rate limiting (`429`) on user-facing endpoints
+- Request payload size caps (`413`) and per-IP rate limiting (`429`, preferring `x-vercel-forwarded-for`) across all `7/7` API routes (including `api/monitor.mjs`)
+- Fail-closed production auth (`503 auth_not_configured`) in `api/platform.mjs` & `api/transcribe.mjs` when `SUPABASE_URL`/`SUPABASE_ANON_KEY` are missing
+- Trigger action identity/role binding to `verifiedUser` (`api/platform.mjs`), `crypto.timingSafeEqual` `CRON_SECRET` comparison (`api/monitor.mjs`), and audio magic-byte validation (`415 invalid_audio_signature`, `api/transcribe.mjs`)
 - Generic JSON errors with zero stack traces or secret leakage
 
 ## Running Opt-In Live Security Smoke

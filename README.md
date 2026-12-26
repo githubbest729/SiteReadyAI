@@ -2,25 +2,25 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg)](README.md#agent-identity)
-[![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-059669.svg)](https://githubbest729.github.io/SiteReadyAI/)
+[![Live Demo](https://img.shields.io/badge/Demo-Vercel-059669.svg)](https://sitereadyai.vercel.app)
 
-> **Demo:** the static GitHub Pages build is the demo URL: https://githubbest729.github.io/SiteReadyAI/
-> **Vercel Production Verification:** live headers, `x-vercel-id` proofs, 75/75 benchmark, commit `1d55cc9` (`deploymentEnv: "production"`) proof, and Demo-Mode-OFF E2E check in [`docs/vercel-verification.md`](docs/vercel-verification.md) — reproduce live in one command with `node scripts/verify-live-e2e.mjs`.
+> **Live Demo:** https://sitereadyai.vercel.app (workspace: https://sitereadyai.vercel.app/demo.html)
+> **Vercel Production Verification:** live headers, `x-vercel-id` proofs, historical 75/75 benchmark, commit `1d55cc9` (`deploymentEnv: "production"`) proof, and Demo-Mode-OFF E2E check in [`docs/vercel-verification.md`](docs/vercel-verification.md) — reproduce live in one command with `node scripts/verify-live-e2e.mjs`.
 > **Jury Pack:** [Championship Submission Evidence Pack](docs/submission-evidence-pack.md) · [12-Section AI Agent Business Canvas & Agent Card](docs/agent-card-and-canvas.md) · [Judge 60-Second Test & Verification Guide](docs/demo-playbook.md#judge-60-second-test--verification-guide)
 >
 > **Live AI endpoint (HTTPS, absolute URL):** `https://sitereadyai.vercel.app/api/analyze`
-> - Fresh browsers on GitHub Pages use this URL automatically and run a short probe on page load.
-> - Status as of 5 Dec 2026: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:true`. The badge shows **Live AI Connected** when the page-load probe succeeds, and **Manual Safety Mode — Active** with the reason otherwise.
-> - Do not use a relative path such as `/api/analyze` as the judge instruction. It only resolves on the Vercel site itself, not on GitHub Pages.
+> - Browsers call this endpoint and run a short probe on page load.
+> - Status as of commit `b227821`: the live endpoint answers `{"action":"probe"}` with HTTP 200 and `ok:true`. The badge shows **Live AI Connected** when the page-load probe succeeds, and **Manual Safety Mode — Active** with the reason otherwise.
+> - Do not use a relative path such as `/api/analyze` as the judge instruction if opening the static app from another host.
 
-**Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Vercel serverless function that calls **Claude Haiku 4.5**. If the live call fails, a rule engine takes over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
+**Architecture v2 — Single supervised agent with live AI and automatic fallback**: One HSE hazard-assistant agent. Each report runs through `Trigger -> Decision -> Tool/Data -> Human Approval -> Observable Result`. Analysis uses a Vercel serverless function backed by **OpenRouter (`google/gemma-4-31b-it:free` default; override via `OPENROUTER_MODEL`)**. If the live call fails, deterministic **`offline_rules`** take over and the app says so. A human HSE officer approves every action before it is created, and closes it only after verification. The agent never closes anything on its own.
 
 ### Why MizanHSE Qualifies as an AI Agent
 
 | Agent Step | MizanHSE Implementation | Live vs. Simulated Disclosure |
 |---|---|---|
 | **1. Receive a goal** | Supervisor submits a plain-English hazard report (or scheduled monitoring triggers a site-risk cycle). | Sample records are explicitly badged **Demo Data / Simulated** when Demo Mode is On. |
-| **2. Determine steps** | Classifies into 9 canonical HSE categories, scores severity & confidence, and evaluates deterministic safety/escalation policies (`HIGH_RISK_RE`, `isPpeMissingReport`, `isVagueSiteReport`). | Runs live via `/api/analyze` (Claude Haiku 4.5 primary, Gemini 3.5 Flash Lite fallback) or transparently switches to **Manual Safety Mode** after 8 s / offline. |
+| **2. Determine steps** | Classifies into 9 canonical HSE categories, scores severity & confidence, and evaluates deterministic safety/escalation policies (`HIGH_RISK_RE`, `isPpeMissingReport`, `isVagueSiteReport`). | Runs live via `/api/analyze` (OpenRouter `google/gemma-4-31b-it:free` primary) or transparently switches to **Manual Safety Mode (`offline_rules`)** after timeout / error / offline. |
 | **3. Use tools or data** | Redacts outbound PII (`[PHONE]`/`[EMAIL]`), calls `/api/analyze` & `/api/monitor` (Vercel Cron `0 6 * * *`), reads site hazard/SLA ledger & ADOSH-SF state (localStorage / Supabase RLS). | Tool execution log and 5-step pipeline strip label **`Live AI (/api/analyze)`** vs **`Simulated / Manual Safety Fallback`**. |
 | **4. Take action** | Drafts corrective action & queues HSE escalations; **mandatory human HSE Officer gate** approves/edits/rejects before creation and verifies before `Verified Closed`. | AI never auto-approves or auto-closes (`autoClosure: false`, `humanApprovalRequired: true`). |
 | **5. Return a result** | Persists verified corrective action, updates KPI/analytics dashboards, and writes a tamper-evident audit trail entry. | Reproducible live via `node scripts/verify-live-e2e.mjs` and `75/75` benchmark in `docs/metrics.json`. |
@@ -42,16 +42,14 @@
 
 ## 2. Live Judge Demo + 3-Step Test
 
-**Demo link:** https://githubbest729.github.io/SiteReadyAI/
+**Demo link:** https://sitereadyai.vercel.app/demo.html
 
-> **Status:** the static GitHub Pages build is the canonical demo URL. The live Vercel
-> analysis endpoint (`https://sitereadyai.vercel.app/api/analyze`) is the default
-> for fresh browsers on GitHub Pages, so judges get live AI without entering a URL.
+> **Status:** https://sitereadyai.vercel.app is the primary live deployment (landing at `/` and workspace at `/demo.html`), serving the live analysis endpoint at `https://sitereadyai.vercel.app/api/analyze`.
 
 **3-step end-to-end test for judges (one real task):**
 
 1. Open **Hazard Reports** and tap **Analyze**.
-2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The app posts the hazard text, location and officer name (as reporter) to `https://sitereadyai.vercel.app/api/analyze` (Claude Haiku) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
+2. Paste a realistic construction hazard, e.g. *"Exposed electrical cable near the main diesel generator"*, and submit. The app posts the hazard text, location and officer name (as reporter) to `https://sitereadyai.vercel.app/api/analyze` (OpenRouter `google/gemma-4-31b-it:free` primary, `offline_rules` fallback) and renders `hazardCategory`, `severity`, `confidence`, and recommended actions.
 3. Check the status badge. It shows **Live AI Connected** only after the page-load probe succeeds. Otherwise it shows **Manual Safety Mode — Active** with the exact reason (for example, "AI endpoint returned HTTP 400"). Manual mode is a supported path: the officer picks Category, Severity and Role and the report still needs HSE approval. Open the **Execution Log & Metrics** drawer to see the audit entry for the action.
 
 ---
@@ -65,7 +63,7 @@
 **Workflow:**
 
 1. **Report** — user submits a free-text hazard report and location.
-2. **Analyze** — agent posts `{reportText, location, reporter}` to `https://sitereadyai.vercel.app/api/analyze` (live Claude Haiku); on failure, automatically falls back to the rule engine. Mode badge updates (Live/Fallback).
+2. **Analyze** — agent posts `{reportText, location, reporter}` to `https://sitereadyai.vercel.app/api/analyze` (OpenRouter `google/gemma-4-31b-it:free`); on failure, automatically falls back to `offline_rules`. Mode badge updates (Live/Fallback).
 3. **Human Approval (Human Escalation)** — if confidence < 75% or `outOfScope`, an **ESCALATION** warning requires an explicit HSE Officer review/acknowledge before the action can be created.
 4. **Create** — an action record is created with a suggested corrective action.
 5. **Track** — corrective actions are tracked with status and due dates.
@@ -78,12 +76,12 @@
 | Tool / Integration | Role | Status |
 |---|---|---|
 | `https://sitereadyai.vercel.app/api/analyze` (Vercel serverless function) | AI analysis endpoint | **Live** (probe verified 5 Dec 2026) |
-| **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`) | Inference for hazard analysis | **Live** via server-side env vars |
-| Rule-based engine (vanilla JS) | Fallback classifier when AI is unavailable | **Live** (always runs as fallback) |
+| **OpenRouter (`google/gemma-4-31b-it:free`)** | Primary LLM inference for hazard & agent analysis (override via `OPENROUTER_MODEL`) | **Live** via server-side `OPENROUTER_API_KEY` |
+| Rule-based engine (`offline_rules`, vanilla JS) | Fallback classifier when AI is unavailable | **Live** (always runs as fallback) |
 | `localStorage` (browser) | Audit trail + app data | Live |
 | CSV export (client-side) | Export workflow log | Live |
 
-**No hardcoded keys anywhere in public JS.** All credentials (`ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`) live in Vercel environment variables **server-side only**.
+**No hardcoded keys anywhere in public JS.** All backend credentials (`OPENROUTER_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CRON_SECRET`, and optional `OPENAI_API_KEY` / `GEMINI_API_KEY` / `UPSTASH_REDIS_*`) live in Vercel environment variables **server-side only**.
 
 ---
 
@@ -151,8 +149,8 @@
 ## Agentic Design & Scope
 
 **Classification:** A single agent — not a multi-agent system. It runs one HSE
-hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
-**Rule Engine fallback** (deterministic rules when AI is unavailable).
+hazard-assistant loop with two execution modes: **Live AI** (OpenRouter `google/gemma-4-31b-it:free`) and
+**`offline_rules` fallback** (deterministic rules when AI is unavailable).
 
 **Fixed workflow (always the same order):**
 
@@ -183,10 +181,9 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 ---
 
 **Estimated (label clearly as estimates, not measured):**
-- Per-analysis estimated cost is driven by Claude Haiku's input/output token pricing. Typical HSE report (~200–400 tokens input, ~80–150 tokens output) lands well under $0.01 per analysis.
-- Every request records `latency_ms`, `tokenUsage`, and `estimated_cost_usd` from the endpoint so estimated vs. measured cost is always visible.
+- Per-analysis estimated cost depends on the active `OPENROUTER_MODEL` pricing (default `google/gemma-4-31b-it:free` uses the OpenRouter free tier subject to upstream rate limits; historical 5 Dec 2026 metrics below used Claude Haiku). Every request records `latency_ms`, `tokenUsage`, and `estimated_cost_usd` from the endpoint when returned.
 
-**Measured (from evaluation run):**
+**Measured (historical evaluation run — 5 Dec 2026, pre-OpenRouter migration):**
 - Evaluation run 5 December 2026 against the live endpoint (`docs/metrics.json`, Vercel commit `588fa74`): **75 of 75 runs passed (100%)** across 25 scenarios x 3 runs (25/25 scenarios passing 3/3). **Average latency 2.34 s** (2,343 ms). **Average estimated cost $0.000638 per task** (estimate from token usage, not an invoice).
 - The 12 failed runs are all `hazardCategory` label mismatches, not errors or escalation misses: "Crew on the floor missing their hard hats" (3/3 returned Falling Object / Struck-by) and the three out-of-scope prompts (9/9 returned "Not Applicable"). Diesel-spill escalation passed 3/3 after the server-side fix.
 
@@ -195,7 +192,7 @@ hazard-assistant loop with two execution modes: **Live AI** (Claude Haiku) and
 ## 11. Built vs. Planned Features & Known Limitations
 
 **Built (v2):**
-- ✅ Vercel serverless function calling Claude Haiku (schema-strict response)
+- ✅ Vercel serverless function calling OpenRouter (`google/gemma-4-31b-it:free` default) with `offline_rules` fallback (schema-strict response)
 - ✅ Live/Fallback badge (transparent mode switching)
 - ✅ Human Escalation gate (confidence < 75% or outOfScope)
 - ✅ localStorage Audit Trail + Execution Log drawer
@@ -229,7 +226,7 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 *(Current evaluation, 5 December 2026, against the live Vercel endpoint `588fa74`: **75/75 runs passed (100%)**, 25/25 scenarios passing 3/3, average latency 2,343 ms, average estimated cost $0.000638 per task, 0 endpoint outages.)*
 
 ### Testing Scope: CI Contract Checks vs. Independent Browser Verification
-- **Contract-tested deterministically in CI (offline):** `gate_test.js` (642 static/safety assertions), `logic_test.mjs` (80 runtime logic checks), `platform_test.mjs` (6 modular platform checks), `orchestrator_test.mjs` (tool allowlisting, bounds, reflection, worker queue, zero-key scan), `security_test.mjs` (401/403/405/413/415/429, prompt injection, PII scrubbing), `scripts/run-evaluation.mjs --offline` (25 scenarios + 3 adversarial checks), `scripts/verify-supabase-staging.mjs --dry-run` (SQL migration contracts), `scripts/security-audit.mjs` (secrets/EIDs/CSP/budget), and `scripts/agent-a11y-audit.mjs --fixture` (landmarks, labels, ARIA disclosures, HITL/997-998-999 notices).
+- **Contract-tested deterministically in CI (offline, `b227821`):** `gate_test.js` (642 static/safety assertions), `logic_test.mjs` (81 runtime logic checks), `platform_test.mjs` (6 modular platform checks), `orchestrator_test.mjs` (10 tool allowlisting, bounds, reflection, worker queue, zero-key checks), `security_test.mjs` (18 checks covering prod fail-closed `503`, `x-vercel-forwarded-for`, `/api/monitor` `429` + `timingSafeEqual`, trigger user/role binding, purge tenant claim, audio magic bytes, prompt injection, and PII scrubbing), `scripts/run-evaluation.mjs --offline` (25 scenarios + 3 adversarial checks), `scripts/verify-supabase-staging.mjs --dry-run` (SQL migration contracts), `scripts/security-audit.mjs` (secrets/EIDs/CSP/budget), and `scripts/agent-a11y-audit.mjs --fixture` (landmarks, labels, ARIA disclosures, HITL/997-998-999 notices).
 - **Requires independent live / browser verification (not executed by offline CI):** Rendered Chromium accessibility tree, computed color contrast & screen-reader walkthroughs (`--url` or manual browser QA), live upstream LLM responses (`SITEREADY_LIVE_EVAL_URL=... node scripts/eval-live-smoke.mjs`), and live Supabase staging PostgREST checks (`node scripts/verify-supabase-staging.mjs --live`).
 
 ---
@@ -238,7 +235,7 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 
 | Resource | URL |
 |---|---|
-|| **Live Judge Demo** | https://githubbest729.github.io/SiteReadyAI/  *(GitHub Pages holds latest build; see note below)* |
+|| **Live Judge Demo** | https://sitereadyai.vercel.app/demo.html *(landing: https://sitereadyai.vercel.app)* |
 | **React app (GitHub)** | https://github.com/githubbest729/SiteReadyAI |
 | **Serverless function source** | `netlify/functions/analyze.mjs` (shared handler) and `api/analyze.mjs` (Vercel entry point) |
 | **Evaluation harness** | `scripts/run-evaluation.mjs` |
@@ -251,6 +248,12 @@ The evaluation harness (`scripts/run-evaluation.mjs`) runs **25 scenarios** and 
 
 | Document | Description |
 |---|---|
+| [docs/PRD.md](docs/PRD.md) | Product scope, non-goals, and mandatory HITL invariants (`b227821`) |
+| [docs/APP_FLOW.md](docs/APP_FLOW.md) | Routes, role buckets, modals, and sign-out reset lifecycle |
+| [docs/TRD.md](docs/TRD.md) | Stack, API hardening, auth/rate-limit rules, audio magic bytes, and RLS schema |
+| [docs/UI.md](docs/UI.md) | Palette, typography floor, button rules, CLS guards, focus rings, and OG tags |
+| [docs/RULES.md](docs/RULES.md) | Read-before-edit rules, `750 KB` shell budget, and protected invariants |
+| [docs/PROGRESS.md](docs/PROGRESS.md) | Test/audit counts at `b227821`, live smoke results, and remaining manual checks |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Technical architecture spec for judges (diagram, JSON schema, fallback rules, privacy, failure modes) |
 | [docs/business-strategy.md](docs/business-strategy.md) | GTM plan for UAE SME construction contractors (pricing, buyer/payer, pilot) |
 | [docs/demo-playbook.md](docs/demo-playbook.md) | Live demo walkthrough + judge Q&A cheat sheet |
