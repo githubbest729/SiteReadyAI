@@ -65,6 +65,7 @@
               console.log("Supabase auth: user signed out");
               cloudSyncStatus = "offline";
               if (event === "SIGNED_OUT") {
+                try { localStorage.removeItem("mizanhse.lastRoleBucket"); } catch (_e) {}
                 // Drop cloud-derived view and return to the local browser copy
                 hazards = loadHazards();
                 correctiveActions = loadCorrectiveActions();
@@ -287,6 +288,7 @@
       currentAuthUser = null;
       currentCompanyId = null;
       currentCompanyRole = null;
+      try { localStorage.removeItem("mizanhse.lastRoleBucket"); } catch (_e) {}
       cloudSyncStatus = "offline";
       renderCloudAuthStatus();
       showToast("Signed out from Supabase Cloud. Data remains in local browser storage.", "info");
@@ -435,7 +437,7 @@
       if (syncPrompt && !(typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket())) {
         if (cloudSyncStatus === "synced" && hasLocalSyncCompleted && !hasPendingLocalSync) {
           syncPrompt.classList.add("hidden");
-        } else if (hasLocalHazards || hasPendingLocalSync) {
+        } else if (cloudSyncStatus !== "syncing" && (hasLocalHazards || hasPendingLocalSync)) {
           if (syncPromptText) {
             const isArSync = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
             syncPromptText.setAttribute("dir", isArSync ? "rtl" : "ltr");
@@ -753,6 +755,7 @@
       currentAuthUser = null;
       currentCompanyId = null;
       currentCompanyRole = null;
+      try { localStorage.removeItem("mizanhse.lastRoleBucket"); } catch (_e) {}
       cloudSyncStatus = "offline";
     } catch (e) {
       console.warn("Sign out error:", e);
@@ -979,6 +982,10 @@
     }
     currentCompanyId = row ? row.company_id : null;
     currentCompanyRole = row ? row.role : null;
+    try {
+      const r = String(currentCompanyRole || "").toLowerCase();
+      localStorage.setItem("mizanhse.lastRoleBucket", /owner|hse|manager|admin/.test(r) ? "hse_officer" : /supervisor|foreman|lead|coordinator/.test(r) ? "supervisor" : "worker");
+    } catch (_e) {}
     return row || null;
   }
 
@@ -3003,7 +3010,7 @@ function screenHazardInput(text) {
         settingsSection &&
         !settingsSection.classList.contains("hidden");
       if (allowed !== activeSection || settingsOpenForWorker) {
-        switchSection(allowed);
+        switchSection(allowed, { skipScrollReset: true });
       }
     } finally {
       enforcingRoleSection = false;
@@ -3013,8 +3020,9 @@ function screenHazardInput(text) {
     window.enforceRoleAllowedSection = enforceRoleAllowedSection;
   }
 
-  function switchSection(sectionName) {
-    const prevScrollY = typeof window !== "undefined" ? (window.scrollY || window.pageYOffset || 0) : 0;
+  function switchSection(sectionName, opts) {
+    const skipScroll = Boolean(opts && opts.skipScrollReset);
+    const prevScrollY = (!skipScroll && typeof window !== "undefined") ? (window.scrollY || window.pageYOffset || 0) : 0;
     if (typeof syncRoleRoutingWithSession === "function") {
       syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
     }
@@ -3096,7 +3104,7 @@ function screenHazardInput(text) {
     }
 
     saveWorkspaceState();
-    if (prevScrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+    if (!skipScroll && prevScrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   /* --------------------------------------------------------------------------
@@ -9755,7 +9763,7 @@ function renderAgentCommandCenter() {
   renderCorrectiveActions();
   renderAnalytics();
   setActiveActionFilter(activeActionFilter);
-  switchSection(activeSection);
+  switchSection(activeSection, { skipScrollReset: true });
   renderAiModeBadge();
   updateWorkflowGuidance("report");
   loadSimulateAiOffline();
@@ -10625,7 +10633,7 @@ function syncUiModeFromAuthEvent(event, session) {
     const demoFlag = typeof demoModeOn !== "undefined" ? Boolean(demoModeOn) : false;
     const payload = (typeof SiteReadyAgentModule !== "undefined" && SiteReadyAgentModule.buildAuthRoutingPayload)
       ? SiteReadyAgentModule.buildAuthRoutingPayload(event, session, demoFlag)
-      : { signedIn: Boolean(session && session.user), roleOrSession: session && session.user, opts: { isDemoMode: demoFlag, isAdminOverride: false } };
+      : { signedIn: Boolean(session && session.user), roleOrSession: session, opts: { isDemoMode: demoFlag, isAdminOverride: false } };
     if (typeof applyRoleRoutingUiMode === "function") {
       applyRoleRoutingUiMode(payload.roleOrSession, payload.opts);
     }
