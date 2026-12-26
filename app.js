@@ -3100,7 +3100,11 @@ function screenHazardInput(text) {
     }
 
     saveWorkspaceState();
-    if (!skipScroll && prevScrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+    if (!skipScroll && prevScrollY > 0) {
+      const doScroll = () => window.scrollTo({ top: 0, behavior: "instant" });
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(doScroll);
+      else doScroll();
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -3178,15 +3182,19 @@ function screenHazardInput(text) {
   }
 
   function populateSettingsForm() {
-    settingSiteId.value = appSettings.siteId;
-    settingInspectorId.value = appSettings.inspectorId;
-    settingAccessCode.value = appSettings.siteAccessCode;
-    settingSiteName.value = appSettings.siteName;
-    settingOfficerName.value = appSettings.officerName;
-    settingOfficerRole.value = appSettings.officerRole;
-    slaHighDaysInput.value = appSettings.slaHighDays;
-    slaMediumDaysInput.value = appSettings.slaMediumDays;
-    slaLowDaysInput.value = appSettings.slaLowDays;
+    const setVal = (el, val) => {
+      const s = String(val ?? "");
+      if (el && el.value !== s) el.value = s;
+    };
+    setVal(settingSiteId, appSettings.siteId);
+    setVal(settingInspectorId, appSettings.inspectorId);
+    setVal(settingAccessCode, appSettings.siteAccessCode);
+    setVal(settingSiteName, appSettings.siteName);
+    setVal(settingOfficerName, appSettings.officerName);
+    setVal(settingOfficerRole, appSettings.officerRole);
+    setVal(slaHighDaysInput, appSettings.slaHighDays);
+    setVal(slaMediumDaysInput, appSettings.slaMediumDays);
+    setVal(slaLowDaysInput, appSettings.slaLowDays);
   }
 
   function renderAccessStatus() {
@@ -3216,7 +3224,8 @@ function screenHazardInput(text) {
       accessCodeModal.classList.add("open");
       if (accessCodeInput) {
         accessCodeInput.value = "";
-        accessCodeInput.focus();
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => accessCodeInput.focus());
+        else accessCodeInput.focus();
       }
       if (accessCodeError) accessCodeError.classList.add("hidden");
     }
@@ -3698,7 +3707,7 @@ function screenHazardInput(text) {
                 >
                   ${statusOptions}
                 </select>
-                ${item.status !== "Verified Closed" ? `<button type="button" class="btn-outline-subtle js-mark-complete-btn" data-action-id="${escapeHtml(item.id)}" aria-label="Mark action complete and verify closure">Mark Complete</button>` : ""}
+                ${item.status !== "Verified Closed" ? `<button type="button" class="btn-outline-subtle js-mark-complete-btn" data-action-id="${escapeHtml(item.id)}" aria-label="Mark Complete — verify closure">Mark Complete</button>` : ""}
                 ${verifiedBadge}
               </td>
             </tr>
@@ -9750,7 +9759,8 @@ function renderAgentCommandCenter() {
   heatStressLogs = loadHeatStressLogs();
 
   applySettingsToUi();
-  populateSettingsForm();
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(populateSettingsForm);
+  else populateSettingsForm();
   renderAccessStatus();
   renderCloudAuthStatus();
   renderProfileSwitcher();
