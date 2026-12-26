@@ -13,8 +13,15 @@ function checkRateLimit(req, deps = {}) {
   const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_RATE_LIMIT_MAX;
   const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_RATE_LIMIT_WINDOW_MS;
   const now = Number.isFinite(deps.nowMs) ? deps.nowMs : Date.now();
-  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
-  const ip = typeof xff === "string" && xff.trim() ? xff.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
+  const h = req.headers || {};
+  const rawIp =
+    h["x-vercel-forwarded-for"] ||
+    h["X-Vercel-Forwarded-For"] ||
+    h["x-forwarded-for"] ||
+    h["X-Forwarded-For"] ||
+    h["x-real-ip"] ||
+    h["X-Real-Ip"];
+  const ip = typeof rawIp === "string" && rawIp.trim() ? rawIp.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
   const entry = rateBuckets.get(ip);
   if (!entry || now - entry.windowStart >= windowMs) {
     rateBuckets.set(ip, { windowStart: now, count: 1 });

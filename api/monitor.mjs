@@ -7,11 +7,59 @@
  * - Safe read-only GET health check when called without an invalid Authorization header.
  * - Never auto-approves, edits, or closes any corrective action (humanApprovalRequired: true).
  */
+import crypto from "node:crypto";
 import { sendEscalationAlert } from "../netlify/functions/escalation-alert.mjs";
 
 const ALLOWED_ORIGINS = ["https://githubbest729.github.io", "https://sitereadyai.vercel.app"];
 const CRON_SCHEDULE = "0 6 * * *";
 const MAX_BODY_BYTES = 65536;
+const monitorRateBuckets = new Map();
+const DEFAULT_MONITOR_RATE_MAX = 60;
+const DEFAULT_MONITOR_RATE_WINDOW_MS = 60_000;
+
+function getMonitorClientIp(req) {
+  const h = req.headers || {};
+  const raw =
+    h["x-vercel-forwarded-for"] ||
+    h["X-Vercel-Forwarded-For"] ||
+    h["x-forwarded-for"] ||
+    h["X-Forwarded-For"] ||
+    h["x-real-ip"] ||
+    h["X-Real-Ip"];
+  if (typeof raw === "string" && raw.trim()) return raw.split(",")[0].trim();
+  return String((req.socket && req.socket.remoteAddress) || "local");
+}
+
+function checkMonitorRateLimit(req, deps = {}) {
+  const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_MONITOR_RATE_MAX;
+  const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_MONITOR_RATE_WINDOW_MS;
+  const now = Number.isFinite(deps.nowMs) ? deps.nowMs : Date.now();
+  const ip = getMonitorClientIp(req);
+  if (monitorRateBuckets.size > 5000) {
+    for (const [k, v] of monitorRateBuckets.entries()) {
+      if (!v || now - v.windowStart >= windowMs) monitorRateBuckets.delete(k);
+    }
+  }
+  const entry = monitorRateBuckets.get(ip);
+  if (!entry || now - entry.windowStart >= windowMs) {
+    monitorRateBuckets.set(ip, { windowStart: now, count: 1 });
+    return 1 <= max;
+  }
+  entry.count += 1;
+  return entry.count <= max;
+}
+
+export function resetMonitorRateLimitForTest() {
+  monitorRateBuckets.clear();
+}
+
+function safeBearerEquals(authHeader, secret) {
+  if (!secret || typeof authHeader !== "string") return false;
+  const expectedBuf = Buffer.from(`Bearer ${secret}`, "utf8");
+  const actualBuf = Buffer.from(authHeader, "utf8");
+  if (expectedBuf.length !== actualBuf.length) return false;
+  return crypto.timingSafeEqual(actualBuf, expectedBuf);
+}
 
 async function readBody(req) {
   if (req.body !== undefined && req.body !== null) {
@@ -33,7 +81,8 @@ function isOverdueHighSeverity(item, nowMs) {
   return Number.isFinite(dueMs) && dueMs < nowMs;
 }
 
-export default async function vercelMonitor(req, res) {
+export default async function vercelMonitor(req, res, deps = {}) {
+  const env = deps.env || process.env;
   const origin = req.headers && typeof req.headers.origin === "string" ? req.headers.origin : "";
   if (ALLOWED_ORIGINS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -56,9 +105,22 @@ export default async function vercelMonitor(req, res) {
     return;
   }
 
-  const cronSecret = process.env.CRON_SECRET || "";
+  if (!checkMonitorRateLimit(req, deps)) {
+    res.statusCode = 429;
+    res.setHeader("Retry-After", "60");
+    res.end(JSON.stringify({
+      ok: false,
+      error: "rate_limited",
+      message: "Too many monitor requests. Please wait a moment and try again.",
+      autoClosure: false,
+      humanApprovalRequired: true,
+    }));
+    return;
+  }
+
+  const cronSecret = env.CRON_SECRET || "";
   const authHeader = (req.headers && (req.headers.authorization || req.headers.Authorization)) || "";
-  const hasValidCronAuth = cronSecret && authHeader === `Bearer ${cronSecret}`;
+  const hasValidCronAuth = safeBearerEquals(authHeader, cronSecret);
 
   if (cronSecret) {
     if (req.method === "POST" && !hasValidCronAuth) {
@@ -79,8 +141,8 @@ export default async function vercelMonitor(req, res) {
         mode: "health",
         schedule: CRON_SCHEDULE,
         timestamp: new Date().toISOString(),
-        commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
-        deploymentEnv: process.env.VERCEL_ENV || "local",
+        commitSha: env.VERCEL_GIT_COMMIT_SHA || "local",
+        deploymentEnv: env.VERCEL_ENV || "local",
         cronSecretProtected: true,
         autoClosure: false,
         humanApprovalRequired: true,
@@ -109,7 +171,7 @@ export default async function vercelMonitor(req, res) {
 
   const nowMs = Date.now();
   const escalations = items.filter((item) => isOverdueHighSeverity(item, nowMs));
-  const notification = await sendEscalationAlert(escalations, process.env);
+  const notification = await sendEscalationAlert(escalations, env);
 
   res.statusCode = 200;
   res.end(JSON.stringify({
@@ -117,8 +179,8 @@ export default async function vercelMonitor(req, res) {
     mode: "monitor",
     schedule: CRON_SCHEDULE,
     timestamp: new Date(nowMs).toISOString(),
-    commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
-    deploymentEnv: process.env.VERCEL_ENV || "local",
+    commitSha: env.VERCEL_GIT_COMMIT_SHA || "local",
+    deploymentEnv: env.VERCEL_ENV || "local",
     checkedCount: items.length,
     overdueHighSeverityCount: escalations.length,
     escalations: escalations.map((e) => ({

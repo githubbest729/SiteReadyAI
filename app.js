@@ -8709,7 +8709,7 @@ function screenHazardInput(text) {
       container.classList.remove("hidden");
       container.innerHTML =
         "<strong>URGENT \u2014 Safety Officer Check Required</strong>" +
-        "<p>Match " + aiResult.confidence + "% (" + (aiResult.outOfScope ? "outside app scope" : aiResult.confidence < 75 ? "below 75%" : (aiResult.severity || "High") + " risk — needs safety check") + "). Approve or edit this task before saving it.</p>" +
+        "<p>Match " + escapeHtml(String(aiResult.confidence)) + "% (" + (aiResult.outOfScope ? "outside app scope" : aiResult.confidence < 75 ? "below 75%" : escapeHtml(String(aiResult.severity || "High")) + " risk — needs safety check") + "). Approve or edit this task before saving it.</p>" +
         "<button type=\"button\" id=\"acknowledgeEscalationBtn\" class=\"btn-primary\">Acknowledge &amp; Continue</button>";
       const btn = document.getElementById("acknowledgeEscalationBtn");
       if (btn) btn.addEventListener("click", () => {
@@ -9626,7 +9626,7 @@ function renderAgentCommandCenter() {
         const isPhotoGap = f.type === "compliance_gap" && /photos|50%/i.test(f.description || "");
         const fLabel = isPhotoGap ? "Missing Photos" : f.type.replace(/_/g, " ");
         const fDesc = isPhotoGap ? "attach photos for at least half of reports" : f.description;
-        html += "<div class='followup-item followup-" + f.type + "'><span class='followup-type'>" + escapeHtml(fLabel) + "</span><span class='followup-desc'>" + escapeHtml(fDesc) + "</span></div>";
+        html += "<div class='followup-item followup-" + escapeHtml(String(f.type || "").replace(/[^a-z0-9_-]/gi, "")) + "'><span class='followup-type'>" + escapeHtml(fLabel) + "</span><span class='followup-desc'>" + escapeHtml(fDesc) + "</span></div>";
       });
       html += "</div>";
     }

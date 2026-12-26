@@ -57,6 +57,34 @@ function normalizeMime(mime) {
   return String(mime || "").split(";")[0].trim().toLowerCase();
 }
 
+export function matchesAudioMagicBytes(buffer, mimeType) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return false;
+  const mime = normalizeMime(mimeType);
+  if (mime === "audio/webm") {
+    return buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3;
+  }
+  if (mime === "audio/ogg") {
+    return buffer.toString("ascii", 0, 4) === "OggS";
+  }
+  if (mime === "audio/mp4") {
+    return buffer.length >= 8 && buffer.toString("ascii", 4, 8) === "ftyp";
+  }
+  if (mime === "audio/mpeg") {
+    return (
+      buffer.toString("ascii", 0, 3) === "ID3" ||
+      (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0)
+    );
+  }
+  if (mime === "audio/wav" || mime === "audio/x-wav") {
+    return (
+      buffer.length >= 12 &&
+      buffer.toString("ascii", 0, 4) === "RIFF" &&
+      buffer.toString("ascii", 8, 12) === "WAVE"
+    );
+  }
+  return false;
+}
+
 function mimeToExtension(mime) {
   const map = {
     "audio/webm": "webm",
@@ -151,6 +179,10 @@ async function defaultVerifyAuth(token, env, fetchImpl) {
     } finally {
       clearTimeout(timer);
     }
+  }
+  const isProd = String(env.VERCEL_ENV || "").toLowerCase() === "production";
+  if (isProd && !(supabaseUrl && supabaseAnonKey)) {
+    return null;
   }
   const payload = decodeJwtPayload(token);
   if (!payload) return null;
@@ -253,8 +285,15 @@ function checkTranscribeRateLimit(req, deps = {}) {
   const max = Number.isFinite(deps.rateLimitMax) ? deps.rateLimitMax : DEFAULT_TRANSCRIBE_RATE_MAX;
   const windowMs = Number.isFinite(deps.rateLimitWindowMs) ? deps.rateLimitWindowMs : DEFAULT_TRANSCRIBE_RATE_WINDOW_MS;
   const now = Number.isFinite(deps.nowMs) ? deps.nowMs : Date.now();
-  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
-  const ip = typeof xff === "string" && xff.trim() ? xff.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
+  const h = req.headers || {};
+  const rawIp =
+    h["x-vercel-forwarded-for"] ||
+    h["X-Vercel-Forwarded-For"] ||
+    h["x-forwarded-for"] ||
+    h["X-Forwarded-For"] ||
+    h["x-real-ip"] ||
+    h["X-Real-Ip"];
+  const ip = typeof rawIp === "string" && rawIp.trim() ? rawIp.split(",")[0].trim() : String((req.socket && req.socket.remoteAddress) || "local");
   const entry = transcribeRateBuckets.get(ip);
   if (!entry || now - entry.windowStart >= windowMs) {
     transcribeRateBuckets.set(ip, { windowStart: now, count: 1 });
@@ -315,6 +354,20 @@ export default async function transcribeHandler(req, res, deps = {}) {
       ok: false,
       error: "auth_required",
       message: "Authenticated Bearer token is required.",
+      fallbackRecommended: true,
+      autoClosure: false,
+      needs_human_approval: true,
+    });
+    return;
+  }
+
+  const isProd = String(env.VERCEL_ENV || "").toLowerCase() === "production";
+  const hasSupaAuth = Boolean(String(env.SUPABASE_URL || "").trim() && String(env.SUPABASE_ANON_KEY || "").trim());
+  if (typeof deps.verifyAuth !== "function" && isProd && !hasSupaAuth) {
+    sendJson(res, 503, {
+      ok: false,
+      error: "auth_not_configured",
+      message: "Server authentication provider is not configured for production.",
       fallbackRecommended: true,
       autoClosure: false,
       needs_human_approval: true,
@@ -436,6 +489,18 @@ export default async function transcribeHandler(req, res, deps = {}) {
 
   // Explicit deletion / purge handler for tenant receipt metadata
   if (fields.action === "purge") {
+    if ((isProd || hasSupaAuth) && !authUser.companyId) {
+      if (audioBuffer) audioBuffer.fill(0);
+      sendJson(res, 403, {
+        ok: false,
+        error: "tenant_mismatch",
+        message: "Token tenant claim is required to purge tenant receipts.",
+        fallbackRecommended: true,
+        autoClosure: false,
+        needs_human_approval: true,
+      });
+      return;
+    }
     const targetReceiptId = String(fields.receiptId || "").trim();
     let purgedCount = 0;
     for (const [id, receipt] of retentionReceipts.entries()) {
@@ -501,6 +566,19 @@ export default async function transcribeHandler(req, res, deps = {}) {
       ok: false,
       error: "unsupported_media_type",
       message: "Unsupported audio MIME type.",
+      fallbackRecommended: true,
+      autoClosure: false,
+      needs_human_approval: true,
+    });
+    return;
+  }
+
+  if (!matchesAudioMagicBytes(audioBuffer, mimeType)) {
+    audioBuffer.fill(0);
+    sendJson(res, 415, {
+      ok: false,
+      error: "invalid_audio_signature",
+      message: "Audio file signature does not match the declared audio MIME type.",
       fallbackRecommended: true,
       autoClosure: false,
       needs_human_approval: true,

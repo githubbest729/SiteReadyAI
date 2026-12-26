@@ -5,8 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import platformHandler, { resetPlatformRateLimitForTest } from "./api/platform.mjs";
-import transcribeHandler from "./api/transcribe.mjs";
-import monitorHandler from "./api/monitor.mjs";
+import transcribeHandler, { resetTranscribeRateLimitForTest } from "./api/transcribe.mjs";
+import monitorHandler, { resetMonitorRateLimitForTest } from "./api/monitor.mjs";
 import logErrorHandler, { resetLogErrorRateLimitForTest } from "./api/log-error.mjs";
 import agentHandler, { resetAgentRateLimitForTest } from "./api/agent.mjs";
 
@@ -744,4 +744,400 @@ test("api/agent.mjs uses OpenRouter primary backend and falls back cleanly while
   } finally {
     restore();
   }
+});
+
+test("fail-closed prod auth, x-vercel-forwarded-for precedence, and /api/monitor rate limit + timingSafeEqual", async () => {
+  resetPlatformRateLimitForTest();
+  resetTranscribeRateLimitForTest();
+  resetMonitorRateLimitForTest();
+  resetLogErrorRateLimitForTest();
+  resetAgentRateLimitForTest();
+
+  const { default: ttsHandler, resetTtsRateLimitForTest } = await import("./api/tts.mjs");
+  const { default: analyzeHandler, resetAnalyzeCacheForTest } = await import("./api/analyze.mjs");
+  resetTtsRateLimitForTest();
+  resetAnalyzeCacheForTest();
+
+  const fakeJwt = makeFakeJwt({ sub: "user-prod-1", app_metadata: { company_id: "co-1" }, exp: Math.floor(Date.now() / 1000) + 3600 });
+
+  // 1. Fail closed in production when SUPABASE_URL / SUPABASE_ANON_KEY are missing
+  const p503 = makeRes();
+  await platformHandler(
+    {
+      method: "POST",
+      headers: { authorization: `Bearer ${fakeJwt}` },
+      body: { action: "facility_trigger_request", scope: "stop_work_zone", summary: "Test", requesterId: "u1" },
+    },
+    p503,
+    { env: { VERCEL_ENV: "production" } }
+  );
+  assert.equal(p503.statusCode, 503);
+  assert.equal(p503.getJson().error, "auth_not_configured");
+  assert.equal(p503.getJson().autoClosure, false);
+  assert.equal(p503.getJson().needs_human_approval, true);
+
+  const t503 = makeRes();
+  await transcribeHandler(
+    {
+      method: "POST",
+      headers: { authorization: `Bearer ${fakeJwt}`, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, audioBase64: "AAAA", mimeType: "audio/webm" }),
+    },
+    t503,
+    { env: { VERCEL_ENV: "production" } }
+  );
+  assert.equal(t503.statusCode, 503);
+  assert.equal(t503.getJson().error, "auth_not_configured");
+  assert.equal(t503.getJson().autoClosure, false);
+  assert.equal(t503.getJson().needs_human_approval, true);
+
+  // 2. x-vercel-forwarded-for takes precedence over spoofed x-forwarded-for across rate-limited routes
+  const checkPlatformRl = async (spoofIp) => {
+    const r = makeRes();
+    await platformHandler(
+      {
+        method: "POST",
+        headers: { "x-vercel-forwarded-for": "203.0.113.10", "x-forwarded-for": spoofIp },
+        body: { action: "glossary_map", text: "Exposed cable" },
+      },
+      r,
+      { env: {}, rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
+    );
+    return r.statusCode;
+  };
+  assert.equal(await checkPlatformRl("198.51.100.1"), 200);
+  assert.equal(await checkPlatformRl("198.51.100.2"), 429);
+
+  const checkTranscribeRl = async (spoofIp) => {
+    const r = makeRes();
+    await transcribeHandler(
+      {
+        method: "POST",
+        headers: { "x-vercel-forwarded-for": "203.0.113.11", "x-forwarded-for": spoofIp },
+        body: "{}",
+      },
+      r,
+      { env: {}, rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
+    );
+    return r.statusCode;
+  };
+  assert.equal(await checkTranscribeRl("198.51.100.3"), 401);
+  assert.equal(await checkTranscribeRl("198.51.100.4"), 429);
+
+  const checkAgentRl = async (spoofIp) => {
+    const r = makeRes();
+    await agentHandler(
+      {
+        method: "POST",
+        headers: { "x-vercel-forwarded-for": "203.0.113.12", "x-forwarded-for": spoofIp },
+        body: "{bad",
+      },
+      r,
+      { rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
+    );
+    return r.statusCode;
+  };
+  assert.equal(await checkAgentRl("198.51.100.5"), 400);
+  assert.equal(await checkAgentRl("198.51.100.6"), 429);
+
+  const checkLogErrRl = async (spoofIp) => {
+    const r = makeRes();
+    await logErrorHandler(
+      {
+        method: "POST",
+        headers: { "x-vercel-forwarded-for": "203.0.113.13", "x-forwarded-for": spoofIp },
+        body: JSON.stringify({ message: "test" }),
+      },
+      r,
+      { rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
+    );
+    return r.statusCode;
+  };
+  assert.equal(await checkLogErrRl("198.51.100.7"), 200);
+  assert.equal(await checkLogErrRl("198.51.100.8"), 429);
+
+  const checkTtsRl = async (spoofIp) => {
+    const r = makeRes();
+    await ttsHandler(
+      {
+        method: "POST",
+        headers: { "x-vercel-forwarded-for": "203.0.113.14", "x-forwarded-for": spoofIp },
+        body: { text: "Test" },
+      },
+      r,
+      { rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
+    );
+    return r.statusCode;
+  };
+  assert.notEqual(await checkTtsRl("198.51.100.9"), 429);
+  assert.equal(await checkTtsRl("198.51.100.10"), 429);
+
+  // Verify analyze.mjs reads x-vercel-forwarded-for before x-forwarded-for (source + smoke)
+  const analyzeSrc = (await import("node:fs")).readFileSync(path.join(__dirname, "api", "analyze.mjs"), "utf8");
+  const idxVercel = analyzeSrc.indexOf('h["x-vercel-forwarded-for"]');
+  const idxXff = analyzeSrc.indexOf('h["x-forwarded-for"]');
+  assert.ok(idxVercel > 0 && idxXff > idxVercel);
+
+  // Also ensure analyzeHandler accepts x-vercel-forwarded-for cleanly without crashing (offline)
+  const savedKeys = {
+    orKey: process.env.OPENROUTER_API_KEY,
+    antKey: process.env.ANTHROPIC_API_KEY,
+    gemKey: process.env.GEMINI_API_KEY,
+  };
+  try {
+    delete process.env.OPENROUTER_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+    const aRes = makeRes();
+    await analyzeHandler(
+      {
+        method: "POST",
+        headers: { "x-vercel-forwarded-for": "203.0.113.15", "x-forwarded-for": "198.51.100.15" },
+        body: JSON.stringify({ reportText: "Missing guardrail at Tower A" }),
+      },
+      aRes
+    );
+    assert.equal(aRes.statusCode, 200);
+    assert.equal(aRes.getJson().autoClosure, false);
+    assert.equal(aRes.getJson().needs_human_approval, true);
+  } finally {
+    if (savedKeys.orKey === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = savedKeys.orKey;
+    if (savedKeys.antKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = savedKeys.antKey;
+    if (savedKeys.gemKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = savedKeys.gemKey;
+  }
+
+  // 3. /api/monitor enforces timingSafeEqual CRON_SECRET and 429 rate limit
+  const mWrongLen = makeRes();
+  await monitorHandler(
+    { method: "POST", headers: { authorization: "Bearer short", "x-vercel-forwarded-for": "203.0.113.20" }, body: "{}" },
+    mWrongLen,
+    { env: { CRON_SECRET: "super-long-cron-secret" }, rateLimitMax: 10 }
+  );
+  assert.equal(mWrongLen.statusCode, 401);
+
+  const mWrongSameLen = makeRes();
+  await monitorHandler(
+    { method: "POST", headers: { authorization: "Bearer super-long-cron-secreX", "x-vercel-forwarded-for": "203.0.113.20" }, body: "{}" },
+    mWrongSameLen,
+    { env: { CRON_SECRET: "super-long-cron-secret" }, rateLimitMax: 10 }
+  );
+  assert.equal(mWrongSameLen.statusCode, 401);
+
+  const mOk = makeRes();
+  await monitorHandler(
+    { method: "POST", headers: { authorization: "Bearer super-long-cron-secret", "x-vercel-forwarded-for": "203.0.113.21" }, body: JSON.stringify({ items: [] }) },
+    mOk,
+    { env: { CRON_SECRET: "super-long-cron-secret" }, rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
+  );
+  assert.equal(mOk.statusCode, 200);
+  assert.equal(mOk.getJson().autoClosure, false);
+  assert.equal(mOk.getJson().humanApprovalRequired, true);
+
+  const m429 = makeRes();
+  await monitorHandler(
+    { method: "POST", headers: { authorization: "Bearer super-long-cron-secret", "x-vercel-forwarded-for": "203.0.113.21", "x-forwarded-for": "198.51.100.99" }, body: JSON.stringify({ items: [] }) },
+    m429,
+    { env: { CRON_SECRET: "super-long-cron-secret" }, rateLimitMax: 1, rateLimitWindowMs: 60_000, nowMs: 1_700_000_000_000 }
+  );
+  assert.equal(m429.statusCode, 429);
+  assert.equal(m429.headers["retry-after"], "60");
+  assert.equal(m429.getJson().autoClosure, false);
+  assert.equal(m429.getJson().humanApprovalRequired, true);
+
+  resetPlatformRateLimitForTest();
+  resetTranscribeRateLimitForTest();
+  resetMonitorRateLimitForTest();
+  resetLogErrorRateLimitForTest();
+  resetAgentRateLimitForTest();
+  resetTtsRateLimitForTest();
+  resetAnalyzeCacheForTest();
+});
+
+test("/api/platform binds trigger approvals to verifiedUser; /api/transcribe enforces purge tenant claim and audio magic bytes", async () => {
+  resetPlatformRateLimitForTest();
+  resetTranscribeRateLimitForTest();
+
+  const { createFacilityTriggerGate } = await import("./lib/facility-trigger-gate.mjs");
+  const { matchesAudioMagicBytes } = await import("./api/transcribe.mjs");
+
+  const gate = createFacilityTriggerGate();
+  const tokenUsers = {
+    "tok-worker-1": { id: "worker-1", app_metadata: { role: "worker" } },
+    "tok-worker-2": { id: "worker-2", app_metadata: { role: "worker" } },
+    "tok-worker-1-hse": { id: "worker-1", app_metadata: { role: "hse_officer" } },
+    "tok-hse-2": { id: "hse-2", app_metadata: { role: "hse_officer" } },
+  };
+  const platformDeps = {
+    env: { PLATFORM_REQUIRE_AUTH: "true" },
+    triggerGate: gate,
+    verifyAuth: async (tok) => tokenUsers[tok] || null,
+  };
+
+  // 1. Trigger request overrides spoofed requesterId with verifiedUser.id
+  const reqRes = makeRes();
+  await platformHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer tok-worker-1" },
+      body: {
+        action: "facility_trigger_request",
+        scope: "stop_work_zone",
+        summary: "Exposed energized cable near Tower B podium",
+        requesterId: "someone-else",
+        requesterRole: "hse_officer",
+      },
+    },
+    reqRes,
+    platformDeps
+  );
+  assert.equal(reqRes.statusCode, 200);
+  const triggerId = reqRes.getJson().trigger.triggerId;
+  assert.equal(reqRes.getJson().trigger.requesterId, "worker-1");
+  assert.equal(reqRes.getJson().trigger.requesterRole, "worker");
+
+  // 2. Worker spoofing approverRole: hse_officer cannot verify
+  const spoofVerify = makeRes();
+  await platformHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer tok-worker-2" },
+      body: {
+        action: "facility_trigger_verify",
+        triggerId,
+        approverId: "hse-9",
+        approverRole: "hse_officer",
+        rationale: "Trying to spoof approval role here",
+        checklist: { hazardVerified: true, scopeConfirmed: true, emergencyServicesNotifiedIfActive: true },
+      },
+    },
+    spoofVerify,
+    platformDeps
+  );
+  assert.equal(spoofVerify.statusCode, 403);
+  assert.equal(spoofVerify.getJson().code, "UNAUTHORIZED_ROLE");
+
+  // 3. Same requester spoofing another approverId hits SOD_VIOLATION
+  const selfApprove = makeRes();
+  await platformHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer tok-worker-1-hse" },
+      body: {
+        action: "facility_trigger_verify",
+        triggerId,
+        approverId: "other-hse",
+        approverRole: "hse_officer",
+        rationale: "Attempting self approval with spoofed id",
+        checklist: { hazardVerified: true, scopeConfirmed: true, emergencyServicesNotifiedIfActive: true },
+      },
+    },
+    selfApprove,
+    platformDeps
+  );
+  assert.equal(selfApprove.statusCode, 403);
+  assert.equal(selfApprove.getJson().code, "SOD_VIOLATION");
+
+  // 4. Worker spoofing approverRole: hse_officer cannot reject
+  const spoofReject = makeRes();
+  await platformHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer tok-worker-2" },
+      body: {
+        action: "facility_trigger_reject",
+        triggerId,
+        approverId: "hse-9",
+        approverRole: "hse_officer",
+        rationale: "Trying to spoof rejection",
+      },
+    },
+    spoofReject,
+    platformDeps
+  );
+  assert.equal(spoofReject.statusCode, 403);
+  assert.equal(spoofReject.getJson().code, "UNAUTHORIZED_ROLE");
+
+  // 5. Distinct authenticated HSE Officer succeeds even if payload spoofs fake approverId/role
+  const okVerify = makeRes();
+  await platformHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer tok-hse-2" },
+      body: {
+        action: "facility_trigger_verify",
+        triggerId,
+        approverId: "fake",
+        approverRole: "worker",
+        rationale: "Verified on site by lead HSE officer",
+        checklist: { hazardVerified: true, scopeConfirmed: true, emergencyServicesNotifiedIfActive: true },
+      },
+    },
+    okVerify,
+    platformDeps
+  );
+  assert.equal(okVerify.statusCode, 200);
+  assert.equal(okVerify.getJson().trigger.verifiedBy, "hse-2");
+  assert.equal(okVerify.getJson().trigger.verifierRole, "hse_officer");
+  assert.equal(okVerify.getJson().trigger.executed, false);
+  assert.equal(okVerify.getJson().trigger.autoClosure, false);
+  assert.equal(okVerify.getJson().trigger.needs_human_approval, true);
+
+  // 6. /api/transcribe purge rejects missing companyId claim when Supabase auth is configured
+  const purgeRes = makeRes();
+  await transcribeHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer tok-no-company", "content-type": "application/json" },
+      body: JSON.stringify({ action: "purge", companyId: "comp_target" }),
+    },
+    purgeRes,
+    {
+      env: { SUPABASE_URL: "https://example.supabase.co", SUPABASE_ANON_KEY: "anon" },
+      verifyAuth: async () => ({ userId: "u1", companyId: null }),
+    }
+  );
+  assert.equal(purgeRes.statusCode, 403);
+  assert.equal(purgeRes.getJson().error, "tenant_mismatch");
+  assert.equal(purgeRes.getJson().autoClosure, false);
+  assert.equal(purgeRes.getJson().needs_human_approval, true);
+
+  // 7. /api/transcribe rejects spoofed audio magic bytes with 415 invalid_audio_signature
+  const spoofAudioRes = makeRes();
+  await transcribeHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer tok-ok", "content-type": "application/json" },
+      body: JSON.stringify({
+        consent: true,
+        companyId: "comp_alpha",
+        mimeType: "audio/webm",
+        audioBase64: Buffer.from("<html>not audio</html>").toString("base64"),
+      }),
+    },
+    spoofAudioRes,
+    {
+      env: { OPENAI_API_KEY: "test-key" },
+      verifyAuth: async () => ({ userId: "u1", companyId: "comp_alpha" }),
+    }
+  );
+  assert.equal(spoofAudioRes.statusCode, 415);
+  assert.equal(spoofAudioRes.getJson().error, "invalid_audio_signature");
+  assert.equal(spoofAudioRes.getJson().autoClosure, false);
+  assert.equal(spoofAudioRes.getJson().needs_human_approval, true);
+
+  // 8. Direct matchesAudioMagicBytes checks
+  assert.equal(matchesAudioMagicBytes(Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x01]), "audio/webm"), true);
+  assert.equal(matchesAudioMagicBytes(Buffer.from("OggS\x00\x02"), "audio/ogg"), true);
+  assert.equal(matchesAudioMagicBytes(Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70]), "audio/mp4"), true);
+  assert.equal(matchesAudioMagicBytes(Buffer.from("ID3\x03\x00\x00"), "audio/mpeg"), true);
+  assert.equal(matchesAudioMagicBytes(Buffer.from([0xff, 0xfb, 0x90, 0x64]), "audio/mpeg"), true);
+  assert.equal(matchesAudioMagicBytes(Buffer.from("RIFF\x24\x00\x00\x00WAVE"), "audio/wav"), true);
+  assert.equal(matchesAudioMagicBytes(Buffer.from("RIFF\x24\x00\x00\x00WAVE"), "audio/x-wav"), true);
+  assert.equal(matchesAudioMagicBytes(Buffer.from("RIFF\x24\x00\x00\x00AVI "), "audio/wav"), false);
+  assert.equal(matchesAudioMagicBytes(Buffer.from("ID3"), "audio/mpeg"), false);
+  assert.equal(matchesAudioMagicBytes(Buffer.from("<html>"), "audio/webm"), false);
+  assert.equal(matchesAudioMagicBytes(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), "audio/ogg"), false);
+
+  resetPlatformRateLimitForTest();
+  resetTranscribeRateLimitForTest();
 });

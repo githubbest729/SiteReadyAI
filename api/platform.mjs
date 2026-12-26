@@ -44,8 +44,15 @@ function scrubPii(text) {
 }
 
 function getClientIp(req) {
-  const xff = req.headers && (req.headers["x-forwarded-for"] || req.headers["X-Forwarded-For"]);
-  if (typeof xff === "string" && xff.trim()) return xff.split(",")[0].trim();
+  const h = req.headers || {};
+  const raw =
+    h["x-vercel-forwarded-for"] ||
+    h["X-Vercel-Forwarded-For"] ||
+    h["x-forwarded-for"] ||
+    h["X-Forwarded-For"] ||
+    h["x-real-ip"] ||
+    h["X-Real-Ip"];
+  if (typeof raw === "string" && raw.trim()) return raw.split(",")[0].trim();
   return String((req.socket && req.socket.remoteAddress) || "local");
 }
 
@@ -108,9 +115,22 @@ async function verifyBearerToken(token, env, deps = {}) {
       return null;
     }
   }
+  const isProd = String(env.VERCEL_ENV || "").toLowerCase() === "production";
+  if (isProd && !(supaUrl && supaKey)) {
+    return null;
+  }
   const claims = decodeJwtPayload(token);
   if (!claims) return null;
   return { id: claims.sub, app_metadata: claims.app_metadata || {} };
+}
+
+function resolveVerifiedRole(user) {
+  const raw =
+    (user && user.app_metadata && user.app_metadata.role) ||
+    (user && user.role) ||
+    "";
+  const cleaned = String(raw).trim().toLowerCase();
+  return cleaned || "worker";
 }
 
 function sendJson(res, statusCode, payload) {
@@ -219,7 +239,21 @@ export default async function platformHandler(req, res, deps = {}) {
   const gate = deps.triggerGate || sharedTriggerGate;
 
   // Enforce Bearer token checks on mutating actions when configured OR when an Authorization header is sent.
+  let verifiedUser = null;
   if (MUTATING_ACTIONS.has(action)) {
+    const isProd = String(env.VERCEL_ENV || "").toLowerCase() === "production";
+    const hasSupaAuth = Boolean(String(env.SUPABASE_URL || "").trim() && String(env.SUPABASE_ANON_KEY || "").trim());
+    if (typeof deps.verifyAuth !== "function" && isProd && !hasSupaAuth) {
+      sendJson(res, 503, {
+        ok: false,
+        error: "auth_not_configured",
+        message: "Server authentication provider is not configured for production.",
+        autoClosure: false,
+        needs_human_approval: true,
+      });
+      return;
+    }
+
     const authHeader = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "").trim();
     const requireAuth =
       env.PLATFORM_REQUIRE_AUTH === "true" ||
@@ -237,7 +271,7 @@ export default async function platformHandler(req, res, deps = {}) {
         });
         return;
       }
-      const verifiedUser = await verifyBearerToken(m[1], env, deps);
+      verifiedUser = await verifyBearerToken(m[1], env, deps);
       if (!verifiedUser) {
         sendJson(res, 401, {
           ok: false,
@@ -286,20 +320,32 @@ export default async function platformHandler(req, res, deps = {}) {
   }
 
   if (action === "facility_trigger_request") {
-    const out = gate.requestTrigger(payload);
+    const reqPayload =
+      verifiedUser && verifiedUser.id
+        ? { ...payload, requesterId: String(verifiedUser.id), requesterRole: resolveVerifiedRole(verifiedUser) }
+        : payload;
+    const out = gate.requestTrigger(reqPayload);
     sendJson(res, out.ok ? 200 : 400, out);
     return;
   }
 
   if (action === "facility_trigger_verify") {
-    const out = gate.verifyAndApproveTrigger(payload.triggerId, payload);
+    const verifyPayload =
+      verifiedUser && verifiedUser.id
+        ? { ...payload, approverId: String(verifiedUser.id), approverRole: resolveVerifiedRole(verifiedUser) }
+        : payload;
+    const out = gate.verifyAndApproveTrigger(payload.triggerId, verifyPayload);
     const code = out.ok ? 200 : (out.code === "UNAUTHORIZED_ROLE" || out.code === "SOD_VIOLATION" ? 403 : 400);
     sendJson(res, code, out);
     return;
   }
 
   if (action === "facility_trigger_reject") {
-    const out = gate.rejectTrigger(payload.triggerId, payload);
+    const rejectPayload =
+      verifiedUser && verifiedUser.id
+        ? { ...payload, approverId: String(verifiedUser.id), approverRole: resolveVerifiedRole(verifiedUser) }
+        : payload;
+    const out = gate.rejectTrigger(payload.triggerId, rejectPayload);
     const code = out.ok ? 200 : (out.code === "UNAUTHORIZED_ROLE" ? 403 : 400);
     sendJson(res, code, out);
     return;

@@ -827,7 +827,7 @@ test("Option B /api/transcribe: auth, consent, tenant scoping, payload limits, T
   };
 
   const validToken = makeJwt("user-123", "comp_alpha");
-  const sampleAudio = Buffer.from("fake-webm-audio-payload-12345").toString("base64");
+  const sampleAudio = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.from("fake-webm-audio-payload-12345")]).toString("base64");
   const baseDeps = {
     env: { OPENAI_API_KEY: "test-key-from-env" },
     verifyAuth: async (tok) => (tok === validToken ? { userId: "user-123", companyId: "comp_alpha" } : null),
@@ -963,7 +963,7 @@ test("Option B /api/transcribe: auth, consent, tenant scoping, payload limits, T
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="consent"\r\n\r\ntrue\r\n`),
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="companyId"\r\n\r\ncomp_alpha\r\n`),
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="clip.webm"\r\nContent-Type: audio/webm\r\n\r\n`),
-      Buffer.from("multipart-audio-bytes"),
+      Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.from("multipart-audio-bytes")]),
       Buffer.from(`\r\n--${boundary}--\r\n`),
     ]);
     const res = makeMockRes();

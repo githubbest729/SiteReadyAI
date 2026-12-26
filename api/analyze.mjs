@@ -578,7 +578,15 @@ export default async function vercelAnalyze(req, res) {
   }
 
   const isProbe = body.includes('"probe"');
-  const clientIp = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown";
+  const h = req.headers || {};
+  const clientIp =
+    h["x-vercel-forwarded-for"] ||
+    h["X-Vercel-Forwarded-For"] ||
+    h["x-forwarded-for"] ||
+    h["X-Forwarded-For"] ||
+    h["x-real-ip"] ||
+    h["X-Real-Ip"] ||
+    "unknown";
   if (!isProbe && !(await checkRateLimit(String(clientIp).split(",")[0].trim()))) {
     res.statusCode = 429;
     res.setHeader("Retry-After", "60");

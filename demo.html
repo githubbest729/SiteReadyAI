@@ -1490,7 +1490,7 @@
         <div class="form-group">
           <label for="hazardEvidence" class="form-label">Add Site Photo / Camera (optional)</label>
           <div class="photo-dropzone">
-            <input type="file" id="hazardEvidence" name="sitePhotoFile" class="form-input photo-dropzone-input" accept="image/*" capture="environment" toolparamdescription="Optional site hazard photo attachment saved locally on device." />
+            <input type="file" id="hazardEvidence" name="sitePhotoFile" class="form-input photo-dropzone-input" accept="image/jpeg,image/png,image/webp" capture="environment" toolparamdescription="Optional site hazard photo attachment saved locally on device." />
             <span id="hazardEvidenceStatus" class="ops-note">No photo attached. Photos only — saved on this device.</span>
           </div>
           <img id="hazardEvidencePreview" class="evidence-preview hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview of attached hazard photo" />
@@ -1564,7 +1564,7 @@
           <label for="verifyAfterPhoto" class="photo-dropzone">
             <span class="photo-dropzone-title">Tap to capture or choose After Fix photo</span>
             <span class="photo-dropzone-meta">Rear camera or image file · compressed before upload</span>
-            <input type="file" id="verifyAfterPhoto" class="form-input photo-dropzone-input" accept="image/*" capture="environment" aria-label="Capture or upload After Fix proof photo" />
+            <input type="file" id="verifyAfterPhoto" class="form-input photo-dropzone-input" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Capture or upload After Fix proof photo" />
           </label>
           <div id="verifyAfterPhotoPreview" class="verify-photo-preview hidden"></div>
           <div id="verifyProofMeta" class="verify-proof-meta">Timestamp &amp; GPS stamp will be recorded automatically.</div>
