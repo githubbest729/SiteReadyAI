@@ -441,18 +441,14 @@
           if (syncPromptText) {
             const isArSync = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
             syncPromptText.setAttribute("dir", isArSync ? "rtl" : "ltr");
-            if (cloudSyncStatus === "syncing") {
+            if (cloudSyncStatus === "error" || hasPendingLocalSync) {
               syncPromptText.innerHTML = isArSync
-                ? '<bdi dir="rtl">جارٍ حفظ بلاغ الخطر الجديد محلياً ومزامنته مع حسابك السحابي…</bdi>'
-                : '<bdi dir="auto">Saving your new hazard report locally and syncing it to your cloud account…</bdi>';
-            } else if (cloudSyncStatus === "error" || hasPendingLocalSync) {
-              syncPromptText.innerHTML = isArSync
-                ? '<bdi dir="rtl">تم حفظ بلاغ الخطر الجديد بأمان على هذا الجهاز. المزامنة السحابية معلّقة — اضغط مزامنة المخاطر المحلية لإعادة المحاولة.</bdi>'
-                : '<bdi dir="auto">Your new hazard report is saved safely on this device. Cloud sync is pending — click Save Phone Reports to retry.</bdi>';
+                ? '<bdi dir="rtl">تم الحفظ محلياً. اضغط لإعادة المزامنة.</bdi>'
+                : '<bdi dir="auto">Saved locally. Tap Save Phone Reports to retry sync.</bdi>';
             } else {
               syncPromptText.innerHTML = isArSync
-                ? '<bdi dir="rtl">المزامنة السحابية مفعّلة (<bdi dir="ltr">☁️ Synced</bdi>). لديك أيضاً سجلات محلية سابقة في المتصفح — اضغط مزامنة المخاطر المحلية لنسخها احتياطياً لفريقك.</bdi>'
-                : '<bdi dir="auto">Cloud sync is active (☁️ Synced). You also have earlier browser-local records — click Save Phone Reports to back them up for your team.</bdi>';
+                ? '<bdi dir="rtl">تمت المزامنة. هل تريد نسخ السجلات المحلية؟</bdi>'
+                : '<bdi dir="auto">Cloud synced. Back up local browser reports?</bdi>';
             }
           }
           syncPrompt.classList.remove("hidden");

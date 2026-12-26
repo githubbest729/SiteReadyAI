@@ -10568,7 +10568,8 @@ body[data-role-bucket="worker"] #demoBanner,body[data-role-bucket="worker"] .sta
 .status-strip--4col .status-item-val{min-height:22px;}
 #hazardReportsSection .table-responsive{min-height:460px;}
 @media (min-width:481px) and (max-width:768px){.status-strip.status-strip--4col{min-height:132px!important;}.page-title{min-height:32px;}}
-@media (max-width:480px){.status-strip.status-strip--4col{min-height:242px!important;}.status-strip--4col .status-item{min-height:44px;}.page-title{min-height:32px;}#syncLocalPrompt:not(.hidden){left:16px;right:16px;max-width:none;}}
+@media (max-width:480px){.status-strip.status-strip--4col{min-height:252px!important;}.status-strip--4col .status-item{min-height:44px;}.page-title{min-height:32px;}#syncLocalPrompt:not(.hidden){left:16px;right:16px;max-width:none;}}
+#syncLocalPromptText{font-size:12px;line-height:1.3;}
 body[data-role-bucket="hse_officer"] .dataset-badge-row,body[data-role-bucket="hse_officer"] #howToUseCard{order:2;}
 body[data-prepaint-auth="signed-in"] #demoBanner,body[data-prepaint-auth="signed-in"] #readOnlyGuidanceBanner{display:none;}
 #syncLocalPrompt:not(.hidden){position:fixed;right:16px;bottom:16px;z-index:900;max-width:440px;margin:0;box-shadow:0 8px 24px rgba(15,23,42,.18);}

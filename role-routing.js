@@ -14,6 +14,8 @@
     coordinator: "supervisor",
     hse_officer: "hse_officer",
     lead_hse_officer: "hse_officer",
+    hse: "hse_officer",
+    owner: "hse_officer",
     safety_manager: "hse_officer",
     manager: "hse_officer",
     admin: "hse_officer"
@@ -49,18 +51,24 @@
     }
   }
 
+  function getStoredRoleHint(session) {
+    if (!session || !(session.user || session.access_token)) return "";
+    try { return localStorage.getItem("mizanhse.lastRoleBucket") || ""; } catch (_e) { return ""; }
+  }
+
   function resolveUiModeFromRole(roleOrSession, fallback = "worker") {
     let rawRole = "";
     if (typeof roleOrSession === "string") {
       rawRole = roleOrSession;
     } else if (roleOrSession && typeof roleOrSession === "object") {
       const claims = decodeJwtClaims(roleOrSession);
+      const claimRole = claims?.role && !/^(authenticated|anon)$/i.test(claims.role) ? claims.role : "";
       rawRole =
         claims?.app_metadata?.role ||
         roleOrSession?.user?.app_metadata?.role ||
         roleOrSession?.app_metadata?.role ||
-        claims?.role ||
-        roleOrSession?.role ||
+        claimRole ||
+        getStoredRoleHint(roleOrSession) ||
         "";
     }
     const bucketRole = normalizeRole(rawRole || fallback || "worker");
@@ -74,11 +82,13 @@
 
   function applyRoleRouting(session) {
     const claims = decodeJwtClaims(session);
+    const claimRole = claims?.role && !/^(authenticated|anon)$/i.test(claims.role) ? claims.role : "";
     const rawRole =
       claims?.app_metadata?.role ||
       session?.user?.app_metadata?.role ||
       session?.app_metadata?.role ||
-      claims?.role ||
+      claimRole ||
+      getStoredRoleHint(session) ||
       "worker";
     const bucketRole = normalizeRole(rawRole);
 
