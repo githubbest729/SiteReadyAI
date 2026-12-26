@@ -77,6 +77,7 @@
               renderCloudAuthStatus();
             }
             try { if (typeof syncRoleRoutingWithSession === "function") { syncRoleRoutingWithSession(session, event); } } catch (_e) {}
+            if (document.body) delete document.body.dataset.prepaintAuth;
           }, 0);
         });
       }
@@ -84,7 +85,10 @@
       console.warn("Supabase initialization failed:", e);
       supabaseClient = null;
       cloudSyncStatus = "offline";
+      if (document.body) delete document.body.dataset.prepaintAuth;
     }
+  } else if (document.body) {
+    delete document.body.dataset.prepaintAuth;
   }
 
   /* --------------------------------------------------------------------------

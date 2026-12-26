@@ -73,12 +73,14 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=112&r=4" />
-  <link rel="stylesheet" href="platform.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=112&r=5" />
+  <link rel="preload" as="style" href="platform.css?v=1" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="platform.css?v=1" /></noscript>
   <!-- Supabase JS v2 for optional cloud backend integration -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
 </head>
 <body data-role-bucket="worker" data-ui-mode="worker">
+  <script>try{var r=localStorage.getItem("sb-pgqatkmuhaqjoysgnrvj-auth-token");if(r){var p=JSON.parse(r),s=(p&&p.currentSession)||p;if(s&&s.user&&(s.access_token||s.refresh_token)){var c={};if(s.access_token&&s.access_token.split(".").length>1){var b=s.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");c=JSON.parse(atob(b+"=".repeat((4-b.length%4)%4)));}var k=String((c.app_metadata&&c.app_metadata.role)||(s.user.app_metadata&&s.user.app_metadata.role)||c.role||"worker").trim().toLowerCase().replace(/[\s-]+/g,"_");var m={worker:"worker",field_worker:"worker",laborer:"worker",helper:"worker",rigger:"worker",scaffolder:"worker",viewer:"worker",supervisor:"supervisor",site_supervisor:"supervisor",foreman:"supervisor",area_lead:"supervisor",coordinator:"supervisor",hse_officer:"hse_officer",lead_hse_officer:"hse_officer",safety_manager:"hse_officer",manager:"hse_officer",admin:"hse_officer"};var bk=m[k]||"worker";document.body.dataset.roleBucket=bk;document.body.dataset.uiMode=bk==="hse_officer"?"manager":bk;document.body.dataset.prepaintAuth="signed-in";window.__supabaseSession=s;}}}catch(_e){}</script>
   <a href="#mainContent" class="skip-to-main">Skip to main content</a>
   <div class="app-layout">
     <!-- Mobile backdrop behind slide-over sidebar -->
@@ -1963,7 +1965,7 @@
   <script src="jargon-normalizer.js?v=1" defer></script>
   
   <script src="./role-routing.js?v=112"></script>
-  <script src="app.js?v=111&r=2" defer></script>
+  <script src="app.js?v=111&r=3" defer></script>
   <script src="platform-module.js?v=3" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.

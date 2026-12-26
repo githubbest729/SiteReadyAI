@@ -10568,3 +10568,7 @@ body[data-role-bucket="worker"] #demoBanner,body[data-role-bucket="worker"] .sta
 .status-strip--4col .status-item-val{min-height:22px;}
 #hazardReportsSection .table-responsive{min-height:460px;}
 @media (max-width:768px){.status-strip.status-strip--4col{min-height:132px!important;}.page-title{min-height:32px;}}
+body[data-prepaint-auth="signed-in"] #demoBanner,body[data-prepaint-auth="signed-in"] #readOnlyGuidanceBanner{display:none;}
+#syncLocalPrompt:not(.hidden){position:fixed;right:16px;bottom:16px;z-index:900;max-width:440px;margin:0;box-shadow:0 8px 24px rgba(15,23,42,.18);}
+[dir="rtl"] #syncLocalPrompt:not(.hidden){right:auto;left:16px;}
+#correctiveActionsSection{min-height:360px;contain:layout style;overflow-anchor:none;}
