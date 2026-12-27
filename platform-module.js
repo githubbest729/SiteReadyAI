@@ -739,7 +739,8 @@
     const actions = document.querySelector(".page-actions");
     const existing = document.getElementById("openPlatformHubBtn");
     if (existing) {
-      existing.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
+      const label = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
+      if (existing.textContent.trim() !== label) existing.textContent = label;
       if (existing.dataset.hubBound !== "1") {
         existing.dataset.hubBound = "1";
         existing.addEventListener("click", () => openHub("docs"));
@@ -791,16 +792,19 @@
 
   function init() {
     attachHeaderButton();
-    attachGlossaryHintsToModal();
-    const langBtn = document.getElementById("languageToggleBtn");
-    if (langBtn) {
-      langBtn.addEventListener("click", () => {
-        setTimeout(() => {
-          const b = document.getElementById("openPlatformHubBtn");
-          if (b) b.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
-        }, 20);
-      });
-    }
+    const defer = window.requestIdleCallback || ((fn) => setTimeout(fn, 0));
+    defer(() => {
+      attachGlossaryHintsToModal();
+      const langBtn = document.getElementById("languageToggleBtn");
+      if (langBtn) {
+        langBtn.addEventListener("click", () => {
+          setTimeout(() => {
+            const b = document.getElementById("openPlatformHubBtn");
+            if (b) b.textContent = isAr() ? "المساعدة وأدوات السلامة" : "Help & Safety Tools";
+          }, 20);
+        });
+      }
+    });
   }
 
   if (document.readyState === "loading") {

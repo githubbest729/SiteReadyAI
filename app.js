@@ -1,33 +1,21 @@
-﻿/* ============================================================================
-   SiteReady AI — Application Logic (app.js)
-   Pure vanilla JavaScript (no frameworks, no backend, no external AI API).
-   Handles:
-   - 5 workspace views: Overview, Hazard Reports, Corrective Actions,
-     Safety Analytics, and Settings
-   - Simulated AI Hazard Assistant + Mandatory HSE Approval Gate
-   - Corrective Action Tracking + Manual HSE Closure Verification
-   - Demo Mode, Safe Reset Demo, Live Next-Step Guidance, CSV Export
-   - localStorage persistence for hazards, corrective actions, and settings
-   ============================================================================ */
+﻿/* SiteReady AI — Application Logic (app.js) */
 
 (() => {
   "use strict";
 
-  /* --------------------------------------------------------------------------
-     0. SUPABASE CLIENT INITIALIZATION (Optional Cloud Backend)
-     -------------------------------------------------------------------------- */
   const SUPABASE_URL = "https://pgqatkmuhaqjoysgnrvj.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Tu60qmK9I3Wk6H31SH6_1Q_-uieVsaD";
   
   let supabaseClient = null;
   let currentAuthUser = (typeof window !== "undefined" && window.__supabaseSession && window.__supabaseSession.user) ? window.__supabaseSession.user : null;
-  let currentCompanyId = null;   // v10: tenant the signed-in user belongs to (company_members)
+  let currentCompanyId = null;
   let currentCompanyRole = null;
-  let demoModeOn = true; // Demo Mode switch: session-only UI preference, never persisted
-  let cloudSyncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
+  let demoModeOn = true;
+  let cloudSyncStatus = "offline";
   let hasPendingLocalSync = false;
   let hasLocalSyncCompleted = false;
-  let lastCloudSyncAt = null; // Time of last successful cloud sync (display only)
+  let lastCloudSyncAt = null;
+  let cloudSyncPromise = null, lastCloudSyncUserId = null;
   
   // Initialize Supabase if available (graceful degradation if not loaded or offline)
   if (typeof window.supabase !== "undefined" && window.supabase.createClient) {
@@ -65,6 +53,7 @@
               console.log("Supabase auth: user signed out");
               cloudSyncStatus = "offline";
               if (event === "SIGNED_OUT") {
+                lastCloudSyncUserId = null; lastCloudSyncAt = null;
                 try { localStorage.removeItem("mizanhse.lastRoleBucket"); localStorage.removeItem("mizanhse.lastSection"); } catch (_e) {}
                 // Drop cloud-derived view and return to the local browser copy
                 hazards = loadHazards();
@@ -288,6 +277,7 @@
       currentAuthUser = null;
       currentCompanyId = null;
       currentCompanyRole = null;
+      lastCloudSyncUserId = null; lastCloudSyncAt = null;
       try { localStorage.removeItem("mizanhse.lastRoleBucket"); localStorage.removeItem("mizanhse.lastSection"); } catch (_e) {}
       cloudSyncStatus = "offline";
       renderCloudAuthStatus();
@@ -297,8 +287,14 @@
     }
   }
 
-  async function loadAndSyncCloudData() {
+  async function loadAndSyncCloudData(opts) {
     if (!isCloudAuthenticated()) { if (document.body) delete document.body.dataset.prepaintAuth; return; }
+    if (cloudSyncPromise) return cloudSyncPromise;
+    if (!(opts && opts.force) && lastCloudSyncUserId === currentAuthUser.id && lastCloudSyncAt && (Date.now() - lastCloudSyncAt.getTime()) < 5000) {
+      if (document.body) delete document.body.dataset.prepaintAuth;
+      return;
+    }
+    cloudSyncPromise = (async () => {
     try {
       cloudSyncStatus = "syncing";
       renderCloudAuthStatus();
@@ -316,8 +312,10 @@
       }
       const obBoxDone = document.getElementById("companyOnboardingBox");
       if (obBoxDone) obBoxDone.classList.add("hidden");
-      const cloudHazards = await loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
-      const cloudActions = await loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0);
+      const [cloudHazards, cloudActions] = await Promise.all([
+        loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0),
+        loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0),
+      ]);
       if (cloudHazards && cloudHazards.length > 0) {
         hazards = mergeById(hazards, cloudHazards.map(h => alignSevereSamplePriority({
           id: h.id,
@@ -348,6 +346,7 @@
         })));
         saveCorrectiveActions();
       }
+      lastCloudSyncUserId = currentAuthUser ? currentAuthUser.id : null;
       cloudSyncStatus = markCloudSynced();
       renderHazardsTable();
       renderCorrectiveActions();
@@ -358,9 +357,12 @@
       cloudSyncStatus = "error";
       showToast("Failed to load cloud data: " + (err.message || "Unknown error"), "error");
     } finally {
+      cloudSyncPromise = null;
       if (document.body) delete document.body.dataset.prepaintAuth;
     }
     renderCloudAuthStatus();
+    })();
+    return cloudSyncPromise;
   }
 
   function markCloudSynced() {
@@ -7993,7 +7995,7 @@ function screenHazardInput(text) {
           const invBox = document.getElementById("teamInviteBox");
           if (invBox) invBox.classList.remove("hidden");
           showToast(`Workspace "${name}" created! Cloud sync enabled.`, "success");
-          await loadAndSyncCloudData();
+          await loadAndSyncCloudData({ force: true });
           const tourModal = document.getElementById("workspaceTourModal");
           if (tourModal) {
             tourModal.classList.remove("hidden");
@@ -9792,7 +9794,6 @@ function renderAgentCommandCenter() {
         renderAgentProbeStatus();
       });
   }
-  startAiAutoProbe();
 
   const liveFeedBtn = document.getElementById("liveFeedToggleBtn");
   if (liveFeedBtn) {
@@ -9802,7 +9803,6 @@ function renderAgentCommandCenter() {
       showToast(liveFeedOn ? "Live feed on — refreshes every 30 s." : "Live feed paused.", "info");
     });
   }
-  startLiveFeed();
 
   const openPrivacyBtn = document.getElementById("openPrivacyBtn");
   const closePrivacyModalBtn = document.getElementById("closePrivacyModalBtn");
@@ -9840,15 +9840,19 @@ function renderAgentCommandCenter() {
   } catch (e) {}
   if (executionLogDrawer && !executionLogDrawer.classList.contains("hidden")) renderExecutionLog();
 
-  loadAgentLog();
-  loadFollowupQueue();
-  if (activeSection === "Agent Command Center") renderAgentCommandCenter();
-  else try { syncCommandCenterNavVisibility(); } catch (_e) {}
-  wireAgentOptions();
-  if (isAgentScheduleOn()) setAgentSchedule(true);
-  if (isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun(), Date.now(), AGENT_SCHEDULE_INTERVAL_MS)) {
-    if (!isAnyModalOrDrawerOpen() && (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter())) { runAgentCycleWithAi({ scheduled: true }).then(() => renderAgentCommandCenter()); }
-  }
+  try { syncCommandCenterNavVisibility(); } catch (_e) {}
+  setTimeout(() => {
+    startAiAutoProbe();
+    startLiveFeed();
+    loadAgentLog();
+    loadFollowupQueue();
+    if (activeSection === "Agent Command Center") renderAgentCommandCenter();
+    wireAgentOptions();
+    if (isAgentScheduleOn()) setAgentSchedule(true);
+    if (isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun(), Date.now(), AGENT_SCHEDULE_INTERVAL_MS)) {
+      if (!isAnyModalOrDrawerOpen() && (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter())) { runAgentCycleWithAi({ scheduled: true }).then(() => renderAgentCommandCenter()); }
+    }
+  }, 0);
 
   (function wireAccessibleHelpPanel() {
     const stepsGrid = document.getElementById("guideStepsGrid");
