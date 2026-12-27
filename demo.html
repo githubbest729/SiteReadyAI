@@ -22,8 +22,6 @@
   <meta name="twitter:description" content="Log site hazards, draft corrective actions, and verify closure against UAE ADOSH-SF rules." />
   <meta name="twitter:image" content="https://sitereadyai.vercel.app/docs/overview.png" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="shortcut icon" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
@@ -73,7 +71,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=112&r=11" />
+  <link rel="stylesheet" href="styles.css?v=112&r=11" fetchpriority="high" />
   <link rel="preload" as="style" href="platform.css?v=1" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="platform.css?v=1" /></noscript>
   <!-- Supabase JS v2 for optional cloud backend integration -->
@@ -1970,15 +1968,49 @@
   <script src="jargon-normalizer.js?v=1" defer></script>
   
   <script src="./role-routing.js?v=112&r=4" defer></script>
-  <script src="app.js?v=111&r=9" defer></script>
-  <script src="platform-module.js?v=4" defer></script>
+  <script src="app.js?v=111&r=10" defer></script>
   <script>
-    // Offline app shell: lets F5 load the cached UI when there is no network.
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    // Lazy-load Help & Safety Tools on interaction or post-load idle (keeps initial TBT clean).
+    (function () {
+      function loadPlatformHub(cb) {
+        if (window.MizanPlatformHub) { if (cb) cb(); return; }
+        if (window.__platformHubLoading) {
+          if (cb) window.__platformHubCbs.push(cb);
+          return;
+        }
+        window.__platformHubLoading = true;
+        window.__platformHubCbs = cb ? [cb] : [];
+        var s = document.createElement("script");
+        s.src = "platform-module.js?v=5";
+        s.defer = true;
+        s.onload = function () {
+          var q = window.__platformHubCbs || [];
+          window.__platformHubCbs = [];
+          q.forEach(function (fn) { try { fn(); } catch (_e) {} });
+        };
+        document.body.appendChild(s);
+      }
+      var hubBtn = document.getElementById("openPlatformHubBtn");
+      if (hubBtn) {
+        hubBtn.addEventListener("click", function () {
+          if (hubBtn.dataset.hubBound === "1") return;
+          loadPlatformHub(function () {
+            if (window.MizanPlatformHub) window.MizanPlatformHub.openHub("docs");
+          });
+        });
+      }
+      var reportBtn = document.getElementById("openModalBtn");
+      if (reportBtn) reportBtn.addEventListener("click", function () { loadPlatformHub(); }, { once: true });
+      window.addEventListener("load", function () {
+        var run = function () { loadPlatformHub(); };
+        if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 2500 });
+        else setTimeout(run, 1500);
+        // Offline app shell: lets F5 load the cached UI when there is no network.
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
       });
-    }
+    })();
   </script>
 </body>
 </html>

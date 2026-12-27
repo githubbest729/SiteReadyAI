@@ -792,8 +792,8 @@
 
   function init() {
     attachHeaderButton();
-    const defer = window.requestIdleCallback || ((fn) => setTimeout(fn, 0));
-    defer(() => {
+    const modalOpen = !document.getElementById("hazardModal")?.classList.contains("hidden");
+    const run = () => {
       attachGlossaryHintsToModal();
       const langBtn = document.getElementById("languageToggleBtn");
       if (langBtn) {
@@ -804,7 +804,9 @@
           }, 20);
         });
       }
-    });
+    };
+    if (modalOpen) run();
+    else (window.requestIdleCallback || ((fn) => setTimeout(fn, 0)))(run);
   }
 
   if (document.readyState === "loading") {

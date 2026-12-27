@@ -316,7 +316,9 @@
         loadHazardsFromCloud(appSettings.siteId, appSettings.inspectorId, 0),
         loadActionsFromCloud(appSettings.siteId, appSettings.inspectorId, 0),
       ]);
+      let cloudChanged = false;
       if (cloudHazards && cloudHazards.length > 0) {
+        cloudChanged = true;
         hazards = mergeById(hazards, cloudHazards.map(h => alignSevereSamplePriority({
           id: h.id,
           hazard: h.hazard,
@@ -331,6 +333,7 @@
         saveHazards();
       }
       if (cloudActions && cloudActions.length > 0) {
+        cloudChanged = true;
         correctiveActions = mergeById(correctiveActions, cloudActions.map(a => ({
           id: a.id,
           hazardDescription: a.hazard_description || a.hazardDescription || "",
@@ -348,9 +351,11 @@
       }
       lastCloudSyncUserId = currentAuthUser ? currentAuthUser.id : null;
       cloudSyncStatus = markCloudSynced();
-      renderHazardsTable();
-      renderCorrectiveActions();
-      renderSummaryCards();
+      if (cloudChanged) {
+        renderHazardsTable();
+        renderCorrectiveActions();
+        renderSummaryCards();
+      }
       renderLiveFacts();
       showToast("Cloud data loaded and merged with local records.", "success");
     } catch (err) {
@@ -9764,8 +9769,6 @@ function renderAgentCommandCenter() {
   heatStressLogs = loadHeatStressLogs();
 
   applySettingsToUi();
-  if (typeof requestAnimationFrame === "function") requestAnimationFrame(populateSettingsForm);
-  else populateSettingsForm();
   renderCloudAuthStatus();
   renderProfileSwitcher();
   rememberProfile(appSettings);
@@ -9776,8 +9779,6 @@ function renderAgentCommandCenter() {
   updateWorkflowGuidance("report");
   loadSimulateAiOffline();
   renderSimulateAiOffline();
-  restoreHazardDraftAfterRefresh();
-  wireAiResilienceControls();
 
   function startAiAutoProbe() {
     if (simulateAiOffline || navigator.onLine === false || !/^https?:$/.test(window.location.protocol)) {
@@ -9842,6 +9843,9 @@ function renderAgentCommandCenter() {
 
   try { syncCommandCenterNavVisibility(); } catch (_e) {}
   setTimeout(() => {
+    populateSettingsForm();
+    restoreHazardDraftAfterRefresh();
+    wireAiResilienceControls();
     startAiAutoProbe();
     startLiveFeed();
     loadAgentLog();
@@ -9854,7 +9858,7 @@ function renderAgentCommandCenter() {
     }
   }, 0);
 
-  (function wireAccessibleHelpPanel() {
+  function wireAccessibleHelpPanel() {
     const stepsGrid = document.getElementById("guideStepsGrid");
     const stepModeBtn = document.getElementById("guideStepModeBtn");
     const readAloudBtn = document.getElementById("guideReadAloudBtn");
@@ -10374,7 +10378,8 @@ function renderAgentCommandCenter() {
     document.addEventListener("keydown", (e) => {
       if (tourOpen && e.key === "Escape") closeGuidedTour();
     });
-  })();
+  }
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 0)))(wireAccessibleHelpPanel);
 })();
 
 /* Global worker-only main-pane declutter helpers (reachable from auth lifecycle hooks) */
@@ -10627,7 +10632,6 @@ function syncUiModeFromAuthEvent(event, session) {
       applyRoleRoutingUiMode(session || payload.roleOrSession, payload.opts);
     }
     syncRoleRoutingWithSession(session, event);
-    syncWorkerMainPaneDeclutter();
     const renderQueue =
       typeof renderWorkerDecisionQueue === "function"
         ? renderWorkerDecisionQueue
