@@ -65,7 +65,7 @@
               console.log("Supabase auth: user signed out");
               cloudSyncStatus = "offline";
               if (event === "SIGNED_OUT") {
-                try { localStorage.removeItem("mizanhse.lastRoleBucket"); } catch (_e) {}
+                try { localStorage.removeItem("mizanhse.lastRoleBucket"); localStorage.removeItem("mizanhse.lastSection"); } catch (_e) {}
                 // Drop cloud-derived view and return to the local browser copy
                 hazards = loadHazards();
                 correctiveActions = loadCorrectiveActions();
@@ -78,7 +78,7 @@
               renderCloudAuthStatus();
             }
             try { if (typeof syncRoleRoutingWithSession === "function") { syncRoleRoutingWithSession(session, event); } } catch (_e) {}
-            if (document.body) delete document.body.dataset.prepaintAuth;
+            if (document.body && !(currentAuthUser && (event === "INITIAL_SESSION" || event === "SIGNED_IN"))) delete document.body.dataset.prepaintAuth;
           }, 0);
         });
       }
@@ -288,7 +288,7 @@
       currentAuthUser = null;
       currentCompanyId = null;
       currentCompanyRole = null;
-      try { localStorage.removeItem("mizanhse.lastRoleBucket"); } catch (_e) {}
+      try { localStorage.removeItem("mizanhse.lastRoleBucket"); localStorage.removeItem("mizanhse.lastSection"); } catch (_e) {}
       cloudSyncStatus = "offline";
       renderCloudAuthStatus();
       showToast("Signed out from Supabase Cloud. Data remains in local browser storage.", "info");
@@ -298,7 +298,7 @@
   }
 
   async function loadAndSyncCloudData() {
-    if (!isCloudAuthenticated()) return;
+    if (!isCloudAuthenticated()) { if (document.body) delete document.body.dataset.prepaintAuth; return; }
     try {
       cloudSyncStatus = "syncing";
       renderCloudAuthStatus();
@@ -357,6 +357,8 @@
     } catch (err) {
       cloudSyncStatus = "error";
       showToast("Failed to load cloud data: " + (err.message || "Unknown error"), "error");
+    } finally {
+      if (document.body) delete document.body.dataset.prepaintAuth;
     }
     renderCloudAuthStatus();
   }
@@ -3006,7 +3008,7 @@ function screenHazardInput(text) {
         settingsSection &&
         !settingsSection.classList.contains("hidden");
       if (allowed !== activeSection || settingsOpenForWorker) {
-        switchSection(allowed, { skipScrollReset: true });
+        switchSection(allowed, { skipScrollReset: true, skipSave: true });
       }
     } finally {
       enforcingRoleSection = false;
@@ -3023,6 +3025,10 @@ function screenHazardInput(text) {
       syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
     }
     activeSection = resolveAllowedSectionForRole(sectionName);
+    const nextSecSlug = activeSection.toLowerCase().replace(/\s+/g, "-");
+    if (document.body && document.body.dataset.activeSection !== nextSecSlug) {
+      document.body.dataset.activeSection = nextSecSlug;
+    }
     const meta = VIEW_META[activeSection];
     const isArView = typeof currentLanguage !== "undefined" && currentLanguage === "ar";
     pageTitle.textContent = (isArView && activeSection === "Settings")
@@ -3099,7 +3105,10 @@ function screenHazardInput(text) {
       applyRtlUiLocalization(currentLanguage);
     }
 
-    saveWorkspaceState();
+    if (!(opts && opts.skipSave)) {
+      saveWorkspaceState();
+      try { localStorage.setItem("mizanhse.lastSection", activeSection); } catch (_e) {}
+    }
     if (!skipScroll && prevScrollY > 0) {
       const doScroll = () => window.scrollTo({ top: 0, behavior: "instant" });
       if (typeof requestAnimationFrame === "function") requestAnimationFrame(doScroll);
@@ -9282,8 +9291,7 @@ function screenHazardInput(text) {
     el.textContent = d.label + (d.detail ? " \u2014 " + d.detail : "") + " \u00b7 checked " + new Date(aiProbeResult.checkedAt).toLocaleTimeString();
   }
 
-  // Deterministic tools always run first. Then, only when live AI is allowed, the shared packet goes out in agent_cycle mode.
-  // Live output adds HSE follow-ups only. It never approves, creates or closes anything.
+  // Tools run first; live AI only adds follow-ups (never approves/creates/closes).
   async function runAgentCycleWithAi(opts = {}) {
     if (agentCycleInFlight) return null;
     agentCycleInFlight = true;
@@ -9358,7 +9366,7 @@ function screenHazardInput(text) {
     }
   }
 
-  // ── Scheduled monitoring: server-side Vercel Cron (/api/monitor, daily) + optional 60 s live checks when dashboard is open.
+  // Daily /api/monitor cron + 60s open-dashboard checks.
   function agentScheduleKey() { return dataStorageKey("agent_schedule"); }
   const AGENT_SCHEDULE_INTERVAL_MS = 60000;
   let agentScheduleTimer = null;
@@ -9515,6 +9523,7 @@ function syncSidebarRoleSubtitle() {
 }
 
 function canAccessCommandCenter() {
+  if (typeof isWorkerRoleBucket === "function" && isWorkerRoleBucket()) return false;
   const effectiveRole =
     (typeof currentCompanyRole === "string" && currentCompanyRole.trim()) ||
     (typeof currentUserRole === "string" && currentUserRole.trim()) ||
@@ -9531,15 +9540,10 @@ function canAccessCommandCenter() {
 }
 function syncCommandCenterNavVisibility() {
   const allowed = canAccessCommandCenter();
-  if (typeof document !== "undefined" && document.body) {
-    document.body.dataset.uiMode = allowed ? "manager" : "worker";
-  }
+  const nextDisp = allowed ? "" : "none";
   document.querySelectorAll('button.nav-link[data-section="Agent Command Center"]').forEach((el) => {
-    el.style.display = allowed ? "" : "none";
+    if (el.style.display !== nextDisp) el.style.display = nextDisp;
   });
-  if (typeof syncRoleRoutingWithSession === "function") {
-    syncRoleRoutingWithSession(typeof window !== "undefined" ? window.__supabaseSession : null);
-  }
 }
 function renderAgentCommandCenter() {
   try { syncCommandCenterNavVisibility(); } catch (_e) {}
@@ -9739,7 +9743,6 @@ function renderAgentCommandCenter() {
     }
   }
 
-  // Restore this site/inspector's view, filters, AI review and HSE approval state after F5 / restart
   (function restoreWorkspaceState() {
     const ws = loadWorkspaceState();
     if (typeof ws.hazardSearchQuery === "string") { hazardSearchQuery = ws.hazardSearchQuery; hazardSearchInput.value = hazardSearchQuery; }
@@ -9761,15 +9764,12 @@ function renderAgentCommandCenter() {
   applySettingsToUi();
   if (typeof requestAnimationFrame === "function") requestAnimationFrame(populateSettingsForm);
   else populateSettingsForm();
-  renderAccessStatus();
   renderCloudAuthStatus();
   renderProfileSwitcher();
   rememberProfile(appSettings);
-  renderHazardsTable();
-  renderCorrectiveActions();
-  renderAnalytics();
   setActiveActionFilter(activeActionFilter);
-  switchSection(activeSection, { skipScrollReset: true });
+  switchSection(activeSection, { skipScrollReset: true, skipSave: true });
+  if (activeSection !== "Overview" && activeSection !== "Corrective Actions") renderSummaryCards();
   renderAiModeBadge();
   updateWorkflowGuidance("report");
   loadSimulateAiOffline();
@@ -9777,7 +9777,6 @@ function renderAgentCommandCenter() {
   restoreHazardDraftAfterRefresh();
   wireAiResilienceControls();
 
-  // Fresh-browser auto-probe: one tiny non-blocking live check on load (online, not simulated). Sends no site data.
   function startAiAutoProbe() {
     if (simulateAiOffline || navigator.onLine === false || !/^https?:$/.test(window.location.protocol)) {
       renderAiModeBadge();
@@ -9805,7 +9804,6 @@ function renderAgentCommandCenter() {
   }
   startLiveFeed();
 
-  // ---- Wire new UI controls (live AI badge, execution log, privacy notice) ----
   const openPrivacyBtn = document.getElementById("openPrivacyBtn");
   const closePrivacyModalBtn = document.getElementById("closePrivacyModalBtn");
   const dataPrivacyModal = document.getElementById("dataPrivacyModal");
@@ -9833,7 +9831,6 @@ function renderAgentCommandCenter() {
   if (exportWorkflowLogBtn) exportWorkflowLogBtn.addEventListener("click", exportWorkflowLog);
   if (wipeLogBtn) wipeLogBtn.addEventListener("click", wipeAuditStorage);
 
-  // Restore execution log from localStorage and wire the security notice
   try {
     const saved = localStorage.getItem(dataStorageKey("audit"));
     if (saved) {
@@ -9841,23 +9838,18 @@ function renderAgentCommandCenter() {
       if (Array.isArray(parsed)) auditEvents = parsed;
     }
   } catch (e) {}
-  renderExecutionLog();
+  if (executionLogDrawer && !executionLogDrawer.classList.contains("hidden")) renderExecutionLog();
 
-  // Initialize agent execution log and follow-up queue
   loadAgentLog();
   loadFollowupQueue();
-  renderAgentCommandCenter();
-  try { syncCommandCenterNavVisibility(); } catch (_e) {}
+  if (activeSection === "Agent Command Center") renderAgentCommandCenter();
+  else try { syncCommandCenterNavVisibility(); } catch (_e) {}
   wireAgentOptions();
   if (isAgentScheduleOn()) setAgentSchedule(true);
   if (isCatchUpDue(isAgentScheduleOn(), loadAgentLastRun(), Date.now(), AGENT_SCHEDULE_INTERVAL_MS)) {
     if (!isAnyModalOrDrawerOpen() && (typeof canAccessCommandCenter !== "function" || canAccessCommandCenter())) { runAgentCycleWithAi({ scheduled: true }).then(() => renderAgentCommandCenter()); }
   }
 
-  // Initialize cloud auth UI on app load
-  renderCloudAuthStatus();
-
-  // v89: Interactive 6-Step Guided Tour + Natural-Voice Read Aloud (Overview & Tour)
   (function wireAccessibleHelpPanel() {
     const stepsGrid = document.getElementById("guideStepsGrid");
     const stepModeBtn = document.getElementById("guideStepModeBtn");
@@ -10416,36 +10408,33 @@ function isWorkerRoleBucket() {
 function syncWorkerMainPaneDeclutter() {
   if (typeof document === "undefined" || !document.body) return;
   const isWorker = isWorkerRoleBucket();
+  const sa = (e, k, v) => { if (e.getAttribute(k) !== v) e.setAttribute(k, v); };
   const hideEl = (el) => {
     if (!el) return;
-    el.classList.add("hidden");
-    el.hidden = true;
-    if (el.style && typeof el.style.setProperty === "function") {
-      el.style.setProperty("display", "none", "important");
-    } else {
-      el.style.display = "none";
+    if (!el.classList.contains("hidden")) el.classList.add("hidden");
+    if (!el.hidden) el.hidden = true;
+    const s = el.style;
+    if (s && (s.display !== "none" || (s.getPropertyPriority && s.getPropertyPriority("display") !== "important"))) {
+      if (s.setProperty) s.setProperty("display", "none", "important"); else s.display = "none";
     }
-    el.setAttribute("aria-hidden", "true");
+    sa(el, "aria-hidden", "true");
   };
   const restoreEl = (el, mode) => {
     if (!el) return;
-    if (el.style && typeof el.style.removeProperty === "function") {
-      el.style.removeProperty("display");
-    } else {
-      el.style.display = "";
-    }
+    const s = el.style;
+    if (s && s.display) { if (s.removeProperty) s.removeProperty("display"); else s.display = ""; }
     if (mode === "visible") {
-      el.classList.remove("hidden");
-      el.hidden = false;
-      el.setAttribute("aria-hidden", "false");
+      if (el.classList.contains("hidden")) el.classList.remove("hidden");
+      if (el.hidden) el.hidden = false;
+      sa(el, "aria-hidden", "false");
     } else if (mode === "section") {
-      const hiddenBySection = Boolean(el.dataset && el.dataset.sectionHidden === "true");
-      el.hidden = hiddenBySection;
-      el.classList.toggle("hidden", hiddenBySection);
-      el.setAttribute("aria-hidden", String(hiddenBySection));
+      const h = Boolean(el.dataset && el.dataset.sectionHidden === "true");
+      if (el.hidden !== h) el.hidden = h;
+      if (el.classList.contains("hidden") !== h) el.classList.toggle("hidden", h);
+      sa(el, "aria-hidden", String(h));
     } else {
-      el.hidden = false;
-      el.removeAttribute("aria-hidden");
+      if (el.hidden) el.hidden = false;
+      if (el.hasAttribute("aria-hidden")) el.removeAttribute("aria-hidden");
     }
   };
   const applyGroup = (selector, mode) => {
@@ -10455,24 +10444,17 @@ function syncWorkerMainPaneDeclutter() {
     });
   };
 
-  // Always hidden for workers, restored visible for supervisor & hse_officer
   applyGroup(
     ".status-strip, #openAdminDrawerBtn, #actionsExportMenu, #advancedSystemInfo, #demoDevTools, #hazardOpsSummary, .footer-cta-row, #openPilotInquiryBtn, #demoOpenSettingsBtn, #exportCsvBtn, #auditPackTemplateSelect, #exportAuditPackPdfBtn, #openCmmsModalBtn, #correctiveActionsSection .filter-group, #hazardModal #reportFlowSteps, #hazardModal #modalNextStep, #hazardModal .capture-voice-controls, #hazardModal #voiceInputStatus, #hazardModal #voiceInputStatus + .field-help, #hazardModal .ai-assistant-bar, #hazardModal #discardDraftBtn",
     "visible"
   );
-
-  // Hidden for workers, restored according to active section for supervisor & hse_officer
   applyGroup(
     "#summaryGrid, .summary-grid, #hazardFilterToolbar, #settingsSection, #analyticsSection, #agentCommandCenterSection, #correctiveActionsSection",
     "section"
   );
-
-  // Disable hidden hazard search/filter controls for workers so keyboard/AT cannot interact
   document.querySelectorAll("#hazardFilterToolbar input, #hazardFilterToolbar select").forEach((ctrl) => {
-    ctrl.disabled = isWorker;
+    if (ctrl.disabled !== isWorker) ctrl.disabled = isWorker;
   });
-
-  // Worker default: keep #howToUseCard collapsed behind ? Help and use plain reporting subtitle
   const guideCard = document.getElementById("howToUseCard");
   if (guideCard) {
     if (isWorker) {
@@ -10493,17 +10475,14 @@ function syncWorkerMainPaneDeclutter() {
     if (!subtitleEl.dataset.defaultSubtitle && subtitleEl.textContent) {
       subtitleEl.dataset.defaultSubtitle = subtitleEl.textContent.trim();
     }
-    if (isWorker) {
-      const isRtlDoc = document.documentElement && document.documentElement.dir === "rtl";
-      subtitleEl.textContent = isRtlDoc
+    const nextSub = isWorker
+      ? ((document.documentElement && document.documentElement.dir === "rtl")
         ? "أبلغ عن ظروف الموقع غير الآمنة بسرعة وتابع البلاغات التي قدّمتها."
-        : "Report unsafe site conditions fast and track your submitted hazards.";
-    } else if (subtitleEl.dataset.defaultSubtitle) {
-      subtitleEl.textContent = subtitleEl.dataset.defaultSubtitle;
-    }
+        : "Report unsafe site conditions fast and track your submitted hazards.")
+      : (subtitleEl.dataset.defaultSubtitle || "");
+    if (nextSub && subtitleEl.textContent !== nextSub) subtitleEl.textContent = nextSub;
   }
 
-  // Hidden for workers, caller-managed (.hidden / drawer state) for supervisor & hse_officer
   applyGroup(
     "#syncLocalPrompt, #demoBanner, #executionLogDrawer, #hazardModal #hazardSampleChips, #hazardModal #clearDescConfirmBox, #hazardModal #cleanupReviewBox, #hazardModal #modalAiBanner, #hazardModal #aiResultCard",
     "managed"
@@ -10621,7 +10600,7 @@ function applyRoleRoutingUiMode(roleOrSession, opts) {
     const mode = (router && typeof router.resolveUiModeFromRole === "function")
       ? router.resolveUiModeFromRole(roleOrSession, fallback)
       : fallback;
-    if (document && document.body && document.body.dataset) {
+    if (document && document.body && document.body.dataset && document.body.dataset.uiMode !== mode) {
       document.body.dataset.uiMode = mode;
     }
     const switcher = document && document.getElementById ? document.getElementById("roleSwitcherWrap") : null;

@@ -96,8 +96,13 @@
       return bucketRole;
     }
 
-    document.body.dataset.roleBucket = bucketRole;
-    document.body.dataset.uiMode = bucketRole === "hse_officer" ? "manager" : bucketRole;
+    const nextUiMode = bucketRole === "hse_officer" ? "manager" : bucketRole;
+    if (document.body.dataset.roleBucket !== bucketRole) {
+      document.body.dataset.roleBucket = bucketRole;
+    }
+    if (document.body.dataset.uiMode !== nextUiMode) {
+      document.body.dataset.uiMode = nextUiMode;
+    }
 
     const allowed = new Set(ALLOWED_SECTIONS_BY_ROLE[bucketRole] || ALLOWED_SECTIONS_BY_ROLE.worker);
     const sectionItems = document.querySelectorAll("[data-section]");
@@ -108,8 +113,10 @@
         .toLowerCase()
         .replace(/[\s_]+/g, "-");
       const visible = allowed.has(normalizedKey);
-      el.style.display = visible ? "" : "none";
-      el.setAttribute("aria-hidden", String(!visible));
+      const nextDisp = visible ? "" : "none";
+      const nextAria = String(!visible);
+      if (el.style.display !== nextDisp) el.style.display = nextDisp;
+      if (el.getAttribute("aria-hidden") !== nextAria) el.setAttribute("aria-hidden", nextAria);
     });
 
     return bucketRole;

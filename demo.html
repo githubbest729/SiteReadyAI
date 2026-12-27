@@ -73,14 +73,14 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=112&r=9" />
+  <link rel="stylesheet" href="styles.css?v=112&r=10" />
   <link rel="preload" as="style" href="platform.css?v=1" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="platform.css?v=1" /></noscript>
   <!-- Supabase JS v2 for optional cloud backend integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
 </head>
-<body data-role-bucket="worker" data-ui-mode="worker">
-  <script>try{var r=localStorage.getItem("sb-pgqatkmuhaqjoysgnrvj-auth-token");if(r){var p=JSON.parse(r),s=(p&&p.currentSession)||p;if(s&&s.user&&(s.access_token||s.refresh_token)){var c={};if(s.access_token&&s.access_token.split(".").length>1){var b=s.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");c=JSON.parse(atob(b+"=".repeat((4-b.length%4)%4)));}var cr=(c.role&&!/^(authenticated|anon)$/i.test(c.role))?c.role:"";var k=String((c.app_metadata&&c.app_metadata.role)||(s.user.app_metadata&&s.user.app_metadata.role)||(s.app_metadata&&s.app_metadata.role)||cr||localStorage.getItem("mizanhse.lastRoleBucket")||"worker").trim().toLowerCase().replace(/[\s-]+/g,"_");var m={worker:"worker",field_worker:"worker",laborer:"worker",helper:"worker",rigger:"worker",scaffolder:"worker",viewer:"worker",supervisor:"supervisor",site_supervisor:"supervisor",foreman:"supervisor",area_lead:"supervisor",coordinator:"supervisor",hse_officer:"hse_officer",lead_hse_officer:"hse_officer",hse:"hse_officer",owner:"hse_officer",safety_manager:"hse_officer",manager:"hse_officer",admin:"hse_officer"};var bk=m[k]||"worker";document.body.dataset.roleBucket=bk;document.body.dataset.uiMode=bk==="hse_officer"?"manager":bk;document.body.dataset.prepaintAuth="signed-in";window.__supabaseSession=s;}}}catch(_e){}</script>
+<body data-role-bucket="worker" data-ui-mode="worker" data-active-section="hazard-reports">
+  <script>try{var bk="worker",r=localStorage.getItem("sb-pgqatkmuhaqjoysgnrvj-auth-token");if(r){var p=JSON.parse(r),s=(p&&p.currentSession)||p;if(s&&s.user&&(s.access_token||s.refresh_token)){var c={};if(s.access_token&&s.access_token.split(".").length>1){var b=s.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");c=JSON.parse(atob(b+"=".repeat((4-b.length%4)%4)));}var cr=(c.role&&!/^(authenticated|anon)$/i.test(c.role))?c.role:"";var k=String((c.app_metadata&&c.app_metadata.role)||(s.user.app_metadata&&s.user.app_metadata.role)||(s.app_metadata&&s.app_metadata.role)||cr||localStorage.getItem("mizanhse.lastRoleBucket")||"worker").trim().toLowerCase().replace(/[\s-]+/g,"_");var m={worker:"worker",field_worker:"worker",laborer:"worker",helper:"worker",rigger:"worker",scaffolder:"worker",viewer:"worker",supervisor:"supervisor",site_supervisor:"supervisor",foreman:"supervisor",area_lead:"supervisor",coordinator:"supervisor",hse_officer:"hse_officer",lead_hse_officer:"hse_officer",hse:"hse_officer",owner:"hse_officer",safety_manager:"hse_officer",manager:"hse_officer",admin:"hse_officer"};bk=m[k]||"worker";document.body.dataset.roleBucket=bk;document.body.dataset.uiMode=bk==="hse_officer"?"manager":bk;document.body.dataset.prepaintAuth="signed-in";window.__supabaseSession=s;}}var sec="";try{sec=localStorage.getItem("mizanhse.lastSection")||"";if(!sec){var st=JSON.parse(localStorage.getItem("siteready_settings_v1")||"{}");var ws=JSON.parse(localStorage.getItem("siteready_workspace_"+((st&&st.siteId)||"site-default")+"_"+((st&&st.inspectorId)||"inspector-default")+"_v1")||"{}");sec=(ws&&ws.activeSection)||"";}}catch(_s){}sec=String(sec||"").trim().toLowerCase().replace(/[\s_]+/g,"-");var al=bk==="worker"?["hazard-reports"]:bk==="supervisor"?["overview","hazard-reports","corrective-actions"]:["overview","hazard-reports","corrective-actions","safety-analytics","agent-command-center","settings"];document.body.dataset.activeSection=al.indexOf(sec)>=0?sec:(bk==="worker"?"hazard-reports":"overview");}catch(_e){}</script>
   <a href="#mainContent" class="skip-to-main">Skip to main content</a>
   <div class="app-layout">
     <!-- Mobile backdrop behind slide-over sidebar -->
@@ -1969,8 +1969,8 @@
   <script src="region-presets.js?v=111" defer></script>
   <script src="jargon-normalizer.js?v=1" defer></script>
   
-  <script src="./role-routing.js?v=112&r=3"></script>
-  <script src="app.js?v=111&r=7" defer></script>
+  <script src="./role-routing.js?v=112&r=4" defer></script>
+  <script src="app.js?v=111&r=8" defer></script>
   <script src="platform-module.js?v=3" defer></script>
   <script>
     // Offline app shell: lets F5 load the cached UI when there is no network.
